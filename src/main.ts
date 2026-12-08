@@ -143,23 +143,34 @@ if (!(window as any).__appBootstrapped) {
           authService: AuthService
         ) => {
           return async () => {
-            await authService.initializeSession();
+            // Startup must never wait on the network: the splash screen hides
+            // as soon as bootstrap finishes, and the biometric prompt only
+            // appears once AppComponent exists. initializeSession() is
+            // memoised, so when it outlasts the cap it keeps running in the
+            // background and the 401 interceptor / permission guard cover
+            // any request that races ahead of it.
+            const STARTUP_CAP_MS = 1500;
+            await Promise.race([
+              authService.initializeSession(),
+              new Promise<void>((resolve) =>
+                setTimeout(resolve, STARTUP_CAP_MS)
+              ),
+            ]);
             // Only load permissions if user is authenticated
             const hasToken = tokenService.getAccessToken();
             if (!hasToken) {
               debugLog(
                 '⚠️ [APP_INITIALIZER] No token found, skipping permission load'
               );
-              return Promise.resolve([]);
+              return [];
             }
 
-            // Load permissions on app initialization
-            // This ensures permissions are available before any route is activated
-            return permissionService.loadUserPermissions().catch((error) => {
+            // Fire-and-forget: the permission guard reloads on demand, so a
+            // slow /scopes/me call must not hold up the first screen.
+            void permissionService.loadUserPermissions().catch((error) => {
               console.warn('Failed to load permissions on init:', error);
-              // Don't block app initialization if permissions fail to load
-              return [];
             });
+            return [];
           };
         },
         deps: [PermissionService, TokenService, AuthService],
