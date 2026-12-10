@@ -233,6 +233,19 @@ export class AuthService {
     return EMPTY;
   }
 
+  /**
+   * What a native sign-in or renewal says about the phone: its platform and its
+   * own name. These requests bypass the interceptors, so the headers are set
+   * here; the server uses them to label the session ("Galaxy S25 Ultra").
+   */
+  private nativeClientHeaders(): Record<string, string> {
+    return {
+      'X-Client-Platform': Capacitor.getPlatform(),
+      ...(this.deviceInfo.header
+        ? { 'X-Client-Device': this.deviceInfo.header }
+        : {}),
+    };
+  }
   private payload(credentials: Record<string, unknown>): any {
     return environment.enableEncryption
       ? { data: this.encryptionService.encrypt(credentials) }
@@ -287,7 +300,7 @@ export class AuthService {
           // cookie transport is browser-only. Sending it from native makes the backend omit
           // refreshToken and sign-in fails with "Invalid authentication response".
           headers: Capacitor.isNativePlatform()
-            ? {}
+            ? this.nativeClientHeaders()
             : {
                 'X-Auth-Transport': 'cookie',
                 'X-Auth-Cookie-Path': this.browserAuthCookiePath(),
@@ -372,7 +385,8 @@ export class AuthService {
           )
       : http.post<any>(
           baseUrl + '/user/refresh-token',
-          this.payload({ refreshToken: credential })
+          this.payload({ refreshToken: credential }),
+          { headers: this.nativeClientHeaders() }
         );
     this.refreshInFlight = request
       .pipe(

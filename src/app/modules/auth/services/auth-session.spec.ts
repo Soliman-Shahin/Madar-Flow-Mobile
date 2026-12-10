@@ -26,6 +26,7 @@ import { AuthService } from './auth.service';
 import { TokenService } from './token.service';
 import { StorageService } from './storage.service';
 import { SecureStorageService } from './secure-storage.service';
+import { DeviceInfoService } from 'src/app/core/services/device-info.service';
 import { EncryptionService } from '../../../core/services/encryption.service';
 import { ProfileService } from '../../profile/services/profile.service';
 import { authInterceptor } from '../helper/authInterceptor';
@@ -194,6 +195,23 @@ describe('AUTH.1 consumer sessions', () => {
     flushMicrotasks();
     expect(auth.sessionRestored()).toBeTrue();
     expect(auth.isLoggedIn).toBeFalse();
+  }));
+  it('tells the server the platform and the phone name when it renews on a phone', fakeAsync(() => {
+    (TestBed.inject(DeviceInfoService) as unknown as { label: string }).label =
+      'Galaxy S25 Ultra';
+    seed(-100, true);
+    void auth.initializeSession();
+    flushMicrotasks();
+    const req = requests.expectOne(refreshUrl);
+    expect(req.request.headers.has('X-Client-Platform')).toBeTrue();
+    expect(req.request.headers.get('X-Client-Device')).toBe(
+      encodeURIComponent('Galaxy S25 Ultra')
+    );
+    req.flush({
+      success: true,
+      data: { accessToken: jwt(7200), refreshToken: 'refresh-two' },
+    });
+    flushMicrotasks();
   }));
   it('refreshes expired access during startup before discarding the session', fakeAsync(() => {
     seed(-100, true);
