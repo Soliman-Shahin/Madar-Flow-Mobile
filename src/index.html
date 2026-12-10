@@ -218,13 +218,15 @@
             el = null;
           }, 700);
         }
-        // Keep the brand moment for at least ~2s, never longer than 5s.
-        function ready() {
-          var wait = Math.max(0, 2000 - (Date.now() - start));
-          setTimeout(hide, wait);
-        }
-        if (document.readyState === "complete") ready();
-        else window.addEventListener("load", ready);
+        // The splash stays until the app says it knows who is signed in (so no
+        // half-ready screen shows behind it), for at least a short brand moment
+        // and never longer than 5s.
+        window.__mfSplash = {
+          release: function () {
+            var wait = Math.max(0, 900 - (Date.now() - start));
+            setTimeout(hide, wait);
+          },
+        };
         setTimeout(hide, 5000);
       })();
     </script>

@@ -39,7 +39,10 @@
   <!-- ══════════════════════════════════════════════
       WELCOME STATE  (Not logged in)
       ══════════════════════════════════════════════ -->
-  @if (!user) {
+  @if (!user && !sessionRestored) {
+  <!-- the saved session is still being looked for: the splash covers this, and the
+       signed-out welcome must not flash in the meantime -->
+  } @else if (!user) {
   <div class="mf-welcome">
     <div class="mf-welcome__top">
       <span class="mf-welcome__brand">

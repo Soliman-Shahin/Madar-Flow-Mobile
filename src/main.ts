@@ -149,9 +149,12 @@ if (!(window as any).__appBootstrapped) {
             // memoised, so when it outlasts the cap it keeps running in the
             // background and the 401 interceptor / permission guard cover
             // any request that races ahead of it.
+            // Only looking for the saved session (a local read) is waited for;
+            // the renewal over the network keeps running in the background.
             const STARTUP_CAP_MS = 1500;
+            void authService.initializeSession();
             await Promise.race([
-              authService.initializeSession(),
+              authService.whenRestored(),
               new Promise<void>((resolve) =>
                 setTimeout(resolve, STARTUP_CAP_MS)
               ),
