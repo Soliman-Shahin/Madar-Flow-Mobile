@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { TokenService } from '../../modules/auth/services/token.service';
 import { ApiService } from '../services/api.service';
 import { ConnectionService } from '../services/connection.service';
 import {
@@ -9,9 +10,14 @@ import {
   makeUploadImage,
   prepareForOcr,
 } from './receipt-image';
+import { refineItems } from './receipt-known-items';
+import { ReceiptStoreService } from './receipt-store.service';
 import { ReceiptOcrService } from './receipt-ocr.service';
 import { ReceiptPrefsService } from './receipt-prefs.service';
 import { parseReceipt } from './receipt-parser';
+import { correctMerchantName, readMerchantAliases } from './receipt-corrections';
+import { correctItemName, learnVocabulary } from './receipt-lexicon';
+import { mapOnlineReceipt } from './receipt-online';
 import { ReceiptExtraction } from './receipt.types';
 
 export interface ScanResult {
@@ -37,6 +43,8 @@ export class ReceiptScanService {
   private readonly connection = inject(ConnectionService);
   private readonly ocr = inject(ReceiptOcrService);
   private readonly prefs = inject(ReceiptPrefsService);
+  private readonly store = inject(ReceiptStoreService);
+  private readonly tokens = inject(TokenService);
 
   async scan(
     file: Blob,
@@ -58,15 +66,53 @@ export class ReceiptScanService {
       }
 
       options.onStage?.('reading');
-      const text = await this.ocr.recognize(
+      let text = await this.ocr.recognize(
         await prepareForOcr(bitmap),
-        options.onProgress
+        options.onProgress,
+        { source: file }
       );
-      return {
-        extraction: parseReceipt(text, { source: 'offline' }),
-        thumb,
-        image,
-      };
+      let extraction = parseReceipt(text, { source: 'offline' });
+      // No total found: the binarization may have eaten faint print, so read
+      // the softer grayscale version once more and keep the better result.
+      if (extraction.total === undefined) {
+        const retryText = await this.ocr.recognize(
+          await prepareForOcr(bitmap, { binarize: false }),
+          options.onProgress,
+          { pageSegMode: 'single-block' }
+        );
+        const retry = parseReceipt(retryText, { source: 'offline' });
+        if (retry.total !== undefined) {
+          extraction = retry;
+          text = retryText;
+        }
+      }
+      // Correct names and prices with what the online reader read before for
+      // the same shop (a failure here must never lose the device reading).
+      try {
+        const owner = this.tokens.getUserId();
+        const known = owner
+          ? await this.store.knownItems(owner, extraction.merchant)
+          : [];
+        const vocab = learnVocabulary(
+          owner ? await this.store.trustedItemNames(owner) : []
+        );
+        extraction = {
+          ...extraction,
+          merchant: owner
+            ? correctMerchantName(readMerchantAliases(owner), extraction.merchant)
+            : extraction.merchant,
+          items: refineItems(extraction.items, known).map((item, i) =>
+            // a name the online reader's history already fixed is trusted; the
+            // others get the local dictionary's spelling help
+            item.name === extraction.items[i]?.name
+              ? { ...item, name: correctItemName(item.name, vocab) }
+              : item
+          ),
+        };
+      } catch {
+        /* keep the plain device reading */
+      }
+      return { extraction, thumb, image };
     } finally {
       bitmap.close?.();
     }
@@ -77,51 +123,22 @@ export class ReceiptScanService {
   ): Promise<ReceiptExtraction | null> {
     try {
       const image = await blobToDataUrl(await makeUploadImage(bitmap));
-      const res = await firstValueFrom(
-        this.api.post<any>(
-          '/receipts/extract',
-          { image },
-          // reading a photo with a model can take 20-30 s
-          { timeoutMs: 40_000 }
-        )
-      );
-      const data = res?.data ?? res;
-      if (!data || typeof data !== 'object') return null;
-      const total = Number(data.total);
-      const items = Array.isArray(data.items) ? data.items : [];
-      const extraction: ReceiptExtraction = {
-        merchant:
-          typeof data.merchant === 'string' && data.merchant.trim()
-            ? data.merchant.trim().slice(0, 60)
-            : undefined,
-        date:
-          typeof data.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.date)
-            ? data.date
-            : undefined,
-        total: Number.isFinite(total) && total > 0 ? total : undefined,
-        currency:
-          typeof data.currency === 'string' && /^[A-Za-z]{3}$/.test(data.currency)
-            ? data.currency.toUpperCase()
-            : undefined,
-        items: items
-          .map((i: any) => ({
-            name: String(i?.name ?? '').slice(0, 60),
-            amount: Number(i?.amount),
-          }))
-          .filter((i: any) => i.name && Number.isFinite(i.amount) && i.amount > 0)
-          .slice(0, 40),
-        confidence: {
-          total: Number.isFinite(total) && total > 0 ? 'high' : 'low',
-          date: data.date ? 'high' : 'low',
-          merchant: data.merchant ? 'high' : 'low',
-        },
-        source: 'online',
-        rawText: '',
-      };
-      // An answer with no total helps nobody: let the device reader try.
-      return extraction.total ? extraction : null;
+      return await this.readOnlineImage(image);
     } catch {
       return null;
     }
+  }
+
+  /** Sends a (reduced) receipt picture to the server's reader. */
+  async readOnlineImage(imageDataUrl: string): Promise<ReceiptExtraction | null> {
+    const res = await firstValueFrom(
+      this.api.post<any>(
+        '/receipts/extract',
+        { image: imageDataUrl },
+        // reading a photo with a model can take 20-30 s
+        { timeoutMs: 40_000 }
+      )
+    );
+    return mapOnlineReceipt(res);
   }
 }

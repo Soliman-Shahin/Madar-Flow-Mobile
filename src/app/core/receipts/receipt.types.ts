@@ -43,4 +43,16 @@ export interface StoredReceipt {
   items: ReceiptItem[];
   scannedAt: string;
   source: 'offline' | 'online';
+  /** Set once the online reader has been tried for a device-read receipt. */
+  upgradeTried?: boolean;
+  /** When a device reading was replaced by the online reading. */
+  upgradedAt?: string;
+  /** False while a change here has not reached the server yet. */
+  synced?: boolean;
+  /** The server's last-update time this device has seen for the receipt. */
+  syncedAt?: string;
+  /** The person checked and corrected the items: their version is trusted. */
+  reviewed?: boolean;
+  /** The online reader's total, kept when it differs from the saved amount. */
+  onlineTotal?: number;
 }

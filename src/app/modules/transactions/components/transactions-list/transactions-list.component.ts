@@ -746,7 +746,7 @@ export class TransactionsListComponent extends BaseComponent implements OnInit {
     try {
       const transactionName = item.description || 'Transaction';
       await this.alertService.showDeleteConfirm(transactionName, async () => {
-        this.expenseService.deleteExpense(item._id).subscribe({
+        this.expenseService.deleteExpense(item._id, (item as any)._clientId).subscribe({
           next: async () => {
             await this.toastService.presentSuccessToast(
               'bottom',

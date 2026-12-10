@@ -10,10 +10,12 @@ import {
 import { CommonModule } from '@angular/common';
 import { IonicModule, ModalController } from '@ionic/angular';
 import { TranslateModule } from '@ngx-translate/core';
+import { FormsModule } from '@angular/forms';
 import { Expense } from 'src/app/shared/models/expense.model';
 import { ReceiptStoreService } from 'src/app/core/receipts/receipt-store.service';
+import { ReceiptSyncService } from 'src/app/core/receipts/receipt-sync.service';
 import { ReceiptViewerComponent } from 'src/app/shared/components/receipt-viewer/receipt-viewer.component';
-import { StoredReceipt } from 'src/app/core/receipts/receipt.types';
+import { ReceiptItem, StoredReceipt } from 'src/app/core/receipts/receipt.types';
 import { AmountComponent } from 'src/app/shared/ui/amount/amount.component';
 import { OfflineStorageService } from 'src/app/core/services/offline-storage.service';
 import { ExpenseService } from 'src/app/core/services/expense.service';
@@ -25,7 +27,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 @Component({
   selector: 'app-expense-detail',
   standalone: true,
-  imports: [CommonModule, IonicModule, TranslateModule, AmountComponent],
+  imports: [CommonModule, FormsModule, IonicModule, TranslateModule, AmountComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './expense-detail.component.html',
   styleUrls: ['./expense-detail.component.scss'],
@@ -38,11 +40,63 @@ export class ExpenseDetailComponent implements OnInit {
   private readonly ownerId = this.authService.getUserId();
   readonly detailExpense = signal<Expense>(null as unknown as Expense);
   private readonly receiptStore = inject(ReceiptStoreService);
+  private readonly receiptSync = inject(ReceiptSyncService);
   // Not named `modal`: Ionic sets a `modal` property on components it presents.
   private readonly modals = inject(ModalController);
   /** The picture kept from a scanned receipt, if this transaction has one. */
   readonly receipt = signal<StoredReceipt | null>(null);
   readonly showReceiptItems = signal(false);
+  /** Editing the items read from the receipt (the person's fixes are learned). */
+  readonly editingItems = signal(false);
+  readonly draftItems = signal<Array<{ name: string; amount: string }>>([]);
+
+  startEditItems(): void {
+    const r = this.receipt();
+    if (!r) return;
+    this.draftItems.set(
+      r.items.map((i) => ({ name: i.name, amount: String(i.amount) }))
+    );
+    this.showReceiptItems.set(true);
+    this.editingItems.set(true);
+  }
+
+  cancelEditItems(): void {
+    this.editingItems.set(false);
+  }
+
+  setDraft(index: number, field: 'name' | 'amount', value: string): void {
+    this.draftItems.update((list) =>
+      list.map((it, i) => (i === index ? { ...it, [field]: value } : it))
+    );
+  }
+
+  removeDraft(index: number): void {
+    this.draftItems.update((list) => list.filter((_, i) => i !== index));
+  }
+
+  addDraft(): void {
+    this.draftItems.update((list) => [...list, { name: '', amount: '' }]);
+  }
+
+  /** Saves the person's version of the items; it is trusted from now on. */
+  async saveItems(): Promise<void> {
+    const r = this.receipt();
+    if (!r) return;
+    const items: ReceiptItem[] = this.draftItems()
+      .map((d) => ({
+        name: d.name.trim().slice(0, 60),
+        amount: Number(String(d.amount).replace(',', '.')),
+      }))
+      .filter((d) => d.name && Number.isFinite(d.amount) && d.amount > 0);
+    const next: StoredReceipt = { ...r, items, reviewed: true };
+    try {
+      await this.receiptStore.save(next);
+      this.receipt.set(next);
+    } catch {
+      /* keep the previous items */
+    }
+    this.editingItems.set(false);
+  }
   readonly isUnavailable = signal(false);
   private logicalId = '';
   private syncOperations: any[] = [];
@@ -61,8 +115,13 @@ export class ExpenseDetailComponent implements OnInit {
 
   /** Opens the receipt picture full screen (pinch to zoom). */
   async openReceipt(): Promise<void> {
-    const r = this.receipt();
+    let r = this.receipt();
     if (!r) return;
+    // a receipt that came from another device has no large picture yet
+    if (!r.image) {
+      r = await this.receiptSync.ensureImage(r);
+      this.receipt.set(r);
+    }
     const viewer = await this.modals.create({
       component: ReceiptViewerComponent,
       componentProps: { src: r.image ?? r.thumb, title: r.merchant ?? '' },

@@ -33,6 +33,11 @@
                 "output": "assets/ocr"
               },
               {
+                "glob": "ort-wasm-simd-threaded.{mjs,wasm}",
+                "input": "node_modules/onnxruntime-web/dist",
+                "output": "assets/ocr/ort"
+              },
+              {
                 "glob": "tesseract-core{,-simd}-lstm.wasm.js",
                 "input": "node_modules/tesseract.js-core",
                 "output": "assets/ocr"

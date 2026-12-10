@@ -265,6 +265,61 @@ ion-button.mf-detail__edit {
   }
 }
 
+.mf-detail__receipt-edit {
+  margin: var(--mf-space-2) 0 0;
+  padding: var(--mf-space-2) var(--mf-space-3);
+  border-radius: var(--mf-radius-lg);
+  background: var(--mf-surface-sunken);
+}
+
+.mf-detail__receipt-edit-row {
+  display: flex;
+  gap: var(--mf-space-2);
+  align-items: center;
+  margin-bottom: var(--mf-space-2);
+
+  input {
+    min-height: 40px;
+    padding: 0 var(--mf-space-2);
+    border: 1px solid var(--mf-border, rgba(127, 127, 127, 0.3));
+    border-radius: var(--mf-radius-sm);
+    background: var(--mf-surface, transparent);
+    color: var(--mf-ink);
+    font-size: var(--mf-text-footnote);
+  }
+}
+
+.mf-detail__receipt-edit-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.mf-detail__receipt-edit-amount {
+  width: 84px;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.mf-detail__receipt-edit-del {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--mf-ink-2);
+  font-size: 22px;
+}
+
+.mf-detail__receipt-edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mf-space-3);
+  justify-content: space-between;
+}
+
+.mf-detail__receipt-save {
+  font-weight: 600;
+}
+
 .mf-detail__receipt-amount {
   font-variant-numeric: tabular-nums;
   color: var(--mf-ink-2);

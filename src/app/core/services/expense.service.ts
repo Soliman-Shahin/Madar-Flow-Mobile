@@ -12,6 +12,7 @@ import { PlanLimitGuardService } from './plan-limit-guard.service';
 import { SyncStatus } from 'src/app/shared/models/sync.model';
 import { invalidateHttpCache } from '../interceptors/cache.interceptor';
 import { environment } from 'src/environments/environment';
+import { ReceiptSyncService } from '../receipts/receipt-sync.service';
 
 @Injectable({
   providedIn: 'root',
@@ -30,6 +31,7 @@ export class ExpenseService {
   >();
 
   private readonly telemetry = inject(TelemetryService);
+  private readonly receiptSync = inject(ReceiptSyncService);
   private apiService = inject(ApiService);
   private auth = inject(AuthService);
   private offlineStorage = inject(OfflineStorageService);
@@ -412,7 +414,17 @@ export class ExpenseService {
     );
   }
 
-  deleteExpense(id: string): Observable<any> {
+  /**
+   * Deletes a transaction. Its receipt (items and pictures, here and on the
+   * server) goes with it; `clientId` is the other id the receipt may be kept under.
+   */
+  deleteExpense(id: string, clientId?: string): Observable<any> {
+    return this.deleteExpenseRecord(id).pipe(
+      tap(() => void this.receiptSync.forget([id, clientId]))
+    );
+  }
+
+  private deleteExpenseRecord(id: string): Observable<any> {
     const isOnline = this.connectionService.isOnline();
 
     if (!isOnline || id.startsWith('offline_')) {

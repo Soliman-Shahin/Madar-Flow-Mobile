@@ -1,0 +1,53 @@
+import { boxesToText } from './paddle-text';
+import { parseReceipt } from './receipt-parser';
+import {
+  BAIT_BOXES,
+  DEMSHKY_BOXES,
+  GHALLAB_BOXES,
+  KFC_BOXES,
+} from './receipt-corpus.fixtures';
+
+/**
+ * Regression corpus: the real OCR boxes of receipts of different shops and
+ * layouts (Arabic supermarket, right-to-left restaurant, English electronics
+ * with discounts, Saudi fast food). Each must keep reading right. Add a new
+ * fixture here whenever a receipt shows a new layout.
+ */
+describe('receipt corpus (boxes -> text -> parser)', () => {
+  const read = (boxes: Parameters<typeof boxesToText>[0]) =>
+    parseReceipt(boxesToText(boxes), { source: 'offline' });
+
+  it('Arabic supermarket: 18 items and the card total', () => {
+    const r = read(BAIT_BOXES);
+    expect(r.merchant).toContain('الجملة');
+    expect(r.total).toBe(1414.45);
+    expect(r.currency).toBe('EGP');
+    expect(r.items.length).toBe(18);
+    expect(r.items.reduce((a, i) => a + i.amount, 0)).toBeCloseTo(1459.7, 1);
+  });
+
+  it('right-to-left restaurant slip: one item, total 245', () => {
+    const r = read(DEMSHKY_BOXES);
+    expect(r.merchant).toBe('EL DEMSHKY');
+    expect(r.total).toBe(245);
+    expect(r.currency).toBe('EGP');
+    expect(r.items.map((i) => i.amount)).toEqual([245]);
+  });
+
+  it('English electronics slip: payment after discounts, wrapped name', () => {
+    const r = read(GHALLAB_BOXES);
+    expect(r.merchant).toBe('GHALLAB');
+    expect(r.total).toBe(485);
+    expect(r.items.length).toBe(1);
+    expect(r.items[0].amount).toBe(600);
+    expect(r.items[0].name).toContain('IRON SAM');
+  });
+
+  it('Saudi fast food slip: SAR, two items', () => {
+    const r = read(KFC_BOXES);
+    expect(r.merchant).toContain('KFC');
+    expect(r.total).toBe(48);
+    expect(r.currency).toBe('SAR');
+    expect(r.items.map((i) => i.amount)).toEqual([43, 5]);
+  });
+});

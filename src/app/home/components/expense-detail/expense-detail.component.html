@@ -86,10 +86,31 @@
       <button type="button" class="mf-detail__receipt-toggle" (click)="showReceiptItems.set(!showReceiptItems())" [attr.aria-expanded]="showReceiptItems()">
         {{ "RECEIPT.ITEMS" | translate }} ({{ r.items.length }})
       </button>
+      } @if (!editingItems()) {
+      <button type="button" class="mf-detail__receipt-toggle" (click)="startEditItems()">
+        {{ "RECEIPT.EDIT_ITEMS" | translate }}
+      </button>
       }
     </div>
   </section>
-  @if (showReceiptItems() && receipt()?.items?.length) {
+  @if (editingItems()) {
+  <div class="mf-detail__receipt-edit">
+    @for (d of draftItems(); track $index) {
+    <div class="mf-detail__receipt-edit-row">
+      <input type="text" dir="auto" class="mf-detail__receipt-edit-name" [value]="d.name" (input)="setDraft($index, 'name', $any($event.target).value)" [attr.aria-label]="'RECEIPT.ITEM_NAME' | translate" />
+      <input type="text" inputmode="decimal" class="mf-detail__receipt-edit-amount" [value]="d.amount" (input)="setDraft($index, 'amount', $any($event.target).value)" />
+      <button type="button" class="mf-detail__receipt-edit-del" (click)="removeDraft($index)" [attr.aria-label]="'RECEIPT.DELETE_ITEM' | translate">
+        <ion-icon name="close-circle-outline" aria-hidden="true"></ion-icon>
+      </button>
+    </div>
+    }
+    <div class="mf-detail__receipt-edit-actions">
+      <button type="button" class="mf-detail__receipt-toggle" (click)="addDraft()">{{ "RECEIPT.ADD_ITEM" | translate }}</button>
+      <button type="button" class="mf-detail__receipt-toggle" (click)="cancelEditItems()">{{ "RECEIPT.CANCEL_EDIT" | translate }}</button>
+      <button type="button" class="mf-detail__receipt-toggle mf-detail__receipt-save" (click)="saveItems()">{{ "RECEIPT.SAVE_ITEMS" | translate }}</button>
+    </div>
+  </div>
+  } @else if (showReceiptItems() && receipt()?.items?.length) {
   <ul class="mf-detail__receipt-items">
     @for (item of receipt()!.items; track $index) {
     <li><span dir="auto">{{ item.name }}</span><bdi class="mf-detail__receipt-amount">{{ item.amount | number : "1.2-2" }}</bdi></li>

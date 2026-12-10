@@ -3,7 +3,7 @@ import { ExpenseService } from './expense.service';
 
 /** Offline-first routing of the expense service: when to call the API, when to save locally. */
 function harness(options: { online?: boolean } = {}) {
-  const calls = { post: [] as any[], put: [] as any[], delete: [] as string[], tracked: [] as string[], savedOffline: [] as any[], hardRemoved: [] as string[] };
+  const calls = { post: [] as any[], put: [] as any[], delete: [] as string[], tracked: [] as string[], savedOffline: [] as any[], hardRemoved: [] as string[], forgotten: [] as any[] };
   const service = Object.create(ExpenseService.prototype) as any;
   service.endpoint = '/expenses';
   service.expensesCache$ = 'stale-cache';
@@ -21,6 +21,12 @@ function harness(options: { online?: boolean } = {}) {
     deleteEntity: (_type: string, id: string) => {
       calls.delete.push(id);
       return of(true);
+    },
+  };
+  service.receiptSync = {
+    forget: (ids: any[]) => {
+      calls.forgotten.push(ids);
+      return Promise.resolve();
     },
   };
   service.apiService = {
@@ -131,5 +137,11 @@ describe('ExpenseService offline-first routing', () => {
     const srv = harness();
     srv.service.nextResponse = throwError(() => ({ status: 404 }));
     await expectAsync(firstValueFrom(srv.service.deleteExpense('abc123'))).toBeRejected();
+  });
+
+  it('drops the receipt kept with a deleted transaction under both of its ids', async () => {
+    const { service, calls } = harness();
+    await firstValueFrom(service.deleteExpense('server-id-1', 'client-id-1'));
+    expect(calls.forgotten).toEqual([['server-id-1', 'client-id-1']]);
   });
 });
