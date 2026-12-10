@@ -40,7 +40,9 @@ import { ExpenseDraftService } from 'src/app/core/services/expense-draft.service
 import { isPlanLimitError } from 'src/app/core/services/plan-limit-guard.service';
 import { ReceiptScanComponent } from 'src/app/shared/components/receipt-scan/receipt-scan.component';
 import { ScanResult } from 'src/app/core/receipts/receipt-scan.service';
+import { rememberMerchantName } from 'src/app/core/receipts/receipt-corrections';
 import { ReceiptStoreService } from 'src/app/core/receipts/receipt-store.service';
+import { ReceiptUpgradeService } from 'src/app/core/receipts/receipt-upgrade.service';
 import { inject } from '@angular/core';
 import {
   readMerchantMemory,
@@ -72,6 +74,7 @@ export class ExpenseFormComponent
 {
   readonly syncLabel = expenseSyncLabel;
   private readonly receiptStore = inject(ReceiptStoreService);
+  private readonly receiptUpgrade = inject(ReceiptUpgradeService);
   /** The receipt this transaction was filled from (picture kept after saving). */
   receiptScan: ScanResult | null = null;
   /** Fields the reader was not sure about, shown with a "check this" note. */
@@ -326,7 +329,7 @@ export class ExpenseFormComponent
   private deleteExpense(): void {
     this.setLoading(true);
     this.expenseService
-      .deleteExpense(this.expense!._id)
+      .deleteExpense(this.expense!._id, (this.expense as any)?._clientId)
       .pipe(
         finalize(() => {
           this.setLoading(false);
@@ -496,6 +499,12 @@ export class ExpenseFormComponent
       scan.extraction.merchant,
       String(this.expenseForm.get('category')?.value ?? '')
     );
+    // a shop name the reader got wrong and the person typed over is learned
+    rememberMerchantName(
+      this.ownerId,
+      scan.extraction.merchant,
+      String(this.expenseForm.get('description')?.value ?? '')
+    );
     const id = (saved as any)?._clientId || saved?._id;
     if (!id) return;
     await this.receiptStore.save({
@@ -510,6 +519,8 @@ export class ExpenseFormComponent
       scannedAt: new Date().toISOString(),
       source: scan.extraction.source,
     });
+    // read on the device: let the online reader improve it when it can
+    if (scan.extraction.source === 'offline') void this.receiptUpgrade.run();
   }
 
   discardDraft(): void {

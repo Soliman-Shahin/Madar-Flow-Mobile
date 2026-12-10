@@ -30,6 +30,8 @@ import { NotificationService } from './core/services/notification.service';
 import { NotificationPreferenceService } from './core/services/notification-preference.service';
 import { debugLog } from 'src/app/shared/utils/debug-log.util';
 import { TelemetryService } from './core/services/telemetry.service';
+import { ReceiptUpgradeService } from './core/receipts/receipt-upgrade.service';
+import { ReceiptSyncService } from './core/receipts/receipt-sync.service';
 
 @Component({
   selector: 'app-root',
@@ -46,6 +48,8 @@ export class AppComponent extends BaseComponent implements OnInit {
   private backgroundedAt: number | null = null;
   private readonly appSettings = inject(AppSettingsService);
   private readonly telemetry = inject(TelemetryService);
+  private readonly receiptUpgrade = inject(ReceiptUpgradeService);
+  private readonly receiptSync = inject(ReceiptSyncService);
   private readonly alertController = inject(AlertController);
   private consentPromptScheduled = false;
   private readonly modalController = inject(ModalController);
@@ -79,6 +83,10 @@ export class AppComponent extends BaseComponent implements OnInit {
         void this.telemetry.flush();
         this.scheduleTelemetryConsentPrompt();
         this.notificationService.startRealtime();
+        // device-read receipts get re-read by the online reader when possible
+        this.receiptUpgrade.start();
+        // receipts (items and pictures) follow the account to any device
+        this.receiptSync.start();
         void this.notificationPreferenceService
           .load()
           .subscribe({ error: () => undefined });

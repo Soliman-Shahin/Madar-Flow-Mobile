@@ -205,14 +205,15 @@ function findDate(text: string, now: Date): string | undefined {
 
 const CURRENCIES: Array<[RegExp, string]> = [
   // Arabic abbreviations need their dots, so ordinary words never match.
-  [/\b(EGP|L\.E\.?)(?!\w)|ج\.\s?م|جنيه/i, 'EGP'],
-  [/\bSAR\b|ر\.\s?س\.?|ريال\s*سعودي/i, 'SAR'],
+  [/(?<![A-Za-z])EGP(?![A-Za-z])|\bL\.E\.?(?!\w)|ج\.\s?م|جنيه/i, 'EGP'],
+  [/\bSAR\b|(?<![A-Za-z])SR[.\s]?\d|ر\.\s?س\.?|ريال\s*سعودي/i, 'SAR'],
   [/\bAED\b|د\.\s?إ|درهم/i, 'AED'],
   [/\bKWD\b|د\.\s?ك|دينار\s*كويتي/i, 'KWD'],
   [/\bQAR\b|ر\.\s?ق|ريال\s*قطري/i, 'QAR'],
-  [/\bUSD\b|\$/i, 'USD'],
-  [/\bEUR\b|€/i, 'EUR'],
-  [/\bGBP\b|£/i, 'GBP'],
+  // Symbols only count beside an amount: a lone "$" is usually OCR noise.
+  [/\bUSD\b|\$\s?\d+[.,]\d{2}|\d+[.,]\d{2}\s?\$/i, 'USD'],
+  [/\bEUR\b|€\s?\d|\d\s?€/i, 'EUR'],
+  [/\bGBP\b|£\s?\d|\d\s?£/i, 'GBP'],
 ];
 
 function findCurrency(text: string): string | undefined {
@@ -233,8 +234,22 @@ function trimNoiseTokens(line: string): string {
   return tokens.join(' ');
 }
 
+/** Place names OCR commonly glues together. */
+const GLUED_NAMES: Array<[RegExp, string]> = [
+  [/شبينالكوم/g, 'شبين الكوم'],
+  [/كفرالشيخ/g, 'كفر الشيخ'],
+  [/كفرالدوار/g, 'كفر الدوار'],
+  [/ابوالمطامير/g, 'ابو المطامير'],
+  [/بيتالجملة/g, 'بيت الجملة'],
+  [/بيتالجمله/g, 'بيت الجملة'],
+];
+
+export function fixKnownNames(name: string): string {
+  return GLUED_NAMES.reduce((n, [re, to]) => n.replace(re, to), name);
+}
+
 function findMerchant(lines: string[]): string | undefined {
-  for (const raw of lines.slice(0, 6)) {
+  for (const [at, raw] of lines.slice(0, 8).entries()) {
     const line = raw
       .replace(/[|*_=~#]+/g, ' ')
       .replace(/\s+/g, ' ')
@@ -243,21 +258,307 @@ function findMerchant(lines: string[]): string | undefined {
     const digits = (line.match(/\d/g) || []).length;
     if (letters < 3 || digits > letters) continue;
     if (HEADER_SKIP.test(line)) continue;
-    const clean = trimNoiseTokens(line);
+    // a line carrying a price is an item, not the shop name
+    if (/\d+[.,]\d{2}(?!\d)/.test(line)) continue;
+    if (/(^|\s)رقم(\s|$)|خدمة\s*العملاء|site\s*no|customer\s*(service|care)|hotline|din(e)?[\s-]*in|take\s*(away|out)|check\b/i.test(line)) continue;
+    // stars or a digit glued to letters ("2xK*") are logo or print noise
+    if (/[*]|\d[A-Za-z]|[A-Za-z]\d/.test(raw)) continue;
+    // a stylised Arabic logo read as a few short mixed-script specks ("at الا")
+    if (
+      /[؀-ۿ]/.test(line) &&
+      /[A-Za-z]/.test(line) &&
+      line.split(' ').every((t) => t.length <= 3)
+    ) {
+      continue;
+    }
+    // a Latin line with no vowel is not a name ("XNKX")
+    if (!/[؀-ۿ]/.test(line) && !/[AEIOUaeiou]/.test(line)) continue;
+    // a logo read as letters is followed by lone-letter specks ("KAC SENSG",
+    // "E", "N"): a real name line is followed by real text
+    const next = (lines[at + 1] ?? '').replace(/[^A-Za-z؀-ۿ0-9]/g, '');
+    if (lines[at + 1] !== undefined && /^[A-Za-z]$/.test(next)) continue;
+    const clean = trimNoiseTokens(
+      // OCR often leaves a stray dot before an Arabic word: "بيت .الجملة"
+      line.replace(/\s+[.,،](?=[؀-ۿ])/g, ' ')
+    );
     if (clean.length < 3) continue;
-    return clean.length > 40 ? clean.slice(0, 40).trim() : clean;
+    const fixed = fixKnownNames(clean);
+    return fixed.length > 40 ? fixed.slice(0, 40).trim() : fixed;
   }
   return undefined;
 }
 
+/**
+ * Arabic receipts print "price  qty  value" in columns, and OCR often glues the
+ * last two together ("135.00 1.280172.80" is 135.00 x 1.280 = 172.80, and
+ * "144.50 1144.50" is 1 x 144.50). Tries every split of the glued token and
+ * keeps the one where price x qty matches the value.
+ */
+export function splitQtyValue(
+  price: number,
+  glued: string
+): { qty: number; value: number } | null {
+  let best: { qty: number; value: number; err: number } | null = null;
+  for (let i = 1; i < glued.length - 3; i++) {
+    const q = glued.slice(0, i);
+    const v = glued.slice(i);
+    if (!/^\d+(?:\.\d{1,3})?$/.test(q) || !/^\d+\.\d{2}$/.test(v)) continue;
+    const qty = Number(q);
+    const value = Number(v);
+    if (!(qty > 0) || !(value > 0)) continue;
+    const err = Math.abs(qty * price - value);
+    if (err <= Math.max(0.03, value * 0.005) && (!best || err < best.err)) {
+      best = { qty, value, err };
+    }
+  }
+  return best ? { qty: best.qty, value: best.value } : null;
+}
+
+/** Shown for a line whose amounts add up but whose name could not be read. */
+export const UNREADABLE_ITEM = 'صنف غير واضح';
+
+/** Name is usable only when it has real letters, not OCR crumbs like "aa". */
+function usableName(name: string): boolean {
+  if (/[؀-ۿ]/.test(name)) {
+    return (name.match(/[؀-ۿ]/g) || []).length >= 3;
+  }
+  return /[A-Za-z]{4,}/.test(name);
+}
+
+const NUM_TOKEN = /\d+(?:[.,]\d+)*/g;
+const DISCOUNT_LINE = /(?:خ[صس]م|discount)\s*[-:]?\s*(\d+[.,]\d{2})/i;
+
+function cleanItemName(raw: string): string {
+  let name = raw.replace(/[|*_=~#]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (/[؀-ۿ]/.test(name)) {
+    // OCR sprinkles short Latin fragments between Arabic words
+    name = name
+      .split(' ')
+      .filter((t) => !/^[A-Za-z0-9.,'"`-]{1,4}$/.test(t) || /^\d{3,}$/.test(t))
+      .join(' ');
+  }
+  name = name.replace(/(\S+\s+\S+\s+\S+.*?)\s+[ء-ي]{1,2}$/, '$1');
+  name = trimNoiseTokens(name)
+    .replace(/\s+[.,،](?=[؀-ۿ])/g, ' ')
+    .replace(/[.\-_:|)(]+$/g, '')
+    .trim();
+  return name;
+}
+
+/** An item line read as columns; null when it does not look like one. */
+function readColumns(line: string): { name: string; amount: number } | null {
+  const tokens = [...line.matchAll(NUM_TOKEN)];
+  if (tokens.length < 2) return null;
+  const first = tokens[0].index ?? 0;
+  const rawName = cleanItemName(line.slice(0, first));
+  // a missing or garbled name still gives an item when its amounts add up
+  const name = usableName(rawName) ? fixKnownNames(rawName) : UNREADABLE_ITEM;
+  const nums = tokens.map((t) => t[0].replace(/,/g, '.'));
+  // "name  price  qty" (right-to-left tables): a lone small whole number after
+  // a price is the quantity, not the value
+  if (
+    nums.length === 2 &&
+    /^[1-9]\d?$/.test(nums[1]) &&
+    /^\d+\.\d{2}$/.test(nums[0]) &&
+    Number(nums[0]) > 0
+  ) {
+    return { name, amount: Math.round(Number(nums[0]) * Number(nums[1]) * 100) / 100 };
+  }
+  const last = nums[nums.length - 1];
+  const prevRaw = nums[nums.length - 2];
+  const prev = Number.isFinite(Number(prevRaw)) ? Number(prevRaw) : null;
+  if (prev !== null) {
+    // price and value printed alike: a single unit
+    const lastEq = Number(last);
+    if (lastEq > 0 && Math.abs(lastEq - prev) < 0.005) {
+      return { name, amount: lastEq };
+    }
+    // the printed price, a price with a stray third decimal (144.500), or one
+    // with the quantity glued in front of it (120.00 for 20.00)
+    const prices = [prev];
+    if (/^\d+\.\d{2}0$/.test(prevRaw)) prices.push(Number(prevRaw.slice(0, -1)));
+    if (/^1\d+\.\d{2}$/.test(prevRaw)) prices.push(Number(prevRaw.slice(1)));
+    for (const price of prices) {
+      const split = splitQtyValue(price, last);
+      if (split && split.value <= price * 1000) {
+        return { name, amount: split.value };
+      }
+    }
+  }
+  if (nums.length >= 3) {
+    // the columns may come in any order (bidi text): find x * y = z
+    for (let end = nums.length; end >= 3; end--) {
+      const v = nums.slice(end - 3, end).map(Number);
+      if (!v.every((n) => Number.isFinite(n) && n > 0)) continue;
+      for (const [x, y, z] of [
+        [0, 1, 2],
+        [1, 2, 0],
+        [0, 2, 1],
+      ]) {
+        if (Math.abs(v[x] * v[y] - v[z]) <= Math.max(0.03, v[z] * 0.005)) {
+          return { name, amount: v[z] };
+        }
+      }
+    }
+  }
+  // "name  1  value": a quantity of one and the unit price not read
+  const qtyTok = tokens[tokens.length - 2];
+  const qtyAlone =
+    !!qtyTok &&
+    /\s/.test(line[(qtyTok.index ?? 0) - 1] ?? ' ') &&
+    /\s/.test(line[(qtyTok.index ?? 0) + qtyTok[0].length] ?? ' ');
+  if (qtyAlone && /^1$/.test(prevRaw) && /^\d+\.\d{2}$/.test(last) && Number(last) > 0) {
+    return { name, amount: Number(last) };
+  }
+  // "name  weight  value" with the unit price unread: a weight is printed with
+  // three decimals (0.966), so the last amount is the line's value
+  if (/^\d{1,3}\.\d{3}$/.test(prevRaw) && Number(last) > 0) {
+    return { name, amount: Number(last) };
+  }
+  // the value repeats an earlier price while the quantity was misread
+  // ("17.00 5 17.00"): a single unit
+  const lastPrice = nums.slice(0, -1).findIndex((n) => n === last);
+  if (lastPrice >= 0 && /^\d+\.\d{2}$/.test(last) && Number(last) > 0) {
+    return { name, amount: Number(last) };
+  }
+  return null;
+}
+
+/** Payment, total and tax words: a line with one of them is never an item. */
+const NOT_ITEM_WORD =
+  /(الدفع|دفع|visa|cash|master|كاش|نقد|فيزا|كارت|الباقي|الباقى|المتبقي|المجموع|الاجمالي|الإجمالي|اجمالي|ضريبة|خصم|الخصم|رسوم|توصيل|الصافي)/i;
+
+/**
+ * Right-to-left tables print "price  name  qty": "EGP 245.00  وجبه شاورما 1".
+ * The amount comes first, an Arabic name follows, and an optional small
+ * quantity ends the line.
+ */
+function readPriceFirst(line: string): ReceiptItem | null {
+  if (NOT_ITEM_WORD.test(line)) return null;
+  const m = line.match(
+    /^[|\s]*(?:[A-Za-z]{2,3}\.?\s*|ج\.?\s?م\.?\s*)?(\d+[.,]\d{2})\s*(?:[A-Za-z]{2,3}\.?\s*)?([؀-ۿ][؀-ۿ\s()\-]*[؀-ۿ)])\s*(?:\d{1,3}|[٠-٩]{1,3}|[A-Za-z|])?\s*$/
+  );
+  if (!m) return readPriceFirstLatin(line);
+  const name = cleanItemName(m[2]);
+  const amount = parseAmount(m[1]);
+  if (!usableName(name) || amount === null || amount <= 0) return null;
+  return { name: fixKnownNames(name).slice(0, 60), amount };
+}
+
+/** The same layout with a Latin name: "43.00      Mighty Combo M". */
+function readPriceFirstLatin(line: string): ReceiptItem | null {
+  if (/(vat|tax|sub\s*total|total|change|order|host|site|survey|invoice|scan|type|gross|sal[ec]s|bank|paid|amount|rest|balance|due|card|net|cash|d[il1]\w*count)/i.test(line)) {
+    return null;
+  }
+  const m = line.match(
+    /^[|\s]*(?:[A-Za-z]{2,3}\.?\s*)?(\d+[.,]\d{2})\s+([A-Za-z][A-Za-z0-9\s&'\-]*[A-Za-z0-9])\s*$/
+  );
+  if (!m) return null;
+  const name = cleanItemName(m[2]);
+  const amount = parseAmount(m[1]);
+  if (!usableName(name) || amount === null || amount <= 0) return null;
+  return { name: name.slice(0, 60), amount };
+}
+
+/**
+ * "609.00 600.00 1 name": the price was misread by a digit. With a quantity of
+ * 1 and two nearly equal amounts, the one printed again elsewhere on the
+ * receipt (the gross figure) is the value, otherwise the larger.
+ */
+function readNearEqual(
+  line: string,
+  lines: string[]
+): { name: string; amount: number } | null {
+  const nums = [...line.matchAll(/\d+[.,]\d{2}(?!\d)/g)].map((m) => m[0]);
+  const qty = line.match(/(?<![\d.,])([1-9]\d?)(?![\d.,])/);
+  if (nums.length !== 2 || !qty) return null;
+  const [a, b] = nums.map((n) => Number(n.replace(',', '.')));
+  if (!(a > 0 && b > 0) || Math.abs(a - b) / Math.max(a, b) > 0.03) return null;
+  const elsewhere = (n: string) =>
+    lines.some((l) => l !== line && l.includes(n));
+  const amount = elsewhere(nums[1]) && !elsewhere(nums[0])
+    ? b
+    : elsewhere(nums[0]) && !elsewhere(nums[1])
+      ? a
+      : Math.max(a, b);
+  return { name: UNREADABLE_ITEM, amount };
+}
+
+/** The rest of a wrapped item name: letters only (a part number is dropped). */
+function wrapContinuation(line: string): string | null {
+  if (/\d+[.,]\d{2}/.test(line)) return null;
+  if (NOT_TOTAL.test(line) || TOTAL_WORD.test(line) || HEADER_SKIP.test(line)) {
+    return null;
+  }
+  const text = cleanItemName(
+    line
+      .replace(/\b\d{5,}\b/g, ' ')
+      .replace(/(?<![A-Za-z])part\s*number(?![A-Za-z])/gi, ' ')
+  );
+  return /[A-Za-z؀-ۿ]{3}/.test(text) ? text : null;
+}
+
+/** Payment, gross and discount lines (OCR garbles the words: "dlscounts"). */
+const PAYMENT_LINE =
+  /^[\s|]*(?:الدفع|دفع|visa|cash|كاش|نقد|فيزا|master|bank|paid|gross|rest|balance|change|الباقي|الباقى|المتبقي)|الدفع|كار[تن]\s*\S{0,4}مان|ائتمان|credit\s*card|d[il1]\w{0,2}count|gross\s*sal|net\s*sal|min\.?\s*charge|service(?:\s*charge)?\s*\d|items?\s*count/i;
+
 function findItems(lines: string[]): ReceiptItem[] {
   const items: ReceiptItem[] = [];
+  // an item whose name sat after its numbers can run on to the next lines
+  let wrap: { at: number; left: number } | null = null;
   for (const line of lines) {
+    if (wrap) {
+      const more = wrapContinuation(line);
+      if (more) {
+        const it = items[wrap.at];
+        it.name = (it.name + ' ' + more).slice(0, 60);
+        if (--wrap.left <= 0) wrap = null;
+        continue;
+      }
+      wrap = null;
+    }
+    // a discount line is skipped: items keep their printed value, like the
+    // online reader, and the card line gives the total
+    if (DISCOUNT_LINE.test(line)) continue;
+    if (PAYMENT_LINE.test(line)) continue;
     if (
       NOT_TOTAL.test(line) ||
       TOTAL_WORD.test(line) ||
-      HEADER_SKIP.test(line)
+      HEADER_SKIP.test(line) ||
+      NOT_MONEY_LINE.test(line)
     ) {
+      continue;
+    }
+    const rtl = readPriceFirst(line);
+    if (rtl) {
+      items.push(rtl);
+      if (items.length >= 40) break;
+      continue;
+    }
+    const cols = readColumns(line) ?? readNearEqual(line, lines);
+    if (cols) {
+      let name = cols.name;
+      // a column header glued before the name ("Description IRON SAM"): drop
+      // it, and let the name run on to the next lines
+      const head = name.match(/^(?:description|item|الوصف|البيان|الصنف|المنتج)\s+(?=\S)/i);
+      if (head) {
+        name = name.slice(head[0].length);
+        wrap = { at: items.length, left: 2 };
+      }
+      // an item row with the name after its numbers (a header word before it:
+      // "600.00 600.00 1 Description IRON SAM")
+      if (name === UNREADABLE_ITEM) {
+        const tail = line
+          .replace(/^.*\d[.,]?\d*\s+/, '')
+          .replace(/(?<![A-Za-z])(?:description|quantity|qty|price|total|item|part\s*number)(?![A-Za-z])|الوصف|البيان|الصنف|المنتج/gi, ' ');
+        const alt = cleanItemName(tail);
+        if (usableName(alt) && /[A-Za-z؀-ۿ]{3}/.test(alt)) {
+          name = alt;
+          wrap = { at: items.length, left: 2 };
+        }
+      }
+      items.push({ name: name.slice(0, 60), amount: cols.amount });
+      if (items.length >= 40) break;
       continue;
     }
     // "name  qty  price  value": the last amount is the line's value
@@ -265,7 +566,7 @@ function findItems(lines: string[]): ReceiptItem[] {
       /^[|\s]*(.*?[A-Za-z؀-ۿ][^\d]*?)[\s)(\]|]+(?:\d{1,3}\s+|\d+\s*[xX×]\s*)?(?:\d+[.,]\d{1,2}\s+)*(\d+[.,]\d{1,2})\s*$/
     );
     if (!m) continue;
-    const name = m[1].replace(/[.\-_:|)(]+$/g, '').trim();
+    const name = cleanItemName(m[1]);
     const amount = parseAmount(m[2]);
     if (name.length >= 2 && amount !== null && amount > 0) {
       items.push({ name: name.slice(0, 60), amount });
@@ -275,19 +576,108 @@ function findItems(lines: string[]): ReceiptItem[] {
   return items;
 }
 
+/**
+ * Fixes what OCR commonly does to prices: letters read in place of digits
+ * (O/o->0, l/I/|->1, S->5, B->8) inside a number-shaped token, and a space
+ * around the decimal mark ("114 .57", "114. 57", "114 57" after a currency).
+ */
+export function fixOcrNumbers(text: string): string {
+  const swap: Record<string, string> = {
+    O: '0', o: '0', l: '1', I: '1', '|': '1', S: '5', B: '8',
+  };
+  return text
+    .replace(/(?<![\w])(?=[\dOolI|SB]*\d)[\dOolI|SB]{1,6}[.,][\dOolI|SB]{2}(?![\w])/g, (t) =>
+      t.replace(/[OolI|SB]/g, (c) => swap[c])
+    )
+    .replace(/(\d)\s+([.,])\s?(\d{2})(?!\d)/g, '$1$2$3')
+    .replace(/(\d)([.,])\s+(\d{2})(?!\d)/g, '$1$2$3');
+}
+
+/**
+ * Some receipts print the gross figure under a "total" word and the discount
+ * and the real payment further down (gross 600, discounts 115, cash 485). When a
+ * payment line equals total minus the discounts, that payment is the total.
+ */
+function totalAfterDiscounts(
+  lines: string[],
+  total: number | undefined
+): number | undefined {
+  if (total === undefined) return total;
+  const amounts = (re: RegExp) =>
+    lines
+      .filter((l) => re.test(l))
+      .flatMap((l) => [...l.matchAll(/\d+[.,]\d{2}(?!\d)/g)].map((m) => parseAmount(m[0])))
+      .filter((n): n is number => n !== null && n > 0);
+  const discounts = amounts(/d[il1][a-z]?s?c[o0]unt|خصم/i);
+  const payments = amounts(/cash|bank|paid|نقد|مدفوع|visa|فيزا/i);
+  if (!discounts.length || !payments.length) return total;
+  const d = Math.max(...discounts);
+  const printed = amounts(/./);
+  const hit = payments.find(
+    (p) =>
+      Math.abs(p - (total - d)) < 0.01 ||
+      printed.some((a) => Math.abs(a - (p + d)) < 0.01)
+  );
+  return hit ?? total;
+}
+
+/**
+ * A total read from the "before discount" line while the items already add up
+ * to the payable figure: the items' sum wins when it is printed on the receipt
+ * (1771.40 under "required after discount"), or when total minus a printed
+ * discount equals it.
+ */
+function totalFromItems(
+  lines: string[],
+  items: ReceiptItem[],
+  total: number | undefined
+): number | undefined {
+  if (total === undefined || items.length < 2) return total;
+  const sum = Math.round(items.reduce((a, i) => a + i.amount, 0) * 100) / 100;
+  if (!(sum > 0) || sum >= total || Math.abs(sum - total) < 0.01) return total;
+  const amountsOf = (l: string) =>
+    [...l.matchAll(/\d+[.,]\d{2}(?!\d)/g)]
+      .map((m) => parseAmount(m[0]))
+      .filter((n): n is number => n !== null);
+  const printed = lines.some((l) => amountsOf(l).some((n) => Math.abs(n - sum) < 0.005));
+  const discounts = lines
+    .filter((l) => /d[il1][a-z]?s?c[o0]unt|خصم/i.test(l))
+    .flatMap(amountsOf);
+  const explained = discounts.some((d) => Math.abs(total - d - sum) < 0.015);
+  // a printed sum can also be a pre-tax subtotal: it only counts when no tax or
+  // service line could explain the difference
+  const taxed = lines.some((l) => /vat|tax|service|ضريبة|خدمة/i.test(l));
+  return explained || (printed && discounts.length > 0 && !taxed) ? sum : total;
+}
+
 export function parseReceipt(
   rawText: string,
   options: { now?: Date; source?: 'offline' | 'online' } = {}
 ): ReceiptExtraction {
   const now = options.now ?? new Date();
-  const text = normalizeDigits(rawText || '');
+  const text = fixOcrNumbers(normalizeDigits(rawText || ''));
   const lines = text
     .split(/\r?\n/)
     .map((l) => l.replace(/\s+/g, ' ').trim())
     .filter(Boolean);
-  const items = findItems(lines);
+  let items = findItems(lines);
   const found = findTotal(lines);
+  // The payment line ("card ... 1414.45", read with a garbled name) is not an
+  // item: drop a last line equal to the total when the others already reach it
+  // (they can exceed it: discounts are not deducted from items).
+  if (items.length >= 3 && found.total !== undefined) {
+    const last = items[items.length - 1];
+    const rest = items.slice(0, -1).reduce((a, i) => a + i.amount, 0);
+    if (
+      Math.abs(last.amount - found.total) < 0.005 &&
+      rest >= found.total - Math.max(2, found.total * 0.02)
+    ) {
+      items = items.slice(0, -1);
+    }
+  }
   let total = found.total;
+  total = totalAfterDiscounts(lines, total);
+  total = totalFromItems(lines, items, total);
   let confidence = found.confidence;
   // Cross-check with the lines themselves: the items add up to roughly the
   // total. A total that is absurd against them (a phone number, "change due",

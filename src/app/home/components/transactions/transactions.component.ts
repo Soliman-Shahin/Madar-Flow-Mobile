@@ -379,7 +379,7 @@ export class TransactionsComponent implements OnChanges, OnDestroy {
   async onDelete(item: Expense) {
     const name = this.getOperationName(item);
     await this.alertService.showDeleteConfirm(name, async () => {
-      this.expenseSvc.deleteExpense((item as any)._id).subscribe({
+      this.expenseSvc.deleteExpense((item as any)._id, (item as any)._clientId).subscribe({
         next: () => {
           this.toastService.presentSuccessToast(
             'bottom',
