@@ -7,6 +7,7 @@ import {
   inject,
 } from '@angular/core';
 import { App } from '@capacitor/app';
+import { DeviceInfoService } from './core/services/device-info.service';
 import { Capacitor } from '@capacitor/core';
 import { StatusBar } from '@capacitor/status-bar';
 import { BaseComponent } from './shared/base/base.component';
@@ -71,6 +72,7 @@ export class AppComponent extends BaseComponent implements OnInit {
   ) {
     super();
     this.translate.setDefaultLang('en');
+    void inject(DeviceInfoService).init();
     // The branded splash (index.html) goes away when the saved session has been
     // looked for, so neither the signed-out welcome nor an empty frame shows.
     effect(() => {

@@ -1,3 +1,4 @@
+import { DeviceInfoService } from './device-info.service';
 import { Injectable, inject } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
@@ -15,6 +16,7 @@ export class ApiService {
     ? environment.nativeApiUrl
     : environment.browserApiUrl;
   private connectionService = inject(ConnectionService);
+  private deviceInfo = inject(DeviceInfoService);
 
   constructor(private http: HttpClient, private storageService: TokenService) {}
 
@@ -36,6 +38,8 @@ export class ApiService {
         ? Capacitor.getPlatform()
         : 'web',
     };
+    const deviceName = this.deviceInfo.header;
+    if (deviceName) headers['X-Client-Device'] = deviceName;
 
     if (token) {
       headers['Authorization'] = `Bearer ${token}`;

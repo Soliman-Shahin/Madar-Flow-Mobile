@@ -4,6 +4,7 @@ import { IonicModule } from '@ionic/angular';
 import { TranslateModule } from '@ngx-translate/core';
 import { ApiService } from 'src/app/core/services/api.service';
 import { BaseComponent } from 'src/app/shared/base/base.component';
+import { invalidateHttpCache } from 'src/app/core/interceptors/cache.interceptor';
 
 interface ActiveSession {
   id: string;
@@ -46,6 +47,9 @@ export class SessionsPage extends BaseComponent implements OnInit {
   }
 
   load(done?: () => void): void {
+    // the list is never served from the 5-minute response cache: what was just
+    // revoked (or signed in elsewhere) must show at once
+    invalidateHttpCache('/user/sessions');
     this.loading = true;
     this.error = false;
     this.api.get<{ sessions: ActiveSession[] }>('/user/sessions').subscribe({

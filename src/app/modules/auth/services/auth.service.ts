@@ -4,6 +4,7 @@ import {
   HttpErrorResponse,
 } from '@angular/common/http';
 import { Injectable, inject, NgZone, signal } from '@angular/core';
+import { DeviceInfoService } from '../../../core/services/device-info.service';
 import { Capacitor } from '@capacitor/core';
 import { Router } from '@angular/router';
 import { NavController } from '@ionic/angular';
@@ -32,6 +33,7 @@ export class AuthService {
   private navController = inject(NavController);
   private zone = inject(NgZone);
   private tokenService = inject(TokenService);
+  private deviceInfo = inject(DeviceInfoService);
   private storageService = inject(StorageService);
   private profileService = inject(ProfileService);
   private encryptionService = inject(EncryptionService);
@@ -263,6 +265,9 @@ export class AuthService {
             headers: {
               'Content-Type': 'application/json',
               'X-Client-Platform': Capacitor.getPlatform(),
+              ...(this.deviceInfo.header
+                ? { 'X-Client-Device': this.deviceInfo.header }
+                : {}),
             },
             data: payload,
           })
