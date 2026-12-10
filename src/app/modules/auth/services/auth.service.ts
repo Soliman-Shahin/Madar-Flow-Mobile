@@ -3,7 +3,7 @@ import {
   HttpClient,
   HttpErrorResponse,
 } from '@angular/common/http';
-import { Injectable, inject, NgZone } from '@angular/core';
+import { Injectable, inject, NgZone, signal } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
 import { Router } from '@angular/router';
 import { NavController } from '@ionic/angular';
@@ -45,6 +45,20 @@ export class AuthService {
   private loggingOut = false;
   public user = this.tokenService.user;
   public user$ = toObservable(this.user);
+  /**
+   * True once the saved session has been looked for on the device (not once the
+   * network renewal is done). Until then "no user" only means "not known yet",
+   * so a screen must not show the signed-out welcome page for it.
+   */
+  readonly sessionRestored = signal(false);
+  private resolveRestored!: () => void;
+  private readonly restored = new Promise<void>((resolve) => {
+    this.resolveRestored = resolve;
+  });
+  /** Resolves when the saved session has been looked for (not the renewal). */
+  whenRestored(): Promise<void> {
+    return this.restored;
+  }
   public isLoggedIn$ = this.user$.pipe(map((user) => !!user));
   public redirectUrl: string | null = null;
   get isLoggedIn(): boolean {
@@ -69,7 +83,16 @@ export class AuthService {
   initializeSession(): Promise<void> {
     return (this.startup ??= (async () => {
       try {
-        await this.tokenService.initialize();
+        try {
+          // a stuck protected-storage read must not hold the splash forever
+          await Promise.race([
+            this.tokenService.initialize(),
+            new Promise<void>((resolve) => setTimeout(resolve, 4000)),
+          ]);
+        } finally {
+          this.sessionRestored.set(true);
+          this.resolveRestored();
+        }
         await this.renewIfNeeded();
         this.profileService.hydrateForSession();
       } catch {

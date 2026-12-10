@@ -56,6 +56,12 @@ export class TokenService {
     )
       return;
     this.persistent = true;
+    // The protected copy no longer carries the profile picture (see persist());
+    // the cached profile keeps it, so the avatar does not wait for the network.
+    const cached = this.storage.get<User>('user');
+    if (cached && cached._id === saved.user._id && cached.image && !saved.user.image) {
+      saved = { ...saved, user: { ...saved.user, image: cached.image } };
+    }
     this.session = saved;
     this.locked =
       Capacitor.isNativePlatform() &&
@@ -102,7 +108,16 @@ export class TokenService {
       return this.secure.clear();
     }
     const persistent = this.persistent;
-    const snapshot = JSON.stringify(this.session);
+    // Reading the protected (Keystore) copy costs time in proportion to its size:
+    // an embedded profile picture (~80 KB) made every app start wait over 3
+    // seconds. The picture is not a credential and lives in the profile cache.
+    const { image: _image, ...lean } = (this.session.user ?? {}) as User & {
+      image?: string;
+    };
+    const snapshot = JSON.stringify({
+      ...this.session,
+      user: this.session.user ? lean : null,
+    });
     localStorage.setItem(this.policyKey, String(persistent));
     const write = this.writes
       .catch(() => undefined)

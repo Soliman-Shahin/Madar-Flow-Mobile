@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   NgZone,
   OnInit,
+  effect,
   inject,
 } from '@angular/core';
 import { App } from '@capacitor/app';
@@ -70,6 +71,15 @@ export class AppComponent extends BaseComponent implements OnInit {
   ) {
     super();
     this.translate.setDefaultLang('en');
+    // The branded splash (index.html) goes away when the saved session has been
+    // looked for, so neither the signed-out welcome nor an empty frame shows.
+    effect(() => {
+      if (this.authService.sessionRestored()) {
+        (
+          window as unknown as { __mfSplash?: { release(): void } }
+        ).__mfSplash?.release();
+      }
+    });
   }
 
   override ngOnInit(): void {

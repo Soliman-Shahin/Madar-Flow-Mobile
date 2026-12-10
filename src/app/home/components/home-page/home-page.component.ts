@@ -625,6 +625,11 @@ export class HomePageComponent
     }
   }
 
+  /** The saved session has been looked for (see AuthService.sessionRestored). */
+  get sessionRestored(): boolean {
+    return this.authService.sessionRestored();
+  }
+
   override ngOnInit(): void {
     super.ngOnInit();
     this.vm$.pipe(takeUntil(this.destroy$)).subscribe((vm) => {

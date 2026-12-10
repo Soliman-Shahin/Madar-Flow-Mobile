@@ -141,6 +141,30 @@ describe('AUTH.1 consumer sessions', () => {
     flushMicrotasks();
   }
 
+  it('keeps the profile picture out of the protected copy, so starting stays fast', fakeAsync(() => {
+    const picture = 'data:image/jpeg;base64,' + 'A'.repeat(50_000);
+    void tokens.saveSession(
+      { ...user, image: picture },
+      jwt(3600),
+      'refresh-one',
+      true
+    );
+    flushMicrotasks();
+    expect(savedSecure).not.toBeNull();
+    expect(savedSecure!.length).toBeLessThan(2000);
+    expect(savedSecure).not.toContain('AAAAAAAAAA');
+    // the in-memory session still has it, and a cold start gets it back from the
+    // cached profile
+    expect(tokens.getUser()?.image).toBe(picture);
+    const cold = new TokenService(
+      new StorageService(),
+      new SecureStorageService()
+    );
+    void cold.initialize();
+    flushMicrotasks();
+    expect(cold.getAccessToken()).toBe(tokens.getAccessToken());
+    expect(cold.getUser()?.image).toBe(picture);
+  }));
   it('restores valid persistent access without a refresh', fakeAsync(() => {
     seed(3600, true);
     const cold = new TokenService(
@@ -154,6 +178,22 @@ describe('AUTH.1 consumer sessions', () => {
     flushMicrotasks();
     requests.expectNone(refreshUrl);
     expect(auth.isLoggedIn).toBeTrue();
+  }));
+  it('reports the saved session as looked for as soon as it is restored, not after the renewal', fakeAsync(() => {
+    seed(-100, true);
+    expect(auth.sessionRestored()).toBeFalse();
+    void auth.initializeSession();
+    flushMicrotasks();
+    // the renewal is still waiting for the network, but there is no longer
+    // any doubt whether a session exists: the signed-out page may not flash
+    expect(auth.sessionRestored()).toBeTrue();
+    respondRefresh();
+  }));
+  it('reports it too when there is nothing to restore', fakeAsync(() => {
+    void auth.initializeSession();
+    flushMicrotasks();
+    expect(auth.sessionRestored()).toBeTrue();
+    expect(auth.isLoggedIn).toBeFalse();
   }));
   it('refreshes expired access during startup before discarding the session', fakeAsync(() => {
     seed(-100, true);
