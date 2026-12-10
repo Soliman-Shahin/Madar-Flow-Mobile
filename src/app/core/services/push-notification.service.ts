@@ -285,6 +285,11 @@ export class PushNotificationService {
             body: notification.body || '',
             channelId: CHANNEL_ID,
             smallIcon: 'ic_stat_notification',
+            // Shown at once, never at a set time: it needs no exact alarm. Without
+            // this the plugin sends the person to the "Alarms & reminders" screen
+            // on Android 12+ (where Allow is greyed out, as the app does not
+            // declare that permission).
+            isExactNotification: false,
             autoCancel: true,
             foreground: true,
             extra: {
