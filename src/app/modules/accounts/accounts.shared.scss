@@ -1,0 +1,217 @@
+// Accounts, review, transfers and app choice share the vault's look: one flat
+// surface per idea, the figure that answers the screen first, colour only on
+// money and status.
+
+ion-content.ac {
+  --background: var(--mf-bg);
+  --color: var(--mf-ink);
+  font-family: var(--mf-font-sans);
+}
+
+.ac__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mf-space-4);
+  padding: var(--mf-space-4) var(--mf-gutter)
+    calc(var(--mf-tabbar-clearance) + var(--mf-space-6));
+}
+
+.ac__hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mf-space-2);
+  padding: var(--mf-space-5) var(--mf-space-4);
+  border-radius: var(--mf-radius-lg);
+  background: var(--mf-surface);
+}
+
+.ac__label {
+  font-size: var(--mf-text-footnote);
+  font-weight: var(--mf-weight-medium);
+  color: var(--mf-ink-2);
+}
+
+.ac__total {
+  align-self: flex-start;
+  font-size: var(--mf-text-display);
+  line-height: var(--mf-leading-tight);
+  font-weight: var(--mf-weight-bold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  color: var(--mf-ink);
+  overflow-wrap: anywhere;
+}
+
+.ac__meta {
+  margin: 0;
+  font-size: var(--mf-text-callout);
+  color: var(--mf-ink-2);
+}
+
+.ac__note {
+  margin: 0;
+  padding-inline: var(--mf-space-1);
+  font-size: var(--mf-text-footnote);
+  line-height: var(--mf-leading-snug);
+  color: var(--mf-ink-2);
+
+  &.ac__note--warn {
+    color: var(--mf-danger);
+  }
+}
+
+.ac__h {
+  margin: 0;
+  padding-inline: var(--mf-space-1);
+  font-size: var(--mf-text-footnote);
+  font-weight: var(--mf-weight-medium);
+  color: var(--mf-ink-2);
+}
+
+.ac__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: var(--mf-radius-lg);
+  background: var(--mf-surface);
+  overflow: hidden;
+
+  > li + li {
+    box-shadow: inset 0 1px 0 var(--mf-separator);
+  }
+}
+
+.ac__row {
+  display: flex;
+  align-items: center;
+  gap: var(--mf-space-3);
+  width: 100%;
+  min-height: 64px;
+  padding: var(--mf-space-3) var(--mf-space-4);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--mf-primary);
+    outline-offset: -2px;
+  }
+}
+
+.ac__mark {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--mf-radius-sm);
+  background: var(--mf-primary-soft);
+  color: var(--mf-ink);
+
+  ion-icon {
+    font-size: 20px;
+  }
+}
+
+.ac__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ac__name {
+  font-size: var(--mf-text-body);
+  font-weight: var(--mf-weight-medium);
+  color: var(--mf-ink);
+  overflow-wrap: anywhere;
+}
+
+.ac__sub {
+  font-size: var(--mf-text-footnote);
+  color: var(--mf-ink-2);
+  overflow-wrap: anywhere;
+}
+
+.ac__amount {
+  flex: 0 0 auto;
+  font-size: var(--mf-text-body);
+  font-weight: var(--mf-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--mf-ink);
+  unicode-bidi: plaintext;
+
+  &.ac__amount--in {
+    color: var(--mf-success);
+  }
+}
+
+.ac__chev {
+  flex: 0 0 auto;
+  font-size: 18px;
+  color: var(--mf-ink-3);
+}
+
+.ac__tag {
+  display: inline-block;
+  padding: 1px var(--mf-space-2);
+  border-radius: 999px;
+  background: var(--mf-surface-sunken);
+  font-size: var(--mf-text-footnote);
+  color: var(--mf-ink-2);
+  white-space: nowrap;
+}
+
+.ac__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mf-space-2);
+  padding: 0 var(--mf-space-4) var(--mf-space-3);
+
+  button {
+    min-height: 36px;
+    padding: 0 var(--mf-space-3);
+    border: 0;
+    border-radius: var(--mf-radius-sm);
+    background: var(--mf-surface-sunken);
+    color: var(--mf-ink);
+    font: inherit;
+    font-size: var(--mf-text-callout);
+    font-weight: var(--mf-weight-medium);
+    cursor: pointer;
+
+    &.ac__primary {
+      background: var(--mf-ink);
+      color: var(--mf-surface);
+    }
+  }
+}
+
+.ac__banner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mf-space-2);
+  padding: var(--mf-space-4);
+  border-radius: var(--mf-radius-lg);
+  background: var(--mf-surface);
+
+  h2 {
+    margin: 0;
+    font-size: var(--mf-text-body);
+    font-weight: var(--mf-weight-semibold);
+  }
+  p {
+    margin: 0;
+    font-size: var(--mf-text-callout);
+    line-height: var(--mf-leading-snug);
+    color: var(--mf-ink-2);
+  }
+}
+
+.ac__toggle {
+  flex: 0 0 auto;
+}

@@ -50,7 +50,7 @@ public class MadarNotificationListener extends NotificationListenerService {
         CharSequence title = extras.getCharSequence(Notification.EXTRA_TITLE);
         String text = (title != null ? title + "\n" : "") + body;
 
-        CaptureStore.add(this, "notification", text, sbn.getPackageName());
+        CaptureStore.add(this, "notification", text, sbn.getPackageName(), label);
         CaptureBridgePlugin.poke();
     }
 }

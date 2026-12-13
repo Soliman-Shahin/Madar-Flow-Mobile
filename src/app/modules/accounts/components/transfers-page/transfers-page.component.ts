@@ -14,30 +14,59 @@ import { TransferFormComponent, TransferFormResult } from '../transfer-form/tran
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [IonicModule, TranslateModule, AsyncPipe, DatePipe],
+  styleUrls: ['../../accounts.shared.scss'],
   template: `
-    <ion-content class="ion-padding">
-      <p class="ion-text-wrap" role="note">{{ 'TRANSFERS.INTRO' | translate }}</p>
-      <ion-list lines="full">
-        @for (t of transfers.transfers$ | async; track t.id) {
-          <ion-item class="ion-text-wrap">
-            <ion-icon slot="start" name="swap-horizontal-outline" aria-hidden="true"></ion-icon>
-            <ion-label>
-              <h2>{{ name(t.fromAccountId) }} → {{ name(t.toAccountId) }}</h2>
-              <p dir="ltr" class="ion-text-start">{{ t.amount }} {{ t.currency }} · {{ t.date | date: 'mediumDate' }}@if (t.note) { · {{ t.note }} }</p>
-            </ion-label>
-            <ion-button slot="end" fill="clear" color="danger" size="small" (click)="transfers.remove(t.id)"
-              [attr.aria-label]="('COMMON.DELETE' | translate) + ': ' + name(t.fromAccountId) + ' → ' + name(t.toAccountId)">
-              <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
-            </ion-button>
-          </ion-item>
-        } @empty {
-          <p class="ion-text-center ion-padding">{{ 'TRANSFERS.EMPTY' | translate }}</p>
+    <ion-header mode="ios" class="mf-page-header" translucent="false">
+      <ion-toolbar class="title-toolbar">
+        <ion-buttons slot="start">
+          <ion-back-button defaultHref="/accounts" [text]="''"></ion-back-button>
+        </ion-buttons>
+        <ion-title>
+          <div class="header-title-container">
+            <span class="main-title">{{ 'TRANSFERS.TITLE' | translate }}</span>
+          </div>
+        </ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="add()" [disabled]="active.length < 2" [attr.aria-label]="'TRANSFERS.NEW' | translate">
+            <ion-icon slot="icon-only" name="add"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content [fullscreen]="true" class="ac">
+      <div class="ac__body">
+        @if ((transfers.transfers$ | async)?.length) {
+          <ul class="ac__list">
+            @for (t of transfers.transfers$ | async; track t.id) {
+              <li>
+                <div class="ac__row" role="group">
+                  <span class="ac__text">
+                    <span class="ac__name">{{ name(t.fromAccountId) }} → {{ name(t.toAccountId) }}</span>
+                    <span class="ac__sub">{{ t.date | date: 'mediumDate' }}@if (t.note) { · {{ t.note }} }</span>
+                  </span>
+                  <span class="ac__amount" dir="ltr">{{ t.amount }} {{ t.currency }}</span>
+                </div>
+                <div class="ac__actions">
+                  <button type="button" (click)="transfers.remove(t.id)"
+                    [attr.aria-label]="('COMMON.DELETE' | translate) + ': ' + name(t.fromAccountId) + ' → ' + name(t.toAccountId)">
+                    {{ 'COMMON.DELETE' | translate }}
+                  </button>
+                </div>
+              </li>
+            }
+          </ul>
+        } @else {
+          <section class="mf-empty">
+            <ion-icon class="mf-empty__icon" name="swap-horizontal-outline" aria-hidden="true"></ion-icon>
+            <h2 class="mf-empty__title">{{ 'TRANSFERS.EMPTY' | translate }}</h2>
+            <p class="mf-empty__hint">{{ (active.length < 2 ? 'TRANSFERS.NEED_TWO' : 'TRANSFERS.INTRO') | translate }}</p>
+          </section>
         }
-      </ion-list>
-      <ion-button expand="block" class="ion-margin-top" (click)="add()" [disabled]="active.length < 2">{{ 'TRANSFERS.NEW' | translate }}</ion-button>
-      @if (active.length < 2) {
-        <p class="ion-text-center ion-text-wrap">{{ 'TRANSFERS.NEED_TWO' | translate }}</p>
-      }
+        @if ((transfers.transfers$ | async)?.length) {
+          <p class="ac__note">{{ 'TRANSFERS.INTRO' | translate }}</p>
+        }
+      </div>
     </ion-content>
   `,
 })
