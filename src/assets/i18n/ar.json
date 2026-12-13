@@ -1350,6 +1350,7 @@
     "KIND_PROMPT": "نوع الحساب",
     "FIELD": "الحساب",
     "NONE": "بدون حساب",
+    "TAB_ACCOUNTS": "الحسابات",
     "COUNT_ONE": "حساب واحد",
     "INCOME_TITLE": "دخلك",
     "INCOME_RECEIVED": "استلمت {{amount}} هذا الشهر",
