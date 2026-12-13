@@ -20,7 +20,11 @@ final class CaptureStore {
 
     private CaptureStore() {}
 
-    static synchronized void add(Context context, String kind, String text, String pkg) {
+    static void add(Context context, String kind, String text, String pkg) {
+        add(context, kind, text, pkg, "");
+    }
+
+    static synchronized void add(Context context, String kind, String text, String pkg, String label) {
         if (text == null || text.trim().isEmpty()) return;
         if (text.length() > MAX_TEXT) text = text.substring(0, MAX_TEXT);
         try {
@@ -30,6 +34,7 @@ final class CaptureStore {
             item.put("kind", kind);
             item.put("text", text);
             item.put("package", pkg == null ? "" : pkg);
+            item.put("label", label == null ? "" : label);
             item.put("at", System.currentTimeMillis());
             list.put(item);
             while (list.length() > MAX_ITEMS) list.remove(0);

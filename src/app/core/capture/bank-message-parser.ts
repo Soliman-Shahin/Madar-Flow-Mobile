@@ -86,7 +86,10 @@ export function parseBankMessage(sender: string, text: string): ParsedPayment | 
   const id = sender.trim().toUpperCase();
   const rules = RULES[id];
   if (!rules) return null;
-  const clean = text.replace(/\s+/g, ' ').trim();
+  const clean = text
+    .replace(/\s+/g, ' ')
+    .replace(/(\d{2})-(\d{2})-(\d{4}) (\d{2}:\d{2})/g, '$3-$2-$1 $4')
+    .trim();
   for (const rule of rules) {
     const m = clean.match(rule.re);
     if (!m) continue;

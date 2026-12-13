@@ -33,6 +33,10 @@ describe('parseBankMessage', () => {
     const t = parseBankMessage('faisal bank', 'تم تحويل IPN من حسابكم رقم 0244 بمبلغ680.00 جم رقم مرجعي 242602445817 في27/11/26-14:07 للإستفسار19851');
     expect(t).toEqual(jasmine.objectContaining({ kind: 'transfer', type: 'outcome', amount: 680, last4: '0244', reference: '242602445817' }));
   });
+  it('reads the newer CIB date written day-month-year', () => {
+    const p = parseBankMessage('CIB', 'يرجى العلم انه تم تنفيذ تحويل لحظي بمبلغ 100.00 جم إلى حسابك المنتهي بـ ********8204 من سليمانسامي برقم مرجعي 075aa82c بتاريخ 13-12-2026 20:26 للمزيد، برجاء الاتصال بـ 19666');
+    expect(p).toEqual(jasmine.objectContaining({ type: 'income', amount: 100, last4: '8204', reference: '075aa82c', occurredAt: at(2026, 12, 13, 20, 26) }));
+  });
   it('returns null for unknown senders and unrecognised text', () => {
     expect(parseBankMessage('SOMEONE', 'تم خصم مبلغ EGP 5.00')).toBeNull();
     expect(parseBankMessage('CIB', 'Your OTP is 123456')).toBeNull();

@@ -9,24 +9,51 @@ import { CaptureNativeService, SeenApp } from 'src/app/core/capture/capture-nati
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [IonicModule, TranslateModule],
+  styleUrls: ['../../accounts.shared.scss'],
   template: `
-    <ion-content class="ion-padding">
-      <p class="ion-text-wrap" role="note">{{ 'CAPTURE.APPS_INTRO' | translate }}</p>
-      <ion-list lines="full">
-        @for (a of apps; track a.package) {
-          <ion-item>
-            <ion-toggle [checked]="chosen.has(a.package)" (ionChange)="toggle(a, $event.detail.checked)" justify="space-between">
-              <ion-label class="ion-text-wrap">
-                <h2>{{ a.label }}</h2>
-                <p dir="ltr" class="ion-text-start">{{ a.package }}</p>
-              </ion-label>
-            </ion-toggle>
-          </ion-item>
-        } @empty {
-          <p class="ion-text-center ion-padding ion-text-wrap">{{ 'CAPTURE.APPS_EMPTY' | translate }}</p>
+    <ion-header mode="ios" class="mf-page-header" translucent="false">
+      <ion-toolbar class="title-toolbar">
+        <ion-buttons slot="start">
+          <ion-back-button defaultHref="/accounts/inbox" [text]="''"></ion-back-button>
+        </ion-buttons>
+        <ion-title>
+          <div class="header-title-container">
+            <span class="main-title">{{ 'CAPTURE.APPS_TITLE' | translate }}</span>
+          </div>
+        </ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="refresh()" [attr.aria-label]="'CAPTURE.APPS_REFRESH' | translate">
+            <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content [fullscreen]="true" class="ac">
+      <div class="ac__body">
+        <p class="ac__note">{{ 'CAPTURE.APPS_INTRO' | translate }}</p>
+        @if (apps.length) {
+          <ul class="ac__list">
+            @for (a of apps; track a.package) {
+              <li>
+                <div class="ac__row" role="group">
+                  <span class="ac__text">
+                    <span class="ac__name">{{ a.label }}</span>
+                    <span class="ac__sub" dir="ltr">{{ a.package }}</span>
+                  </span>
+                  <ion-toggle class="ac__toggle" [checked]="chosen.has(a.package)" (ionChange)="toggle(a, $event.detail.checked)" [attr.aria-label]="a.label"></ion-toggle>
+                </div>
+              </li>
+            }
+          </ul>
+        } @else {
+          <section class="mf-empty">
+            <ion-icon class="mf-empty__icon" name="apps-outline" aria-hidden="true"></ion-icon>
+            <h2 class="mf-empty__title">{{ 'CAPTURE.APPS_EMPTY_TITLE' | translate }}</h2>
+            <p class="mf-empty__hint">{{ 'CAPTURE.APPS_EMPTY' | translate }}</p>
+          </section>
         }
-      </ion-list>
-      <ion-button expand="block" fill="outline" (click)="refresh()">{{ 'CAPTURE.APPS_REFRESH' | translate }}</ion-button>
+      </div>
     </ion-content>
   `,
 })

@@ -11,6 +11,7 @@ interface NativeItem {
   kind: 'share' | 'notification';
   text: string;
   package?: string;
+  label?: string;
 }
 interface CaptureBridgePlugin {
   drain(): Promise<{ items: NativeItem[] }>;
@@ -78,7 +79,7 @@ export class CaptureNativeService {
       let added = 0;
       let unknown = 0;
       for (const item of items ?? []) {
-        const r = await this.ingest.ingest(item.text, item.kind === 'share' ? 'share' : 'notification', item.kind === 'notification' ? item.package : undefined);
+        const r = await this.ingest.ingest(item.text, item.kind === 'share' ? 'share' : 'notification', item.kind === 'notification' ? item.package : undefined, item.label);
         if (r.status === 'added') added++;
         else if (r.status === 'unrecognised' && item.kind === 'share') unknown++;
       }

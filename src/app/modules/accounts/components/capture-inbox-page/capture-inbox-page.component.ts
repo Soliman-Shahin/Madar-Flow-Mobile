@@ -20,62 +20,109 @@ import { ledgerFormSheet } from 'src/app/shared/ui/sheet/sheet-options';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [IonicModule, TranslateModule, RouterLink, AsyncPipe],
+  styleUrls: ['../../accounts.shared.scss'],
   template: `
-    <ion-content class="ion-padding">
-      <p class="ion-text-wrap" role="note">{{ 'CAPTURE.INTRO' | translate }}</p>
-      @if (native.setup$ | async; as setup) {
-        @if (setup.state !== 'unsupported') {
-          <ion-card [color]="setup.state === 'ready' ? 'success' : undefined" role="status">
-            <ion-card-header>
-              <ion-card-subtitle>{{ 'CAPTURE.NOTIF_BETA' | translate }}</ion-card-subtitle>
-              <ion-card-title>{{ ('CAPTURE.STATE_' + setup.state.toUpperCase() + '_TITLE') | translate }}</ion-card-title>
-            </ion-card-header>
-            <ion-card-content>
-              {{ ('CAPTURE.STATE_' + setup.state.toUpperCase() + '_BODY') | translate: { count: setup.apps } }}
-              @switch (setup.state) {
-                @case ('off') {
-                  <ion-button fill="clear" (click)="enableNotifications()">{{ 'CAPTURE.NOTIF_ENABLE' | translate }}</ion-button>
-                }
-                @case ('needsAccess') {
-                  <ion-button fill="clear" (click)="openAccess()">{{ 'CAPTURE.OPEN_ACCESS' | translate }}</ion-button>
-                }
-                @case ('needsApps') {
-                  <ion-button fill="clear" routerLink="/accounts/capture-apps">{{ 'CAPTURE.APPS_TITLE' | translate }}</ion-button>
-                }
-                @case ('ready') {
-                  <ion-button fill="clear" routerLink="/accounts/capture-apps">{{ 'CAPTURE.APPS_TITLE' | translate }}</ion-button>
-                }
-              }
-            </ion-card-content>
-          </ion-card>
-        }
-      }
-      <ion-list lines="full">
-        @for (c of items; track c.id) {
-          <ion-item class="ion-text-wrap">
-            <ion-icon slot="start" [name]="c.type === 'income' ? 'arrow-down-circle-outline' : 'arrow-up-circle-outline'" [color]="c.type === 'income' ? 'success' : 'danger'" aria-hidden="true"></ion-icon>
-            <ion-label>
-              <h2>{{ c.title || ('CAPTURE.UNTITLED' | translate) }}</h2>
-              <p dir="ltr" class="ion-text-start">{{ c.type === 'income' ? '+' : '-' }}{{ c.amount }} {{ c.currency }} · {{ c.occurredAt.slice(0, 16).replace('T', ' ') }}</p>
-              @if (c.last4 && !c.accountId) {
-                <ion-button fill="clear" size="small" class="ion-no-padding" (click)="linkAccount(c)">{{ 'CAPTURE.LINK' | translate: { last4: c.last4 } }}</ion-button>
-              }
-            </ion-label>
-            @if (c.kind !== 'atm') {
-            <ion-button slot="end" fill="solid" size="small" (click)="accept(c)" [attr.aria-label]="('CAPTURE.ACCEPT' | translate) + ': ' + (c.title || ('CAPTURE.UNTITLED' | translate))">{{ 'CAPTURE.ACCEPT' | translate }}</ion-button>
-            } @else {
-            <ion-button slot="end" fill="solid" size="small" (click)="recordWithdrawal(c)">{{ 'CAPTURE.ATM_ACCEPT' | translate }}</ion-button>
+    <ion-header mode="ios" class="mf-page-header" translucent="false">
+      <ion-toolbar class="title-toolbar">
+        <ion-buttons slot="start">
+          <ion-back-button defaultHref="/accounts" [text]="''"></ion-back-button>
+        </ion-buttons>
+        <ion-title>
+          <div class="header-title-container">
+            <span class="main-title">{{ 'CAPTURE.TITLE' | translate }}</span>
+            @if (items.length) {
+              <span class="sub-title">{{ 'CAPTURE.WAITING' | translate: { n: items.length } }}</span>
             }
-            <ion-button slot="end" fill="clear" size="small" color="medium" (click)="dismiss(c)" [attr.aria-label]="('CAPTURE.DISMISS' | translate) + ': ' + (c.title || ('CAPTURE.UNTITLED' | translate))">{{ 'CAPTURE.DISMISS' | translate }}</ion-button>
-          </ion-item>
-        } @empty {
-          <p class="ion-text-center ion-padding">{{ 'CAPTURE.EMPTY' | translate }}</p>
+          </div>
+        </ion-title>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content [fullscreen]="true" class="ac">
+      <div class="ac__body">
+        @if (items.length === 0) {
+          <section class="mf-empty">
+            <ion-icon class="mf-empty__icon" name="checkmark-done-outline" aria-hidden="true"></ion-icon>
+            <h2 class="mf-empty__title">{{ 'CAPTURE.EMPTY_TITLE' | translate }}</h2>
+            <p class="mf-empty__hint">{{ 'CAPTURE.EMPTY' | translate }}</p>
+          </section>
+        } @else {
+          <ul class="ac__list">
+            @for (c of items; track c.id) {
+              <li>
+                <div class="ac__row" role="group" [attr.aria-label]="rowLabel(c)">
+                  <span class="ac__text">
+                    <span class="ac__name">{{ c.title || ('CAPTURE.UNTITLED' | translate) }}</span>
+                    <span class="ac__sub">{{ when(c) }}@if (accountName(c); as acc) { · {{ acc }} }</span>
+                  </span>
+                  <span class="ac__amount" [class.ac__amount--in]="c.type === 'income'" dir="ltr">
+                    {{ c.type === 'income' ? '+' : '−' }}{{ c.amount }} {{ c.currency }}
+                  </span>
+                </div>
+                <div class="ac__actions">
+                  @if (c.kind === 'atm') {
+                    <button type="button" class="ac__primary" (click)="recordWithdrawal(c)">{{ 'CAPTURE.ATM_ACCEPT' | translate }}</button>
+                  } @else {
+                    <button type="button" class="ac__primary" (click)="accept(c)">{{ 'CAPTURE.ACCEPT' | translate }}</button>
+                  }
+                  @if (c.last4 && !c.accountId) {
+                    <button type="button" (click)="linkAccount(c)">{{ 'CAPTURE.LINK' | translate: { last4: c.last4 } }}</button>
+                  }
+                  <button type="button" (click)="dismiss(c)">{{ 'CAPTURE.DISMISS' | translate }}</button>
+                </div>
+              </li>
+            }
+          </ul>
         }
-      </ion-list>
+
+        @if (native.setup$ | async; as setup) {
+          @if (setup.state !== 'unsupported') {
+            <section class="ac__banner" role="status">
+              <span class="ac__tag">{{ 'CAPTURE.NOTIF_BETA' | translate }}</span>
+              <h2>{{ ('CAPTURE.STATE_' + setup.state.toUpperCase() + '_TITLE') | translate: { count: setup.apps } }}</h2>
+              <p>{{ ('CAPTURE.STATE_' + setup.state.toUpperCase() + '_BODY') | translate: { count: setup.apps } }}</p>
+              <div class="ac__actions ion-no-padding">
+                @switch (setup.state) {
+                  @case ('off') {
+                    <button type="button" class="ac__primary" (click)="enableNotifications()">{{ 'CAPTURE.NOTIF_ENABLE' | translate }}</button>
+                  }
+                  @case ('needsAccess') {
+                    <button type="button" class="ac__primary" (click)="openAccess()">{{ 'CAPTURE.OPEN_ACCESS' | translate }}</button>
+                  }
+                  @case ('needsApps') {
+                    <button type="button" class="ac__primary" routerLink="/accounts/capture-apps">{{ 'CAPTURE.APPS_TITLE' | translate }}</button>
+                  }
+                  @case ('ready') {
+                    <button type="button" routerLink="/accounts/capture-apps">{{ 'CAPTURE.APPS_TITLE' | translate }}</button>
+                  }
+                }
+              </div>
+            </section>
+          }
+        }
+        <p class="ac__note">{{ 'CAPTURE.SHARE_HINT' | translate }}</p>
+      </div>
     </ion-content>
   `,
 })
 export class CaptureInboxPageComponent implements OnInit, OnDestroy {
+  private accountNames = new Map<string, string>();
+
+  rowLabel(c: CaptureItem): string {
+    return `${c.title ?? ''} ${c.type === 'income' ? '+' : '-'}${c.amount} ${c.currency}`.trim();
+  }
+
+  when(c: CaptureItem): string {
+    const d = new Date(c.occurredAt);
+    return Number.isNaN(d.getTime())
+      ? ''
+      : new Intl.DateTimeFormat(this.t.currentLang || undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(d);
+  }
+
+  accountName(c: CaptureItem): string | null {
+    return c.accountId ? this.accountNames.get(c.accountId) ?? null : null;
+  }
+
   private readonly inbox = inject(CaptureInboxService);
   private readonly modal = inject(ModalController);
   private readonly cdr = inject(ChangeDetectorRef);
@@ -89,6 +136,10 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
   items: CaptureItem[] = [];
 
   async ngOnInit(): Promise<void> {
+    void this.accounts.load().then((list) => {
+      this.accountNames = new Map(list.map((a) => [a.id, a.name]));
+      this.cdr.markForCheck();
+    });
     void this.native.refreshSetup();
     this.sub = this.inbox.pending$.subscribe((list) => {
       this.items = list;
