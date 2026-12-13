@@ -11,6 +11,8 @@ import { CaptureConsentComponent } from '../capture-consent/capture-consent.comp
 import { MerchantCategoryService } from 'src/app/core/capture/merchant-category.service';
 import { CaptureInboxService } from 'src/app/core/capture/capture-inbox.service';
 import { CaptureItem } from 'src/app/core/capture/capture.types';
+import { findTransferPairs, TransferPair } from 'src/app/core/capture/transfer-pairs';
+import { TransferFormComponent, TransferFormResult } from '../transfer-form/transfer-form.component';
 import { ExpenseFormComponent } from 'src/app/home/components/expense-form/expense-form.component';
 import { ledgerFormSheet } from 'src/app/shared/ui/sheet/sheet-options';
 
@@ -107,6 +109,55 @@ import { ledgerFormSheet } from 'src/app/shared/ui/sheet/sheet-options';
 })
 export class CaptureInboxPageComponent implements OnInit, OnDestroy {
   private accountNames = new Map<string, string>();
+  private separate = new Set<string>();
+
+  get pairs(): TransferPair[] {
+    return findTransferPairs(this.items).filter((p) => !this.separate.has(p.out.id));
+  }
+
+  keepSeparate(p: TransferPair): void {
+    this.separate.add(p.out.id);
+    this.cdr.markForCheck();
+  }
+
+  /**
+   * One transfer instead of an expense and an income: money that only moved
+   * between the person's own accounts. They confirm which accounts; both
+   * waiting messages are then used up.
+   */
+  async recordPair(p: TransferPair): Promise<void> {
+    const list = this.accounts.accounts.length ? this.accounts.accounts : await this.accounts.load();
+    const active = list.filter((a) => !a.deleted && !a.isArchived && a.currency === p.out.currency);
+    if (active.length < 2) {
+      const alert = await this.alerts.create({
+        header: this.t.instant('CAPTURE.PAIR_TITLE'),
+        message: this.t.instant('TRANSFERS.NEED_TWO'),
+        buttons: [{ text: this.t.instant('COMMON.OK'), role: 'cancel' }],
+      });
+      await alert.present();
+      return;
+    }
+    const sheet = await this.modal.create({
+      component: TransferFormComponent,
+      ...ledgerFormSheet(),
+      componentProps: {
+        accounts: active,
+        prefill: { from: p.out.accountId, to: p.in.accountId, amount: p.out.amount, title: 'CAPTURE.PAIR_ACTION' },
+      },
+    });
+    await sheet.present();
+    const { data, role } = await sheet.onDidDismiss<TransferFormResult>();
+    if (role !== 'confirm' || !data) return;
+    await this.transfers.create({
+      ...data,
+      date: p.out.occurredAt,
+      source: 'manual',
+      captureRef: p.out.fingerprint,
+    });
+    await this.inbox.resolve(p.out.id, 'accepted');
+    await this.inbox.resolve(p.in.id, 'accepted');
+  }
+
 
   rowLabel(c: CaptureItem): string {
     return `${c.title ?? ''} ${c.type === 'income' ? '+' : '-'}${c.amount} ${c.currency}`.trim();
