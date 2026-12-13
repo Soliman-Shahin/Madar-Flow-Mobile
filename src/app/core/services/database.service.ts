@@ -5,6 +5,7 @@ import { StoredReceipt } from 'src/app/core/receipts/receipt.types';
 import { VaultAsset } from 'src/app/core/vault/vault.types';
 import { Account } from 'src/app/core/accounts/account.types';
 import { CaptureItem } from 'src/app/core/capture/capture.types';
+import { MerchantCategory } from 'src/app/core/capture/merchant-category.service';
 import { Transfer } from 'src/app/core/transfers/transfer.types';
 
 @Injectable({
@@ -26,6 +27,8 @@ export class DatabaseService extends Dexie {
   captureInbox!: Table<CaptureItem, string>;
   /** Money moved between accounts; synced to the account. */
   transfers!: Table<Transfer, string>;
+  /** Category chosen per merchant, so the next payment arrives with it suggested; this device only. */
+  merchantCategories!: Table<MerchantCategory, string>;
 
   constructor() {
     super('MadarFlowDB');
@@ -65,6 +68,10 @@ export class DatabaseService extends Dexie {
     // Additive: transfers between accounts.
     this.version(7).stores({
       transfers: 'id, ownerUserId, [ownerUserId+synced]',
+    });
+    // Additive: learned categories per merchant.
+    this.version(8).stores({
+      merchantCategories: 'id, ownerUserId',
     });
   }
 

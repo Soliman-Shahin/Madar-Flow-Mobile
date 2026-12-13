@@ -59,6 +59,19 @@ export class CaptureInboxService {
     await this.load();
   }
 
+  /**
+   * Once a card's last 4 digits are linked to an account, the waiting items
+   * with the same digits and currency belong to that account too.
+   */
+  async linkLast4(last4: string, currency: string, accountId: string): Promise<void> {
+    const owner = this.owner();
+    if (!owner) return;
+    const rows = await this.db.captureInbox.where('[ownerUserId+state]').equals([owner, 'pending']).toArray();
+    const same = rows.filter((r) => r.last4 === last4 && r.currency === currency.toUpperCase() && !r.accountId);
+    await Promise.all(same.map((r) => this.db.captureInbox.update(r.id, { accountId })));
+    await this.load();
+  }
+
   /** Forgets resolved items older than `days`, keeping fingerprints for recent ones so they are not re-detected. */
   async prune(days = 30): Promise<void> {
     const owner = this.owner();

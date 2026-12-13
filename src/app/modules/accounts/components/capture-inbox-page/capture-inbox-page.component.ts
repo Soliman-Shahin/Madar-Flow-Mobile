@@ -7,6 +7,7 @@ import { Subscription } from 'rxjs';
 import { RouterLink } from '@angular/router';
 import { CaptureNativeService } from 'src/app/core/capture/capture-native.service';
 import { CaptureConsentComponent } from '../capture-consent/capture-consent.component';
+import { MerchantCategoryService } from 'src/app/core/capture/merchant-category.service';
 import { CaptureInboxService } from 'src/app/core/capture/capture-inbox.service';
 import { CaptureItem } from 'src/app/core/capture/capture.types';
 import { ExpenseFormComponent } from 'src/app/home/components/expense-form/expense-form.component';
@@ -37,6 +38,9 @@ import { ledgerFormSheet } from 'src/app/shared/ui/sheet/sheet-options';
             <ion-label>
               <h2>{{ c.title || ('CAPTURE.UNTITLED' | translate) }}</h2>
               <p dir="ltr" class="ion-text-start">{{ c.type === 'income' ? '+' : '-' }}{{ c.amount }} {{ c.currency }} · {{ c.occurredAt.slice(0, 16).replace('T', ' ') }}</p>
+              @if (c.last4 && !c.accountId) {
+                <ion-button fill="clear" size="small" class="ion-no-padding" (click)="linkAccount(c)">{{ 'CAPTURE.LINK' | translate: { last4: c.last4 } }}</ion-button>
+              }
             </ion-label>
             @if (c.kind !== 'atm') {
             <ion-button slot="end" fill="solid" size="small" (click)="accept(c)" [attr.aria-label]="('CAPTURE.ACCEPT' | translate) + ': ' + (c.title || ('CAPTURE.UNTITLED' | translate))">{{ 'CAPTURE.ACCEPT' | translate }}</ion-button>
@@ -56,6 +60,7 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
   private readonly inbox = inject(CaptureInboxService);
   private readonly modal = inject(ModalController);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly merchants = inject(MerchantCategoryService);
   private readonly accounts = inject(AccountService);
   private readonly transfers = inject(TransferService);
   private readonly alerts = inject(AlertController);
@@ -81,6 +86,7 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
   }
 
   async accept(c: CaptureItem): Promise<void> {
+    const suggested = await this.merchants.suggest(c.title);
     const modal = await this.modal.create({
       component: ExpenseFormComponent,
       ...ledgerFormSheet(),
@@ -93,13 +99,19 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
           type: c.type,
           source: c.origin === 'share' || c.origin === 'shortcut' ? 'manual' : c.origin,
           captureRef: c.fingerprint,
+          category: suggested ?? undefined,
         },
         onClose: () => modal.dismiss(),
       },
     });
     await modal.present();
     const result = await modal.onDidDismiss();
-    if (result.role === 'confirm') await this.inbox.resolve(c.id, 'accepted');
+    if (result.role === 'confirm') {
+      // remember the category the person finally chose for this merchant
+      const chosen = (result.data as { category?: { _id?: string } | string } | undefined)?.category;
+      await this.merchants.learn(c.title, typeof chosen === 'string' ? chosen : chosen?._id);
+      await this.inbox.resolve(c.id, 'accepted');
+    }
   }
 
   async enableNotifications(): Promise<void> {
@@ -110,19 +122,84 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
   }
 
   /**
+   * Links the card or account digits in a message to one of the person's
+   * accounts (or a new one), so the person never has to type the digits.
+   * Returns the chosen account id, or null when they back out.
+   */
+  async linkAccount(c: CaptureItem): Promise<string | null> {
+    if (!c.last4) return null;
+    const list = this.accounts.accounts.length ? this.accounts.accounts : await this.accounts.load();
+    const options = list.filter((a) => !a.deleted && !a.isArchived && a.currency === c.currency);
+    const chosen = await new Promise<string | null>(async (resolve) => {
+      const alert = await this.alerts.create({
+        header: this.t.instant('CAPTURE.LINK_TITLE', { last4: c.last4 }),
+        inputs: [
+          ...options.map((a) => ({ type: 'radio' as const, label: a.name, value: a.id })),
+          { type: 'radio' as const, label: this.t.instant('CAPTURE.LINK_NEW'), value: '__new__', checked: options.length === 0 },
+        ],
+        buttons: [
+          { text: this.t.instant('COMMON.CANCEL'), role: 'cancel', handler: () => resolve(null) },
+          { text: this.t.instant('COMMON.OK'), handler: (v: string) => resolve(v ?? null) },
+        ],
+      });
+      alert.onDidDismiss().then(() => resolve(null));
+      await alert.present();
+    });
+    if (!chosen) return null;
+    let account = options.find((a) => a.id === chosen);
+    if (account) {
+      const last4 = [...new Set([...(account.matchHints?.last4 ?? []), c.last4])].slice(0, 10);
+      account = await this.accounts.save({ ...account, id: account.id, matchHints: { ...account.matchHints, last4 } });
+    } else {
+      const bank = (c.sender ?? '').split(' ')[0];
+      account = await this.accounts.save({
+        name: bank || this.t.instant('ACCOUNTS.KIND.BANK'),
+        kind: 'bank',
+        currency: c.currency,
+        openingBalance: 0,
+        matchHints: { last4: [c.last4] },
+      });
+    }
+    await this.inbox.linkLast4(c.last4, c.currency, account.id);
+    return account.id;
+  }
+
+  /**
    * A cash withdrawal moves money from the bank account to the cash account; it
-   * is not spending. It needs both accounts, so when either cannot be told
-   * apart the person is asked instead of the app guessing.
+   * is not spending. It needs both accounts. A missing bank account is linked
+   * from the message, and a missing cash account is created in one tap; when
+   * the choice is unclear the person is asked instead of the app guessing.
    */
   async recordWithdrawal(c: CaptureItem): Promise<void> {
+    let fromId: string | null | undefined = c.accountId;
+    if (!fromId) fromId = await this.linkAccount(c);
+    if (!fromId) return;
     const list = this.accounts.accounts.length ? this.accounts.accounts : await this.accounts.load();
     const live = list.filter((a) => !a.deleted && !a.isArchived && a.currency === c.currency);
-    const from = live.find((a) => a.id === c.accountId);
-    const cash = live.filter((a) => a.kind === 'cash' && a.id !== from?.id);
-    if (!from || cash.length !== 1) {
+    const from = live.find((a) => a.id === fromId);
+    if (!from) return;
+    let cash = live.filter((a) => a.kind === 'cash' && a.id !== from.id);
+    if (cash.length === 0) {
+      const create = await new Promise<boolean>(async (resolve) => {
+        const alert = await this.alerts.create({
+          header: this.t.instant('CAPTURE.ATM_NEEDS_TITLE'),
+          message: this.t.instant('CAPTURE.ATM_CREATE_CASH'),
+          buttons: [
+            { text: this.t.instant('COMMON.CANCEL'), role: 'cancel', handler: () => resolve(false) },
+            { text: this.t.instant('ACCOUNTS.CASH_TIP_ACTION'), handler: () => resolve(true) },
+          ],
+        });
+        alert.onDidDismiss().then(() => resolve(false));
+        await alert.present();
+      });
+      if (!create) return;
+      const made = await this.accounts.save({ name: this.t.instant('ACCOUNTS.KIND.CASH'), kind: 'cash', currency: c.currency, openingBalance: 0 });
+      cash = [made];
+    }
+    if (cash.length !== 1) {
       const alert = await this.alerts.create({
         header: this.t.instant('CAPTURE.ATM_NEEDS_TITLE'),
-        message: this.t.instant(!from ? 'CAPTURE.ATM_NEEDS_BANK' : 'CAPTURE.ATM_NEEDS_CASH'),
+        message: this.t.instant('CAPTURE.ATM_NEEDS_CASH'),
         buttons: [{ text: this.t.instant('COMMON.OK'), role: 'cancel' }],
       });
       await alert.present();

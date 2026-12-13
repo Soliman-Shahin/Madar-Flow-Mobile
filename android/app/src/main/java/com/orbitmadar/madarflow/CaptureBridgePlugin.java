@@ -54,6 +54,12 @@ public class CaptureBridgePlugin extends Plugin {
     }
 
     @PluginMethod
+    public void clearAll(PluginCall call) {
+        CaptureStore.clearAll(getContext());
+        call.resolve();
+    }
+
+    @PluginMethod
     public void setConsent(PluginCall call) {
         boolean granted = Boolean.TRUE.equals(call.getBoolean("granted", false));
         getContext().getSharedPreferences(CaptureStore.PREFS, 0).edit().putBoolean("consent", granted).apply();
