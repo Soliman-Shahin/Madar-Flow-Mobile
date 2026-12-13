@@ -15,6 +15,7 @@ interface CaptureBridgePlugin {
   drain(): Promise<{ items: NativeItem[] }>;
   setConsent(o: { granted: boolean }): Promise<void>;
   setAllowedPackages(o: { packages: string[] }): Promise<void>;
+  clearAll(): Promise<void>;
   getSeenApps(): Promise<{ apps: SeenApp[] }>;
   getStatus(): Promise<{ consent: boolean; accessEnabled: boolean }>;
   openAccessSettings(): Promise<void>;
@@ -110,6 +111,16 @@ export class CaptureNativeService {
   async enableNotifications(): Promise<void> {
     await Bridge.setConsent({ granted: true });
     await Bridge.openAccessSettings();
+  }
+
+  /** Used when an account is deleted: nothing collected for it may reach whoever signs in next. */
+  async clearAll(): Promise<void> {
+    try {
+      localStorage.removeItem(APPS_KEY);
+    } catch {
+      /* storage unavailable */
+    }
+    if (this.supported) await Bridge.clearAll();
   }
 
   async disableNotifications(): Promise<void> {

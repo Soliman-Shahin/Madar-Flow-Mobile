@@ -12,6 +12,7 @@ import { TransferService } from 'src/app/core/transfers/transfer.service';
 import { CaptureInboxService } from 'src/app/core/capture/capture-inbox.service';
 import { MerchantCategoryService } from 'src/app/core/capture/merchant-category.service';
 import { CaptureNativeService } from 'src/app/core/capture/capture-native.service';
+import { ExpenseDraftService } from 'src/app/core/services/expense-draft.service';
 import { VaultService } from 'src/app/core/vault/vault.service';
 import { ReceiptStoreService } from 'src/app/core/receipts/receipt-store.service';
 import { AuthService } from 'src/app/modules/auth/services/auth.service';
@@ -46,6 +47,7 @@ export class AccountDeletionService {
   private captureNative = inject(CaptureNativeService);
   private vault = inject(VaultService);
   private receipts = inject(ReceiptStoreService);
+  private drafts = inject(ExpenseDraftService);
 
   /**
    * Permanently deletes the signed-in account on the server, then removes
@@ -99,7 +101,8 @@ export class AccountDeletionService {
           ]
         : []),
       // stop reading notifications and forget the chosen apps
-      this.captureNative.disableNotifications().then(() => this.captureNative.setAllowedApps([])).catch(() => undefined),
+      this.captureNative.clearAll(),
+      Promise.resolve().then(() => this.drafts.clear(ownerId)),
     ];
     await Promise.allSettled(tasks);
   }

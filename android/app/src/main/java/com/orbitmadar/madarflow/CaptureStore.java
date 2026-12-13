@@ -97,6 +97,11 @@ final class CaptureStore {
         return out;
     }
 
+    /** Forgets everything held for the capture feature: waiting items, seen apps, consent and the chosen apps. */
+    static synchronized void clearAll(Context context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply();
+    }
+
     private static JSONArray fresh(JSONArray list) throws Exception {
         JSONArray out = new JSONArray();
         long now = System.currentTimeMillis();
