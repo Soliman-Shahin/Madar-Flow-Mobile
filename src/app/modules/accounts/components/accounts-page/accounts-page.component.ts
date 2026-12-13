@@ -1,18 +1,19 @@
+import { AsyncPipe } from '@angular/common';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { AlertController, IonicModule } from '@ionic/angular';
+import { RouterLink } from '@angular/router';
+import { IonicModule, ModalController } from '@ionic/angular';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-
+import { Subscription, firstValueFrom } from 'rxjs';
 import { AccountService } from 'src/app/core/accounts/account.service';
 import { Account, AccountKind } from 'src/app/core/accounts/account.types';
 import { accountBalance, BalanceEntry } from 'src/app/core/accounts/account-balance';
 import { DatabaseService } from 'src/app/core/services/database.service';
 import { TokenService } from 'src/app/modules/auth/services';
 import { ProfileService } from 'src/app/modules/profile/services/profile.service';
+import { ledgerFormSheet } from 'src/app/shared/ui/sheet/sheet-options';
 import { suggestCurrency } from 'src/app/shared/utils';
-import { Subscription, firstValueFrom } from 'rxjs';
-import { RouterLink } from '@angular/router';
+import { AccountFormComponent, AccountFormResult } from '../account-form/account-form.component';
 
-const KINDS: AccountKind[] = ['cash', 'bank', 'wallet', 'card', 'other'];
 const KIND_ICON: Record<AccountKind, string> = {
   cash: 'cash-outline', bank: 'business-outline', wallet: 'wallet-outline', card: 'card-outline', other: 'ellipsis-horizontal-circle-outline',
 };
@@ -21,9 +22,20 @@ const KIND_ICON: Record<AccountKind, string> = {
   selector: 'app-accounts-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonicModule, TranslateModule, RouterLink],
+  imports: [IonicModule, TranslateModule, RouterLink, AsyncPipe],
   template: `
     <ion-content class="ion-padding">
+      @if (service.usage$ | async; as usage) {
+        <p class="accounts-usage" role="status">
+          {{ 'ACCOUNTS.USAGE' | translate: { used: usage.used, limit: usage.limit ?? ('ACCOUNTS.UNLIMITED' | translate) } }}
+        </p>
+        @if (usage.limit !== null && usage.used >= usage.limit) {
+          <ion-card color="warning" role="alert">
+            <ion-card-content>{{ 'ACCOUNTS.LIMIT_REACHED' | translate }}</ion-card-content>
+          </ion-card>
+        }
+      }
+
       @if (loaded && !hasCash) {
         <ion-card>
           <ion-card-header><ion-card-title>{{ 'ACCOUNTS.CASH_TIP_TITLE' | translate }}</ion-card-title></ion-card-header>
@@ -33,31 +45,45 @@ const KIND_ICON: Record<AccountKind, string> = {
           </ion-card-content>
         </ion-card>
       }
-      @for (a of accounts; track a.id) {
-        <ion-item [button]="true" (click)="edit(a)">
-          <ion-icon slot="start" [name]="icon(a.kind)"></ion-icon>
-          <ion-label>
-            <h2>{{ a.name }}</h2>
-            <p>{{ 'ACCOUNTS.KIND.' + a.kind.toUpperCase() | translate }} · {{ a.currency }}</p>
-          </ion-label>
-          <ion-note slot="end" dir="ltr">{{ balances[a.id] ?? a.openingBalance }}</ion-note>
-        </ion-item>
-      } @empty {
-        <p class="ion-text-center">{{ 'ACCOUNTS.EMPTY' | translate }}</p>
-      }
+
+      <ion-list lines="full">
+        @for (a of accounts; track a.id) {
+          <ion-item
+            [button]="true"
+            [detail]="false"
+            (click)="edit(a)"
+            [attr.aria-label]="a.name + ', ' + balanceText(a)"
+          >
+            <ion-icon slot="start" [name]="icon(a.kind)" aria-hidden="true"></ion-icon>
+            <ion-label>
+              <h2>{{ a.name }}</h2>
+              <p>
+                {{ 'ACCOUNTS.KIND.' + a.kind.toUpperCase() | translate }} · {{ a.currency }}
+                @if (a.limited) {
+                  · <ion-text color="warning">{{ 'ACCOUNTS.NOT_SYNCED' | translate }}</ion-text>
+                }
+              </p>
+            </ion-label>
+            <ion-note slot="end" dir="ltr">{{ balanceText(a) }}</ion-note>
+          </ion-item>
+        } @empty {
+          <p class="ion-text-center ion-padding">{{ 'ACCOUNTS.EMPTY' | translate }}</p>
+        }
+      </ion-list>
+
+      <ion-button expand="block" class="ion-margin-top" (click)="add()">{{ 'ACCOUNTS.ADD' | translate }}</ion-button>
       <ion-button expand="block" fill="outline" routerLink="/accounts/inbox">{{ 'CAPTURE.TITLE' | translate }}</ion-button>
-      <ion-button expand="block" (click)="add()">{{ 'ACCOUNTS.ADD' | translate }}</ion-button>
     </ion-content>
   `,
 })
 export class AccountsPageComponent implements OnInit, OnDestroy {
-  private readonly service = inject(AccountService);
+  readonly service = inject(AccountService);
   private readonly db = inject(DatabaseService);
   private readonly token = inject(TokenService);
-  private readonly alerts = inject(AlertController);
+  private readonly profile = inject(ProfileService);
+  private readonly modal = inject(ModalController);
   private readonly t = inject(TranslateService);
   private readonly cdr = inject(ChangeDetectorRef);
-  private readonly profile = inject(ProfileService);
   private sub?: Subscription;
 
   accounts: Account[] = [];
@@ -68,12 +94,6 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
     return this.accounts.some((a) => a.kind === 'cash');
   }
 
-  async addCash(): Promise<void> {
-    const profile = await firstValueFrom(this.profile.profile$);
-    const currency = /^[A-Z]{3}$/.test(profile?.currency ?? '') ? (profile!.currency as string) : suggestCurrency();
-    await this.service.save({ name: this.t.instant('ACCOUNTS.KIND.CASH'), kind: 'cash', currency, openingBalance: 0 });
-  }
-
   async ngOnInit(): Promise<void> {
     this.sub = this.service.accounts$.subscribe((list) => {
       this.accounts = list;
@@ -82,7 +102,7 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
     await this.service.load();
     this.loaded = true;
     this.cdr.markForCheck();
-    void this.service.sync();
+    await this.service.sync();
   }
 
   ngOnDestroy(): void {
@@ -91,6 +111,11 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
 
   icon(kind: AccountKind): string {
     return KIND_ICON[kind];
+  }
+
+  balanceText(a: Account): string {
+    const value = this.balances[a.id] ?? a.openingBalance;
+    return `${new Intl.NumberFormat(this.t.currentLang || undefined, { maximumFractionDigits: 2 }).format(value)} ${a.currency}`;
   }
 
   private async computeBalances(): Promise<void> {
@@ -108,46 +133,51 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
     this.cdr.markForCheck();
   }
 
+  private async defaultCurrency(): Promise<string> {
+    const profile = await firstValueFrom(this.profile.profile$);
+    return /^[A-Z]{3}$/.test(profile?.currency ?? '') ? (profile!.currency as string) : suggestCurrency();
+  }
+
+  async addCash(): Promise<void> {
+    await this.service.save({
+      name: this.t.instant('ACCOUNTS.KIND.CASH'),
+      kind: 'cash',
+      currency: await this.defaultCurrency(),
+      openingBalance: 0,
+    });
+  }
+
   async add(): Promise<void> {
-    const sheet = await this.alerts.create({
-      header: this.t.instant('ACCOUNTS.KIND_PROMPT'),
-      inputs: KINDS.map((k, i) => ({ type: 'radio' as const, label: this.t.instant('ACCOUNTS.KIND.' + k.toUpperCase()), value: k, checked: i === 1 })),
-      buttons: [
-        { text: this.t.instant('COMMON.CANCEL'), role: 'cancel' },
-        { text: this.t.instant('COMMON.OK'), handler: (kind: AccountKind) => void this.form(kind) },
-      ],
-    });
-    await sheet.present();
+    await this.open(undefined);
   }
 
-  edit(a: Account): Promise<void> {
-    return this.form(a.kind, a);
+  async edit(a: Account): Promise<void> {
+    await this.open(a);
   }
 
-  private async form(kind: AccountKind, existing?: Account): Promise<void> {
-    const alert = await this.alerts.create({
-      header: this.t.instant(existing ? 'ACCOUNTS.EDIT' : 'ACCOUNTS.ADD'),
-      inputs: [
-        { name: 'name', type: 'text', value: existing?.name ?? '', placeholder: this.t.instant('ACCOUNTS.NAME'), attributes: { maxlength: 60 } },
-        { name: 'currency', type: 'text', value: existing?.currency ?? 'EGP', placeholder: 'EGP', attributes: { maxlength: 3 } },
-        { name: 'opening', type: 'number', value: existing?.openingBalance ?? 0, placeholder: this.t.instant('ACCOUNTS.OPENING') },
-      ],
-      buttons: [
-        { text: this.t.instant('COMMON.CANCEL'), role: 'cancel' },
-        ...(existing ? [{ text: this.t.instant('COMMON.DELETE'), role: 'destructive', handler: () => void this.service.remove(existing.id) }] : []),
-        {
-          text: this.t.instant('COMMON.SAVE'),
-          handler: (v: { name: string; currency: string; opening: string }) => {
-            const name = (v.name ?? '').trim();
-            const currency = (v.currency ?? '').trim().toUpperCase();
-            const opening = Number(v.opening);
-            if (!name || !/^[A-Z]{3}$/.test(currency) || !Number.isFinite(opening)) return false;
-            void this.service.save({ ...(existing ?? {}), id: existing?.id, name, kind, currency, openingBalance: opening });
-            return true;
-          },
-        },
-      ],
+  private async open(account?: Account): Promise<void> {
+    const modal = await this.modal.create({
+      component: AccountFormComponent,
+      ...ledgerFormSheet(),
+      componentProps: { account, defaultCurrency: await this.defaultCurrency() },
     });
-    await alert.present();
+    await modal.present();
+    const { data } = await modal.onDidDismiss<AccountFormResult | null>();
+    if (!data) return;
+    if (data.action === 'delete' && account) await this.service.remove(account.id);
+    if (data.action === 'save') {
+      await this.service.save({
+        id: account?.id,
+        name: data.name,
+        kind: data.kind,
+        currency: data.currency,
+        openingBalance: data.openingBalance,
+        isArchived: account?.isArchived,
+        icon: account?.icon,
+        color: account?.color,
+        reportedBalance: account?.reportedBalance,
+        matchHints: account?.matchHints,
+      });
+    }
   }
 }

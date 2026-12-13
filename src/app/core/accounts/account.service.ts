@@ -5,6 +5,7 @@ import { ConnectionService } from '../services/connection.service';
 import { DatabaseService } from '../services/database.service';
 import { TokenService } from 'src/app/modules/auth/services';
 import { Account, AccountUsage } from './account.types';
+import { isPlanLimitError } from '../services/plan-limit-guard.service';
 
 interface ServerAccount {
   clientId: string;
@@ -72,6 +73,7 @@ export class AccountService {
       currency: input.currency.toUpperCase(),
       isArchived: input.isArchived ?? false,
       id: input.id ?? newId(),
+      limited: undefined,
       ownerUserId: owner,
       updatedAt: new Date().toISOString(),
       synced: 0,
@@ -108,9 +110,9 @@ export class AccountService {
             else await this.db.accounts.update(a.id, { synced: 1 });
           }
         } catch (e) {
-          if ((e as { status?: number })?.status === 403) {
+          if (isPlanLimitError(e) || (e as { status?: number })?.status === 403) {
             // allowance reached elsewhere: keep it on the phone, stop retrying
-            await this.db.accounts.update(a.id, { synced: 1 });
+            await this.db.accounts.update(a.id, { synced: 1, limited: true });
           }
         }
       }

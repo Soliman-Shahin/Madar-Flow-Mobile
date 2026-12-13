@@ -15,18 +15,22 @@ import { ledgerFormSheet } from 'src/app/shared/ui/sheet/sheet-options';
   imports: [IonicModule, TranslateModule],
   template: `
     <ion-content class="ion-padding">
-      @for (c of items; track c.id) {
-        <ion-item>
-          <ion-label>
-            <h2>{{ c.title || ('CAPTURE.UNTITLED' | translate) }}</h2>
-            <p dir="ltr">{{ c.type === 'income' ? '+' : '-' }}{{ c.amount }} {{ c.currency }} · {{ c.occurredAt.slice(0, 16).replace('T', ' ') }}</p>
-          </ion-label>
-          <ion-button slot="end" fill="clear" (click)="accept(c)">{{ 'CAPTURE.ACCEPT' | translate }}</ion-button>
-          <ion-button slot="end" fill="clear" color="medium" (click)="dismiss(c)">{{ 'CAPTURE.DISMISS' | translate }}</ion-button>
-        </ion-item>
-      } @empty {
-        <p class="ion-text-center">{{ 'CAPTURE.EMPTY' | translate }}</p>
-      }
+      <p class="ion-text-wrap" role="note">{{ 'CAPTURE.INTRO' | translate }}</p>
+      <ion-list lines="full">
+        @for (c of items; track c.id) {
+          <ion-item class="ion-text-wrap">
+            <ion-icon slot="start" [name]="c.type === 'income' ? 'arrow-down-circle-outline' : 'arrow-up-circle-outline'" [color]="c.type === 'income' ? 'success' : 'danger'" aria-hidden="true"></ion-icon>
+            <ion-label>
+              <h2>{{ c.title || ('CAPTURE.UNTITLED' | translate) }}</h2>
+              <p dir="ltr" class="ion-text-start">{{ c.type === 'income' ? '+' : '-' }}{{ c.amount }} {{ c.currency }} · {{ c.occurredAt.slice(0, 16).replace('T', ' ') }}</p>
+            </ion-label>
+            <ion-button slot="end" fill="solid" size="small" (click)="accept(c)" [attr.aria-label]="('CAPTURE.ACCEPT' | translate) + ': ' + (c.title || ('CAPTURE.UNTITLED' | translate))">{{ 'CAPTURE.ACCEPT' | translate }}</ion-button>
+            <ion-button slot="end" fill="clear" size="small" color="medium" (click)="dismiss(c)" [attr.aria-label]="('CAPTURE.DISMISS' | translate) + ': ' + (c.title || ('CAPTURE.UNTITLED' | translate))">{{ 'CAPTURE.DISMISS' | translate }}</ion-button>
+          </ion-item>
+        } @empty {
+          <p class="ion-text-center ion-padding">{{ 'CAPTURE.EMPTY' | translate }}</p>
+        }
+      </ion-list>
     </ion-content>
   `,
 })

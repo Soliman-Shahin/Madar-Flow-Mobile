@@ -1279,6 +1279,7 @@
   "CAPTURE": {
     "TITLE": "Review",
     "EMPTY": "Nothing to review.",
+    "INTRO": "Payments found in your bank messages. Add the ones you want to keep, and dismiss the rest.",
     "UNTITLED": "Payment",
     "ACCEPT": "Add",
     "DISMISS": "Dismiss"
@@ -1293,6 +1294,14 @@
     "KIND_PROMPT": "Account type",
     "FIELD": "Account",
     "NONE": "No account",
+    "CURRENCY": "Currency (3 letters)",
+    "USAGE": "Accounts: {{used}} of {{limit}}",
+    "UNLIMITED": "unlimited",
+    "LIMIT_REACHED": "You have reached the number of accounts your plan allows. New accounts stay on this phone only until you upgrade or remove one.",
+    "NOT_SYNCED": "not backed up",
+    "ERROR_NAME": "Enter a name for the account.",
+    "ERROR_CURRENCY": "Enter a 3-letter currency code, like EGP.",
+    "ERROR_OPENING": "Enter a valid opening balance.",
     "CASH_TIP_TITLE": "Track your cash",
     "CASH_TIP_BODY": "Add a Cash account so money you spend by hand is counted too.",
     "CASH_TIP_ACTION": "Add Cash account",
