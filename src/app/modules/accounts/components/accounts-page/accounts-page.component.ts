@@ -1,7 +1,7 @@
 import { AsyncPipe } from '@angular/common';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IonicModule, ModalController } from '@ionic/angular';
+import { AlertController, IonicModule, ModalController } from '@ionic/angular';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Subscription, firstValueFrom } from 'rxjs';
 import { AccountService } from 'src/app/core/accounts/account.service';
@@ -48,7 +48,7 @@ const KIND_ICON: Record<AccountKind, string> = {
 
       <ion-list lines="full">
         @for (a of accounts; track a.id) {
-          <ion-item
+          <ion-item class="ion-text-wrap" [class.account-archived]="a.isArchived"
             [button]="true"
             [detail]="false"
             (click)="edit(a)"
@@ -59,8 +59,11 @@ const KIND_ICON: Record<AccountKind, string> = {
               <h2>{{ a.name }}</h2>
               <p>
                 {{ 'ACCOUNTS.KIND.' + a.kind.toUpperCase() | translate }} · {{ a.currency }}
+                @if (a.isArchived) {
+                  · {{ 'ACCOUNTS.ARCHIVED' | translate }}
+                }
                 @if (a.limited) {
-                  · <ion-text color="warning">{{ 'ACCOUNTS.NOT_SYNCED' | translate }}</ion-text>
+                  · <ion-text color="danger">{{ 'ACCOUNTS.NOT_SYNCED' | translate }}</ion-text>
                 }
               </p>
             </ion-label>
@@ -82,6 +85,7 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
   private readonly token = inject(TokenService);
   private readonly profile = inject(ProfileService);
   private readonly modal = inject(ModalController);
+  private readonly alerts = inject(AlertController);
   private readonly t = inject(TranslateService);
   private readonly cdr = inject(ChangeDetectorRef);
   private sub?: Subscription;
@@ -164,7 +168,8 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
     await modal.present();
     const { data } = await modal.onDidDismiss<AccountFormResult | null>();
     if (!data) return;
-    if (data.action === 'delete' && account) await this.service.remove(account.id);
+    if (data.action === 'archive' && account) await this.archive(account, data.archived);
+    if (data.action === 'delete' && account) await this.confirmDelete(account);
     if (data.action === 'save') {
       await this.service.save({
         id: account?.id,
@@ -179,5 +184,36 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
         matchHints: account?.matchHints,
       });
     }
+  }
+
+  private async archive(a: Account, archived: boolean): Promise<void> {
+    await this.service.save({ ...a, id: a.id, isArchived: archived });
+  }
+
+  /**
+   * An account with transactions is never deleted: its balance would silently
+   * change and those transactions would point at nothing. Archiving hides it
+   * from new entries and keeps everything intact.
+   */
+  private async confirmDelete(a: Account): Promise<void> {
+    const owner = String(this.token.getUserId() ?? '');
+    const used = await this.db.expenses
+      .where('ownerUserId')
+      .equals(owner)
+      .filter((e: any) => e.accountId === a.id && !e._isDeleted)
+      .count();
+    if (used === 0) {
+      await this.service.remove(a.id);
+      return;
+    }
+    const alert = await this.alerts.create({
+      header: this.t.instant('ACCOUNTS.HAS_TRANSACTIONS_TITLE'),
+      message: this.t.instant('ACCOUNTS.HAS_TRANSACTIONS_BODY', { count: used }),
+      buttons: [
+        { text: this.t.instant('COMMON.CANCEL'), role: 'cancel' },
+        { text: this.t.instant('ACCOUNTS.ARCHIVE'), handler: () => void this.archive(a, true) },
+      ],
+    });
+    await alert.present();
   }
 }

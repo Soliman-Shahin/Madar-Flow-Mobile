@@ -6,7 +6,8 @@ import { Account, AccountKind } from 'src/app/core/accounts/account.types';
 
 export type AccountFormResult =
   | { action: 'save'; name: string; kind: AccountKind; currency: string; openingBalance: number }
-  | { action: 'delete' };
+  | { action: 'delete' }
+  | { action: 'archive'; archived: boolean };
 
 export const ACCOUNT_KINDS: AccountKind[] = ['cash', 'bank', 'wallet', 'card', 'other'];
 
@@ -71,6 +72,7 @@ export const ACCOUNT_KINDS: AccountKind[] = ['cash', 'bank', 'wallet', 'card', '
       }
       <ion-button expand="block" class="ion-margin-top" (click)="save()">{{ 'COMMON.SAVE' | translate }}</ion-button>
       @if (account) {
+        <ion-button expand="block" fill="outline" (click)="toggleArchive()">{{ (account.isArchived ? 'ACCOUNTS.UNARCHIVE' : 'ACCOUNTS.ARCHIVE') | translate }}</ion-button>
         <ion-button expand="block" fill="clear" color="danger" (click)="remove()">{{ 'COMMON.DELETE' | translate }}</ion-button>
       }
     </ion-content>
@@ -101,6 +103,10 @@ export class AccountFormComponent implements OnInit {
 
   close(): void {
     void this.modal.dismiss(null, 'cancel');
+  }
+
+  toggleArchive(): void {
+    void this.modal.dismiss({ action: 'archive', archived: !this.account!.isArchived } satisfies AccountFormResult, 'archive');
   }
 
   remove(): void {
