@@ -29,4 +29,13 @@ describe('account balance', () => {
     const accounts = [acc('a', 10), acc('b', 20), acc('c', 30, 'USD'), acc('d', 40, 'EGP', { isArchived: true }), acc('e', 50, 'EGP', { deleted: true })];
     expect(totalInCurrency(accounts, [], 'EGP')).toBe(30);
   });
+  it('moves money between accounts without changing the total', () => {
+    const bank = acc('bank', 5000);
+    const cash = acc('cash', 100);
+    const t = [{ fromAccountId: 'bank', toAccountId: 'cash', amount: 4000 }];
+    expect(accountBalance(bank, [], t)).toBe(1000);
+    expect(accountBalance(cash, [], t)).toBe(4100);
+    expect(totalInCurrency([bank, cash], [], 'EGP', t)).toBe(5100);
+    expect(accountBalance(bank, [], [{ ...t[0], deleted: true }])).toBe(5000);
+  });
 });
