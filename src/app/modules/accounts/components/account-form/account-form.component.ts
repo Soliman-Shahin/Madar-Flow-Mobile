@@ -5,7 +5,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { Account, AccountKind } from 'src/app/core/accounts/account.types';
 
 export type AccountFormResult =
-  | { action: 'save'; name: string; kind: AccountKind; currency: string; openingBalance: number }
+  | { action: 'save'; name: string; kind: AccountKind; currency: string; openingBalance: number; last4: string[] }
   | { action: 'delete' }
   | { action: 'archive'; archived: boolean };
 
@@ -58,6 +58,17 @@ export const ACCOUNT_KINDS: AccountKind[] = ['cash', 'bank', 'wallet', 'card', '
         </ion-item>
         <ion-item>
           <ion-input
+            [label]="'ACCOUNTS.LAST4' | translate"
+            labelPlacement="stacked"
+            [(ngModel)]="last4Text"
+            inputmode="numeric"
+            maxlength="40"
+            [helperText]="'ACCOUNTS.LAST4_HELP' | translate"
+            dir="ltr"
+          ></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input
             [label]="'ACCOUNTS.OPENING' | translate"
             labelPlacement="stacked"
             type="number"
@@ -88,6 +99,8 @@ export class AccountFormComponent implements OnInit {
   name = '';
   currency = 'EGP';
   opening: number | string = 0;
+  /** Only the last 4 digits of a card or account number, never the whole number. */
+  last4Text = '';
   error = '';
 
   ngOnInit(): void {
@@ -96,6 +109,7 @@ export class AccountFormComponent implements OnInit {
       this.name = this.account.name;
       this.currency = this.account.currency;
       this.opening = this.account.openingBalance;
+      this.last4Text = (this.account.matchHints?.last4 ?? []).join(', ');
     } else {
       this.currency = this.defaultCurrency;
     }
@@ -120,8 +134,11 @@ export class AccountFormComponent implements OnInit {
     if (!name) return void (this.error = 'ACCOUNTS.ERROR_NAME');
     if (!/^[A-Z]{3}$/.test(currency)) return void (this.error = 'ACCOUNTS.ERROR_CURRENCY');
     if (!Number.isFinite(openingBalance)) return void (this.error = 'ACCOUNTS.ERROR_OPENING');
+    const parts = this.last4Text.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660)).split(/[\s,;،]+/).filter(Boolean);
+    if (parts.some((p) => !/^\d{4}$/.test(p))) return void (this.error = 'ACCOUNTS.ERROR_LAST4');
+    const last4 = [...new Set(parts)].slice(0, 10);
     void this.modal.dismiss(
-      { action: 'save', name, kind: this.kind, currency, openingBalance } satisfies AccountFormResult,
+      { action: 'save', name, kind: this.kind, currency, openingBalance, last4 } satisfies AccountFormResult,
       'confirm'
     );
   }

@@ -184,7 +184,7 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
         icon: account?.icon,
         color: account?.color,
         reportedBalance: account?.reportedBalance,
-        matchHints: account?.matchHints,
+        matchHints: { ...(account?.matchHints ?? {}), last4: data.last4 },
       });
     }
   }
