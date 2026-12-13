@@ -107,5 +107,6 @@ export function toNewCapture(p: ParsedPayment, accountId?: string | null): NewCa
     accountId: accountId ?? null,
     sender: p.sender + (p.last4 ? ` ${p.last4}` : ''),
     reference: p.reference,
+    kind: p.kind,
   };
 }
