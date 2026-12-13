@@ -15,7 +15,8 @@ import { IncomeSource, matchIncome } from 'src/app/core/accounts/income-match';
 import { ProfileService } from 'src/app/modules/profile/services/profile.service';
 import { CaptureInboxService } from 'src/app/core/capture/capture-inbox.service';
 import { CaptureItem } from 'src/app/core/capture/capture.types';
-import { findTransferPairs, TransferPair } from 'src/app/core/capture/transfer-pairs';
+import { CaptureEvent, groupCaptureEvents } from 'src/app/core/capture/capture-events';
+import { originKey, sourceName } from 'src/app/core/capture/capture-labels';
 import { TransferFormComponent, TransferFormResult } from '../transfer-form/transfer-form.component';
 import { ExpenseFormComponent } from 'src/app/home/components/expense-form/expense-form.component';
 import { ledgerFormSheet } from 'src/app/shared/ui/sheet/sheet-options';
@@ -36,8 +37,8 @@ import { ledgerFormSheet } from 'src/app/shared/ui/sheet/sheet-options';
         <ion-title>
           <div class="header-title-container">
             <span class="main-title">{{ 'CAPTURE.TITLE' | translate }}</span>
-            @if (items.length) {
-              <span class="sub-title">{{ 'CAPTURE.WAITING' | translate: { n: items.length } }}</span>
+            @if (events.length) {
+              <span class="sub-title">{{ 'CAPTURE.WAITING' | translate: { n: events.length } }}</span>
             }
           </div>
         </ion-title>
@@ -46,7 +47,7 @@ import { ledgerFormSheet } from 'src/app/shared/ui/sheet/sheet-options';
 
     <ion-content [fullscreen]="true" class="ac">
       <div class="ac__body">
-        @if (items.length === 0) {
+        @if (events.length === 0) {
           <section class="mf-empty">
             <ion-icon class="mf-empty__icon" name="checkmark-done-outline" aria-hidden="true"></ion-icon>
             <h2 class="mf-empty__title">{{ 'CAPTURE.EMPTY_TITLE' | translate }}</h2>
@@ -54,27 +55,44 @@ import { ledgerFormSheet } from 'src/app/shared/ui/sheet/sheet-options';
           </section>
         } @else {
           <ul class="ac__list">
-            @for (c of items; track c.id) {
+            @for (e of events; track e.id) {
               <li>
-                <div class="ac__row" role="group" [attr.aria-label]="rowLabel(c)">
+                <div class="ac__row" role="group" [attr.aria-label]="headline(e)">
                   <span class="ac__text">
-                    <span class="ac__name">{{ incomeOf(c)?.label || c.title || ('CAPTURE.UNTITLED' | translate) }}</span>
-                    <span class="ac__sub">@if (incomeOf(c)) { {{ 'CAPTURE.IS_INCOME' | translate }} · }{{ when(c) }}@if (accountName(c); as acc) { · {{ acc }} }</span>
+                    <span class="ac__name">{{ headline(e) }}</span>
+                    <span class="ac__sub">{{ when(e.main) }}@if (detail(e); as d) { · {{ d }} }</span>
                   </span>
-                  <span class="ac__amount" [class.ac__amount--in]="c.type === 'income'" dir="ltr">
-                    {{ c.type === 'income' ? '+' : '−' }}{{ c.amount }} {{ c.currency }}
+                  <span class="ac__amount" [class.ac__amount--in]="e.kind === 'income'" dir="ltr">
+                    {{ e.kind === 'income' ? '+' : e.kind === 'transfer' ? '' : '−' }}{{ e.amount }} {{ e.currency }}
                   </span>
                 </div>
+                @if (e.items.length > 1) {
+                  <p class="ac__evidence">
+                    {{ 'CAPTURE.FROM_MESSAGES' | translate: { n: e.items.length } }}
+                    @for (i of e.items; track i.id; let last = $last) {
+                      <bdi>{{ sourceOf(i) }} ({{ originKey(i.origin) | translate }})</bdi>@if (!last) {, }
+                    }
+                  </p>
+                } @else {
+                  <p class="ac__evidence"><bdi>{{ sourceOf(e.main) }} ({{ originKey(e.main.origin) | translate }})</bdi></p>
+                }
                 <div class="ac__actions">
-                  @if (c.kind === 'atm') {
-                    <button type="button" class="ac__primary" (click)="recordWithdrawal(c)">{{ 'CAPTURE.ATM_ACCEPT' | translate }}</button>
-                  } @else {
-                    <button type="button" class="ac__primary" (click)="accept(c)">{{ 'CAPTURE.ACCEPT' | translate }}</button>
+                  @switch (e.kind) {
+                    @case ('transfer') {
+                      <button type="button" class="ac__primary" (click)="recordEvent(e)">{{ 'CAPTURE.PAIR_ACTION' | translate }}</button>
+                      <button type="button" (click)="keepApart(e)">{{ 'CAPTURE.PAIR_NOT' | translate }}</button>
+                    }
+                    @case ('atm') {
+                      <button type="button" class="ac__primary" (click)="recordWithdrawal(e.main)">{{ 'CAPTURE.ATM_ACCEPT' | translate }}</button>
+                    }
+                    @default {
+                      <button type="button" class="ac__primary" (click)="acceptEvent(e)">{{ 'CAPTURE.ACCEPT' | translate }}</button>
+                    }
                   }
-                  @if (c.last4 && !c.accountId) {
-                    <button type="button" (click)="linkAccount(c)">{{ 'CAPTURE.LINK' | translate: { last4: c.last4 } }}</button>
+                  @if (e.main.last4 && !e.main.accountId && e.kind !== 'transfer') {
+                    <button type="button" (click)="linkAccount(e.main)">{{ 'CAPTURE.LINK' | translate: { last4: e.main.last4 } }}</button>
                   }
-                  <button type="button" (click)="dismiss(c)">{{ 'CAPTURE.DISMISS' | translate }}</button>
+                  <button type="button" (click)="dismissEvent(e)">{{ 'CAPTURE.DISMISS' | translate }}</button>
                 </div>
               </li>
             }
@@ -123,24 +141,67 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
     return matchIncome(c, this.incomeSources, this.profileCurrency);
   }
   private separate = new Set<string>();
+  events: CaptureEvent[] = [];
+  readonly originKey = originKey;
 
-  get pairs(): TransferPair[] {
-    return findTransferPairs(this.items).filter((p) => !this.separate.has(p.out.id));
+  sourceOf(i: CaptureItem): string {
+    return sourceName(i) || this.t.instant('CAPTURE.UNTITLED');
   }
 
-  keepSeparate(p: TransferPair): void {
-    this.separate.add(p.out.id);
+  /** What happened, in plain words. */
+  headline(e: CaptureEvent): string {
+    if (e.kind === 'transfer') {
+      return this.t.instant('CAPTURE.EV_TRANSFER', {
+        amount: e.amount,
+        currency: e.currency,
+        from: this.accountName(e.out!) ?? this.sourceOf(e.out!),
+        to: this.accountName(e.in!) ?? this.sourceOf(e.in!),
+      });
+    }
+    if (e.kind === 'atm') return this.t.instant('CAPTURE.EV_ATM', { from: this.accountName(e.main) ?? this.sourceOf(e.main) });
+    const income = this.incomeOf(e.main);
+    if (e.kind === 'income') return income?.label ?? this.t.instant('CAPTURE.EV_INCOME', { from: e.main.title || this.sourceOf(e.main) });
+    return e.main.title || this.t.instant('CAPTURE.EV_PAYMENT', { from: this.sourceOf(e.main) });
+  }
+
+  /** The account line under the headline, when it is not already in it. */
+  detail(e: CaptureEvent): string | null {
+    if (e.kind === 'transfer') return null;
+    const acc = this.accountName(e.main);
+    const income = this.incomeOf(e.main);
+    return [income ? this.t.instant('CAPTURE.IS_INCOME') : null, acc].filter(Boolean).join(' · ') || null;
+  }
+
+  keepApart(e: CaptureEvent): void {
+    this.separate.add(e.id);
+    this.refreshEvents();
+  }
+
+  private refreshEvents(): void {
+    this.events = groupCaptureEvents(this.items, this.separate);
     this.cdr.markForCheck();
+  }
+
+  async dismissEvent(e: CaptureEvent): Promise<void> {
+    for (const i of e.items) await this.inbox.resolve(i.id, 'dismissed');
+  }
+
+  async acceptEvent(e: CaptureEvent): Promise<void> {
+    if (await this.accept(e.main)) {
+      for (const i of e.items) if (i.id !== e.main.id) await this.inbox.resolve(i.id, 'accepted');
+    }
   }
 
   /**
    * One transfer instead of an expense and an income: money that only moved
-   * between the person's own accounts. They confirm which accounts; both
-   * waiting messages are then used up.
+   * between the person's own accounts. They confirm which accounts; every
+   * message about it is then used up, so nothing is counted twice.
    */
-  async recordPair(p: TransferPair): Promise<void> {
+  async recordEvent(e: CaptureEvent): Promise<void> {
+    const out = e.out!;
+    const inn = e.in!;
     const list = this.accounts.accounts.length ? this.accounts.accounts : await this.accounts.load();
-    const active = list.filter((a) => !a.deleted && !a.isArchived && a.currency === p.out.currency);
+    const active = list.filter((a) => !a.deleted && !a.isArchived && a.currency === e.currency);
     if (active.length < 2) {
       const alert = await this.alerts.create({
         header: this.t.instant('CAPTURE.PAIR_TITLE'),
@@ -155,22 +216,15 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
       ...ledgerFormSheet(),
       componentProps: {
         accounts: active,
-        prefill: { from: p.out.accountId, to: p.in.accountId, amount: p.out.amount, title: 'CAPTURE.PAIR_ACTION' },
+        prefill: { from: out.accountId, to: inn.accountId, amount: e.amount, title: 'CAPTURE.PAIR_ACTION' },
       },
     });
     await sheet.present();
     const { data, role } = await sheet.onDidDismiss<TransferFormResult>();
     if (role !== 'confirm' || !data) return;
-    await this.transfers.create({
-      ...data,
-      date: p.out.occurredAt,
-      source: 'manual',
-      captureRef: p.out.fingerprint,
-    });
-    await this.inbox.resolve(p.out.id, 'accepted');
-    await this.inbox.resolve(p.in.id, 'accepted');
+    await this.transfers.create({ ...data, date: out.occurredAt, source: 'manual', captureRef: out.fingerprint });
+    for (const i of e.items) await this.inbox.resolve(i.id, 'accepted');
   }
-
 
   rowLabel(c: CaptureItem): string {
     return `${c.title ?? ''} ${c.type === 'income' ? '+' : '-'}${c.amount} ${c.currency}`.trim();
@@ -212,7 +266,7 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
     void this.native.refreshSetup();
     this.sub = this.inbox.pending$.subscribe((list) => {
       this.items = list;
-      this.cdr.markForCheck();
+      this.refreshEvents();
     });
     await this.inbox.load();
   }
@@ -225,7 +279,8 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
     return this.inbox.resolve(c.id, 'dismissed');
   }
 
-  async accept(c: CaptureItem): Promise<void> {
+  /** Opens the transaction form for one message; true when the person saved it. */
+  async accept(c: CaptureItem): Promise<boolean> {
     const income = this.incomeOf(c);
     const merchant = income?.label ?? c.title;
     const suggested = await this.merchants.suggest(merchant);
@@ -254,7 +309,9 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
       const chosen = (result.data as { category?: { _id?: string } | string } | undefined)?.category;
       await this.merchants.learn(merchant, typeof chosen === 'string' ? chosen : chosen?._id);
       await this.inbox.resolve(c.id, 'accepted');
+      return true;
     }
+    return false;
   }
 
   openAccess(): Promise<void> {

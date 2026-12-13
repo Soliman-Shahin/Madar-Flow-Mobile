@@ -6,6 +6,7 @@ import { Subscription, firstValueFrom } from 'rxjs';
 import { IncomeLinksService } from 'src/app/core/accounts/income-links.service';
 import { IncomeSource, matchIncome } from 'src/app/core/accounts/income-match';
 import { CaptureInboxService } from 'src/app/core/capture/capture-inbox.service';
+import { CaptureEvent, groupCaptureEvents } from 'src/app/core/capture/capture-events';
 import { CaptureItem } from 'src/app/core/capture/capture.types';
 import { ClearCapture, pickClearCaptures } from 'src/app/core/capture/clear-captures';
 import { MerchantCategoryService } from 'src/app/core/capture/merchant-category.service';
@@ -56,7 +57,9 @@ export class CaptureHomeCardComponent implements OnInit, OnDestroy {
   private sources: IncomeSource[] = [];
   private currency = '';
 
-  waiting: CaptureItem[] = [];
+  /** One entry per event, not per message: a transfer seen by three messages counts once. */
+  waiting: CaptureEvent[] = [];
+  private events = new Map<string, CaptureEvent>();
   clear: ClearCapture[] = [];
   busy = false;
 
@@ -77,8 +80,12 @@ export class CaptureHomeCardComponent implements OnInit, OnDestroy {
   }
 
   private async update(list: CaptureItem[]): Promise<void> {
-    this.waiting = list;
-    this.clear = await pickClearCaptures(list, (c) => this.nameOf(c), (name) => this.merchants.suggest(name));
+    const events = groupCaptureEvents(list);
+    this.waiting = events;
+    this.events = new Map(events.map((e) => [e.main.id, e]));
+    // transfers and cash withdrawals need their accounts, so they are never added in one go
+    const single = events.filter((e) => e.kind === 'income' || e.kind === 'outcome').map((e) => e.main);
+    this.clear = await pickClearCaptures(single, (c) => this.nameOf(c), (name) => this.merchants.suggest(name));
     this.cdr.markForCheck();
   }
 
@@ -121,7 +128,8 @@ export class CaptureHomeCardComponent implements OnInit, OnDestroy {
             captureRef: b.item.fingerprint,
           } as never)
         );
-        await this.inbox.resolve(b.item.id, 'accepted');
+        // every message about the same event is used up with it
+        for (const i of this.events.get(b.item.id)?.items ?? [b.item]) await this.inbox.resolve(i.id, 'accepted');
       } catch {
         failed = true;
         break;
