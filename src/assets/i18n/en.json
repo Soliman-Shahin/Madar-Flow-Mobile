@@ -1357,6 +1357,8 @@
     "FIELD": "Account",
     "NONE": "No account",
     "TAB_ACCOUNTS": "Accounts",
+    "SPLIT_CASH": "Cash",
+    "SPLIT_BANK": "Banks and wallets",
     "COUNT_ONE": "{{n}} account",
     "INCOME_TITLE": "Your income",
     "INCOME_RECEIVED": "Received {{amount}} this month",

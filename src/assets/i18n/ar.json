@@ -1358,6 +1358,8 @@
     "FIELD": "الحساب",
     "NONE": "بدون حساب",
     "TAB_ACCOUNTS": "الحسابات",
+    "SPLIT_CASH": "كاش",
+    "SPLIT_BANK": "بنوك ومحافظ",
     "COUNT_ONE": "حساب واحد",
     "INCOME_TITLE": "دخلك",
     "INCOME_RECEIVED": "استلمت {{amount}} هذا الشهر",
