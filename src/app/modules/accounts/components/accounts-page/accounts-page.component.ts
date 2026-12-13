@@ -1,6 +1,6 @@
 import { AsyncPipe } from '@angular/common';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AlertController, IonicModule, ModalController } from '@ionic/angular';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Subscription, firstValueFrom } from 'rxjs';
@@ -17,6 +17,7 @@ import { ProfileService } from 'src/app/modules/profile/services/profile.service
 import { ledgerFormSheet } from 'src/app/shared/ui/sheet/sheet-options';
 import { suggestCurrency } from 'src/app/shared/utils';
 import { AccountFormComponent, AccountFormResult } from '../account-form/account-form.component';
+import { TransfersViewComponent } from '../transfers-view/transfers-view.component';
 
 const KIND_ICON: Record<AccountKind, string> = {
   cash: 'cash-outline',
@@ -31,7 +32,7 @@ const KIND_ICON: Record<AccountKind, string> = {
   selector: 'app-accounts-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonicModule, TranslateModule, RouterLink, AsyncPipe],
+  imports: [IonicModule, TranslateModule, RouterLink, AsyncPipe, TransfersViewComponent],
   styleUrls: ['../../accounts.shared.scss'],
   template: `
     <ion-header mode="ios" class="mf-page-header" translucent="false">
@@ -45,15 +46,31 @@ const KIND_ICON: Record<AccountKind, string> = {
           </div>
         </ion-title>
         <ion-buttons slot="end">
-          <ion-button (click)="add()" [attr.aria-label]="'ACCOUNTS.ADD' | translate">
+          <ion-button
+            (click)="onAdd()"
+            [disabled]="tab === 'transfers' && activeCount < 2"
+            [attr.aria-label]="(tab === 'transfers' ? 'TRANSFERS.NEW' : 'ACCOUNTS.ADD') | translate"
+          >
             <ion-icon slot="icon-only" name="add"></ion-icon>
           </ion-button>
         </ion-buttons>
       </ion-toolbar>
+      <ion-toolbar class="ac__tabs-bar">
+        <div class="ac__tabs" role="tablist">
+          <button type="button" role="tab" class="ac__tab" [class.ac__tab--on]="tab === 'accounts'" [attr.aria-selected]="tab === 'accounts'" (click)="tab = 'accounts'">
+            {{ 'ACCOUNTS.TAB_ACCOUNTS' | translate }}
+          </button>
+          <button type="button" role="tab" class="ac__tab" [class.ac__tab--on]="tab === 'transfers'" [attr.aria-selected]="tab === 'transfers'" (click)="tab = 'transfers'">
+            {{ 'TRANSFERS.TITLE' | translate }}
+          </button>
+        </div>
+      </ion-toolbar>
     </ion-header>
 
     <ion-content [fullscreen]="true" class="ac">
-      @if (loaded && !accounts.length) {
+      @if (tab === 'transfers') {
+        <app-transfers-view></app-transfers-view>
+      } @else if (loaded && !accounts.length) {
         <section class="mf-empty mf-empty--page">
           <ion-icon class="mf-empty__icon" name="wallet-outline" aria-hidden="true"></ion-icon>
           <h2 class="mf-empty__title">{{ 'ACCOUNTS.EMPTY_TITLE' | translate }}</h2>
@@ -65,7 +82,19 @@ const KIND_ICON: Record<AccountKind, string> = {
           @if (base) {
             <section class="ac__hero" aria-labelledby="ac-total">
               <span class="ac__label" id="ac-total">{{ 'ACCOUNTS.TOTAL' | translate: { currency: base } }}</span>
-              <strong class="ac__total" dir="ltr">{{ format(totalBase, base) }}</strong>
+              <strong class="ac__total" dir="ltr">{{ num(totalBase) }}<small>{{ base }}</small></strong>
+              @if (cashTotal !== 0 || bankTotal !== 0) {
+                <div class="ac__tiles">
+                  <div class="ac__tile">
+                    <span>{{ 'ACCOUNTS.SPLIT_CASH' | translate }}</span>
+                    <strong dir="ltr">{{ num(cashTotal) }}</strong>
+                  </div>
+                  <div class="ac__tile">
+                    <span>{{ 'ACCOUNTS.SPLIT_BANK' | translate }}</span>
+                    <strong dir="ltr">{{ num(bankTotal) }}</strong>
+                  </div>
+                </div>
+              }
               @if (service.usage$ | async; as usage) {
                 <p class="ac__meta">
                   {{ (usage.limit === null ? 'ACCOUNTS.USAGE_UNLIMITED' : 'ACCOUNTS.USAGE') | translate: { used: usage.used, limit: usage.limit } }}
@@ -81,14 +110,14 @@ const KIND_ICON: Record<AccountKind, string> = {
             @for (a of accounts; track a.id) {
               <li>
                 <button type="button" class="ac__row" (click)="edit(a)" [attr.aria-label]="a.name + ', ' + balanceText(a)">
-                  <span class="ac__mark" aria-hidden="true"><ion-icon [name]="icon(a.kind)"></ion-icon></span>
+                  <span class="ac__mark" [attr.data-kind]="a.kind" aria-hidden="true"><ion-icon [name]="icon(a.kind)"></ion-icon></span>
                   <span class="ac__text">
                     <span class="ac__name">{{ a.name }}</span>
                     <span class="ac__sub">
-                      {{ 'ACCOUNTS.KIND.' + a.kind.toUpperCase() | translate }}@if (a.isArchived) { · {{ 'ACCOUNTS.ARCHIVED' | translate }} }@if (a.limited) { · {{ 'ACCOUNTS.NOT_SYNCED' | translate }} }
+                      {{ 'ACCOUNTS.KIND.' + a.kind.toUpperCase() | translate }}@if (a.matchHints?.last4?.length) { · <bdi dir="ltr">••{{ a.matchHints!.last4![0] }}</bdi> }@if (a.isArchived) { · {{ 'ACCOUNTS.ARCHIVED' | translate }} }@if (a.limited) { · {{ 'ACCOUNTS.NOT_SYNCED' | translate }} }
                     </span>
                   </span>
-                  <span class="ac__amount" dir="ltr">{{ balanceText(a) }}</span>
+                  <span class="ac__amount" dir="ltr">{{ num(balances[a.id] ?? a.openingBalance) }}<small>{{ a.currency }}</small></span>
                 </button>
               </li>
             }
@@ -135,12 +164,6 @@ const KIND_ICON: Record<AccountKind, string> = {
                 <ion-icon class="ac__chev" name="chevron-forward" flip-rtl aria-hidden="true"></ion-icon>
               </button>
             </li>
-            <li>
-              <button type="button" class="ac__row" routerLink="/accounts/transfers">
-                <span class="ac__text"><span class="ac__name">{{ 'TRANSFERS.TITLE' | translate }}</span></span>
-                <ion-icon class="ac__chev" name="chevron-forward" flip-rtl aria-hidden="true"></ion-icon>
-              </button>
-            </li>
           </ul>
         </div>
       }
@@ -160,10 +183,25 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
   private readonly t = inject(TranslateService);
   private readonly cdr = inject(ChangeDetectorRef);
   private sub?: Subscription;
+  private readonly route = inject(ActivatedRoute);
+
+  @ViewChild(TransfersViewComponent) transfersView?: TransfersViewComponent;
+  tab: 'accounts' | 'transfers' = this.route.snapshot.data['tab'] === 'transfers' ? 'transfers' : 'accounts';
+
+  get activeCount(): number {
+    return this.accounts.filter((a) => !a.isArchived).length;
+  }
+
+  onAdd(): void {
+    if (this.tab === 'transfers') void this.transfersView?.add();
+    else void this.add();
+  }
 
   accounts: Account[] = [];
   balances: Record<string, number> = {};
   totalBase = 0;
+  cashTotal = 0;
+  bankTotal = 0;
   base = '';
   pending = 0;
   limitReached = false;
@@ -216,6 +254,11 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
     return `${new Intl.NumberFormat(this.t.currentLang || undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value)} ${currency}`;
   }
 
+  /** A figure with thousands separators and two decimals; the currency is shown beside it, smaller. */
+  num(value: number): string {
+    return new Intl.NumberFormat(this.t.currentLang || undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
+  }
+
   balanceText(a: Account): string {
     return this.format(this.balances[a.id] ?? a.openingBalance, a.currency);
   }
@@ -249,6 +292,9 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
     const transfers = this.transferService.transfers;
     this.balances = Object.fromEntries(this.accounts.map((a) => [a.id, accountBalance(a, this.entries, transfers)]));
     this.refreshIncomes();
+    const live = this.accounts.filter((a) => !a.isArchived && a.currency === this.base);
+    this.cashTotal = live.filter((a) => a.kind === 'cash').reduce((n, a) => n + (this.balances[a.id] ?? 0), 0);
+    this.bankTotal = live.filter((a) => a.kind !== 'cash').reduce((n, a) => n + (this.balances[a.id] ?? 0), 0);
     this.totalBase = this.base ? totalInCurrency(this.accounts, this.entries, this.base, transfers) : 0;
     this.cdr.markForCheck();
   }
