@@ -14,10 +14,11 @@ export class CaptureIngestService {
   private readonly accounts = inject(AccountService);
 
   async ingest(text: string, origin: Extract<CaptureOrigin, 'share' | 'shortcut' | 'notification'>, senderHint?: string): Promise<IngestResult> {
-    const parsed = parseSharedText(text, senderHint);
+    const parsed = parseSharedText(text, senderHint, origin === 'notification');
     if (!parsed) return { status: 'unrecognised' };
     const list = this.accounts.accounts.length ? this.accounts.accounts : await this.accounts.load();
-    const account = matchAccount(list, parsed);
+    // a message only the generic reader understood is never matched to an account on its own
+    const account = parsed.generic ? null : matchAccount(list, parsed);
     const item = await this.inbox.add({ ...toNewCapture(parsed, account?.id), origin });
     return item ? { status: 'added', item } : { status: 'duplicate' };
   }

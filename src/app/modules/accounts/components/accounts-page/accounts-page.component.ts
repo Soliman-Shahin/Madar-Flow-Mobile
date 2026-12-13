@@ -76,6 +76,7 @@ const KIND_ICON: Record<AccountKind, string> = {
       </ion-list>
 
       <ion-button expand="block" class="ion-margin-top" (click)="add()">{{ 'ACCOUNTS.ADD' | translate }}</ion-button>
+      <ion-button expand="block" fill="outline" routerLink="/accounts/transfers">{{ 'TRANSFERS.TITLE' | translate }}</ion-button>
       <ion-button expand="block" fill="outline" routerLink="/accounts/inbox">{{ 'CAPTURE.TITLE' | translate }}</ion-button>
     </ion-content>
   `,
@@ -184,7 +185,7 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
         icon: account?.icon,
         color: account?.color,
         reportedBalance: account?.reportedBalance,
-        matchHints: account?.matchHints,
+        matchHints: { ...(account?.matchHints ?? {}), last4: data.last4 },
       });
     }
   }

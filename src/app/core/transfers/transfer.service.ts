@@ -119,6 +119,37 @@ export class TransferService {
     }
   }
 
+  /** Puts backed-up transfers back on this phone and queues them for the account. Bad entries are skipped. */
+  async restoreFromBackup(list: unknown): Promise<void> {
+    const owner = this.owner();
+    if (!owner || !Array.isArray(list)) return;
+    const idOk = (v: unknown): v is string => typeof v === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(v);
+    for (const raw of list) {
+      const t = raw as Partial<Transfer>;
+      if (!idOk(t?.id) || !idOk(t.fromAccountId) || !idOk(t.toAccountId) || t.fromAccountId === t.toAccountId) continue;
+      if (typeof t.amount !== 'number' || !(t.amount > 0) || !Number.isFinite(t.amount)) continue;
+      if (!/^[A-Z]{3}$/.test(t.currency ?? '') || Number.isNaN(Date.parse(t.date ?? ''))) continue;
+      const existing = await this.db.transfers.get(t.id);
+      if (existing && existing.ownerUserId !== owner) continue;
+      await this.db.transfers.put({
+        id: t.id,
+        ownerUserId: owner,
+        fromAccountId: t.fromAccountId,
+        toAccountId: t.toAccountId,
+        amount: t.amount,
+        currency: t.currency as string,
+        date: t.date as string,
+        note: typeof t.note === 'string' ? t.note.slice(0, 200) : undefined,
+        source: t.source === 'atm' ? 'atm' : 'manual',
+        captureRef: typeof t.captureRef === 'string' ? t.captureRef.slice(0, 64) : undefined,
+        updatedAt: new Date().toISOString(),
+        synced: 0,
+      });
+    }
+    await this.load();
+    void this.sync();
+  }
+
   async clearOwner(ownerUserId: string): Promise<void> {
     await this.db.transfers.where('ownerUserId').equals(ownerUserId).delete();
     this.subject.next([]);
