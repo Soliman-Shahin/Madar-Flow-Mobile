@@ -99,10 +99,10 @@ export class AccountService {
       for (const a of pending) {
         try {
           if (a.deleted) {
-            await firstValueFrom(this.api.delete(`/accounts/${a.id}`));
+            await firstValueFrom(this.api.delete(`/accounts/${encodeURIComponent(a.id)}`));
             await this.db.accounts.delete(a.id);
           } else {
-            const saved = await firstValueFrom(this.api.put<ServerAccount>(`/accounts/${a.id}`, toServer(a)));
+            const saved = await firstValueFrom(this.api.put<ServerAccount>(`/accounts/${encodeURIComponent(a.id)}`, toServer(a)));
             const fromServer = fromServerAccount(saved, owner);
             if (fromServer.updatedAt > a.updatedAt) await this.db.accounts.put(fromServer);
             else await this.db.accounts.update(a.id, { synced: 1 });
@@ -148,7 +148,7 @@ export class AccountService {
     if (!owner || !Array.isArray(list)) return;
     for (const raw of list) {
       const a = raw as Partial<Account>;
-      if (!a?.id || typeof a.name !== 'string' || !a.name.trim() || !/^[A-Z]{3}$/.test(a.currency ?? '')) continue;
+      if (typeof a?.id !== 'string' || !/^[A-Za-z0-9_-]{8,64}$/.test(a.id) || typeof a.name !== 'string' || !a.name.trim() || !/^[A-Z]{3}$/.test(a.currency ?? '')) continue;
       if (!['cash', 'bank', 'wallet', 'card', 'other'].includes(a.kind as string)) continue;
       const existing = await this.db.accounts.get(a.id);
       if (existing && existing.ownerUserId !== owner) continue;
