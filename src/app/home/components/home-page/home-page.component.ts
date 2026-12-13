@@ -52,6 +52,7 @@ import { User } from 'src/app/modules/auth/models';
 import { AuthService } from 'src/app/modules/auth/services/auth.service';
 import { DashboardFacade } from 'src/app/shared/facades';
 import { Expense } from 'src/app/shared/models';
+import { CaptureHomeCardComponent } from '../capture-home-card/capture-home-card.component';
 import { MonthHeroComponent } from '../month-hero/month-hero.component';
 import { AmountComponent } from 'src/app/shared/ui/amount/amount.component';
 import { QuickAddService } from 'src/app/shared/services/quick-add.service';
@@ -76,6 +77,7 @@ import { ExpenseService } from 'src/app/core/services/expense.service';
     MonthHeroComponent,
     AmountComponent,
     MonthsScrollHeaderComponent,
+    CaptureHomeCardComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   animations: [
