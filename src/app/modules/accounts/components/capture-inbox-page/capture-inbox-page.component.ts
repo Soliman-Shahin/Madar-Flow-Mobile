@@ -1,3 +1,4 @@
+import { AsyncPipe } from '@angular/common';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { AccountService } from 'src/app/core/accounts/account.service';
 import { TransferService } from 'src/app/core/transfers/transfer.service';
@@ -18,18 +19,36 @@ import { ledgerFormSheet } from 'src/app/shared/ui/sheet/sheet-options';
   selector: 'app-capture-inbox-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonicModule, TranslateModule, RouterLink],
+  imports: [IonicModule, TranslateModule, RouterLink, AsyncPipe],
   template: `
     <ion-content class="ion-padding">
       <p class="ion-text-wrap" role="note">{{ 'CAPTURE.INTRO' | translate }}</p>
-      @if (native.notificationsAvailable) {
-        <ion-card>
-          <ion-card-content>
-            {{ 'CAPTURE.NOTIF_CARD' | translate }}
-            <ion-button fill="clear" (click)="enableNotifications()">{{ 'CAPTURE.NOTIF_ENABLE' | translate }}</ion-button>
-            <ion-button fill="clear" routerLink="/accounts/capture-apps">{{ 'CAPTURE.APPS_TITLE' | translate }}</ion-button>
-          </ion-card-content>
-        </ion-card>
+      @if (native.setup$ | async; as setup) {
+        @if (setup.state !== 'unsupported') {
+          <ion-card [color]="setup.state === 'ready' ? 'success' : undefined" role="status">
+            <ion-card-header>
+              <ion-card-subtitle>{{ 'CAPTURE.NOTIF_BETA' | translate }}</ion-card-subtitle>
+              <ion-card-title>{{ ('CAPTURE.STATE_' + setup.state.toUpperCase() + '_TITLE') | translate }}</ion-card-title>
+            </ion-card-header>
+            <ion-card-content>
+              {{ ('CAPTURE.STATE_' + setup.state.toUpperCase() + '_BODY') | translate: { count: setup.apps } }}
+              @switch (setup.state) {
+                @case ('off') {
+                  <ion-button fill="clear" (click)="enableNotifications()">{{ 'CAPTURE.NOTIF_ENABLE' | translate }}</ion-button>
+                }
+                @case ('needsAccess') {
+                  <ion-button fill="clear" (click)="openAccess()">{{ 'CAPTURE.OPEN_ACCESS' | translate }}</ion-button>
+                }
+                @case ('needsApps') {
+                  <ion-button fill="clear" routerLink="/accounts/capture-apps">{{ 'CAPTURE.APPS_TITLE' | translate }}</ion-button>
+                }
+                @case ('ready') {
+                  <ion-button fill="clear" routerLink="/accounts/capture-apps">{{ 'CAPTURE.APPS_TITLE' | translate }}</ion-button>
+                }
+              }
+            </ion-card-content>
+          </ion-card>
+        }
       }
       <ion-list lines="full">
         @for (c of items; track c.id) {
@@ -70,6 +89,7 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
   items: CaptureItem[] = [];
 
   async ngOnInit(): Promise<void> {
+    void this.native.refreshSetup();
     this.sub = this.inbox.pending$.subscribe((list) => {
       this.items = list;
       this.cdr.markForCheck();
@@ -112,6 +132,10 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
       await this.merchants.learn(c.title, typeof chosen === 'string' ? chosen : chosen?._id);
       await this.inbox.resolve(c.id, 'accepted');
     }
+  }
+
+  openAccess(): Promise<void> {
+    return this.native.openAccessSettings();
   }
 
   async enableNotifications(): Promise<void> {
