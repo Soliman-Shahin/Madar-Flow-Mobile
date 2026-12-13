@@ -183,3 +183,10 @@ ion-popover.expense-date-popover {
     --wheel-fade-background-rgb: 20, 33, 57;
   }
 }
+
+// An alert whose message is a short list (one payment per line).
+.mf-alert-pre .alert-message {
+  white-space: pre-line;
+  text-align: start;
+  unicode-bidi: plaintext;
+}
