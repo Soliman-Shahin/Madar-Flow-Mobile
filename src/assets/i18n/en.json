@@ -1298,6 +1298,19 @@
     "ACCEPT": "Add",
     "DISMISS": "Dismiss"
   },
+  "TRANSFERS": {
+    "TITLE": "Transfers",
+    "NEW": "New transfer",
+    "INTRO": "Moving money between your own accounts, like taking cash out of the bank. It is not spending and not income.",
+    "EMPTY": "No transfers yet.",
+    "FROM": "From",
+    "TO": "To",
+    "AMOUNT": "Amount",
+    "NOTE": "Note (optional)",
+    "NEED_TWO": "Add at least two accounts with the same currency to make a transfer.",
+    "ERROR_ACCOUNTS": "Choose two different accounts with the same currency.",
+    "ERROR_AMOUNT": "Enter an amount greater than zero."
+  },
   "ACCOUNTS": {
     "TITLE": "Accounts",
     "ADD": "Add account",

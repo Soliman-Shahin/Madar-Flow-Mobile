@@ -76,6 +76,7 @@ const KIND_ICON: Record<AccountKind, string> = {
       </ion-list>
 
       <ion-button expand="block" class="ion-margin-top" (click)="add()">{{ 'ACCOUNTS.ADD' | translate }}</ion-button>
+      <ion-button expand="block" fill="outline" routerLink="/accounts/transfers">{{ 'TRANSFERS.TITLE' | translate }}</ion-button>
       <ion-button expand="block" fill="outline" routerLink="/accounts/inbox">{{ 'CAPTURE.TITLE' | translate }}</ion-button>
     </ion-content>
   `,

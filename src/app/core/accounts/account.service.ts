@@ -122,7 +122,20 @@ export class AccountService {
         if (local && local.ownerUserId !== owner) continue;
         if (local && local.updatedAt >= r.updatedAt) continue;
         if (r.isDeleted) {
-          if (local) await this.db.accounts.delete(r.clientId);
+          if (local) {
+            // removed on another phone: if transactions here still use it, keep it
+            // archived so their history and balance are not lost
+            const used = await this.db.expenses
+              .where('ownerUserId')
+              .equals(owner)
+              .filter((e: any) => e.accountId === r.clientId && !e._isDeleted)
+              .count();
+            if (used > 0) {
+              await this.db.accounts.put({ ...local, isArchived: true, deleted: false, updatedAt: new Date().toISOString(), synced: 0 });
+            } else {
+              await this.db.accounts.delete(r.clientId);
+            }
+          }
           continue;
         }
         await this.db.accounts.put(fromServerAccount(r, owner));
