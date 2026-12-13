@@ -10,8 +10,8 @@ export const routes: Routes = [
   {
     path: 'transfers',
     loadComponent: () =>
-      import('./components/transfers-page/transfers-page.component').then((m) => m.TransfersPageComponent),
-    data: { title: 'TRANSFERS.TITLE' },
+      import('./components/accounts-page/accounts-page.component').then((m) => m.AccountsPageComponent),
+    data: { title: 'TRANSFERS.TITLE', tab: 'transfers' },
   },
   {
     path: 'inbox',
