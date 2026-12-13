@@ -10,6 +10,7 @@ import { TokenService } from 'src/app/modules/auth/services';
 import { ProfileService } from 'src/app/modules/profile/services/profile.service';
 import { suggestCurrency } from 'src/app/shared/utils';
 import { Subscription, firstValueFrom } from 'rxjs';
+import { RouterLink } from '@angular/router';
 
 const KINDS: AccountKind[] = ['cash', 'bank', 'wallet', 'card', 'other'];
 const KIND_ICON: Record<AccountKind, string> = {
@@ -20,7 +21,7 @@ const KIND_ICON: Record<AccountKind, string> = {
   selector: 'app-accounts-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonicModule, TranslateModule],
+  imports: [IonicModule, TranslateModule, RouterLink],
   template: `
     <ion-content class="ion-padding">
       @if (!hasCash) {
@@ -44,6 +45,7 @@ const KIND_ICON: Record<AccountKind, string> = {
       } @empty {
         <p class="ion-text-center">{{ 'ACCOUNTS.EMPTY' | translate }}</p>
       }
+      <ion-button expand="block" fill="outline" routerLink="/accounts/inbox">{{ 'CAPTURE.TITLE' | translate }}</ion-button>
       <ion-button expand="block" (click)="add()">{{ 'ACCOUNTS.ADD' | translate }}</ion-button>
     </ion-content>
   `,

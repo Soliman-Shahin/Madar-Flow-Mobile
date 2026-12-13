@@ -106,6 +106,8 @@ export class ExpenseFormComponent
     return '';
   }
   @Input() expense?: Expense;
+  /** Starting values for a new transaction (e.g. a payment detected from a bank message). */
+  @Input() prefill?: { amount: number; description?: string; date: string; accountId?: string | null; type: 'income' | 'outcome'; source: NonNullable<Expense['source']>; captureRef: string };
   @Input() onClose: () => void = () => {};
 
   @ViewChild('formContainer', { read: ElementRef })
@@ -233,7 +235,7 @@ export class ExpenseFormComponent
       this.expense?.category && typeof this.expense.category !== 'string'
         ? this.expense.category
         : null;
-    const type = categoryObj?.type || 'outcome';
+    const type = categoryObj?.type || this.prefill?.type || 'outcome';
     const categoryId =
       categoryObj?._id ||
       (typeof this.expense?.category === 'string'
@@ -243,13 +245,13 @@ export class ExpenseFormComponent
     this.expenseForm = this.fb.group({
       type: [type],
       amount: [
-        this.expense?.amount,
+        this.expense?.amount ?? this.prefill?.amount,
         [Validators.required, this.amountValidator()],
       ],
       category: [categoryId, Validators.required],
-      accountId: [(this.expense as any)?.accountId ?? null],
+      accountId: [(this.expense as any)?.accountId ?? this.prefill?.accountId ?? null],
       description: [
-        this.expense?.description,
+        this.expense?.description ?? this.prefill?.description,
         [
           Validators.required,
           Validators.pattern(/\S/),
@@ -257,7 +259,7 @@ export class ExpenseFormComponent
         ],
       ],
       date: [
-        this.expense?.date || new Date().toISOString(),
+        this.expense?.date || this.prefill?.date || new Date().toISOString(),
         Validators.required,
       ],
     });
@@ -396,6 +398,7 @@ export class ExpenseFormComponent
       amount,
       description: String(payloadData.description ?? '').trim(),
       date: this.localCalendarIso(new Date(payloadData.date)),
+      ...(this.prefill && !this.isEditMode ? { source: this.prefill.source, captureRef: this.prefill.captureRef } : {}),
     };
 
     const action$ = this.isEditMode

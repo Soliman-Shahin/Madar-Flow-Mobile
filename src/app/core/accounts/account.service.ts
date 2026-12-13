@@ -142,6 +142,36 @@ export class AccountService {
     }
   }
 
+  /** Puts backed-up accounts back on this phone and queues them for the account. Bad entries are skipped. */
+  async restoreFromBackup(list: unknown): Promise<void> {
+    const owner = this.owner();
+    if (!owner || !Array.isArray(list)) return;
+    for (const raw of list) {
+      const a = raw as Partial<Account>;
+      if (!a?.id || typeof a.name !== 'string' || !a.name.trim() || !/^[A-Z]{3}$/.test(a.currency ?? '')) continue;
+      if (!['cash', 'bank', 'wallet', 'card', 'other'].includes(a.kind as string)) continue;
+      const existing = await this.db.accounts.get(a.id);
+      if (existing && existing.ownerUserId !== owner) continue;
+      await this.db.accounts.put({
+        id: a.id,
+        ownerUserId: owner,
+        name: a.name.trim().slice(0, 60),
+        kind: a.kind as Account['kind'],
+        currency: a.currency as string,
+        openingBalance: Number.isFinite(a.openingBalance) ? (a.openingBalance as number) : 0,
+        icon: a.icon,
+        color: a.color,
+        reportedBalance: a.reportedBalance,
+        matchHints: a.matchHints,
+        isArchived: !!a.isArchived,
+        updatedAt: new Date().toISOString(),
+        synced: 0,
+      });
+    }
+    await this.load();
+    void this.sync();
+  }
+
   async clearOwner(ownerUserId: string): Promise<void> {
     await this.db.accounts.where('ownerUserId').equals(ownerUserId).delete();
     this.accountsSubject.next([]);

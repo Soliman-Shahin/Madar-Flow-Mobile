@@ -1276,6 +1276,13 @@
     "CONVERT_UNDO": "Undo",
     "CONVERT_FAILED": "Couldn't get the exchange rate. Check your connection and try again."
   },
+  "CAPTURE": {
+    "TITLE": "Review",
+    "EMPTY": "Nothing to review.",
+    "UNTITLED": "Payment",
+    "ACCEPT": "Add",
+    "DISMISS": "Dismiss"
+  },
   "ACCOUNTS": {
     "TITLE": "Accounts",
     "ADD": "Add account",
