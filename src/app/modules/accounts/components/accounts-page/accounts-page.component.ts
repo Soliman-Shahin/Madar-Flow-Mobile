@@ -7,6 +7,7 @@ import { Subscription, firstValueFrom } from 'rxjs';
 import { AccountService } from 'src/app/core/accounts/account.service';
 import { Account, AccountKind } from 'src/app/core/accounts/account.types';
 import { accountBalance, BalanceEntry } from 'src/app/core/accounts/account-balance';
+import { TransferService } from 'src/app/core/transfers/transfer.service';
 import { DatabaseService } from 'src/app/core/services/database.service';
 import { TokenService } from 'src/app/modules/auth/services';
 import { ProfileService } from 'src/app/modules/profile/services/profile.service';
@@ -75,6 +76,7 @@ const KIND_ICON: Record<AccountKind, string> = {
       </ion-list>
 
       <ion-button expand="block" class="ion-margin-top" (click)="add()">{{ 'ACCOUNTS.ADD' | translate }}</ion-button>
+      <ion-button expand="block" fill="outline" routerLink="/accounts/transfers">{{ 'TRANSFERS.TITLE' | translate }}</ion-button>
       <ion-button expand="block" fill="outline" routerLink="/accounts/inbox">{{ 'CAPTURE.TITLE' | translate }}</ion-button>
     </ion-content>
   `,
@@ -82,6 +84,7 @@ const KIND_ICON: Record<AccountKind, string> = {
 export class AccountsPageComponent implements OnInit, OnDestroy {
   readonly service = inject(AccountService);
   private readonly db = inject(DatabaseService);
+  private readonly transferService = inject(TransferService);
   private readonly token = inject(TokenService);
   private readonly profile = inject(ProfileService);
   private readonly modal = inject(ModalController);
@@ -103,10 +106,11 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
       this.accounts = list;
       void this.computeBalances();
     });
-    await this.service.load();
+    await Promise.all([this.service.load(), this.transferService.load()]);
+    this.sub?.add(this.transferService.transfers$.subscribe(() => void this.computeBalances()));
     this.loaded = true;
     this.cdr.markForCheck();
-    await this.service.sync();
+    await Promise.all([this.service.sync(), this.transferService.sync()]);
   }
 
   ngOnDestroy(): void {
@@ -133,7 +137,7 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
       type: (type.get(typeof r.category === 'string' ? r.category : r.category?._id) ?? 'outcome') === 'income' ? 'income' : 'outcome',
       isDeleted: !!r._isDeleted,
     }));
-    this.balances = Object.fromEntries(this.accounts.map((a) => [a.id, accountBalance(a, entries)]));
+    this.balances = Object.fromEntries(this.accounts.map((a) => [a.id, accountBalance(a, entries, this.transferService.transfers)]));
     this.cdr.markForCheck();
   }
 
@@ -181,7 +185,7 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
         icon: account?.icon,
         color: account?.color,
         reportedBalance: account?.reportedBalance,
-        matchHints: account?.matchHints,
+        matchHints: { ...(account?.matchHints ?? {}), last4: data.last4 },
       });
     }
   }

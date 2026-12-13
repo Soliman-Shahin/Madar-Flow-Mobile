@@ -15,19 +15,21 @@ interface CaptureBridgePlugin {
   drain(): Promise<{ items: NativeItem[] }>;
   setConsent(o: { granted: boolean }): Promise<void>;
   setAllowedPackages(o: { packages: string[] }): Promise<void>;
+  clearAll(): Promise<void>;
+  getSeenApps(): Promise<{ apps: SeenApp[] }>;
   getStatus(): Promise<{ consent: boolean; accessEnabled: boolean }>;
   openAccessSettings(): Promise<void>;
   addListener(event: 'captureAvailable', cb: () => void): Promise<{ remove(): Promise<void> }>;
 }
 const Bridge = registerPlugin<CaptureBridgePlugin>('CaptureBridge');
 
-/**
- * Android package ids of the bank apps whose notifications may be read.
- * Left empty on purpose: a package id has to be confirmed on a real device
- * before it is listed, and notification reading stays off until then. Sharing a
- * message to the app does not depend on this list.
- */
-export const NOTIFICATION_SOURCE_APPS: string[] = [];
+const APPS_KEY = 'madarflow_capture_apps';
+
+export interface SeenApp {
+  package: string;
+  label: string;
+  at: number;
+}
 
 /** Connects what the Android side collected (shared text, consented notifications) to the review inbox. */
 @Injectable({ providedIn: 'root' })
@@ -40,14 +42,13 @@ export class CaptureNativeService {
   private draining = false;
 
   readonly supported = Capacitor.getPlatform() === 'android';
-  /** Notification reading is offered only when at least one app is confirmed. */
-  readonly notificationsAvailable = this.supported && NOTIFICATION_SOURCE_APPS.length > 0;
+  readonly notificationsAvailable = this.supported;
 
   async init(): Promise<void> {
     if (!this.supported || this.started) return;
     this.started = true;
     try {
-      await Bridge.setAllowedPackages({ packages: NOTIFICATION_SOURCE_APPS });
+      await Bridge.setAllowedPackages({ packages: this.allowedApps() });
       await Bridge.addListener('captureAvailable', () => void this.drain());
       await App.addListener('resume', () => void this.drain());
       await this.drain();
@@ -64,7 +65,7 @@ export class CaptureNativeService {
       let added = 0;
       let unknown = 0;
       for (const item of items ?? []) {
-        const r = await this.ingest.ingest(item.text, item.kind === 'share' ? 'share' : 'notification');
+        const r = await this.ingest.ingest(item.text, item.kind === 'share' ? 'share' : 'notification', item.kind === 'notification' ? item.package : undefined);
         if (r.status === 'added') added++;
         else if (r.status === 'unrecognised' && item.kind === 'share') unknown++;
       }
@@ -77,6 +78,31 @@ export class CaptureNativeService {
     }
   }
 
+  /** The apps the person chose; only these have their notifications read. */
+  allowedApps(): string[] {
+    try {
+      const v = JSON.parse(localStorage.getItem(APPS_KEY) ?? '[]');
+      return Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(0, 50) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  async setAllowedApps(list: string[]): Promise<void> {
+    const clean = [...new Set(list)].slice(0, 50);
+    try {
+      localStorage.setItem(APPS_KEY, JSON.stringify(clean));
+    } catch {
+      /* storage unavailable */
+    }
+    await Bridge.setAllowedPackages({ packages: clean });
+  }
+
+  async seenApps(): Promise<SeenApp[]> {
+    const { apps } = await Bridge.getSeenApps();
+    return (apps ?? []).sort((a, b) => b.at - a.at);
+  }
+
   getStatus() {
     return Bridge.getStatus();
   }
@@ -85,6 +111,16 @@ export class CaptureNativeService {
   async enableNotifications(): Promise<void> {
     await Bridge.setConsent({ granted: true });
     await Bridge.openAccessSettings();
+  }
+
+  /** Used when an account is deleted: nothing collected for it may reach whoever signs in next. */
+  async clearAll(): Promise<void> {
+    try {
+      localStorage.removeItem(APPS_KEY);
+    } catch {
+      /* storage unavailable */
+    }
+    if (this.supported) await Bridge.clearAll();
   }
 
   async disableNotifications(): Promise<void> {

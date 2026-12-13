@@ -107,7 +107,7 @@ export class ExpenseFormComponent
   }
   @Input() expense?: Expense;
   /** Starting values for a new transaction (e.g. a payment detected from a bank message). */
-  @Input() prefill?: { amount: number; description?: string; date: string; accountId?: string | null; type: 'income' | 'outcome'; source: NonNullable<Expense['source']>; captureRef: string };
+  @Input() prefill?: { amount: number; description?: string; date: string; accountId?: string | null; type: 'income' | 'outcome'; source: NonNullable<Expense['source']>; captureRef: string; category?: string };
   @Input() onClose: () => void = () => {};
 
   @ViewChild('formContainer', { read: ElementRef })
@@ -240,7 +240,7 @@ export class ExpenseFormComponent
       categoryObj?._id ||
       (typeof this.expense?.category === 'string'
         ? this.expense.category
-        : null);
+        : this.prefill?.category ?? null);
 
     this.expenseForm = this.fb.group({
       type: [type],
