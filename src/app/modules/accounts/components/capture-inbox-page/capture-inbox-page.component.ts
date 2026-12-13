@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { IonicModule, ModalController } from '@ionic/angular';
-import { TranslateModule } from '@ngx-translate/core';
+import { AccountService } from 'src/app/core/accounts/account.service';
+import { TransferService } from 'src/app/core/transfers/transfer.service';
+import { AlertController, IonicModule, ModalController } from '@ionic/angular';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import { CaptureNativeService } from 'src/app/core/capture/capture-native.service';
 import { CaptureConsentComponent } from '../capture-consent/capture-consent.component';
@@ -37,7 +39,7 @@ import { ledgerFormSheet } from 'src/app/shared/ui/sheet/sheet-options';
             @if (c.kind !== 'atm') {
             <ion-button slot="end" fill="solid" size="small" (click)="accept(c)" [attr.aria-label]="('CAPTURE.ACCEPT' | translate) + ': ' + (c.title || ('CAPTURE.UNTITLED' | translate))">{{ 'CAPTURE.ACCEPT' | translate }}</ion-button>
             } @else {
-            <ion-note slot="end" class="ion-text-wrap">{{ 'CAPTURE.ATM_NOTE' | translate }}</ion-note>
+            <ion-button slot="end" fill="solid" size="small" (click)="recordWithdrawal(c)">{{ 'CAPTURE.ATM_ACCEPT' | translate }}</ion-button>
             }
             <ion-button slot="end" fill="clear" size="small" color="medium" (click)="dismiss(c)" [attr.aria-label]="('CAPTURE.DISMISS' | translate) + ': ' + (c.title || ('CAPTURE.UNTITLED' | translate))">{{ 'CAPTURE.DISMISS' | translate }}</ion-button>
           </ion-item>
@@ -52,6 +54,10 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
   private readonly inbox = inject(CaptureInboxService);
   private readonly modal = inject(ModalController);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly accounts = inject(AccountService);
+  private readonly transfers = inject(TransferService);
+  private readonly alerts = inject(AlertController);
+  private readonly t = inject(TranslateService);
   readonly native = inject(CaptureNativeService);
   private sub?: Subscription;
   items: CaptureItem[] = [];
@@ -99,5 +105,36 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
     await sheet.present();
     const { role } = await sheet.onDidDismiss();
     if (role === 'confirm') await this.native.enableNotifications();
+  }
+
+  /**
+   * A cash withdrawal moves money from the bank account to the cash account; it
+   * is not spending. It needs both accounts, so when either cannot be told
+   * apart the person is asked instead of the app guessing.
+   */
+  async recordWithdrawal(c: CaptureItem): Promise<void> {
+    const list = this.accounts.accounts.length ? this.accounts.accounts : await this.accounts.load();
+    const live = list.filter((a) => !a.deleted && !a.isArchived && a.currency === c.currency);
+    const from = live.find((a) => a.id === c.accountId);
+    const cash = live.filter((a) => a.kind === 'cash' && a.id !== from?.id);
+    if (!from || cash.length !== 1) {
+      const alert = await this.alerts.create({
+        header: this.t.instant('CAPTURE.ATM_NEEDS_TITLE'),
+        message: this.t.instant(!from ? 'CAPTURE.ATM_NEEDS_BANK' : 'CAPTURE.ATM_NEEDS_CASH'),
+        buttons: [{ text: this.t.instant('COMMON.OK'), role: 'cancel' }],
+      });
+      await alert.present();
+      return;
+    }
+    await this.transfers.create({
+      fromAccountId: from.id,
+      toAccountId: cash[0].id,
+      amount: c.amount,
+      currency: c.currency,
+      date: c.occurredAt,
+      source: 'atm',
+      captureRef: c.fingerprint,
+    });
+    await this.inbox.resolve(c.id, 'accepted');
   }
 }

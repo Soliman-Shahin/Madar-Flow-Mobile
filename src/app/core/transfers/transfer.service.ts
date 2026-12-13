@@ -1,0 +1,163 @@
+import { Injectable, inject } from '@angular/core';
+import { BehaviorSubject, firstValueFrom } from 'rxjs';
+import { ApiService } from '../services/api.service';
+import { ConnectionService } from '../services/connection.service';
+import { DatabaseService } from '../services/database.service';
+import { TokenService } from 'src/app/modules/auth/services';
+import { Transfer } from './transfer.types';
+
+interface ServerTransfer {
+  clientId: string;
+  fromAccountId: string;
+  toAccountId: string;
+  amount: number;
+  currency: string;
+  date: string;
+  note?: string | null;
+  source: Transfer['source'];
+  captureRef?: string | null;
+  isDeleted: boolean;
+  updatedAt: string;
+}
+
+/** Transfers on this phone: written here first, sent to the account when online. */
+@Injectable({ providedIn: 'root' })
+export class TransferService {
+  private readonly db = inject(DatabaseService);
+  private readonly api = inject(ApiService);
+  private readonly connection = inject(ConnectionService);
+  private readonly token = inject(TokenService);
+  private readonly subject = new BehaviorSubject<Transfer[]>([]);
+  readonly transfers$ = this.subject.asObservable();
+  private syncing = false;
+
+  private owner(): string | null {
+    const id = this.token.getUserId();
+    return id ? String(id) : null;
+  }
+
+  get transfers(): Transfer[] {
+    return this.subject.value;
+  }
+
+  async load(): Promise<Transfer[]> {
+    const owner = this.owner();
+    if (!owner) {
+      this.subject.next([]);
+      return [];
+    }
+    const rows = await this.db.transfers.where('ownerUserId').equals(owner).toArray();
+    const live = rows.filter((t) => !t.deleted).sort((a, b) => b.date.localeCompare(a.date));
+    this.subject.next(live);
+    return live;
+  }
+
+  /** Saves a transfer. A transfer made from the same detected message is never made twice. */
+  async create(input: Pick<Transfer, 'fromAccountId' | 'toAccountId' | 'amount' | 'currency' | 'date' | 'note' | 'source' | 'captureRef'>): Promise<Transfer | null> {
+    const owner = this.owner();
+    if (!owner) throw new Error('Authenticated user is required');
+    if (input.fromAccountId === input.toAccountId || !(input.amount > 0)) return null;
+    if (input.captureRef) {
+      const same = await this.db.transfers.where('ownerUserId').equals(owner).filter((t) => t.captureRef === input.captureRef && !t.deleted).first();
+      if (same) return null;
+    }
+    const t: Transfer = { ...input, id: newId(), ownerUserId: owner, updatedAt: new Date().toISOString(), synced: 0 };
+    await this.db.transfers.put(t);
+    await this.load();
+    void this.sync();
+    return t;
+  }
+
+  async remove(id: string): Promise<void> {
+    const t = await this.db.transfers.get(id);
+    if (!t || t.ownerUserId !== this.owner()) return;
+    await this.db.transfers.put({ ...t, deleted: true, updatedAt: new Date().toISOString(), synced: 0 });
+    await this.load();
+    void this.sync();
+  }
+
+  async sync(): Promise<void> {
+    const owner = this.owner();
+    if (!owner || this.syncing || !this.connection.isOnline()) return;
+    this.syncing = true;
+    try {
+      const pending = await this.db.transfers.where('[ownerUserId+synced]').equals([owner, 0]).toArray();
+      for (const t of pending) {
+        try {
+          const id = encodeURIComponent(t.id);
+          if (t.deleted) {
+            await firstValueFrom(this.api.delete(`/transfers/${id}`));
+            await this.db.transfers.delete(t.id);
+          } else {
+            const saved = await firstValueFrom(this.api.put<ServerTransfer>(`/transfers/${id}`, toServer(t)));
+            if (saved.clientId !== t.id) {
+              // the account already had this transfer under another id: keep that one
+              await this.db.transfers.delete(t.id);
+              await this.db.transfers.put(fromServer(saved, owner));
+            } else if (saved.updatedAt > t.updatedAt) await this.db.transfers.put(fromServer(saved, owner));
+            else await this.db.transfers.update(t.id, { synced: 1 });
+          }
+        } catch {
+          /* stays queued for the next attempt */
+        }
+      }
+      const remote = await firstValueFrom(this.api.get<ServerTransfer[]>('/transfers'));
+      for (const r of remote ?? []) {
+        const local = await this.db.transfers.get(r.clientId);
+        if (local && (local.ownerUserId !== owner || local.updatedAt >= r.updatedAt)) continue;
+        if (r.isDeleted) {
+          if (local) await this.db.transfers.delete(r.clientId);
+          continue;
+        }
+        await this.db.transfers.put(fromServer(r, owner));
+      }
+    } catch {
+      /* offline or server trouble: the phone copy is complete on its own */
+    } finally {
+      this.syncing = false;
+      await this.load();
+    }
+  }
+
+  async clearOwner(ownerUserId: string): Promise<void> {
+    await this.db.transfers.where('ownerUserId').equals(ownerUserId).delete();
+    this.subject.next([]);
+  }
+}
+
+function toServer(t: Transfer) {
+  return {
+    fromAccountId: t.fromAccountId,
+    toAccountId: t.toAccountId,
+    amount: t.amount,
+    currency: t.currency,
+    date: t.date,
+    note: t.note,
+    source: t.source,
+    captureRef: t.captureRef,
+    updatedAt: t.updatedAt,
+  };
+}
+
+function fromServer(r: ServerTransfer, owner: string): Transfer {
+  return {
+    id: r.clientId,
+    ownerUserId: owner,
+    fromAccountId: r.fromAccountId,
+    toAccountId: r.toAccountId,
+    amount: r.amount,
+    currency: r.currency,
+    date: r.date,
+    note: r.note ?? undefined,
+    source: r.source,
+    captureRef: r.captureRef ?? undefined,
+    updatedAt: r.updatedAt,
+    synced: 1,
+  };
+}
+
+function newId(): string {
+  const c = globalThis.crypto;
+  if (c?.randomUUID) return c.randomUUID();
+  return `t${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+}
