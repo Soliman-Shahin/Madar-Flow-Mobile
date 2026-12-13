@@ -1,3 +1,4 @@
+import { AsyncPipe } from '@angular/common';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { AccountService } from 'src/app/core/accounts/account.service';
 import { TransferService } from 'src/app/core/transfers/transfer.service';
@@ -18,7 +19,7 @@ import { ledgerFormSheet } from 'src/app/shared/ui/sheet/sheet-options';
   selector: 'app-capture-inbox-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonicModule, TranslateModule, RouterLink],
+  imports: [IonicModule, TranslateModule, RouterLink, AsyncPipe],
   styleUrls: ['../../accounts.shared.scss'],
   template: `
     <ion-header mode="ios" class="mf-page-header" translucent="false">
@@ -139,6 +140,7 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
       this.accountNames = new Map(list.map((a) => [a.id, a.name]));
       this.cdr.markForCheck();
     });
+    void this.native.refreshSetup();
     this.sub = this.inbox.pending$.subscribe((list) => {
       this.items = list;
       this.cdr.markForCheck();
@@ -181,6 +183,10 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
       await this.merchants.learn(c.title, typeof chosen === 'string' ? chosen : chosen?._id);
       await this.inbox.resolve(c.id, 'accepted');
     }
+  }
+
+  openAccess(): Promise<void> {
+    return this.native.openAccessSettings();
   }
 
   async enableNotifications(): Promise<void> {

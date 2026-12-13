@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { BehaviorSubject } from 'rxjs';
 import { App } from '@capacitor/app';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { ToastController } from '@ionic/angular';
@@ -32,6 +33,9 @@ export interface SeenApp {
   at: number;
 }
 
+/** Where the person is in turning on notification reading. */
+export type NotificationSetupState = 'unsupported' | 'off' | 'needsAccess' | 'needsApps' | 'ready';
+
 /** Connects what the Android side collected (shared text, consented notifications) to the review inbox. */
 @Injectable({ providedIn: 'root' })
 export class CaptureNativeService {
@@ -39,10 +43,16 @@ export class CaptureNativeService {
   private readonly toast = inject(ToastController);
   private readonly t = inject(TranslateService);
   private readonly token = inject(TokenService);
+  private readonly statusSubject = new BehaviorSubject<{ state: NotificationSetupState; apps: number }>({ state: this.supportedNow() ? 'off' : 'unsupported', apps: 0 });
+  readonly setup$ = this.statusSubject.asObservable();
   private started = false;
   private draining = false;
 
-  readonly supported = Capacitor.getPlatform() === 'android';
+  readonly supported = this.supportedNow();
+
+  private supportedNow(): boolean {
+    return Capacitor.getPlatform() === 'android';
+  }
   readonly notificationsAvailable = this.supported;
 
   async init(): Promise<void> {
@@ -51,7 +61,10 @@ export class CaptureNativeService {
     try {
       await Bridge.setAllowedPackages({ packages: this.allowedApps() });
       await Bridge.addListener('captureAvailable', () => void this.drain());
-      await App.addListener('resume', () => void this.drain());
+      await App.addListener('resume', () => {
+        void this.drain();
+        void this.refreshSetup();
+      });
       await this.drain();
     } catch {
       /* the native side is missing (older build): sharing simply does nothing */
@@ -102,6 +115,23 @@ export class CaptureNativeService {
   async seenApps(): Promise<SeenApp[]> {
     const { apps } = await Bridge.getSeenApps();
     return (apps ?? []).sort((a, b) => b.at - a.at);
+  }
+
+  /** Works out the next step for the person: agree, turn on Notification access, choose apps, or done. */
+  async refreshSetup(): Promise<void> {
+    if (!this.supported) return;
+    try {
+      const { consent, accessEnabled } = await Bridge.getStatus();
+      const apps = this.allowedApps().length;
+      const state: NotificationSetupState = !consent ? 'off' : !accessEnabled ? 'needsAccess' : apps === 0 ? 'needsApps' : 'ready';
+      this.statusSubject.next({ state, apps });
+    } catch {
+      /* keep the last known state */
+    }
+  }
+
+  async openAccessSettings(): Promise<void> {
+    await Bridge.openAccessSettings();
   }
 
   getStatus() {
