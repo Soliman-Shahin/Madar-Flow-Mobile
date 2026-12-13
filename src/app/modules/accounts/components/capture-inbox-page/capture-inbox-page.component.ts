@@ -7,6 +7,7 @@ import { Subscription } from 'rxjs';
 import { RouterLink } from '@angular/router';
 import { CaptureNativeService } from 'src/app/core/capture/capture-native.service';
 import { CaptureConsentComponent } from '../capture-consent/capture-consent.component';
+import { MerchantCategoryService } from 'src/app/core/capture/merchant-category.service';
 import { CaptureInboxService } from 'src/app/core/capture/capture-inbox.service';
 import { CaptureItem } from 'src/app/core/capture/capture.types';
 import { ExpenseFormComponent } from 'src/app/home/components/expense-form/expense-form.component';
@@ -59,6 +60,7 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
   private readonly inbox = inject(CaptureInboxService);
   private readonly modal = inject(ModalController);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly merchants = inject(MerchantCategoryService);
   private readonly accounts = inject(AccountService);
   private readonly transfers = inject(TransferService);
   private readonly alerts = inject(AlertController);
@@ -84,6 +86,7 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
   }
 
   async accept(c: CaptureItem): Promise<void> {
+    const suggested = await this.merchants.suggest(c.title);
     const modal = await this.modal.create({
       component: ExpenseFormComponent,
       ...ledgerFormSheet(),
@@ -96,13 +99,19 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
           type: c.type,
           source: c.origin === 'share' || c.origin === 'shortcut' ? 'manual' : c.origin,
           captureRef: c.fingerprint,
+          category: suggested ?? undefined,
         },
         onClose: () => modal.dismiss(),
       },
     });
     await modal.present();
     const result = await modal.onDidDismiss();
-    if (result.role === 'confirm') await this.inbox.resolve(c.id, 'accepted');
+    if (result.role === 'confirm') {
+      // remember the category the person finally chose for this merchant
+      const chosen = (result.data as { category?: { _id?: string } | string } | undefined)?.category;
+      await this.merchants.learn(c.title, typeof chosen === 'string' ? chosen : chosen?._id);
+      await this.inbox.resolve(c.id, 'accepted');
+    }
   }
 
   async enableNotifications(): Promise<void> {
