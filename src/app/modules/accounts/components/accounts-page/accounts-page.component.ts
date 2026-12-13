@@ -82,7 +82,19 @@ const KIND_ICON: Record<AccountKind, string> = {
           @if (base) {
             <section class="ac__hero" aria-labelledby="ac-total">
               <span class="ac__label" id="ac-total">{{ 'ACCOUNTS.TOTAL' | translate: { currency: base } }}</span>
-              <strong class="ac__total" dir="ltr">{{ format(totalBase, base) }}</strong>
+              <strong class="ac__total" dir="ltr">{{ num(totalBase) }}<small>{{ base }}</small></strong>
+              @if (cashTotal !== 0 || bankTotal !== 0) {
+                <div class="ac__tiles">
+                  <div class="ac__tile">
+                    <span>{{ 'ACCOUNTS.SPLIT_CASH' | translate }}</span>
+                    <strong dir="ltr">{{ num(cashTotal) }}</strong>
+                  </div>
+                  <div class="ac__tile">
+                    <span>{{ 'ACCOUNTS.SPLIT_BANK' | translate }}</span>
+                    <strong dir="ltr">{{ num(bankTotal) }}</strong>
+                  </div>
+                </div>
+              }
               @if (service.usage$ | async; as usage) {
                 <p class="ac__meta">
                   {{ (usage.limit === null ? 'ACCOUNTS.USAGE_UNLIMITED' : 'ACCOUNTS.USAGE') | translate: { used: usage.used, limit: usage.limit } }}
@@ -98,14 +110,14 @@ const KIND_ICON: Record<AccountKind, string> = {
             @for (a of accounts; track a.id) {
               <li>
                 <button type="button" class="ac__row" (click)="edit(a)" [attr.aria-label]="a.name + ', ' + balanceText(a)">
-                  <span class="ac__mark" aria-hidden="true"><ion-icon [name]="icon(a.kind)"></ion-icon></span>
+                  <span class="ac__mark" [attr.data-kind]="a.kind" aria-hidden="true"><ion-icon [name]="icon(a.kind)"></ion-icon></span>
                   <span class="ac__text">
                     <span class="ac__name">{{ a.name }}</span>
                     <span class="ac__sub">
-                      {{ 'ACCOUNTS.KIND.' + a.kind.toUpperCase() | translate }}@if (a.isArchived) { · {{ 'ACCOUNTS.ARCHIVED' | translate }} }@if (a.limited) { · {{ 'ACCOUNTS.NOT_SYNCED' | translate }} }
+                      {{ 'ACCOUNTS.KIND.' + a.kind.toUpperCase() | translate }}@if (a.matchHints?.last4?.length) { · <bdi dir="ltr">••{{ a.matchHints!.last4![0] }}</bdi> }@if (a.isArchived) { · {{ 'ACCOUNTS.ARCHIVED' | translate }} }@if (a.limited) { · {{ 'ACCOUNTS.NOT_SYNCED' | translate }} }
                     </span>
                   </span>
-                  <span class="ac__amount" dir="ltr">{{ balanceText(a) }}</span>
+                  <span class="ac__amount" dir="ltr">{{ num(balances[a.id] ?? a.openingBalance) }}<small>{{ a.currency }}</small></span>
                 </button>
               </li>
             }
@@ -188,6 +200,8 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
   accounts: Account[] = [];
   balances: Record<string, number> = {};
   totalBase = 0;
+  cashTotal = 0;
+  bankTotal = 0;
   base = '';
   pending = 0;
   limitReached = false;
@@ -240,6 +254,11 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
     return `${new Intl.NumberFormat(this.t.currentLang || undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value)} ${currency}`;
   }
 
+  /** A figure with thousands separators and two decimals; the currency is shown beside it, smaller. */
+  num(value: number): string {
+    return new Intl.NumberFormat(this.t.currentLang || undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
+  }
+
   balanceText(a: Account): string {
     return this.format(this.balances[a.id] ?? a.openingBalance, a.currency);
   }
@@ -273,6 +292,9 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
     const transfers = this.transferService.transfers;
     this.balances = Object.fromEntries(this.accounts.map((a) => [a.id, accountBalance(a, this.entries, transfers)]));
     this.refreshIncomes();
+    const live = this.accounts.filter((a) => !a.isArchived && a.currency === this.base);
+    this.cashTotal = live.filter((a) => a.kind === 'cash').reduce((n, a) => n + (this.balances[a.id] ?? 0), 0);
+    this.bankTotal = live.filter((a) => a.kind !== 'cash').reduce((n, a) => n + (this.balances[a.id] ?? 0), 0);
     this.totalBase = this.base ? totalInCurrency(this.accounts, this.entries, this.base, transfers) : 0;
     this.cdr.markForCheck();
   }
