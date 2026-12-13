@@ -1351,6 +1351,8 @@
     "NONE": "No account",
     "COUNT_ONE": "{{n}} account",
     "INCOME_TITLE": "Your income",
+    "INCOME_RECEIVED": "Received {{amount}} this month",
+    "INCOME_EXPECTED": "Not received yet this month",
     "INCOME_LANDS": "Paid into {{account}}",
     "INCOME_PICK": "Choose where it is paid into",
     "INCOME_PICK_TITLE": "Where is {{label}} paid into?",

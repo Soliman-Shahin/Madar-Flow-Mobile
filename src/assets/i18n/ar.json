@@ -1352,6 +1352,8 @@
     "NONE": "بدون حساب",
     "COUNT_ONE": "حساب واحد",
     "INCOME_TITLE": "دخلك",
+    "INCOME_RECEIVED": "استلمت {{amount}} هذا الشهر",
+    "INCOME_EXPECTED": "لم يصل بعد هذا الشهر",
     "INCOME_LANDS": "يُودَع في {{account}}",
     "INCOME_PICK": "اختر الحساب الذي يُودَع فيه",
     "INCOME_PICK_TITLE": "في أي حساب يُودَع {{label}}؟",
