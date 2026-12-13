@@ -9,6 +9,10 @@ import { RouterLink } from '@angular/router';
 import { CaptureNativeService } from 'src/app/core/capture/capture-native.service';
 import { CaptureConsentComponent } from '../capture-consent/capture-consent.component';
 import { MerchantCategoryService } from 'src/app/core/capture/merchant-category.service';
+import { firstValueFrom } from 'rxjs';
+import { IncomeLinksService } from 'src/app/core/accounts/income-links.service';
+import { IncomeSource, matchIncome } from 'src/app/core/accounts/income-match';
+import { ProfileService } from 'src/app/modules/profile/services/profile.service';
 import { CaptureInboxService } from 'src/app/core/capture/capture-inbox.service';
 import { CaptureItem } from 'src/app/core/capture/capture.types';
 import { findTransferPairs, TransferPair } from 'src/app/core/capture/transfer-pairs';
@@ -54,8 +58,8 @@ import { ledgerFormSheet } from 'src/app/shared/ui/sheet/sheet-options';
               <li>
                 <div class="ac__row" role="group" [attr.aria-label]="rowLabel(c)">
                   <span class="ac__text">
-                    <span class="ac__name">{{ c.title || ('CAPTURE.UNTITLED' | translate) }}</span>
-                    <span class="ac__sub">{{ when(c) }}@if (accountName(c); as acc) { · {{ acc }} }</span>
+                    <span class="ac__name">{{ incomeOf(c)?.label || c.title || ('CAPTURE.UNTITLED' | translate) }}</span>
+                    <span class="ac__sub">@if (incomeOf(c)) { {{ 'CAPTURE.IS_INCOME' | translate }} · }{{ when(c) }}@if (accountName(c); as acc) { · {{ acc }} }</span>
                   </span>
                   <span class="ac__amount" [class.ac__amount--in]="c.type === 'income'" dir="ltr">
                     {{ c.type === 'income' ? '+' : '−' }}{{ c.amount }} {{ c.currency }}
@@ -109,6 +113,15 @@ import { ledgerFormSheet } from 'src/app/shared/ui/sheet/sheet-options';
 })
 export class CaptureInboxPageComponent implements OnInit, OnDestroy {
   private accountNames = new Map<string, string>();
+  private incomeSources: IncomeSource[] = [];
+  private profileCurrency = '';
+  private readonly profile = inject(ProfileService);
+  private readonly incomeLinks = inject(IncomeLinksService);
+
+  /** The income from the person's profile that this deposit is, if it is one. */
+  incomeOf(c: CaptureItem): IncomeSource | null {
+    return matchIncome(c, this.incomeSources, this.profileCurrency);
+  }
   private separate = new Set<string>();
 
   get pairs(): TransferPair[] {
@@ -187,6 +200,11 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
   items: CaptureItem[] = [];
 
   async ngOnInit(): Promise<void> {
+    void firstValueFrom(this.profile.profile$).then((p) => {
+      this.incomeSources = (p?.salary ?? []).filter((d) => d?.label && d.amount > 0);
+      this.profileCurrency = p?.currency ?? '';
+      this.cdr.markForCheck();
+    });
     void this.accounts.load().then((list) => {
       this.accountNames = new Map(list.map((a) => [a.id, a.name]));
       this.cdr.markForCheck();
@@ -208,16 +226,19 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
   }
 
   async accept(c: CaptureItem): Promise<void> {
-    const suggested = await this.merchants.suggest(c.title);
+    const income = this.incomeOf(c);
+    const merchant = income?.label ?? c.title;
+    const suggested = await this.merchants.suggest(merchant);
+    const accountId = c.accountId ?? (income ? this.incomeLinks.accountFor(income.label) : null);
     const modal = await this.modal.create({
       component: ExpenseFormComponent,
       ...ledgerFormSheet(),
       componentProps: {
         prefill: {
           amount: c.amount,
-          description: c.title,
+          description: income?.label ?? c.title,
           date: c.occurredAt,
-          accountId: c.accountId ?? null,
+          accountId: accountId ?? null,
           type: c.type,
           source: c.origin === 'share' || c.origin === 'shortcut' ? 'manual' : c.origin,
           captureRef: c.fingerprint,
@@ -231,7 +252,7 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
     if (result.role === 'confirm') {
       // remember the category the person finally chose for this merchant
       const chosen = (result.data as { category?: { _id?: string } | string } | undefined)?.category;
-      await this.merchants.learn(c.title, typeof chosen === 'string' ? chosen : chosen?._id);
+      await this.merchants.learn(merchant, typeof chosen === 'string' ? chosen : chosen?._id);
       await this.inbox.resolve(c.id, 'accepted');
     }
   }

@@ -7,6 +7,7 @@ import { Subscription, firstValueFrom } from 'rxjs';
 import { AccountService } from 'src/app/core/accounts/account.service';
 import { Account, AccountKind } from 'src/app/core/accounts/account.types';
 import { accountBalance, BalanceEntry, totalInCurrency } from 'src/app/core/accounts/account-balance';
+import { IncomeLinksService } from 'src/app/core/accounts/income-links.service';
 import { CaptureInboxService } from 'src/app/core/capture/capture-inbox.service';
 import { DatabaseService } from 'src/app/core/services/database.service';
 import { TransferService } from 'src/app/core/transfers/transfer.service';
@@ -92,6 +93,24 @@ const KIND_ICON: Record<AccountKind, string> = {
             }
           </ul>
 
+          @if (incomes.length) {
+            <h2 class="ac__h">{{ 'ACCOUNTS.INCOME_TITLE' | translate }}</h2>
+            <ul class="ac__list">
+              @for (i of incomes; track i.label) {
+                <li>
+                  <button type="button" class="ac__row" (click)="chooseIncomeAccount(i.label)">
+                    <span class="ac__text">
+                      <span class="ac__name">{{ i.label }}</span>
+                      <span class="ac__sub">{{ (i.accountName ? 'ACCOUNTS.INCOME_LANDS' : 'ACCOUNTS.INCOME_PICK') | translate: { account: i.accountName } }}</span>
+                    </span>
+                    <span class="ac__amount ac__amount--in" dir="ltr">{{ format(i.amount, base) }}</span>
+                  </button>
+                </li>
+              }
+            </ul>
+            <p class="ac__note">{{ 'ACCOUNTS.INCOME_HINT' | translate }}</p>
+          }
+
           @if (loaded && !hasCash) {
             <section class="ac__banner">
               <h2>{{ 'ACCOUNTS.CASH_TIP_TITLE' | translate }}</h2>
@@ -134,6 +153,7 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
   private readonly profile = inject(ProfileService);
   private readonly transferService = inject(TransferService);
   private readonly inbox = inject(CaptureInboxService);
+  private readonly incomeLinks = inject(IncomeLinksService);
   private readonly modal = inject(ModalController);
   private readonly alerts = inject(AlertController);
   private readonly t = inject(TranslateService);
@@ -147,7 +167,9 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
   pending = 0;
   limitReached = false;
   loaded = false;
+  incomes: { label: string; amount: number; accountName: string | null }[] = [];
   private entries: BalanceEntry[] = [];
+  private salary: { label: string; amount: number }[] = [];
 
   get hasCash(): boolean {
     return this.accounts.some((a) => a.kind === 'cash');
@@ -172,6 +194,7 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
       })
     );
     const profile = await firstValueFrom(this.profile.profile$);
+    this.salary = (profile?.salary ?? []).filter((d) => d?.label && d.amount > 0);
     this.base = /^[A-Z]{3}$/.test(profile?.currency ?? '') ? (profile!.currency as string) : suggestCurrency();
     await Promise.all([this.service.load(), this.transferService.load(), this.inbox.load(), this.loadEntries()]);
     this.loaded = true;
@@ -211,6 +234,7 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
   private recompute(): void {
     const transfers = this.transferService.transfers;
     this.balances = Object.fromEntries(this.accounts.map((a) => [a.id, accountBalance(a, this.entries, transfers)]));
+    this.refreshIncomes();
     this.totalBase = this.base ? totalInCurrency(this.accounts, this.entries, this.base, transfers) : 0;
     this.cdr.markForCheck();
   }
@@ -285,6 +309,40 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
       buttons: [
         { text: this.t.instant('COMMON.CANCEL'), role: 'cancel' },
         { text: this.t.instant('ACCOUNTS.ARCHIVE'), handler: () => void this.archive(a, true) },
+      ],
+    });
+    await alert.present();
+  }
+
+  private refreshIncomes(): void {
+    const names = new Map(this.accounts.map((a) => [a.id, a.name]));
+    this.incomes = this.salary.map((d) => ({
+      label: d.label,
+      amount: d.amount,
+      accountName: names.get(this.incomeLinks.accountFor(d.label) ?? '') ?? null,
+    }));
+  }
+
+  /** Where this income is paid into, so a matching deposit knows its account. */
+  async chooseIncomeAccount(label: string): Promise<void> {
+    const options = this.accounts.filter((a) => !a.isArchived && (!this.base || a.currency === this.base));
+    const current = this.incomeLinks.accountFor(label);
+    const alert = await this.alerts.create({
+      header: this.t.instant('ACCOUNTS.INCOME_PICK_TITLE', { label }),
+      inputs: [
+        ...options.map((a) => ({ type: 'radio' as const, label: a.name, value: a.id, checked: a.id === current })),
+        { type: 'radio' as const, label: this.t.instant('ACCOUNTS.NONE'), value: '', checked: !current },
+      ],
+      buttons: [
+        { text: this.t.instant('COMMON.CANCEL'), role: 'cancel' },
+        {
+          text: this.t.instant('COMMON.OK'),
+          handler: (v: string) => {
+            this.incomeLinks.set(label, v || null);
+            this.refreshIncomes();
+            this.cdr.markForCheck();
+          },
+        },
       ],
     });
     await alert.present();
