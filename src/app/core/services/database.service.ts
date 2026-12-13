@@ -3,6 +3,7 @@ import Dexie, { Table } from 'dexie';
 import { SyncOperation } from 'src/app/shared/models/sync.model';
 import { StoredReceipt } from 'src/app/core/receipts/receipt.types';
 import { VaultAsset } from 'src/app/core/vault/vault.types';
+import { Account } from 'src/app/core/accounts/account.types';
 
 @Injectable({
   providedIn: 'root',
@@ -17,6 +18,8 @@ export class DatabaseService extends Dexie {
   receipts!: Table<StoredReceipt, string>;
   /** Vault items (gold, cash, certificates...); synced to the account. */
   assets!: Table<VaultAsset, string>;
+  /** Accounts (cash, bank, wallet...); synced to the account. */
+  accounts!: Table<Account, string>;
 
   constructor() {
     super('MadarFlowDB');
@@ -40,6 +43,10 @@ export class DatabaseService extends Dexie {
     // Additive: a table for receipt thumbnails. Existing tables are untouched.
     this.version(3).stores({
       receipts: 'id, ownerUserId',
+    });
+    // Additive: accounts.
+    this.version(5).stores({
+      accounts: 'id, ownerUserId, [ownerUserId+synced]',
     });
     // Additive: the vault.
     this.version(4).stores({
