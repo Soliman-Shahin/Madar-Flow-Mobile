@@ -4,6 +4,7 @@ import { SyncOperation } from 'src/app/shared/models/sync.model';
 import { StoredReceipt } from 'src/app/core/receipts/receipt.types';
 import { VaultAsset } from 'src/app/core/vault/vault.types';
 import { Account } from 'src/app/core/accounts/account.types';
+import { CaptureItem } from 'src/app/core/capture/capture.types';
 
 @Injectable({
   providedIn: 'root',
@@ -20,6 +21,8 @@ export class DatabaseService extends Dexie {
   assets!: Table<VaultAsset, string>;
   /** Accounts (cash, bank, wallet...); synced to the account. */
   accounts!: Table<Account, string>;
+  /** Detected payments waiting for review; kept on this device only. */
+  captureInbox!: Table<CaptureItem, string>;
 
   constructor() {
     super('MadarFlowDB');
@@ -44,13 +47,17 @@ export class DatabaseService extends Dexie {
     this.version(3).stores({
       receipts: 'id, ownerUserId',
     });
+    // Additive: the vault.
+    this.version(4).stores({
+      assets: 'id, ownerUserId, [ownerUserId+synced], type',
+    });
     // Additive: accounts.
     this.version(5).stores({
       accounts: 'id, ownerUserId, [ownerUserId+synced]',
     });
-    // Additive: the vault.
-    this.version(4).stores({
-      assets: 'id, ownerUserId, [ownerUserId+synced], type',
+    // Additive: the review inbox.
+    this.version(6).stores({
+      captureInbox: 'id, ownerUserId, [ownerUserId+state], fingerprint',
     });
   }
 

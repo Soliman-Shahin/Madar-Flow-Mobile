@@ -20,6 +20,15 @@ const KIND_ICON: Record<AccountKind, string> = {
   imports: [IonicModule, TranslateModule],
   template: `
     <ion-content class="ion-padding">
+      @if (!hasCash) {
+        <ion-card>
+          <ion-card-header><ion-card-title>{{ 'ACCOUNTS.CASH_TIP_TITLE' | translate }}</ion-card-title></ion-card-header>
+          <ion-card-content>
+            {{ 'ACCOUNTS.CASH_TIP_BODY' | translate }}
+            <ion-button fill="clear" (click)="addCash()">{{ 'ACCOUNTS.CASH_TIP_ACTION' | translate }}</ion-button>
+          </ion-card-content>
+        </ion-card>
+      }
       @for (a of accounts; track a.id) {
         <ion-item [button]="true" (click)="edit(a)">
           <ion-icon slot="start" [name]="icon(a.kind)"></ion-icon>
@@ -47,6 +56,14 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
 
   accounts: Account[] = [];
   balances: Record<string, number> = {};
+
+  get hasCash(): boolean {
+    return this.accounts.some((a) => a.kind === 'cash');
+  }
+
+  async addCash(): Promise<void> {
+    await this.service.save({ name: this.t.instant('ACCOUNTS.KIND.CASH'), kind: 'cash', currency: 'EGP', openingBalance: 0 });
+  }
 
   async ngOnInit(): Promise<void> {
     this.sub = this.service.accounts$.subscribe((list) => {
