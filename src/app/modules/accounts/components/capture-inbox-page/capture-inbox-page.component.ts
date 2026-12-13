@@ -4,6 +4,7 @@ import { TransferService } from 'src/app/core/transfers/transfer.service';
 import { AlertController, IonicModule, ModalController } from '@ionic/angular';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
+import { RouterLink } from '@angular/router';
 import { CaptureNativeService } from 'src/app/core/capture/capture-native.service';
 import { CaptureConsentComponent } from '../capture-consent/capture-consent.component';
 import { CaptureInboxService } from 'src/app/core/capture/capture-inbox.service';
@@ -16,7 +17,7 @@ import { ledgerFormSheet } from 'src/app/shared/ui/sheet/sheet-options';
   selector: 'app-capture-inbox-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonicModule, TranslateModule],
+  imports: [IonicModule, TranslateModule, RouterLink],
   template: `
     <ion-content class="ion-padding">
       <p class="ion-text-wrap" role="note">{{ 'CAPTURE.INTRO' | translate }}</p>
@@ -25,6 +26,7 @@ import { ledgerFormSheet } from 'src/app/shared/ui/sheet/sheet-options';
           <ion-card-content>
             {{ 'CAPTURE.NOTIF_CARD' | translate }}
             <ion-button fill="clear" (click)="enableNotifications()">{{ 'CAPTURE.NOTIF_ENABLE' | translate }}</ion-button>
+            <ion-button fill="clear" routerLink="/accounts/capture-apps">{{ 'CAPTURE.APPS_TITLE' | translate }}</ion-button>
           </ion-card-content>
         </ion-card>
       }

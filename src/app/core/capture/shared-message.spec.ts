@@ -12,7 +12,11 @@ describe('shared message', () => {
     expect(r?.sender).toBe('CIB');
     expect(r?.amount).toBe(205);
   });
-  it('returns null for text that is not a bank message', () => {
+  it('falls back to the generic reader for other banks and wallets', () => {
+    const r = parseSharedText('You received 400 SAR from Sara', 'com.example.wallet');
+    expect(r).toEqual(jasmine.objectContaining({ amount: 400, currency: 'SAR', type: 'income', sender: 'COM.EXAMPLE.WALLET' }));
+  });
+  it('returns null for text that is not a payment', () => {
     expect(parseSharedText('hello')).toBeNull();
   });
   it('matches by card digits', () => {

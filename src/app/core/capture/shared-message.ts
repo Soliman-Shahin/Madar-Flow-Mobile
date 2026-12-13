@@ -1,4 +1,5 @@
 import { Account } from '../accounts/account.types';
+import { parseGenericPayment } from './generic-payment-parser';
 import { KNOWN_SENDERS, ParsedPayment, parseBankMessage } from './bank-message-parser';
 
 /** A shared message carries no sender, so every known bank's rules are tried. */
@@ -10,6 +11,11 @@ export function parseSharedText(text: string, senderHint?: string): ParsedPaymen
   for (const sender of KNOWN_SENDERS) {
     const hit = parseBankMessage(sender, text);
     if (hit) return hit;
+  }
+  // no bank-specific rule fits: read the amount, currency and direction from the words
+  const generic = parseGenericPayment(text);
+  if (generic) {
+    return { sender: (senderHint ?? 'APP').toUpperCase(), kind: 'purchase', type: generic.type, amount: generic.amount, currency: generic.currency, occurredAt: new Date().toISOString() };
   }
   return null;
 }

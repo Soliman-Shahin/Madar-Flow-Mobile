@@ -51,6 +51,52 @@ final class CaptureStore {
         }
     }
 
+    /** Remembers that an app posted a notification: its name only, never the content. */
+    static synchronized void noteSeen(Context context, String pkg, String label) {
+        try {
+            SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            JSONObject seen = new JSONObject(prefs.getString("seen", "{}"));
+            JSONObject entry = new JSONObject();
+            entry.put("label", label == null || label.isEmpty() ? pkg : label);
+            entry.put("at", System.currentTimeMillis());
+            seen.put(pkg, entry);
+            while (seen.length() > 100) {
+                String oldest = null;
+                long oldestAt = Long.MAX_VALUE;
+                java.util.Iterator<String> it = seen.keys();
+                while (it.hasNext()) {
+                    String k = it.next();
+                    long at = seen.getJSONObject(k).optLong("at", 0);
+                    if (at < oldestAt) { oldestAt = at; oldest = k; }
+                }
+                if (oldest == null) break;
+                seen.remove(oldest);
+            }
+            prefs.edit().putString("seen", seen.toString()).apply();
+        } catch (Exception ignored) {
+            // never break the notification flow
+        }
+    }
+
+    static synchronized JSONArray seenApps(Context context) {
+        JSONArray out = new JSONArray();
+        try {
+            JSONObject seen = new JSONObject(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("seen", "{}"));
+            java.util.Iterator<String> it = seen.keys();
+            while (it.hasNext()) {
+                String k = it.next();
+                JSONObject e = seen.getJSONObject(k);
+                JSONObject o = new JSONObject();
+                o.put("package", k);
+                o.put("label", e.optString("label", k));
+                o.put("at", e.optLong("at", 0));
+                out.put(o);
+            }
+        } catch (Exception ignored) {
+        }
+        return out;
+    }
+
     private static JSONArray fresh(JSONArray list) throws Exception {
         JSONArray out = new JSONArray();
         long now = System.currentTimeMillis();
