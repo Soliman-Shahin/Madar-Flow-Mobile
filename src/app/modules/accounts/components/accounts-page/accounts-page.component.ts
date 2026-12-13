@@ -24,7 +24,7 @@ const KIND_ICON: Record<AccountKind, string> = {
   imports: [IonicModule, TranslateModule, RouterLink],
   template: `
     <ion-content class="ion-padding">
-      @if (!hasCash) {
+      @if (loaded && !hasCash) {
         <ion-card>
           <ion-card-header><ion-card-title>{{ 'ACCOUNTS.CASH_TIP_TITLE' | translate }}</ion-card-title></ion-card-header>
           <ion-card-content>
@@ -62,6 +62,7 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
 
   accounts: Account[] = [];
   balances: Record<string, number> = {};
+  loaded = false;
 
   get hasCash(): boolean {
     return this.accounts.some((a) => a.kind === 'cash');
@@ -79,6 +80,8 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
       void this.computeBalances();
     });
     await this.service.load();
+    this.loaded = true;
+    this.cdr.markForCheck();
     void this.service.sync();
   }
 

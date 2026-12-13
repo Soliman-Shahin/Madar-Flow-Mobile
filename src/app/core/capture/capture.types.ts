@@ -16,6 +16,8 @@ export interface CaptureItem {
   /** When the payment happened (ISO). */
   occurredAt: string;
   accountId?: string | null;
+  /** The bank's own reference for the payment, when the message has one. */
+  reference?: string;
   /** Sender or app the message came from. */
   sender?: string;
   state: CaptureState;
