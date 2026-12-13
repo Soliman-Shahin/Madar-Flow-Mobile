@@ -1,4 +1,5 @@
 import { unwrapList } from '../utils/unwrap-list.util';
+import { expectedIncomeNotYetReceived, ListedIncome, normalizeIncomeLabel } from 'src/app/core/accounts/income-received';
 import { Injectable, inject } from '@angular/core';
 import {
   Observable,
@@ -85,17 +86,16 @@ export class DashboardFacade {
    */
   withProfileIncome(
     totals: { income: number; expenses: number; balance: number },
-    profile: { salary?: Array<{ amount?: number }> | number } | null
+    profile: { salary?: Array<{ label?: string; amount?: number }> | number } | null,
+    receivedLabels?: Set<string>
   ) {
     const salaryEntries = Array.isArray(profile?.salary)
       ? profile.salary
       : profile?.salary != null
       ? [{ amount: profile.salary }]
       : [];
-    const salaryIncome = salaryEntries.reduce(
-      (sum, item) => sum + (Number(item?.amount) || 0),
-      0
-    );
+    // an income already recorded as a deposit this month counts once, as the real amount
+    const salaryIncome = expectedIncomeNotYetReceived(salaryEntries as ListedIncome[], receivedLabels);
     const income = totals.income + salaryIncome;
     return {
       income,
@@ -188,7 +188,7 @@ export class DashboardFacade {
   incomeTransactionsForRange(
     startDate: Date,
     endDate: Date
-  ): Observable<{ count: number; sum: number }> {
+  ): Observable<{ count: number; sum: number; labels: Set<string> }> {
     const startInclusive = startDate.getTime();
     const endExclusive = endDate.getTime();
     return this.expenses.getExpenses().pipe(
@@ -196,6 +196,7 @@ export class DashboardFacade {
         const expenses: Expense[] = unwrapList<Expense>(resp);
         let count = 0;
         let sum = 0;
+        const labels = new Set<string>();
         for (const expense of expenses) {
           const rawDate = expense?.date || expense?.createdAt;
           const timestamp = rawDate ? new Date(rawDate).getTime() : NaN;
@@ -218,8 +219,10 @@ export class DashboardFacade {
           if (!Number.isFinite(amount)) continue;
           count++;
           sum += amount;
+          const label = normalizeIncomeLabel(expense?.description);
+          if (label) labels.add(label);
         }
-        return { count, sum };
+        return { count, sum, labels };
       })
     );
   }

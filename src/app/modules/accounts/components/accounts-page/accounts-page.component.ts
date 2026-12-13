@@ -7,6 +7,7 @@ import { Subscription, firstValueFrom } from 'rxjs';
 import { AccountService } from 'src/app/core/accounts/account.service';
 import { Account, AccountKind } from 'src/app/core/accounts/account.types';
 import { accountBalance, BalanceEntry, totalInCurrency } from 'src/app/core/accounts/account-balance';
+import { normalizeIncomeLabel } from 'src/app/core/accounts/income-received';
 import { IncomeLinksService } from 'src/app/core/accounts/income-links.service';
 import { CaptureInboxService } from 'src/app/core/capture/capture-inbox.service';
 import { DatabaseService } from 'src/app/core/services/database.service';
@@ -101,7 +102,7 @@ const KIND_ICON: Record<AccountKind, string> = {
                   <button type="button" class="ac__row" (click)="chooseIncomeAccount(i.label)">
                     <span class="ac__text">
                       <span class="ac__name">{{ i.label }}</span>
-                      <span class="ac__sub">{{ (i.accountName ? 'ACCOUNTS.INCOME_LANDS' : 'ACCOUNTS.INCOME_PICK') | translate: { account: i.accountName } }}</span>
+                      <span class="ac__sub">{{ (i.received > 0 ? 'ACCOUNTS.INCOME_RECEIVED' : 'ACCOUNTS.INCOME_EXPECTED') | translate: { amount: format(i.received, base) } }} · {{ (i.accountName ? 'ACCOUNTS.INCOME_LANDS' : 'ACCOUNTS.INCOME_PICK') | translate: { account: i.accountName } }}</span>
                     </span>
                     <span class="ac__amount ac__amount--in" dir="ltr">{{ format(i.amount, base) }}</span>
                   </button>
@@ -167,7 +168,8 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
   pending = 0;
   limitReached = false;
   loaded = false;
-  incomes: { label: string; amount: number; accountName: string | null }[] = [];
+  incomes: { label: string; amount: number; received: number; accountName: string | null }[] = [];
+  private receivedThisMonth = new Map<string, number>();
   private entries: BalanceEntry[] = [];
   private salary: { label: string; amount: number }[] = [];
 
@@ -223,6 +225,18 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
     const rows: any[] = await this.db.expenses.where('ownerUserId').equals(owner).toArray();
     const cats: any[] = await this.db.categories.where('ownerUserId').equals(owner).toArray();
     const type = new Map(cats.map((c) => [c._id, c.type]));
+    // deposits recorded this month, by the income they were named after
+    const now = new Date();
+    const from = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+    const to = new Date(now.getFullYear(), now.getMonth() + 1, 1).getTime();
+    this.receivedThisMonth = new Map();
+    for (const r of rows) {
+      const cat = typeof r.category === 'string' ? type.get(r.category) : r.category?.type ?? type.get(r.category?._id);
+      const at = new Date(r.date).getTime();
+      const key = normalizeIncomeLabel(r.description);
+      if (r._isDeleted || cat !== 'income' || !key || !(at >= from && at < to)) continue;
+      this.receivedThisMonth.set(key, (this.receivedThisMonth.get(key) ?? 0) + (Number(r.amount) || 0));
+    }
     this.entries = rows.map((r) => ({
       accountId: r.accountId,
       amount: Number(r.amount) || 0,
@@ -319,6 +333,7 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
     this.incomes = this.salary.map((d) => ({
       label: d.label,
       amount: d.amount,
+      received: this.receivedThisMonth.get(normalizeIncomeLabel(d.label)) ?? 0,
       accountName: names.get(this.incomeLinks.accountFor(d.label) ?? '') ?? null,
     }));
   }

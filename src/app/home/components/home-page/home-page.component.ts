@@ -253,11 +253,21 @@ export class HomePageComponent
 
       // Summary tab always uses month/year (no custom ranges)
       const totals$ = this.dashboard.totalsForMonth(month.month, month.year);
+      // incomes already recorded as deposits this month count as received, not as expected
+      const received$ = this.dashboard
+        .incomeTransactionsForRange(
+          new Date(month.year, month.month - 1, 1),
+          new Date(month.year, month.month, 1)
+        )
+        .pipe(
+          map((r) => r.labels),
+          catchError(() => of(new Set<string>()))
+        );
 
-      return totals$.pipe(
-        map((totals) => {
+      return forkJoin({ totals: totals$, received: received$ }).pipe(
+        map(({ totals, received }) => {
           const base = totals ?? { income: 0, expenses: 0, balance: 0 };
-          const result = this.dashboard.withProfileIncome(base, profile);
+          const result = this.dashboard.withProfileIncome(base, profile, received);
           return result;
         }),
         tap(() => (this.summaryError = null)),
@@ -323,7 +333,7 @@ export class HomePageComponent
               expenses: Number(totals?.expenses ?? 0),
               balance: income.sum - Number(totals?.expenses ?? 0),
             };
-            return this.dashboard.withProfileIncome(base, profile);
+            return this.dashboard.withProfileIncome(base, profile, income.labels);
           })
         )
         .pipe(
