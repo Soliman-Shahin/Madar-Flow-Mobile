@@ -79,7 +79,7 @@ import { ledgerFormSheet } from 'src/app/shared/ui/sheet/sheet-options';
           @if (setup.state !== 'unsupported') {
             <section class="ac__banner" role="status">
               <span class="ac__tag">{{ 'CAPTURE.NOTIF_BETA' | translate }}</span>
-              <h2>{{ ('CAPTURE.STATE_' + setup.state.toUpperCase() + '_TITLE') | translate }}</h2>
+              <h2>{{ ('CAPTURE.STATE_' + setup.state.toUpperCase() + '_TITLE') | translate: { count: setup.apps } }}</h2>
               <p>{{ ('CAPTURE.STATE_' + setup.state.toUpperCase() + '_BODY') | translate: { count: setup.apps } }}</p>
               <div class="ac__actions ion-no-padding">
                 @switch (setup.state) {

@@ -38,7 +38,7 @@ const KIND_ICON: Record<AccountKind, string> = {
           <div class="header-title-container">
             <span class="main-title">{{ 'ACCOUNTS.TITLE' | translate }}</span>
             @if (accounts.length) {
-              <span class="sub-title">{{ 'ACCOUNTS.COUNT' | translate: { n: accounts.length } }}</span>
+              <span class="sub-title">{{ (accounts.length === 1 ? 'ACCOUNTS.COUNT_ONE' : 'ACCOUNTS.COUNT_OTHER') | translate: { n: accounts.length } }}</span>
             }
           </div>
         </ion-title>
@@ -66,7 +66,7 @@ const KIND_ICON: Record<AccountKind, string> = {
               <strong class="ac__total" dir="ltr">{{ format(totalBase, base) }}</strong>
               @if (service.usage$ | async; as usage) {
                 <p class="ac__meta">
-                  {{ 'ACCOUNTS.USAGE' | translate: { used: usage.used, limit: usage.limit ?? ('ACCOUNTS.UNLIMITED' | translate) } }}
+                  {{ (usage.limit === null ? 'ACCOUNTS.USAGE_UNLIMITED' : 'ACCOUNTS.USAGE') | translate: { used: usage.used, limit: usage.limit } }}
                 </p>
               }
             </section>
