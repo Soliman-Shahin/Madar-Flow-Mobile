@@ -1,0 +1,29 @@
+import { Account } from '../accounts/account.types';
+import { KNOWN_SENDERS, ParsedPayment, parseBankMessage } from './bank-message-parser';
+
+/** A shared message carries no sender, so every known bank's rules are tried. */
+export function parseSharedText(text: string, senderHint?: string): ParsedPayment | null {
+  if (senderHint) {
+    const hit = parseBankMessage(senderHint, text);
+    if (hit) return hit;
+  }
+  for (const sender of KNOWN_SENDERS) {
+    const hit = parseBankMessage(sender, text);
+    if (hit) return hit;
+  }
+  return null;
+}
+
+/**
+ * The account a payment belongs to: the one whose hints list the card/account
+ * digits (and, when the hints name senders, the same bank). Null when none or
+ * more than one matches, so the person picks instead of the app guessing.
+ */
+export function matchAccount(accounts: Account[], p: Pick<ParsedPayment, 'sender' | 'last4' | 'currency'>): Account | null {
+  const live = accounts.filter((a) => !a.deleted && !a.isArchived && a.currency === p.currency);
+  const byDigits = p.last4 ? live.filter((a) => a.matchHints?.last4?.includes(p.last4!)) : [];
+  if (byDigits.length === 1) return byDigits[0];
+  if (byDigits.length > 1) return null;
+  const bySender = live.filter((a) => a.matchHints?.senderIds?.some((s) => s.toUpperCase() === p.sender) && !a.matchHints?.last4?.length);
+  return bySender.length === 1 ? bySender[0] : null;
+}

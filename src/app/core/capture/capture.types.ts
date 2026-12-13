@@ -1,5 +1,5 @@
 export type CaptureState = 'pending' | 'accepted' | 'dismissed';
-export type CaptureOrigin = 'notification' | 'sms' | 'receipt' | 'voice';
+export type CaptureOrigin = 'notification' | 'sms' | 'share' | 'shortcut' | 'receipt' | 'voice';
 
 /** One detected payment waiting for the person's review. Stays on this device. */
 export interface CaptureItem {
