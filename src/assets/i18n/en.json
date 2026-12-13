@@ -1356,6 +1356,7 @@
     "KIND_PROMPT": "Account type",
     "FIELD": "Account",
     "NONE": "No account",
+    "TAB_ACCOUNTS": "Accounts",
     "COUNT_ONE": "{{n}} account",
     "INCOME_TITLE": "Your income",
     "INCOME_RECEIVED": "Received {{amount}} this month",

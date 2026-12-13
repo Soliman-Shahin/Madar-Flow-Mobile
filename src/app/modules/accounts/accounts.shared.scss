@@ -215,3 +215,45 @@ ion-content.ac {
 .ac__toggle {
   flex: 0 0 auto;
 }
+
+// Tabs under the page title, the same shape as the vault's.
+.ac__tabs-bar {
+  --background: transparent;
+  --border-width: 0;
+}
+
+.ac__tabs {
+  display: flex;
+  gap: var(--mf-space-1);
+  margin: 0 var(--mf-gutter) var(--mf-space-2);
+  padding: 3px;
+  border-radius: var(--mf-radius-md, 12px);
+  background: var(--mf-surface-sunken);
+}
+
+.ac__tab {
+  flex: 1 1 0;
+  min-height: 36px;
+  border: 0;
+  border-radius: var(--mf-radius-sm);
+  background: transparent;
+  color: var(--mf-ink-2);
+  font: inherit;
+  font-size: var(--mf-text-callout);
+  cursor: pointer;
+
+  &.ac__tab--on {
+    background: var(--mf-primary-soft);
+    color: var(--mf-ink);
+    font-weight: var(--mf-weight-semibold);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mf-primary);
+    outline-offset: -2px;
+  }
+}
+
+.ac__body--tab {
+  padding-top: var(--mf-space-3);
+}
