@@ -1,0 +1,82 @@
+import { Injectable, inject } from '@angular/core';
+import { BehaviorSubject } from 'rxjs';
+import { DatabaseService } from '../services/database.service';
+import { TokenService } from 'src/app/modules/auth/services';
+import { captureFingerprint } from './capture-fingerprint';
+import { CaptureItem, CaptureState, NewCapture } from './capture.types';
+
+/** Review inbox: detected payments wait here, on this device only, until accepted or dismissed. */
+@Injectable({ providedIn: 'root' })
+export class CaptureInboxService {
+  private readonly db = inject(DatabaseService);
+  private readonly token = inject(TokenService);
+  private readonly pendingSubject = new BehaviorSubject<CaptureItem[]>([]);
+  readonly pending$ = this.pendingSubject.asObservable();
+
+  private owner(): string | null {
+    const id = this.token.getUserId();
+    return id ? String(id) : null;
+  }
+
+  async load(): Promise<CaptureItem[]> {
+    const owner = this.owner();
+    if (!owner) {
+      this.pendingSubject.next([]);
+      return [];
+    }
+    const rows = await this.db.captureInbox.where('[ownerUserId+state]').equals([owner, 'pending']).toArray();
+    rows.sort((a, b) => b.occurredAt.localeCompare(a.occurredAt));
+    this.pendingSubject.next(rows);
+    return rows;
+  }
+
+  /** Adds a detection. Returns null when the same payment was already seen (any state). */
+  async add(input: NewCapture): Promise<CaptureItem | null> {
+    const owner = this.owner();
+    if (!owner) throw new Error('Authenticated user is required');
+    const { rawText: _raw, ...rest } = input;
+    const fingerprint = captureFingerprint(input);
+    const seen = await this.db.captureInbox.where('fingerprint').equals(fingerprint).toArray();
+    if (seen.some((s) => s.ownerUserId === owner)) return null;
+    const item: CaptureItem = {
+      ...rest,
+      currency: input.currency.toUpperCase(),
+      id: newId(),
+      ownerUserId: owner,
+      fingerprint,
+      state: 'pending',
+      createdAt: new Date().toISOString(),
+    };
+    await this.db.captureInbox.put(item);
+    await this.load();
+    return item;
+  }
+
+  async resolve(id: string, state: Exclude<CaptureState, 'pending'>): Promise<void> {
+    const item = await this.db.captureInbox.get(id);
+    if (!item || item.ownerUserId !== this.owner()) return;
+    await this.db.captureInbox.update(id, { state });
+    await this.load();
+  }
+
+  /** Forgets resolved items older than `days`, keeping fingerprints for recent ones so they are not re-detected. */
+  async prune(days = 30): Promise<void> {
+    const owner = this.owner();
+    if (!owner) return;
+    const cutoff = new Date(Date.now() - days * 86400000).toISOString();
+    const rows = await this.db.captureInbox.where('ownerUserId').equals(owner).toArray();
+    const old = rows.filter((r) => r.state !== 'pending' && r.createdAt < cutoff).map((r) => r.id);
+    await this.db.captureInbox.bulkDelete(old);
+  }
+
+  async clearOwner(ownerUserId: string): Promise<void> {
+    await this.db.captureInbox.where('ownerUserId').equals(ownerUserId).delete();
+    this.pendingSubject.next([]);
+  }
+}
+
+function newId(): string {
+  const c = globalThis.crypto;
+  if (c?.randomUUID) return c.randomUUID();
+  return `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+}

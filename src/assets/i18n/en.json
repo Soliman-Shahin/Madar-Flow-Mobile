@@ -1286,6 +1286,9 @@
     "KIND_PROMPT": "Account type",
     "FIELD": "Account",
     "NONE": "No account",
+    "CASH_TIP_TITLE": "Track your cash",
+    "CASH_TIP_BODY": "Add a Cash account so money you spend by hand is counted too.",
+    "CASH_TIP_ACTION": "Add Cash account",
     "KIND": { "CASH": "Cash", "BANK": "Bank", "WALLET": "Wallet", "CARD": "Card", "OTHER": "Other" }
   },
   "VAULT": {
