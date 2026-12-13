@@ -64,4 +64,16 @@ describe('CaptureInboxService', () => {
     await service.clearOwner('u1');
     expect(await db.captureInbox.count()).toBe(0);
   });
+
+  it('gives waiting items with the same digits and currency the linked account', async () => {
+    const a = await service.add(payment({ last4: '5216', amount: 1 }));
+    const b = await service.add(payment({ last4: '5216', amount: 2, occurredAt: '2026-12-13T11:00:00Z' }));
+    const other = await service.add(payment({ last4: '9999', amount: 3, occurredAt: '2026-12-13T12:00:00Z' }));
+    const usd = await service.add(payment({ last4: '5216', currency: 'USD', amount: 4, occurredAt: '2026-12-13T13:00:00Z' }));
+    await service.linkLast4('5216', 'EGP', 'acct-1');
+    expect((await db.captureInbox.get(a!.id))?.accountId).toBe('acct-1');
+    expect((await db.captureInbox.get(b!.id))?.accountId).toBe('acct-1');
+    expect((await db.captureInbox.get(other!.id))?.accountId).toBeUndefined();
+    expect((await db.captureInbox.get(usd!.id))?.accountId).toBeUndefined();
+  });
 });

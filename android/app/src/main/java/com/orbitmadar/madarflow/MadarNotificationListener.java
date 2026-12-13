@@ -20,6 +20,22 @@ public class MadarNotificationListener extends NotificationListenerService {
         if (sbn == null) return;
         SharedPreferences prefs = getSharedPreferences(CaptureStore.PREFS, MODE_PRIVATE);
         if (!prefs.getBoolean("consent", false)) return;
+        String pkg = sbn.getPackageName();
+        if (pkg == null || pkg.equals(getPackageName())) return;
+        Notification first = sbn.getNotification();
+        if (first == null || (first.flags & (Notification.FLAG_ONGOING_EVENT | Notification.FLAG_GROUP_SUMMARY)) != 0) return;
+
+        // Note which app this came from (its name only) so the person can choose it later.
+        String label = pkg;
+        try {
+            android.content.pm.PackageManager pm = getPackageManager();
+            label = String.valueOf(pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)));
+        } catch (Exception ignored) {
+            // not visible to us: the package id is shown instead
+        }
+        CaptureStore.noteSeen(this, pkg, label);
+
+        // Everything below runs only for the apps the person picked.
         Set<String> allowed = prefs.getStringSet("packages", Collections.<String>emptySet());
         if (allowed == null || !allowed.contains(sbn.getPackageName())) return;
 

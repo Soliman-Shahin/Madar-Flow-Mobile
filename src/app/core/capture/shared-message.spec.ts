@@ -12,7 +12,17 @@ describe('shared message', () => {
     expect(r?.sender).toBe('CIB');
     expect(r?.amount).toBe(205);
   });
-  it('returns null for text that is not a bank message', () => {
+  it('falls back to the generic reader for other banks and wallets', () => {
+    const r = parseSharedText('You received 400 SAR from Sara', 'com.example.wallet');
+    expect(r).toEqual(jasmine.objectContaining({ amount: 400, currency: 'SAR', type: 'income', sender: 'COM.EXAMPLE.WALLET' }));
+  });
+  it('does not let a notification pass as a bank, and marks generic results', () => {
+    const bankText = 'تم خصم مبلغ EGP 205.00  من بطاقة الخصم المباشر المنتهية بـ **5216 عند MY FAWRY في 12/12/26 12:09 ، الرصيد المتاح EGP 19722.57';
+    expect(parseSharedText(bankText, 'com.evil.app', true)?.generic).toBeTrue();
+    expect(parseSharedText(bankText)?.generic).toBeUndefined();
+    expect(parseSharedText(bankText, 'com.evil.app', true)?.last4).toBeUndefined();
+  });
+  it('returns null for text that is not a payment', () => {
     expect(parseSharedText('hello')).toBeNull();
   });
   it('matches by card digits', () => {
