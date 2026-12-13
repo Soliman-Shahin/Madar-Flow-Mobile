@@ -156,7 +156,8 @@
     "TRANSACTIONS": "Transactions",
     "OPEN_MENU": "Open menu",
     "CLOSE_MENU": "Close menu",
-    "VAULT": "Vault"
+    "VAULT": "Vault",
+    "ACCOUNTS": "Accounts"
   },
   "DASHBOARD": "Dashboard",
   "TRANSACTIONS": {
@@ -1274,6 +1275,18 @@
     "CONVERTED": "Converted from {{from}} to {{to}} at today's market rate (1 {{from}} = {{rate}} {{to}}).",
     "CONVERT_UNDO": "Undo",
     "CONVERT_FAILED": "Couldn't get the exchange rate. Check your connection and try again."
+  },
+  "ACCOUNTS": {
+    "TITLE": "Accounts",
+    "ADD": "Add account",
+    "EDIT": "Edit account",
+    "EMPTY": "No accounts yet. Add cash, a bank account or a wallet.",
+    "NAME": "Name",
+    "OPENING": "Opening balance",
+    "KIND_PROMPT": "Account type",
+    "FIELD": "Account",
+    "NONE": "No account",
+    "KIND": { "CASH": "Cash", "BANK": "Bank", "WALLET": "Wallet", "CARD": "Card", "OTHER": "Other" }
   },
   "VAULT": {
     "TITLE": "Vault",

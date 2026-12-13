@@ -42,6 +42,13 @@ export const routes: Routes = [
     canLoad: [AuthGuardService],
   },
   {
+    path: APP_ROUTES.ACCOUNTS.INDEX,
+    loadChildren: () =>
+      import('./modules/accounts/accounts.routes').then((m) => m.routes),
+    canActivate: [AuthGuard],
+    canLoad: [AuthGuardService],
+  },
+  {
     path: APP_ROUTES.VAULT.INDEX,
     loadChildren: () =>
       import('./modules/vault/vault.routes').then((m) => m.routes),
