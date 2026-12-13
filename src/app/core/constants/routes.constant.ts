@@ -22,6 +22,9 @@ export const APP_ROUTES = {
     INDEX: 'transactions',
     LIST: 'list',
   },
+  ACCOUNTS: {
+    INDEX: 'accounts',
+  },
   VAULT: {
     INDEX: 'vault',
   },

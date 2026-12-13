@@ -34,6 +34,7 @@ import { Expense, Category } from 'src/app/shared/models';
 import { ProfileService } from 'src/app/modules/profile/services/profile.service';
 import { trapFocus, releaseFocus } from 'src/app/shared/utils/focus-trap';
 import { IonicModule } from '@ionic/angular';
+import { AccountService } from 'src/app/core/accounts/account.service';
 import { AsyncPipe, DatePipe, NgTemplateOutlet } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 import { ExpenseDraftService } from 'src/app/core/services/expense-draft.service';
@@ -74,6 +75,7 @@ export class ExpenseFormComponent
 {
   readonly syncLabel = expenseSyncLabel;
   private readonly receiptStore = inject(ReceiptStoreService);
+  readonly accountService = inject(AccountService);
   private readonly receiptUpgrade = inject(ReceiptUpgradeService);
   /** The receipt this transaction was filled from (picture kept after saving). */
   receiptScan: ScanResult | null = null;
@@ -156,6 +158,7 @@ export class ExpenseFormComponent
     this.initialized = true;
 
     super.ngOnInit();
+    void this.accountService.load();
     this.isEditMode = !!this.expense;
     this.userCurrency = this.profileService.getProfile()?.currency || '';
     this.loadCategoryShortcuts();
@@ -244,6 +247,7 @@ export class ExpenseFormComponent
         [Validators.required, this.amountValidator()],
       ],
       category: [categoryId, Validators.required],
+      accountId: [(this.expense as any)?.accountId ?? null],
       description: [
         this.expense?.description,
         [
