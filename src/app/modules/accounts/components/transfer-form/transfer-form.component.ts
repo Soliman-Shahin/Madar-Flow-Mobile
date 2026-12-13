@@ -21,7 +21,7 @@ export interface TransferFormResult {
   template: `
     <ion-header>
       <ion-toolbar>
-        <ion-title>{{ 'TRANSFERS.NEW' | translate }}</ion-title>
+        <ion-title>{{ (prefill?.title ?? 'TRANSFERS.NEW') | translate }}</ion-title>
         <ion-buttons slot="end">
           <ion-button (click)="close()" [attr.aria-label]="'COMMON.CANCEL' | translate">
             <ion-icon slot="icon-only" name="close-outline"></ion-icon>
@@ -63,6 +63,8 @@ export class TransferFormComponent implements OnInit {
   private readonly modal = inject(ModalController);
   /** Active accounts only. */
   @Input() accounts: Account[] = [];
+  /** Starting values, for example from two bank messages that are one transfer. */
+  @Input() prefill?: { from?: string | null; to?: string | null; amount?: number; note?: string; title?: string };
   from = '';
   to = '';
   amount: number | string = '';
