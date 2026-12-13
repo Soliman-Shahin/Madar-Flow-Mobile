@@ -1,0 +1,134 @@
+import { Injectable, inject } from '@angular/core';
+import { App } from '@capacitor/app';
+import { Capacitor, registerPlugin } from '@capacitor/core';
+import { ToastController } from '@ionic/angular';
+import { TranslateService } from '@ngx-translate/core';
+import { CaptureIngestService } from './capture-ingest.service';
+import { TokenService } from 'src/app/modules/auth/services';
+
+interface NativeItem {
+  kind: 'share' | 'notification';
+  text: string;
+  package?: string;
+}
+interface CaptureBridgePlugin {
+  drain(): Promise<{ items: NativeItem[] }>;
+  setConsent(o: { granted: boolean }): Promise<void>;
+  setAllowedPackages(o: { packages: string[] }): Promise<void>;
+  clearAll(): Promise<void>;
+  getSeenApps(): Promise<{ apps: SeenApp[] }>;
+  getStatus(): Promise<{ consent: boolean; accessEnabled: boolean }>;
+  openAccessSettings(): Promise<void>;
+  addListener(event: 'captureAvailable', cb: () => void): Promise<{ remove(): Promise<void> }>;
+}
+const Bridge = registerPlugin<CaptureBridgePlugin>('CaptureBridge');
+
+const APPS_KEY = 'madarflow_capture_apps';
+
+export interface SeenApp {
+  package: string;
+  label: string;
+  at: number;
+}
+
+/** Connects what the Android side collected (shared text, consented notifications) to the review inbox. */
+@Injectable({ providedIn: 'root' })
+export class CaptureNativeService {
+  private readonly ingest = inject(CaptureIngestService);
+  private readonly toast = inject(ToastController);
+  private readonly t = inject(TranslateService);
+  private readonly token = inject(TokenService);
+  private started = false;
+  private draining = false;
+
+  readonly supported = Capacitor.getPlatform() === 'android';
+  readonly notificationsAvailable = this.supported;
+
+  async init(): Promise<void> {
+    if (!this.supported || this.started) return;
+    this.started = true;
+    try {
+      await Bridge.setAllowedPackages({ packages: this.allowedApps() });
+      await Bridge.addListener('captureAvailable', () => void this.drain());
+      await App.addListener('resume', () => void this.drain());
+      await this.drain();
+    } catch {
+      /* the native side is missing (older build): sharing simply does nothing */
+    }
+  }
+
+  async drain(): Promise<void> {
+    if (!this.supported || this.draining || !this.token.getUserId()) return;
+    this.draining = true;
+    try {
+      const { items } = await Bridge.drain();
+      let added = 0;
+      let unknown = 0;
+      for (const item of items ?? []) {
+        const r = await this.ingest.ingest(item.text, item.kind === 'share' ? 'share' : 'notification', item.kind === 'notification' ? item.package : undefined);
+        if (r.status === 'added') added++;
+        else if (r.status === 'unrecognised' && item.kind === 'share') unknown++;
+      }
+      if (added) await this.say('CAPTURE.TOAST_ADDED', { count: added });
+      else if (unknown) await this.say('CAPTURE.TOAST_UNRECOGNISED');
+    } catch {
+      /* nothing to collect */
+    } finally {
+      this.draining = false;
+    }
+  }
+
+  /** The apps the person chose; only these have their notifications read. */
+  allowedApps(): string[] {
+    try {
+      const v = JSON.parse(localStorage.getItem(APPS_KEY) ?? '[]');
+      return Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(0, 50) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  async setAllowedApps(list: string[]): Promise<void> {
+    const clean = [...new Set(list)].slice(0, 50);
+    try {
+      localStorage.setItem(APPS_KEY, JSON.stringify(clean));
+    } catch {
+      /* storage unavailable */
+    }
+    await Bridge.setAllowedPackages({ packages: clean });
+  }
+
+  async seenApps(): Promise<SeenApp[]> {
+    const { apps } = await Bridge.getSeenApps();
+    return (apps ?? []).sort((a, b) => b.at - a.at);
+  }
+
+  getStatus() {
+    return Bridge.getStatus();
+  }
+
+  /** Called only after the person agreed in the disclosure screen. */
+  async enableNotifications(): Promise<void> {
+    await Bridge.setConsent({ granted: true });
+    await Bridge.openAccessSettings();
+  }
+
+  /** Used when an account is deleted: nothing collected for it may reach whoever signs in next. */
+  async clearAll(): Promise<void> {
+    try {
+      localStorage.removeItem(APPS_KEY);
+    } catch {
+      /* storage unavailable */
+    }
+    if (this.supported) await Bridge.clearAll();
+  }
+
+  async disableNotifications(): Promise<void> {
+    await Bridge.setConsent({ granted: false });
+  }
+
+  private async say(key: string, params?: object): Promise<void> {
+    const t = await this.toast.create({ message: this.t.instant(key, params), duration: 3500, position: 'bottom' });
+    await t.present();
+  }
+}

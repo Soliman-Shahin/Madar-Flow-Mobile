@@ -1,4 +1,6 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { TransferService } from 'src/app/core/transfers/transfer.service';
+import { AccountService } from 'src/app/core/accounts/account.service';
 import { Observable, from, of, forkJoin } from 'rxjs';
 import { map, catchError, switchMap, tap } from 'rxjs/operators';
 import { OfflineStorageService } from './offline-storage.service';
@@ -16,6 +18,10 @@ export interface BackupData {
   encrypted: boolean;
   data: {
     expenses: any[];
+    /** Accounts; absent in backups made before accounts existed. */
+    accounts?: any[];
+    /** Transfers between accounts; absent in older backups. */
+    transfers?: any[];
     categories: any[];
     user: any;
     settings?: any;
@@ -52,6 +58,9 @@ export class BackupService {
 
   private autoBackupTimer: any;
 
+  private readonly accountService = inject(AccountService);
+  private readonly transferService = inject(TransferService);
+
   constructor(
     private offlineStorage: OfflineStorageService,
     private encryptionService: EncryptionService,
@@ -77,9 +86,11 @@ export class BackupService {
         .getCategories({ skip: 0, limit: 1000, sort: 'createdAt' }, true)
         .pipe(map((result) => result.data)),
       settings: of(this.getSettings()),
+      accounts: from(this.accountService.load()),
+      transfers: from(this.transferService.load()),
       profileImage: from(this.getProfileImage()),
     }).pipe(
-      switchMap(({ expenses, categories, settings, profileImage }) => {
+      switchMap(({ expenses, categories, settings, profileImage, accounts, transfers }) => {
         const backupData: BackupData = {
           version: this.BACKUP_VERSION,
           timestamp: new Date(),
@@ -87,6 +98,8 @@ export class BackupService {
           data: {
             expenses: expenses || [],
             categories: categories || [],
+            accounts: accounts || [],
+            transfers: transfers || [],
             user: this.tokenService.getUserId()
               ? { _id: this.tokenService.getUserId() }
               : null,
@@ -268,6 +281,8 @@ export class BackupService {
       .pipe(
         switchMap((dataRestored) => {
           if (!dataRestored) return of(false);
+          void this.accountService.restoreFromBackup(backup.data.accounts);
+          void this.transferService.restoreFromBackup(backup.data.transfers);
           // Core records are atomic. Supplemental settings are intentionally not
           // restored: app_settings has no writers outside this service and must
           // never become a broad security/settings import surface.

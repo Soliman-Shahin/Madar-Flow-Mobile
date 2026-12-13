@@ -188,6 +188,24 @@
         ></ion-input>
       </ion-item>
 
+      @if ((accountService.accounts$ | async)?.length) {
+      <ion-item class="mf-form__field">
+        <ion-select
+          formControlName="accountId"
+          interface="popover"
+          [label]="'ACCOUNTS.FIELD' | translate"
+          [placeholder]="'ACCOUNTS.NONE' | translate"
+        >
+          <ion-select-option [value]="null">{{ 'ACCOUNTS.NONE' | translate }}</ion-select-option>
+          @for (a of accountService.accounts$ | async; track a.id) {
+          @if (!a.isArchived || a.id === expenseForm.get('accountId')?.value) {
+          <ion-select-option [value]="a.id">{{ a.name }}</ion-select-option>
+          }
+          }
+        </ion-select>
+      </ion-item>
+      }
+
       <ion-item
         class="mf-form__field"
         [button]="true"

@@ -21,6 +21,7 @@ import { BackupService } from './core/services/backup.service';
 import { environment } from '../environments/environment';
 import { LayoutComponent } from './layout/pages/layout-component/layout.component';
 import { OnboardingComponent } from './shared/components/onboarding/onboarding.component';
+import { CaptureNativeService } from 'src/app/core/capture/capture-native.service';
 import { AlertController, IonicModule, ModalController } from '@ionic/angular';
 import { ledgerDetailSheet } from './shared/ui/sheet/sheet-options';
 import { ConsentSheetComponent } from './shared/components/prompt-sheets/consent-sheet.component';
@@ -73,6 +74,7 @@ export class AppComponent extends BaseComponent implements OnInit {
     super();
     this.translate.setDefaultLang('en');
     void inject(DeviceInfoService).init();
+    void inject(CaptureNativeService).init();
     // The branded splash (index.html) goes away when the saved session has been
     // looked for, so neither the signed-out welcome nor an empty frame shows.
     effect(() => {

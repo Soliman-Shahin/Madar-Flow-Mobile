@@ -18,6 +18,8 @@ export interface Account {
   matchHints?: { senderIds?: string[]; last4?: string[] };
   isArchived: boolean;
   deleted?: boolean;
+  /** The account's plan allowance was full when this was sent, so it exists on this phone only. */
+  limited?: boolean;
   /** ISO time of the last edit; the newer copy wins when synced. */
   updatedAt: string;
   /** 1 once the account has this version. */

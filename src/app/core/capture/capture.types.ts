@@ -1,0 +1,34 @@
+export type CaptureState = 'pending' | 'accepted' | 'dismissed';
+export type CaptureOrigin = 'notification' | 'sms' | 'share' | 'shortcut' | 'receipt' | 'voice';
+
+/** One detected payment waiting for the person's review. Stays on this device. */
+export interface CaptureItem {
+  id: string;
+  ownerUserId: string;
+  origin: CaptureOrigin;
+  /** Stable hash of what was detected; the same message never creates two items. */
+  fingerprint: string;
+  amount: number;
+  currency: string;
+  type: 'income' | 'outcome';
+  /** Merchant or counterparty text, if the message had one. */
+  title?: string;
+  /** When the payment happened (ISO). */
+  occurredAt: string;
+  accountId?: string | null;
+  /** The bank's own reference for the payment, when the message has one. */
+  reference?: string;
+  /** Last 4 digits of the card or account the message named. */
+  last4?: string;
+  /** purchase, transfer, or atm (cash taken out, which is a move to cash and not spending). */
+  kind?: 'purchase' | 'transfer' | 'atm';
+  /** Sender or app the message came from. */
+  sender?: string;
+  state: CaptureState;
+  createdAt: string;
+}
+
+export type NewCapture = Omit<CaptureItem, 'id' | 'ownerUserId' | 'fingerprint' | 'state' | 'createdAt'> & {
+  /** Raw message text, used only to build the fingerprint; never stored. */
+  rawText?: string;
+};

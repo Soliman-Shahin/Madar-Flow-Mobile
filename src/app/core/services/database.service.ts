@@ -4,6 +4,9 @@ import { SyncOperation } from 'src/app/shared/models/sync.model';
 import { StoredReceipt } from 'src/app/core/receipts/receipt.types';
 import { VaultAsset } from 'src/app/core/vault/vault.types';
 import { Account } from 'src/app/core/accounts/account.types';
+import { CaptureItem } from 'src/app/core/capture/capture.types';
+import { MerchantCategory } from 'src/app/core/capture/merchant-category.service';
+import { Transfer } from 'src/app/core/transfers/transfer.types';
 
 @Injectable({
   providedIn: 'root',
@@ -20,6 +23,12 @@ export class DatabaseService extends Dexie {
   assets!: Table<VaultAsset, string>;
   /** Accounts (cash, bank, wallet...); synced to the account. */
   accounts!: Table<Account, string>;
+  /** Detected payments waiting for review; kept on this device only. */
+  captureInbox!: Table<CaptureItem, string>;
+  /** Money moved between accounts; synced to the account. */
+  transfers!: Table<Transfer, string>;
+  /** Category chosen per merchant, so the next payment arrives with it suggested; this device only. */
+  merchantCategories!: Table<MerchantCategory, string>;
 
   constructor() {
     super('MadarFlowDB');
@@ -44,13 +53,25 @@ export class DatabaseService extends Dexie {
     this.version(3).stores({
       receipts: 'id, ownerUserId',
     });
+    // Additive: the vault.
+    this.version(4).stores({
+      assets: 'id, ownerUserId, [ownerUserId+synced], type',
+    });
     // Additive: accounts.
     this.version(5).stores({
       accounts: 'id, ownerUserId, [ownerUserId+synced]',
     });
-    // Additive: the vault.
-    this.version(4).stores({
-      assets: 'id, ownerUserId, [ownerUserId+synced], type',
+    // Additive: the review inbox.
+    this.version(6).stores({
+      captureInbox: 'id, ownerUserId, [ownerUserId+state], fingerprint',
+    });
+    // Additive: transfers between accounts.
+    this.version(7).stores({
+      transfers: 'id, ownerUserId, [ownerUserId+synced]',
+    });
+    // Additive: learned categories per merchant.
+    this.version(8).stores({
+      merchantCategories: 'id, ownerUserId',
     });
   }
 

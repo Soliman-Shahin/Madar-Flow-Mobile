@@ -5,6 +5,7 @@ import { ConnectionService } from '../services/connection.service';
 import { DatabaseService } from '../services/database.service';
 import { TokenService } from 'src/app/modules/auth/services';
 import { Account, AccountUsage } from './account.types';
+import { isPlanLimitError } from '../services/plan-limit-guard.service';
 
 interface ServerAccount {
   clientId: string;
@@ -72,6 +73,7 @@ export class AccountService {
       currency: input.currency.toUpperCase(),
       isArchived: input.isArchived ?? false,
       id: input.id ?? newId(),
+      limited: undefined,
       ownerUserId: owner,
       updatedAt: new Date().toISOString(),
       synced: 0,
@@ -99,18 +101,18 @@ export class AccountService {
       for (const a of pending) {
         try {
           if (a.deleted) {
-            await firstValueFrom(this.api.delete(`/accounts/${a.id}`));
+            await firstValueFrom(this.api.delete(`/accounts/${encodeURIComponent(a.id)}`));
             await this.db.accounts.delete(a.id);
           } else {
-            const saved = await firstValueFrom(this.api.put<ServerAccount>(`/accounts/${a.id}`, toServer(a)));
+            const saved = await firstValueFrom(this.api.put<ServerAccount>(`/accounts/${encodeURIComponent(a.id)}`, toServer(a)));
             const fromServer = fromServerAccount(saved, owner);
             if (fromServer.updatedAt > a.updatedAt) await this.db.accounts.put(fromServer);
             else await this.db.accounts.update(a.id, { synced: 1 });
           }
         } catch (e) {
-          if ((e as { status?: number })?.status === 403) {
+          if (isPlanLimitError(e) || (e as { status?: number })?.status === 403) {
             // allowance reached elsewhere: keep it on the phone, stop retrying
-            await this.db.accounts.update(a.id, { synced: 1 });
+            await this.db.accounts.update(a.id, { synced: 1, limited: true });
           }
         }
       }
@@ -120,7 +122,20 @@ export class AccountService {
         if (local && local.ownerUserId !== owner) continue;
         if (local && local.updatedAt >= r.updatedAt) continue;
         if (r.isDeleted) {
-          if (local) await this.db.accounts.delete(r.clientId);
+          if (local) {
+            // removed on another phone: if transactions here still use it, keep it
+            // archived so their history and balance are not lost
+            const used = await this.db.expenses
+              .where('ownerUserId')
+              .equals(owner)
+              .filter((e: any) => e.accountId === r.clientId && !e._isDeleted)
+              .count();
+            if (used > 0) {
+              await this.db.accounts.put({ ...local, isArchived: true, deleted: false, updatedAt: new Date().toISOString(), synced: 0 });
+            } else {
+              await this.db.accounts.delete(r.clientId);
+            }
+          }
           continue;
         }
         await this.db.accounts.put(fromServerAccount(r, owner));
@@ -140,6 +155,36 @@ export class AccountService {
     } catch {
       /* keep the last known value */
     }
+  }
+
+  /** Puts backed-up accounts back on this phone and queues them for the account. Bad entries are skipped. */
+  async restoreFromBackup(list: unknown): Promise<void> {
+    const owner = this.owner();
+    if (!owner || !Array.isArray(list)) return;
+    for (const raw of list) {
+      const a = raw as Partial<Account>;
+      if (typeof a?.id !== 'string' || !/^[A-Za-z0-9_-]{8,64}$/.test(a.id) || typeof a.name !== 'string' || !a.name.trim() || !/^[A-Z]{3}$/.test(a.currency ?? '')) continue;
+      if (!['cash', 'bank', 'wallet', 'card', 'other'].includes(a.kind as string)) continue;
+      const existing = await this.db.accounts.get(a.id);
+      if (existing && existing.ownerUserId !== owner) continue;
+      await this.db.accounts.put({
+        id: a.id,
+        ownerUserId: owner,
+        name: a.name.trim().slice(0, 60),
+        kind: a.kind as Account['kind'],
+        currency: a.currency as string,
+        openingBalance: Number.isFinite(a.openingBalance) ? (a.openingBalance as number) : 0,
+        icon: a.icon,
+        color: a.color,
+        reportedBalance: a.reportedBalance,
+        matchHints: a.matchHints,
+        isArchived: !!a.isArchived,
+        updatedAt: new Date().toISOString(),
+        synced: 0,
+      });
+    }
+    await this.load();
+    void this.sync();
   }
 
   async clearOwner(ownerUserId: string): Promise<void> {

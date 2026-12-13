@@ -9,23 +9,36 @@ export interface BalanceEntry {
   isDeleted?: boolean;
 }
 
+/** Money moved between accounts. */
+export interface BalanceTransfer {
+  fromAccountId: string;
+  toAccountId: string;
+  amount: number;
+  deleted?: boolean;
+}
+
 const round = (n: number) => Math.round(n * 100) / 100;
 
 /** Opening balance plus income minus outcome for one account. */
-export function accountBalance(account: Pick<Account, 'id' | 'openingBalance'>, entries: BalanceEntry[]): number {
+export function accountBalance(account: Pick<Account, 'id' | 'openingBalance'>, entries: BalanceEntry[], transfers: BalanceTransfer[] = []): number {
   let total = account.openingBalance;
   for (const e of entries) {
     if (e.isDeleted || e.accountId !== account.id) continue;
     total += e.type === 'income' ? e.amount : -e.amount;
   }
+  for (const t of transfers) {
+    if (t.deleted) continue;
+    if (t.toAccountId === account.id) total += t.amount;
+    if (t.fromAccountId === account.id) total -= t.amount;
+  }
   return round(total);
 }
 
 /** Total across accounts that share a currency (other currencies are not mixed in). */
-export function totalInCurrency(accounts: Account[], entries: BalanceEntry[], currency: string): number {
+export function totalInCurrency(accounts: Account[], entries: BalanceEntry[], currency: string, transfers: BalanceTransfer[] = []): number {
   return round(
     accounts
       .filter((a) => !a.deleted && !a.isArchived && a.currency === currency)
-      .reduce((sum, a) => sum + accountBalance(a, entries), 0)
+      .reduce((sum, a) => sum + accountBalance(a, entries, transfers), 0)
   );
 }
