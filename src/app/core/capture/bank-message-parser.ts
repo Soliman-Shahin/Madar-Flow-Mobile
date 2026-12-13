@@ -15,6 +15,8 @@ export interface ParsedPayment {
   /** Merchant, or who sent the money. */
   title?: string;
   reference?: string;
+  /** True when only the generic reader understood it: no bank rule vouched for the sender. */
+  generic?: boolean;
   /** Account balance after the payment (not set for credit cards, whose message quotes a limit). */
   balance?: number;
 }
