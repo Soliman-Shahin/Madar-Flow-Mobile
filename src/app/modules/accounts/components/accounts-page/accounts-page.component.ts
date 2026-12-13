@@ -1,12 +1,15 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { AlertController, IonicModule } from '@ionic/angular';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { Subscription } from 'rxjs';
+
 import { AccountService } from 'src/app/core/accounts/account.service';
 import { Account, AccountKind } from 'src/app/core/accounts/account.types';
 import { accountBalance, BalanceEntry } from 'src/app/core/accounts/account-balance';
 import { DatabaseService } from 'src/app/core/services/database.service';
 import { TokenService } from 'src/app/modules/auth/services';
+import { ProfileService } from 'src/app/modules/profile/services/profile.service';
+import { suggestCurrency } from 'src/app/shared/utils';
+import { Subscription, firstValueFrom } from 'rxjs';
 
 const KINDS: AccountKind[] = ['cash', 'bank', 'wallet', 'card', 'other'];
 const KIND_ICON: Record<AccountKind, string> = {
@@ -52,6 +55,7 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
   private readonly alerts = inject(AlertController);
   private readonly t = inject(TranslateService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly profile = inject(ProfileService);
   private sub?: Subscription;
 
   accounts: Account[] = [];
@@ -62,7 +66,9 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
   }
 
   async addCash(): Promise<void> {
-    await this.service.save({ name: this.t.instant('ACCOUNTS.KIND.CASH'), kind: 'cash', currency: 'EGP', openingBalance: 0 });
+    const profile = await firstValueFrom(this.profile.profile$);
+    const currency = /^[A-Z]{3}$/.test(profile?.currency ?? '') ? (profile!.currency as string) : suggestCurrency();
+    await this.service.save({ name: this.t.instant('ACCOUNTS.KIND.CASH'), kind: 'cash', currency, openingBalance: 0 });
   }
 
   async ngOnInit(): Promise<void> {
