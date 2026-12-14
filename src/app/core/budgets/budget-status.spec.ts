@@ -1,4 +1,4 @@
-import { budgetLevel, monthKey, monthSpentByCategory, worsened } from './budget-status';
+import { budgetLevel, monthKey, monthSpentByCategory, totalOf, worsened } from './budget-status';
 
 describe('budgetLevel', () => {
   it('is ok below 80%, warn from 80%, over at the limit', () => {
@@ -54,5 +54,10 @@ describe('monthSpentByCategory', () => {
 
   it('keys a month the same way everywhere', () => {
     expect(monthKey(new Date(2026, 0, 5))).toBe('2026-01');
+  });
+
+  it('adds everything spent in the month for the overall budget', () => {
+    expect(totalOf({ a: 100.5, b: 20.25 })).toBe(120.75);
+    expect(totalOf({})).toBe(0);
   });
 });

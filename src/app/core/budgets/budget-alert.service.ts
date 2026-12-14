@@ -10,7 +10,7 @@ import { OfflineStorageService } from 'src/app/core/services/offline-storage.ser
 import { TokenService } from 'src/app/modules/auth/services';
 import { ProfileService } from 'src/app/modules/profile/services/profile.service';
 import { BudgetService } from './budget.service';
-import { BudgetLevel, budgetLevel, monthKey, monthSpentByCategory, worsened } from './budget-status';
+import { BudgetLevel, budgetLevel, monthKey, monthSpentByCategory, totalOf, worsened } from './budget-status';
 
 const CHANNEL_ID = 'madar_flow_budget_private';
 const ID_BASE = 92000;
@@ -39,6 +39,7 @@ export class BudgetAlertService {
   start(): void {
     if (this.sub || !this.supported) return;
     this.sub = this.expenses.expenseReconciled$.pipe(debounceTime(2000)).subscribe(() => void this.check());
+    void this.budgets.sync();
     void this.check();
   }
 
@@ -64,7 +65,9 @@ export class BudgetAlertService {
   async check(now: Date = new Date()): Promise<void> {
     if (!this.supported || !this.token.getUserId()) return;
     try {
-      const limits = this.budgets.load();
+      const loaded = await this.budgets.load();
+      // the overall limit is keyed `overall`; a category's by its own id
+      const limits: Record<string, number> = { ...loaded.byCategory, ...(loaded.overall ? { overall: loaded.overall } : {}) };
       const ids = Object.keys(limits);
       if (!ids.length) return;
       const perm = await LocalNotifications.checkPermissions();
@@ -73,7 +76,8 @@ export class BudgetAlertService {
         firstValueFrom(this.offline.getEntities<any>('expense')),
         firstValueFrom(this.offline.getEntities<any>('category')),
       ]);
-      const spent = monthSpentByCategory(expenses, categories, now);
+      const byCategory = monthSpentByCategory(expenses, categories, now);
+      const spent: Record<string, number> = { ...byCategory, overall: totalOf(byCategory) };
       const month = monthKey(now);
       const seen = this.alerted();
       // only this month's marks are kept, so the file never grows
@@ -86,7 +90,7 @@ export class BudgetAlertService {
         const key = `${month}:${id}`;
         if (worsened(next[key], level)) {
           const cat = categories.find((c: any) => String(c._id) === id || String(c._clientId) === id);
-          due.push({ id, level, title: String(cat?.title ?? ''), spent: spent[id] ?? 0, limit: limits[id] });
+          due.push({ id, level, title: id === 'overall' ? '' : String(cat?.title ?? ''), spent: spent[id] ?? 0, limit: limits[id] });
         }
         if (level !== 'ok') next[key] = level;
         else delete next[key];
@@ -109,7 +113,7 @@ export class BudgetAlertService {
         notifications: due.map((d) => ({
           id: ID_BASE + (hash(d.id) % ID_SPAN),
           title: BRAND.productName,
-          body: this.translate.instant(d.level === 'over' ? 'BUDGET.OVER' : 'BUDGET.NEAR', { name: d.title, spent: money(d.spent), limit: money(d.limit) }),
+          body: this.translate.instant(`${d.level === 'over' ? 'BUDGET.OVER' : 'BUDGET.NEAR'}${d.id === 'overall' ? '_ALL' : ''}`, { name: d.title, spent: money(d.spent), limit: money(d.limit) }),
           channelId: CHANNEL_ID,
           smallIcon: 'ic_stat_notification',
           isExactNotification: false,

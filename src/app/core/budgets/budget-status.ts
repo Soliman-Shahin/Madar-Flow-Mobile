@@ -29,6 +29,11 @@ interface RawExpense {
   _isDeleted?: boolean;
 }
 
+/** Everything spent in the month, whatever the category. */
+export function totalOf(byCategory: Record<string, number>): number {
+  return Math.round(Object.values(byCategory).reduce((n, v) => n + v, 0) * 100) / 100;
+}
+
 /** `YYYY-MM` in local time. */
 export function monthKey(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
