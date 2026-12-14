@@ -7,6 +7,7 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import { TranslateService } from '@ngx-translate/core';
 import { Subscription, debounceTime, firstValueFrom } from 'rxjs';
 import { BRAND } from 'src/app/config/brand.config';
+import { clearLocalNotifications } from 'src/app/core/notifications/clear-local';
 import { ExpenseService } from 'src/app/core/services/expense.service';
 import { OfflineStorageService } from 'src/app/core/services/offline-storage.service';
 import { TokenService } from 'src/app/modules/auth/services';
@@ -109,9 +110,7 @@ export class DailySummaryService {
     const gone = this.listeners.splice(0);
     gone.forEach((h) => void h.remove());
     this.started = false;
-    if (this.supported) {
-      void LocalNotifications.cancel({ notifications: [{ id: NOTIFICATION_ID }] }).catch(() => undefined);
-    }
+    if (this.supported) void clearLocalNotifications(NOTIFICATION_ID, 1);
   }
 
   private keep(handle: PluginListenerHandle): void {

@@ -184,6 +184,15 @@ const KIND_ICON: Record<AccountKind, string> = {
 
           <ul class="ac__list">
             <li>
+              <button type="button" class="ac__row" routerLink="/recurring">
+                <span class="ac__text">
+                  <span class="ac__name">{{ 'RECURRING.TITLE' | translate }}</span>
+                  <span class="ac__sub">{{ 'RECURRING.SUB' | translate }}</span>
+                </span>
+                <ion-icon class="ac__chev" name="chevron-forward" flip-rtl aria-hidden="true"></ion-icon>
+              </button>
+            </li>
+            <li>
               <button type="button" class="ac__row" routerLink="/accounts/inbox">
                 <span class="ac__text">
                   <span class="ac__name">{{ 'CAPTURE.TITLE' | translate }}</span>

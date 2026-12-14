@@ -4,6 +4,7 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import { TranslateService } from '@ngx-translate/core';
 import { Subscription, debounceTime, firstValueFrom } from 'rxjs';
 import { BRAND } from 'src/app/config/brand.config';
+import { clearLocalNotifications } from 'src/app/core/notifications/clear-local';
 import { ExpenseService } from 'src/app/core/services/expense.service';
 import { OfflineStorageService } from 'src/app/core/services/offline-storage.service';
 import { TokenService } from 'src/app/modules/auth/services';
@@ -12,6 +13,8 @@ import { BudgetService } from './budget.service';
 import { BudgetLevel, budgetLevel, monthKey, monthSpentByCategory, worsened } from './budget-status';
 
 const CHANNEL_ID = 'madar_flow_budget_private';
+const ID_BASE = 92000;
+const ID_SPAN = 1000;
 
 /**
  * Tells the person, once per level and month, when a category reaches 80% of its
@@ -42,6 +45,8 @@ export class BudgetAlertService {
   stop(): void {
     this.sub?.unsubscribe();
     this.sub = undefined;
+    // what was already shown names a category and an amount: take it down on sign-out
+    if (this.supported) void clearLocalNotifications(ID_BASE, ID_SPAN);
   }
 
   private alertedKey(): string {
@@ -102,7 +107,7 @@ export class BudgetAlertService {
       const money = (n: number) => `${new Intl.NumberFormat(this.translate.currentLang || undefined, { maximumFractionDigits: 2 }).format(n)}${currency ? ' ' + currency : ''}`;
       await LocalNotifications.schedule({
         notifications: due.map((d) => ({
-          id: 92000 + (hash(d.id) % 5000),
+          id: ID_BASE + (hash(d.id) % ID_SPAN),
           title: BRAND.productName,
           body: this.translate.instant(d.level === 'over' ? 'BUDGET.OVER' : 'BUDGET.NEAR', { name: d.title, spent: money(d.spent), limit: money(d.limit) }),
           channelId: CHANNEL_ID,
