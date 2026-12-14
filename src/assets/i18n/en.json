@@ -1427,6 +1427,12 @@
     "GAP_LATER": "Not now",
     "GAP_NOTE_OUT": "Unrecorded spending",
     "GAP_NOTE_IN": "Unrecorded income",
+    "OLD_TITLE": "{{n}} records are not linked to any account",
+    "OLD_TEXT": "They were made before accounts existed, so they are not part of any account's balance.",
+    "OLD_ACTION": "Link them",
+    "OLD_PICK": "Link them to which account?",
+    "OLD_CONFIRM_TITLE": "Link the old records?",
+    "OLD_CONFIRM": "{{n}} records will be linked to {{name}}. This changes its balance by {{net}} {{currency}}. You can still change any of them one by one.",
     "CASH_TIP_ACTION": "Add Cash account",
     "KIND": { "CASH": "Cash", "BANK": "Bank", "WALLET": "Wallet", "CARD": "Card", "OTHER": "Other" }
   },

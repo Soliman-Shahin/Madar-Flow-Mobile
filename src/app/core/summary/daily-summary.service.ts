@@ -20,6 +20,8 @@ export interface DailySummarySettings {
 }
 
 const DEFAULTS: DailySummarySettings = { enabled: false, hour: 21 };
+/** The phone may deliver it up to an hour late, so the last choice is 10 pm: it never slips into the next day. */
+const LAST_HOUR = 22;
 const NOTIFICATION_ID = 91001;
 // Private on the lock screen: the body has the day's spending in it. (A channel's
 // visibility cannot be changed once created, hence a new id.)
@@ -63,7 +65,7 @@ export class DailySummaryService {
       if (raw && typeof raw === 'object') {
         return {
           enabled: raw.enabled === true,
-          hour: Number.isInteger(raw.hour) && raw.hour >= 0 && raw.hour <= 23 ? raw.hour : DEFAULTS.hour,
+          hour: Number.isInteger(raw.hour) && raw.hour >= 0 ? Math.min(raw.hour, LAST_HOUR) : DEFAULTS.hour,
         };
       }
     } catch {
@@ -133,7 +135,7 @@ export class DailySummaryService {
         importance: 3,
         visibility: 0,
       });
-      const { at, today } = nextSummaryTime(new Date(), s.hour);
+      const { at, today } = nextSummaryTime(new Date(), Math.min(s.hour, LAST_HOUR));
       await LocalNotifications.schedule({
         notifications: [
           {
