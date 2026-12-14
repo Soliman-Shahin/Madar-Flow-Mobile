@@ -45,6 +45,16 @@ describe('buildMoneyPicture', () => {
     expect(p.otherCurrencies).toEqual([{ currency: 'USD', total: 75.5 }]);
   });
 
+  it('still knows what an archived account holds, though it is not in the total', () => {
+    const p = buildMoneyPicture({
+      ...base,
+      accounts: [acc('a', 'bank', 100), acc('old', 'bank', 0, 'EGP', { isArchived: true })],
+      entries: [{ accountId: 'old', amount: 500, type: 'income', date: new Date(2026, 11, 2) }],
+    });
+    expect(p.balances['old']).toBe(500);
+    expect(p.accountsTotal).toBe(100);
+  });
+
   it('leaves archived and deleted accounts out', () => {
     const p = buildMoneyPicture({ ...base, accounts: [acc('a', 'bank', 100), acc('b', 'bank', 900, 'EGP', { isArchived: true }), acc('c', 'bank', 900, 'EGP', { deleted: true })] });
     expect(p.accounts.length).toBe(1);

@@ -38,6 +38,8 @@ export interface MoneyPicture {
   currency: string;
   /** Live accounts (not archived, not deleted), in the order they are kept. */
   accounts: AccountLine[];
+  /** What every account that still exists holds, archived ones included (they are still listed). */
+  balances: Record<string, number>;
   /** Accounts in `currency`: the sum of their balances. */
   accountsTotal: number;
   cashTotal: number;
@@ -69,7 +71,8 @@ const round = (n: number) => Math.round(n * 100) / 100;
 
 export function buildMoneyPicture(i: MoneyInput): MoneyPicture {
   const now = i.now ?? new Date();
-  const live = i.accounts.filter((a) => !a.deleted && !a.isArchived);
+  const existing = i.accounts.filter((a) => !a.deleted);
+  const live = existing.filter((a) => !a.isArchived);
   const flows = monthFlowByAccount(i.entries, now);
   const accounts: AccountLine[] = live.map((account) => ({
     account,
@@ -97,6 +100,7 @@ export function buildMoneyPicture(i: MoneyInput): MoneyPicture {
   return {
     currency: i.currency,
     accounts,
+    balances: Object.fromEntries(existing.map((a) => [a.id, accountBalance(a, i.entries, i.transfers)])),
     accountsTotal,
     cashTotal: sum(inBase.filter((l) => l.account.kind === 'cash')),
     bankTotal: sum(inBase.filter((l) => l.account.kind !== 'cash')),

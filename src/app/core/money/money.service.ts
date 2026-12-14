@@ -31,7 +31,7 @@ export class MoneyService {
   readonly picture$ = this.subject.asObservable();
   private sub?: Subscription;
   private lastEntries: ReturnType<typeof entriesFromRecords>['entries'] = [];
-  private running = false;
+  private pass: Promise<void> | null = null;
   private again = false;
 
   get picture(): MoneyPicture | null {
@@ -57,16 +57,24 @@ export class MoneyService {
     if (!owner) return 0;
     const rows: any[] = await this.db.expenses.where('ownerUserId').equals(String(owner)).toArray();
     const open = rows.filter((r) => !r._isDeleted && !r.accountId);
+    let linked = 0;
     for (const r of open) {
-      await firstValueFrom(this.offline.saveEntity('expense', { _id: r._id, accountId } as any, 'UPDATE'));
+      try {
+        await firstValueFrom(this.offline.saveEntity('expense', { _id: r._id, accountId } as any, 'UPDATE'));
+        linked++;
+      } catch {
+        /* this one stays unlinked; the rest still get linked */
+      }
     }
     await this.refresh();
-    return open.length;
+    return linked;
   }
 
   /** Starts following the person's records. Safe to call more than once. */
   start(): void {
     if (this.sub) return;
+    // what the first picture is built from has to be on hand, not left to whichever screen is opened first
+    void Promise.all([this.accounts.load(), this.transfers.load(), this.vault.load()]).then(() => this.refresh());
     this.sub = merge(
       this.accounts.accounts$,
       this.transfers.transfers$,
@@ -94,39 +102,44 @@ export class MoneyService {
       this.subject.next(null);
       return null;
     }
-    // one pass at a time; a change that arrives meanwhile triggers one more
-    if (this.running) {
+    // one pass at a time; a change that arrives meanwhile triggers one more, and a caller
+    // that asks while a pass is running waits for it to finish instead of getting the old picture
+    if (this.pass) {
       this.again = true;
+      await this.pass;
       return this.subject.value;
     }
-    this.running = true;
+    this.pass = this.run(String(owner));
     try {
-      do {
-        this.again = false;
-        const id = String(owner);
-        const [records, categories] = await Promise.all([
-          this.db.expenses.where('ownerUserId').equals(id).toArray(),
-          this.db.categories.where('ownerUserId').equals(id).toArray(),
-        ]);
-        const { entries, unlinked } = entriesFromRecords(records as any[], categories as any[]);
-        this.lastEntries = entries;
-        const currency = this.profile.getProfile()?.currency;
-        this.subject.next(
-          buildMoneyPicture({
-            currency: /^[A-Z]{3}$/.test(currency ?? '') ? (currency as string) : suggestCurrency(),
-            accounts: this.accounts.accounts,
-            entries,
-            transfers: this.transfers.transfers,
-            unlinked,
-            assets: this.vault.assets,
-            prices: this.vault.prices,
-            override: this.vault.goldOverride,
-          })
-        );
-      } while (this.again);
+      await this.pass;
     } finally {
-      this.running = false;
+      this.pass = null;
     }
     return this.subject.value;
+  }
+
+  private async run(id: string): Promise<void> {
+    do {
+      this.again = false;
+      const [records, categories] = await Promise.all([
+        this.db.expenses.where('ownerUserId').equals(id).toArray(),
+        this.db.categories.where('ownerUserId').equals(id).toArray(),
+      ]);
+      const { entries, unlinked } = entriesFromRecords(records as any[], categories as any[]);
+      this.lastEntries = entries;
+      const currency = this.profile.getProfile()?.currency;
+      this.subject.next(
+        buildMoneyPicture({
+          currency: /^[A-Z]{3}$/.test(currency ?? '') ? (currency as string) : suggestCurrency(),
+          accounts: this.accounts.accounts,
+          entries,
+          transfers: this.transfers.transfers,
+          unlinked,
+          assets: this.vault.assets,
+          prices: this.vault.prices,
+          override: this.vault.goldOverride,
+        })
+      );
+    } while (this.again);
   }
 }

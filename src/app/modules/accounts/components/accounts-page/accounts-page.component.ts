@@ -456,7 +456,7 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
   private recompute(): void {
     const transfers = this.transferService.transfers;
     const picture = this.money.picture;
-    this.balances = Object.fromEntries((picture?.accounts ?? []).map((l) => [l.account.id, l.balance]));
+    this.balances = picture?.balances ?? {};
     this.flows = Object.fromEntries((picture?.accounts ?? []).map((l) => [l.account.id, l.month]));
     this.unlinked = picture?.unlinked ?? { count: 0, net: 0 };
     this.refreshIncomes();
