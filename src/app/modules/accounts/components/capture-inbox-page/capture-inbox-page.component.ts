@@ -192,7 +192,13 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
 
   async acceptEvent(e: CaptureEvent): Promise<void> {
     if (await this.accept(e.main)) {
-      for (const i of e.items) if (i.id !== e.main.id) await this.inbox.resolve(i.id, 'accepted');
+      for (const i of e.items) {
+        if (i.id === e.main.id) await this.noteBalance(i);
+        else {
+          await this.inbox.resolve(i.id, 'accepted');
+          await this.noteBalance(i);
+        }
+      }
     }
   }
 
@@ -227,7 +233,10 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
     const { data, role } = await sheet.onDidDismiss<TransferFormResult>();
     if (role !== 'confirm' || !data) return;
     await this.transfers.create({ ...data, date: out.occurredAt, source: 'manual', captureRef: out.fingerprint });
-    for (const i of e.items) await this.inbox.resolve(i.id, 'accepted');
+    for (const i of e.items) {
+      await this.inbox.resolve(i.id, 'accepted');
+      await this.noteBalance(i);
+    }
   }
 
   rowLabel(c: CaptureItem): string {
@@ -316,6 +325,7 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
       const chosen = (result.data as { category?: { _id?: string } | string } | undefined)?.category;
       await this.merchants.learn(merchant, typeof chosen === 'string' ? chosen : chosen?._id);
       await this.inbox.resolve(c.id, 'accepted');
+      await this.noteBalance(c);
       return true;
     }
     return false;
@@ -346,6 +356,15 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
       await alert.present();
       return false;
     }
+  }
+
+  /** A bank message that quotes the balance lets the app notice money it never heard about. */
+  private async noteBalance(c: CaptureItem): Promise<void> {
+    if (c.balance === undefined || !c.accountId) return;
+    if (c.origin !== 'notification' && c.origin !== 'sms' && c.origin !== 'share') return;
+    const a = this.accounts.accounts.find((x) => x.id === c.accountId);
+    if (!a || a.currency !== c.currency) return;
+    await this.accounts.noteReportedBalance(c.accountId, c.balance, c.occurredAt, c.origin === 'notification' ? 'notification' : 'sms');
   }
 
   openAccess(): Promise<void> {

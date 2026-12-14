@@ -1,8 +1,12 @@
-import { parseBankMessage } from './bank-message-parser';
+import { parseBankMessage, toNewCapture } from './bank-message-parser';
 
 const at = (y: number, mo: number, d: number, h: number, mi: number) => new Date(y, mo - 1, d, h, mi).toISOString();
 
 describe('parseBankMessage', () => {
+  it('hands the quoted balance on to the inbox item', () => {
+    const p = parseBankMessage('CIB', 'يرجى العلم انه تم تنفيذ عملية شراء لحظي من حسابك المنتهي بـ ********8204 بمبلغ 214.29 جم من شحن موبايل برقم مرجعي 610a29bf بتاريخ 2026-12-10 16:15 الرصيد المتاح 24454.1 جم للمزيد، برجاء الاتصال بـ 19666.')!;
+    expect(toNewCapture(p, 'a1').balance).toBe(24454.1);
+  });
   it('CIB instant purchase', () => {
     const p = parseBankMessage('CIB', 'يرجى العلم انه تم تنفيذ عملية شراء لحظي من حسابك المنتهي بـ ********8204 بمبلغ 214.29 جم من شحن موبايل برقم مرجعي 610a29bf بتاريخ 2026-12-10 16:15 الرصيد المتاح 24454.1 جم للمزيد، برجاء الاتصال بـ 19666.');
     expect(p).toEqual({ sender: 'CIB', kind: 'purchase', type: 'outcome', last4: '8204', amount: 214.29, currency: 'EGP', title: 'شحن موبايل', reference: '610a29bf', occurredAt: at(2026, 12, 10, 16, 15), balance: 24454.1 });

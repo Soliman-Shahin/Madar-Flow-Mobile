@@ -7,6 +7,8 @@ export interface BalanceEntry {
   /** 'income' adds, 'outcome' subtracts. */
   type: 'income' | 'outcome';
   isDeleted?: boolean;
+  /** When it happened; lets a balance be worked out as of a moment. */
+  date?: string | number | Date;
 }
 
 /** Money moved between accounts. */
@@ -15,6 +17,7 @@ export interface BalanceTransfer {
   toAccountId: string;
   amount: number;
   deleted?: boolean;
+  date?: string;
 }
 
 const round = (n: number) => Math.round(n * 100) / 100;

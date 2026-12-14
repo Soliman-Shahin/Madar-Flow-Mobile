@@ -114,5 +114,6 @@ export function toNewCapture(p: ParsedPayment, accountId?: string | null): NewCa
     reference: p.reference,
     last4: p.last4,
     kind: p.kind,
+    balance: p.balance,
   };
 }

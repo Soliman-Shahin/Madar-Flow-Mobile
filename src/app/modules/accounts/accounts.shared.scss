@@ -349,3 +349,50 @@ ion-content.ac {
   font-weight: var(--mf-weight-regular);
   color: var(--mf-ink-2);
 }
+
+// The bank's balance and the app's disagree: say so plainly, offer the fixes.
+.ac__gap {
+  margin: 0 var(--mf-gutter) var(--mf-space-3);
+  padding: var(--mf-space-4);
+  border-radius: var(--mf-radius-lg);
+  background: var(--mf-surface);
+}
+
+.ac__gap-title {
+  margin: 0 0 var(--mf-space-1);
+  font-size: var(--mf-text-body);
+  font-weight: var(--mf-weight-semibold);
+  color: var(--mf-ink);
+}
+
+.ac__gap-text {
+  margin: 0 0 var(--mf-space-3);
+  font-size: var(--mf-text-callout);
+  line-height: var(--mf-leading-snug);
+  color: var(--mf-ink-2);
+}
+
+.ac__gap-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mf-space-2);
+
+  button {
+    min-height: 40px;
+    padding: 0 var(--mf-space-3);
+    border: 0;
+    border-radius: var(--mf-radius-sm);
+    background: var(--mf-surface-sunken);
+    color: var(--mf-ink);
+    font: inherit;
+    font-size: var(--mf-text-callout);
+    font-weight: var(--mf-weight-medium);
+    cursor: pointer;
+
+    &.ac__primary {
+      background: var(--mf-ink);
+      color: var(--mf-surface);
+    }
+  }
+}

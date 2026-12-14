@@ -84,6 +84,25 @@ export class AccountService {
     return account;
   }
 
+  /**
+   * Remembers the balance a bank message quoted. Only a newer quote replaces the
+   * one kept, so an old message read late cannot overwrite a fresh figure.
+   */
+  async noteReportedBalance(
+    id: string,
+    amount: number,
+    at: string,
+    source: 'notification' | 'sms'
+  ): Promise<void> {
+    const a = this.accounts.find((x) => x.id === id);
+    if (!a || a.deleted || !Number.isFinite(amount)) return;
+    const when = new Date(at).getTime();
+    if (!Number.isFinite(when)) return;
+    const kept = a.reportedBalance ? new Date(a.reportedBalance.at).getTime() : -Infinity;
+    if (kept >= when) return;
+    await this.save({ ...a, reportedBalance: { amount, at: new Date(when).toISOString(), source } });
+  }
+
   async remove(id: string): Promise<void> {
     const a = await this.db.accounts.get(id);
     if (!a || a.ownerUserId !== this.owner()) return;

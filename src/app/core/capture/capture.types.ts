@@ -22,6 +22,8 @@ export interface CaptureItem {
   last4?: string;
   /** purchase, transfer, or atm (cash taken out, which is a move to cash and not spending). */
   kind?: 'purchase' | 'transfer' | 'atm';
+  /** Balance the bank quoted after this payment, when the message had one. */
+  balance?: number;
   /** Sender or app the message came from. */
   sender?: string;
   state: CaptureState;

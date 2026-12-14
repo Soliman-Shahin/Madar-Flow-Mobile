@@ -7,6 +7,8 @@ import { Subscription, firstValueFrom } from 'rxjs';
 import { AccountService } from 'src/app/core/accounts/account.service';
 import { Account, AccountKind } from 'src/app/core/accounts/account.types';
 import { accountBalance, BalanceEntry, totalInCurrency } from 'src/app/core/accounts/account-balance';
+import { BalanceGap, balanceGap } from 'src/app/core/accounts/balance-gap';
+import { ExpenseFormComponent } from 'src/app/home/components/expense-form/expense-form.component';
 import { normalizeIncomeLabel } from 'src/app/core/accounts/income-received';
 import { IncomeLinksService } from 'src/app/core/accounts/income-links.service';
 import { CaptureInboxService } from 'src/app/core/capture/capture-inbox.service';
@@ -106,6 +108,20 @@ const KIND_ICON: Record<AccountKind, string> = {
             <p class="ac__note ac__note--warn" role="alert">{{ 'ACCOUNTS.LIMIT_REACHED' | translate }}</p>
           }
 
+          @for (g of gaps; track g.accountId) {
+            <section class="ac__gap" role="group" [attr.aria-label]="'ACCOUNTS.GAP_TITLE' | translate">
+              <h3 class="ac__gap-title">{{ 'ACCOUNTS.GAP_TITLE' | translate: { name: nameOf(g.accountId) } }}</h3>
+              <p class="ac__gap-text">
+                {{ (g.gap < 0 ? 'ACCOUNTS.GAP_LESS' : 'ACCOUNTS.GAP_MORE') | translate: { bank: num(g.reported), app: num(g.expected), diff: num(abs(g.gap)), currency: currencyOf(g.accountId) } }}
+              </p>
+              <div class="ac__gap-actions">
+                <button type="button" class="ac__primary" (click)="recordGap(g)">{{ (g.gap < 0 ? 'ACCOUNTS.GAP_RECORD_OUT' : 'ACCOUNTS.GAP_RECORD_IN') | translate }}</button>
+                <button type="button" (click)="adjustOpening(g)">{{ 'ACCOUNTS.GAP_ADJUST' | translate }}</button>
+                <button type="button" (click)="dismissGap(g)">{{ 'ACCOUNTS.GAP_LATER' | translate }}</button>
+              </div>
+            </section>
+          }
+
           <ul class="ac__list">
             @for (a of accounts; track a.id) {
               <li>
@@ -199,6 +215,8 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
 
   accounts: Account[] = [];
   balances: Record<string, number> = {};
+  /** Accounts whose bank-quoted balance does not match what the app adds up to. */
+  gaps: BalanceGap[] = [];
   totalBase = 0;
   cashTotal = 0;
   bankTotal = 0;
@@ -259,6 +277,70 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
     return new Intl.NumberFormat(this.t.currentLang || undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
   }
 
+  abs(n: number): number {
+    return Math.abs(n);
+  }
+
+  nameOf(id: string): string {
+    return this.accounts.find((a) => a.id === id)?.name ?? '';
+  }
+
+  currencyOf(id: string): string {
+    return this.accounts.find((a) => a.id === id)?.currency ?? '';
+  }
+
+  private gapKey(): string {
+    return `madarflow.gap-dismissed.v1.${String(this.token.getUserId() ?? '')}`;
+  }
+
+  private dismissedGaps(): Record<string, string> {
+    try {
+      return JSON.parse(localStorage.getItem(this.gapKey()) ?? '{}');
+    } catch {
+      return {};
+    }
+  }
+
+  /** Hides this particular quote; a newer bank message brings the question back. */
+  dismissGap(g: BalanceGap): void {
+    try {
+      localStorage.setItem(this.gapKey(), JSON.stringify({ ...this.dismissedGaps(), [g.accountId]: g.at }));
+    } catch {
+      /* storage unavailable: the card just comes back */
+    }
+    this.recompute();
+  }
+
+  /** Opens the normal form for the missing amount; the person picks the category. */
+  async recordGap(g: BalanceGap): Promise<void> {
+    const modal = await this.modal.create({
+      component: ExpenseFormComponent,
+      ...ledgerFormSheet(),
+      componentProps: {
+        prefill: {
+          amount: Math.abs(g.gap),
+          description: this.t.instant(g.gap < 0 ? 'ACCOUNTS.GAP_NOTE_OUT' : 'ACCOUNTS.GAP_NOTE_IN'),
+          date: g.at,
+          accountId: g.accountId,
+          type: g.gap < 0 ? 'outcome' : 'income',
+          source: 'manual',
+        },
+        onClose: () => modal.dismiss(),
+      },
+    });
+    await modal.present();
+    await modal.onDidDismiss();
+    await this.loadEntries();
+    this.recompute();
+  }
+
+  /** The records are right and the starting point was off: move it by the difference. */
+  async adjustOpening(g: BalanceGap): Promise<void> {
+    const a = this.accounts.find((x) => x.id === g.accountId);
+    if (!a) return;
+    await this.service.save({ ...a, openingBalance: Math.round((a.openingBalance + g.gap) * 100) / 100 });
+  }
+
   balanceText(a: Account): string {
     return this.format(this.balances[a.id] ?? a.openingBalance, a.currency);
   }
@@ -285,6 +367,7 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
       amount: Number(r.amount) || 0,
       type: (type.get(typeof r.category === 'string' ? r.category : r.category?._id) ?? 'outcome') === 'income' ? 'income' : 'outcome',
       isDeleted: !!r._isDeleted,
+      date: r.date,
     }));
   }
 
@@ -292,6 +375,11 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
     const transfers = this.transferService.transfers;
     this.balances = Object.fromEntries(this.accounts.map((a) => [a.id, accountBalance(a, this.entries, transfers)]));
     this.refreshIncomes();
+    const dismissed = this.dismissedGaps();
+    this.gaps = this.accounts
+      .filter((a) => !a.isArchived)
+      .map((a) => balanceGap(a, this.entries, transfers))
+      .filter((g): g is BalanceGap => !!g && dismissed[g.accountId] !== g.at);
     const live = this.accounts.filter((a) => !a.isArchived && a.currency === this.base);
     this.cashTotal = live.filter((a) => a.kind === 'cash').reduce((n, a) => n + (this.balances[a.id] ?? 0), 0);
     this.bankTotal = live.filter((a) => a.kind !== 'cash').reduce((n, a) => n + (this.balances[a.id] ?? 0), 0);
