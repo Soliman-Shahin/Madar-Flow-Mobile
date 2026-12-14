@@ -1,3 +1,4 @@
+import { RouterLink } from '@angular/router';
 import { CategoryTitlePipe } from 'src/app/shared/pipes/category-title.pipe';
 import {
   Component,
@@ -47,6 +48,7 @@ import { ExpenseService } from 'src/app/core/services/expense.service';
     TranslateModule,
     PlanLimitBannerComponent,
     CategoryTitlePipe,
+    RouterLink,
   ],
 })
 export class CategoriesComponent

@@ -49,6 +49,12 @@ export const routes: Routes = [
     canLoad: [AuthGuardService],
   },
   {
+    path: 'budgets',
+    loadComponent: () =>
+      import('./modules/budgets/budgets-page.component').then((m) => m.BudgetsPageComponent),
+    canActivate: [AuthGuard],
+  },
+  {
     path: APP_ROUTES.VAULT.INDEX,
     loadChildren: () =>
       import('./modules/vault/vault.routes').then((m) => m.routes),

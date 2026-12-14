@@ -419,3 +419,27 @@ ion-content.ac {
   font-size: var(--mf-text-footnote);
   color: var(--mf-ink-3);
 }
+
+.bd__bar {
+  display: block;
+  height: 6px;
+  margin-top: var(--mf-space-2);
+  border-radius: 3px;
+  background: var(--mf-surface-sunken);
+  overflow: hidden;
+}
+
+.bd__fill {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--mf-primary);
+
+  &[data-level="warn"] {
+    background: var(--mf-warning, #f59e0b);
+  }
+
+  &[data-level="over"] {
+    background: var(--mf-danger, #e5484d);
+  }
+}
