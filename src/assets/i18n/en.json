@@ -1193,6 +1193,25 @@
     "CHANNEL": "Budgets",
     "CHANNEL_DESC": "When a category reaches its monthly limit"
   },
+  "RECURRING": {
+    "TITLE": "Recurring payments",
+    "SUB": "Payments that come back every month",
+    "EMPTY_TITLE": "No repeating payments found yet",
+    "EMPTY": "When the same payment shows up three months in a row at about the same amount, it appears here with when the next one is due.",
+    "HINT": "Found from what you recorded. If one of these is not a repeating payment, say so and it will not come back.",
+    "NOT": "Not recurring",
+    "IN_DAYS": "Next in {{n}} days",
+    "TOMORROW": "Due tomorrow",
+    "TODAY": "Due today",
+    "LATE": "Expected {{n}} day(s) ago",
+    "SOON": "{{n}} payment(s) due in the next few days",
+    "REMIND_TITLE": "Remind me",
+    "REMIND_DESC": "A notification at 9 in the morning, the day before each payment is due. Made on your phone.",
+    "REMIND_TOGGLE": "Remind me a day before",
+    "REMINDER": "Tomorrow: {{name}}, about {{amount}}.",
+    "CHANNEL": "Recurring payments",
+    "CHANNEL_DESC": "A reminder before a repeating payment"
+  },
   "EXPORT": {
     "TITLE": "Export data",
     "SUBTITLE": "Download your transactions as a spreadsheet or a printable summary. Files are created on this device and work offline.",

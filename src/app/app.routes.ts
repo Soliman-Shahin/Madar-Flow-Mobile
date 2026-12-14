@@ -49,6 +49,12 @@ export const routes: Routes = [
     canLoad: [AuthGuardService],
   },
   {
+    path: 'recurring',
+    loadComponent: () =>
+      import('./modules/recurring/recurring-page.component').then((m) => m.RecurringPageComponent),
+    canActivate: [AuthGuard],
+  },
+  {
     path: 'budgets',
     loadComponent: () =>
       import('./modules/budgets/budgets-page.component').then((m) => m.BudgetsPageComponent),
