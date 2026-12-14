@@ -571,7 +571,7 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
         {
           text: this.t.instant('COMMON.OK'),
           handler: (v: string) => {
-            this.incomeLinks.set(label, v || null);
+            void this.incomeLinks.set(label, v || null).then(() => this.refreshIncomes());
             this.refreshIncomes();
             this.cdr.markForCheck();
           },
