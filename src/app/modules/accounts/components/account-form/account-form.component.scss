@@ -1,0 +1,59 @@
+// What the account form adds to the transaction form's own parts.
+.af__caption {
+  display: block;
+  margin-block-end: var(--mf-space-2);
+  font-size: var(--mf-text-footnote);
+  font-weight: var(--mf-weight-semibold);
+  color: var(--mf-ink-3);
+}
+
+.af__currency {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mf-space-1);
+  min-height: var(--mf-touch-target);
+  padding-inline: var(--mf-space-3);
+  border: 0;
+  border-radius: var(--mf-radius-pill);
+  background: var(--mf-surface);
+  color: var(--mf-ink);
+  font: inherit;
+  font-size: var(--mf-text-callout);
+  font-weight: var(--mf-weight-medium);
+  cursor: pointer;
+
+  ion-icon {
+    font-size: 14px;
+    color: var(--mf-ink-3);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mf-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+.af__hint {
+  margin: var(--mf-space-2) 0 0;
+  font-size: var(--mf-text-footnote);
+  line-height: var(--mf-leading-body);
+  color: var(--mf-ink-3);
+
+  &--note {
+    margin-block-start: calc(-1 * var(--mf-space-2));
+    padding-inline: var(--mf-space-1);
+  }
+}
+
+.af__more {
+  margin-block-start: var(--mf-space-2);
+}
+
+.af__danger {
+  color: var(--mf-danger);
+}
+
+.mf-form__amount .af__hint {
+  max-width: 32ch;
+  text-align: center;
+}

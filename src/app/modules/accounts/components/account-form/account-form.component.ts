@@ -1,8 +1,10 @@
-import { ChangeDetectionStrategy, Component, Input, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, OnInit, inject, signal, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { IonicModule, ModalController } from '@ionic/angular';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Account, AccountKind } from 'src/app/core/accounts/account.types';
+import { CurrencySheetComponent } from 'src/app/shared/components/prompt-sheets/currency-sheet.component';
+import { ledgerDetailSheet } from 'src/app/shared/ui/sheet/sheet-options';
 
 export type AccountFormResult =
   | { action: 'save'; name: string; kind: AccountKind; currency: string; openingBalance: number; last4: string[] }
@@ -11,108 +13,143 @@ export type AccountFormResult =
 
 export const ACCOUNT_KINDS: AccountKind[] = ['cash', 'bank', 'wallet', 'card', 'other'];
 
-/** Add or edit one account. Returns the entered values; the page saves them. */
+/** The mark of each kind of account: the same icon and colour the account list uses. */
+const MARK: Record<AccountKind, { icon: string; color: string }> = {
+  cash: { icon: 'cash-outline', color: 'var(--mf-cat-2)' },
+  bank: { icon: 'business-outline', color: 'var(--mf-cat-1)' },
+  wallet: { icon: 'wallet-outline', color: 'var(--mf-cat-4)' },
+  card: { icon: 'card-outline', color: 'var(--mf-cat-3)' },
+  other: { icon: 'ellipsis-horizontal-circle-outline', color: 'var(--mf-cat-8)' },
+};
+
+/** Kinds that bank messages can name by the last digits of a card or account. */
+const HAS_DIGITS = new Set<AccountKind>(['bank', 'card', 'wallet']);
+
+const digitsOnly = (s: string) => s.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660));
+
+/**
+ * Add or edit one account, in the same sheet shape as the transaction form: what it is, how much
+ * is in it (the big number), what to call it, and, for a bank or card, the card digits so bank
+ * messages find their account. Returns the entered values; the page saves them.
+ */
 @Component({
   selector: 'app-account-form',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [IonicModule, FormsModule, TranslateModule],
-  template: `
-    <ion-header>
-      <ion-toolbar>
-        <ion-title>{{ (account ? 'ACCOUNTS.EDIT' : 'ACCOUNTS.ADD') | translate }}</ion-title>
-        <ion-buttons slot="end">
-          <ion-button (click)="close()" [attr.aria-label]="'COMMON.CANCEL' | translate">
-            <ion-icon slot="icon-only" name="close-outline"></ion-icon>
-          </ion-button>
-        </ion-buttons>
-      </ion-toolbar>
-    </ion-header>
-    <ion-content class="ion-padding">
-      <ion-segment [(ngModel)]="kind" [scrollable]="true" [attr.aria-label]="'ACCOUNTS.KIND_PROMPT' | translate">
-        @for (k of kinds; track k) {
-          <ion-segment-button [value]="k">
-            <ion-label>{{ 'ACCOUNTS.KIND.' + k.toUpperCase() | translate }}</ion-label>
-          </ion-segment-button>
-        }
-      </ion-segment>
-      <ion-list lines="full" class="ion-margin-top">
-        <ion-item>
-          <ion-input
-            [label]="'ACCOUNTS.NAME' | translate"
-            labelPlacement="stacked"
-            [(ngModel)]="name"
-            maxlength="60"
-            autocomplete="off"
-          ></ion-input>
-        </ion-item>
-        <ion-item>
-          <ion-input
-            [label]="'ACCOUNTS.CURRENCY' | translate"
-            labelPlacement="stacked"
-            [(ngModel)]="currency"
-            maxlength="3"
-            autocapitalize="characters"
-            dir="ltr"
-          ></ion-input>
-        </ion-item>
-        <ion-item>
-          <ion-input
-            [label]="'ACCOUNTS.LAST4' | translate"
-            labelPlacement="stacked"
-            [(ngModel)]="last4Text"
-            inputmode="numeric"
-            maxlength="40"
-            [helperText]="'ACCOUNTS.LAST4_HELP' | translate"
-            dir="ltr"
-          ></ion-input>
-        </ion-item>
-        <ion-item>
-          <ion-input
-            [label]="'ACCOUNTS.OPENING' | translate"
-            labelPlacement="stacked"
-            type="number"
-            inputmode="decimal"
-            [(ngModel)]="opening"
-            dir="ltr"
-          ></ion-input>
-        </ion-item>
-      </ion-list>
-      @if (error) {
-        <ion-text color="danger" role="alert"><p>{{ error | translate }}</p></ion-text>
-      }
-      <ion-button expand="block" class="ion-margin-top" (click)="save()">{{ 'COMMON.SAVE' | translate }}</ion-button>
-      @if (account) {
-        <ion-button expand="block" fill="outline" (click)="toggleArchive()">{{ (account.isArchived ? 'ACCOUNTS.UNARCHIVE' : 'ACCOUNTS.ARCHIVE') | translate }}</ion-button>
-        <ion-button expand="block" fill="clear" color="danger" (click)="remove()">{{ 'COMMON.DELETE' | translate }}</ion-button>
-      }
-    </ion-content>
-  `,
+  templateUrl: './account-form.component.html',
+  // the sheet's own parts (header, big amount, chips, fields, footer) are the transaction form's
+  styleUrls: ['../../../../home/components/expense-form/expense-form.component.scss', './account-form.component.scss'],
 })
 export class AccountFormComponent implements OnInit {
   private readonly modal = inject(ModalController);
+  private readonly t = inject(TranslateService);
   @Input() account?: Account;
   @Input() defaultCurrency = 'EGP';
+  /** What the account holds now (editing only), so the person sees how the starting point relates. */
+  @Input() currentBalance?: number;
 
   readonly kinds = ACCOUNT_KINDS;
-  kind: AccountKind = 'bank';
-  name = '';
-  currency = 'EGP';
-  opening: number | string = 0;
+  readonly kind = signal<AccountKind>('bank');
+  readonly name = signal('');
+  readonly currency = signal('EGP');
+  readonly opening = signal('');
   /** Only the last 4 digits of a card or account number, never the whole number. */
-  last4Text = '';
-  error = '';
+  readonly last4Text = signal('');
+  private nameTouched = false;
+
+  readonly hasDigits = computed(() => HAS_DIGITS.has(this.kind()));
+  readonly digitsError = computed(() => (this.hasDigits() && this.parseDigits() === null ? 'ACCOUNTS.ERROR_LAST4' : ''));
+  readonly valid = computed(() => !!this.name().trim() && this.openingValue() !== null && !this.digitsError());
+
+  get isEdit(): boolean {
+    return !!this.account;
+  }
+
+  get rtl(): boolean {
+    return (this.t.currentLang || 'en').startsWith('ar');
+  }
 
   ngOnInit(): void {
     if (this.account) {
-      this.kind = this.account.kind;
-      this.name = this.account.name;
-      this.currency = this.account.currency;
-      this.opening = this.account.openingBalance;
-      this.last4Text = (this.account.matchHints?.last4 ?? []).join(', ');
+      this.kind.set(this.account.kind);
+      this.name.set(this.account.name);
+      this.currency.set(this.account.currency);
+      this.opening.set(String(this.account.openingBalance));
+      this.last4Text.set((this.account.matchHints?.last4 ?? []).join(' '));
+      this.nameTouched = true;
     } else {
-      this.currency = this.defaultCurrency;
+      this.currency.set(this.defaultCurrency);
+      this.name.set(this.suggestedName(this.kind()));
     }
+  }
+
+  mark(k: AccountKind): { icon: string; color: string } {
+    return MARK[k];
+  }
+
+  kindLabel(k: AccountKind): string {
+    return this.t.instant('ACCOUNTS.KIND.' + k.toUpperCase());
+  }
+
+  private suggestedName(k: AccountKind): string {
+    return this.kindLabel(k);
+  }
+
+  pickKind(k: AccountKind): void {
+    this.kind.set(k);
+    // a name the person has not typed follows the kind they chose
+    if (!this.nameTouched) this.name.set(this.suggestedName(k));
+  }
+
+  onName(value: string | null | undefined): void {
+    this.nameTouched = true;
+    this.name.set(value ?? '');
+  }
+
+  /** The opening balance as a number, or null when what was typed is not one (empty means zero). */
+  private openingValue(): number | null {
+    const raw = digitsOnly(this.opening().trim()).replace(',', '.');
+    if (raw === '') return 0;
+    const n = Number(raw);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  /** The card digits as a list, or null when a group is not exactly four digits. */
+  private parseDigits(): string[] | null {
+    const parts = digitsOnly(this.last4Text()).split(/[\s,;،]+/).filter(Boolean);
+    if (parts.some((p) => !/^\d{4}$/.test(p))) return null;
+    return [...new Set(parts)].slice(0, 10);
+  }
+
+  /** The big number grows with what is typed, as the transaction form's amount does. */
+  get amountWidthCh(): number {
+    const len = this.opening().length ? this.opening().length + 0.5 : 4;
+    return Math.min(12, Math.max(4, len));
+  }
+
+  get balanceLabel(): string {
+    return this.t.instant(this.isEdit ? 'ACCOUNTS.FORM_BALANCE_EDIT' : 'ACCOUNTS.FORM_BALANCE_NEW');
+  }
+
+  get balanceHint(): string {
+    if (!this.isEdit) return this.t.instant('ACCOUNTS.FORM_BALANCE_NEW_HINT');
+    const now = this.currentBalance;
+    const text = now === undefined ? '' : new Intl.NumberFormat(this.t.currentLang || undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(now);
+    return this.t.instant('ACCOUNTS.FORM_BALANCE_EDIT_HINT', { now: text });
+  }
+
+  async pickCurrency(): Promise<void> {
+    if (this.isEdit) return;
+    const sheet = await this.modal.create({
+      component: CurrencySheetComponent,
+      componentProps: { suggested: this.currency(), locale: this.t.currentLang || 'en' },
+      backdropDismiss: true,
+      ...ledgerDetailSheet(),
+    });
+    await sheet.present();
+    const { data, role } = await sheet.onDidDismiss<string | null>();
+    if (role === 'save' && data) this.currency.set(data);
   }
 
   close(): void {
@@ -128,17 +165,11 @@ export class AccountFormComponent implements OnInit {
   }
 
   save(): void {
-    const name = (this.name ?? '').trim();
-    const currency = (this.currency ?? '').trim().toUpperCase();
-    const openingBalance = Number(this.opening === '' ? 0 : this.opening);
-    if (!name) return void (this.error = 'ACCOUNTS.ERROR_NAME');
-    if (!/^[A-Z]{3}$/.test(currency)) return void (this.error = 'ACCOUNTS.ERROR_CURRENCY');
-    if (!Number.isFinite(openingBalance)) return void (this.error = 'ACCOUNTS.ERROR_OPENING');
-    const parts = this.last4Text.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660)).split(/[\s,;،]+/).filter(Boolean);
-    if (parts.some((p) => !/^\d{4}$/.test(p))) return void (this.error = 'ACCOUNTS.ERROR_LAST4');
-    const last4 = [...new Set(parts)].slice(0, 10);
+    if (!this.valid()) return;
+    const openingBalance = this.openingValue() as number;
+    const last4 = this.hasDigits() ? this.parseDigits() ?? [] : [];
     void this.modal.dismiss(
-      { action: 'save', name, kind: this.kind, currency, openingBalance, last4 } satisfies AccountFormResult,
+      { action: 'save', name: this.name().trim(), kind: this.kind(), currency: this.currency(), openingBalance, last4 } satisfies AccountFormResult,
       'confirm'
     );
   }
