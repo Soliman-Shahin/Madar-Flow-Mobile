@@ -32,7 +32,6 @@ export class RecurringService {
   private readonly subject = new BehaviorSubject<RecurringItem[]>([]);
   readonly items$ = this.subject.asObservable();
   private sub?: Subscription;
-  private scheduled: number[] = [];
 
   get supported(): boolean {
     return Capacitor.getPlatform() === 'android';
@@ -93,9 +92,19 @@ export class RecurringService {
     this.sub?.unsubscribe();
     this.sub = undefined;
     this.subject.next([]);
-    if (this.supported && this.scheduled.length) {
-      void LocalNotifications.cancel({ notifications: this.scheduled.map((id) => ({ id })) }).catch(() => undefined);
-      this.scheduled = [];
+    // by the id range, not by a list kept in memory: that list is gone after a restart
+    void this.cancelAll();
+  }
+
+  /** Takes down every reminder this feature placed, whatever happened to the app since. */
+  private async cancelAll(): Promise<void> {
+    if (!this.supported) return;
+    try {
+      const { notifications } = await LocalNotifications.getPending();
+      const mine = notifications.filter((n) => n.id >= ID_BASE && n.id < ID_BASE + ID_SPAN);
+      if (mine.length) await LocalNotifications.cancel({ notifications: mine.map((n) => ({ id: n.id })) });
+    } catch {
+      /* nothing to take down */
     }
   }
 
@@ -115,10 +124,8 @@ export class RecurringService {
   private async remind(items: RecurringItem[], now: Date): Promise<void> {
     if (!this.supported) return;
     try {
-      if (this.scheduled.length) {
-        await LocalNotifications.cancel({ notifications: this.scheduled.map((id) => ({ id })) });
-        this.scheduled = [];
-      }
+      const owner = this.token.getUserId();
+      await this.cancelAll();
       if (!this.remindersOn()) return;
       const perm = await LocalNotifications.checkPermissions();
       if (perm.display !== 'granted') return;
@@ -146,8 +153,9 @@ export class RecurringService {
         autoCancel: true,
         extra: { routeKey: 'recurring' },
       }));
+      // signed out, or someone else signed in, while this was being worked out: place nothing
+      if (!this.sub || this.token.getUserId() !== owner) return;
       await LocalNotifications.schedule({ notifications });
-      this.scheduled = notifications.map((n) => n.id);
     } catch {
       console.warn('[Recurring] Unable to place the reminders');
     }
