@@ -7,6 +7,7 @@ import { Subscription, firstValueFrom } from 'rxjs';
 import { AccountService } from 'src/app/core/accounts/account.service';
 import { Account, AccountKind } from 'src/app/core/accounts/account.types';
 import { accountBalance, BalanceEntry, totalInCurrency } from 'src/app/core/accounts/account-balance';
+import { AccountFlow, monthFlowByAccount } from 'src/app/core/accounts/account-flow';
 import { BalanceGap, balanceGap } from 'src/app/core/accounts/balance-gap';
 import { ExpenseFormComponent } from 'src/app/home/components/expense-form/expense-form.component';
 import { normalizeIncomeLabel } from 'src/app/core/accounts/income-received';
@@ -146,6 +147,9 @@ const KIND_ICON: Record<AccountKind, string> = {
                   </span>
                   <span class="ac__amount" dir="ltr">{{ num(balances[a.id] ?? a.openingBalance) }}<small>{{ a.currency }}</small></span>
                 </button>
+                @if (flows[a.id]; as f) {
+                  <p class="ac__flow">{{ 'ACCOUNTS.MONTH_FLOW' | translate: { income: num(f.income), spent: num(f.spent), currency: a.currency } }}</p>
+                }
               </li>
             }
           </ul>
@@ -227,6 +231,8 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
 
   accounts: Account[] = [];
   balances: Record<string, number> = {};
+  /** This month's income and spending per account. */
+  flows: Record<string, AccountFlow> = {};
   /** Records made before accounts existed: they belong to no account yet. */
   unlinked = { count: 0, net: 0 };
   private unlinkedRows: any[] = [];
@@ -452,6 +458,7 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
   private recompute(): void {
     const transfers = this.transferService.transfers;
     this.balances = Object.fromEntries(this.accounts.map((a) => [a.id, accountBalance(a, this.entries, transfers)]));
+    this.flows = monthFlowByAccount(this.entries);
     this.refreshIncomes();
     const dismissed = this.dismissedGaps();
     this.gaps = this.accounts

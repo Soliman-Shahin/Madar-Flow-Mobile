@@ -96,6 +96,8 @@ export class DataExportService {
         expenses: t('EXPORT.TYPE_EXPENSE'),
         net: t('EXPORT.NET'),
         byCategory: t('EXPORT.BY_CATEGORY'),
+        byAccount: t('EXPORT.BY_ACCOUNT'),
+        noAccount: t('EXPORT.NO_ACCOUNT'),
         byMonth: t('EXPORT.BY_MONTH'),
         month: t('EXPORT.MONTH'),
         transactions: t('EXPORT.TRANSACTIONS'),
