@@ -88,13 +88,14 @@ export class ProfileService {
     if (!data) return null;
     // Normalize salary into array of {label, amount}
     const rawSalary = data.salary;
-    let salaryArr: { label: string; amount: number }[] = [];
+    let salaryArr: { label: string; amount: number; accountId?: string }[] = [];
     if (Array.isArray(rawSalary)) {
       salaryArr = rawSalary
         .filter((s: any) => s && typeof s.amount === 'number' && s.amount >= 0)
         .map((s: any) => ({
           label: String(s.label ?? 'Salary'),
           amount: Number(s.amount),
+          ...(typeof s.accountId === 'string' && s.accountId ? { accountId: s.accountId } : {}),
         }));
     } else if (typeof rawSalary === 'number') {
       salaryArr = [{ label: 'Salary', amount: rawSalary }];
@@ -206,6 +207,8 @@ export class ProfileService {
         merged.salary = ms.map((s) => ({
           label: String(s.label ?? 'Salary'),
           amount: Number(s.amount ?? 0),
+          // keep the account an income lands in; null tells the server to clear it
+          ...(s.accountId ? { accountId: s.accountId } : {}),
         }));
       } else if (typeof ms === 'number') {
         merged.salary = [{ label: 'Salary', amount: ms }];

@@ -28,6 +28,7 @@ import { ConsentSheetComponent } from './shared/components/prompt-sheets/consent
 import { takeUntil } from 'rxjs/operators';
 import { PushNotificationService } from './core/services/push-notification.service';
 import { DailySummaryService } from './core/summary/daily-summary.service';
+import { MoneyService } from './core/money/money.service';
 import { RecurringService } from './core/recurring/recurring.service';
 import { BudgetAlertService } from './core/budgets/budget-alert.service';
 import { ConnectionService } from './core/services/connection.service';
@@ -64,6 +65,7 @@ export class AppComponent extends BaseComponent implements OnInit {
   private readonly dailySummary = inject(DailySummaryService);
   private readonly budgetAlerts = inject(BudgetAlertService);
   private readonly recurring = inject(RecurringService);
+  private readonly money = inject(MoneyService);
 
   constructor(
     private zone: NgZone,
@@ -107,6 +109,7 @@ export class AppComponent extends BaseComponent implements OnInit {
         this.dailySummary.start();
         this.budgetAlerts.start();
         this.recurring.start();
+        this.money.start();
         // device-read receipts get re-read by the online reader when possible
         this.receiptUpgrade.start();
         // receipts (items and pictures) follow the account to any device
@@ -119,6 +122,7 @@ export class AppComponent extends BaseComponent implements OnInit {
         this.dailySummary.stop();
         this.budgetAlerts.stop();
         this.recurring.stop();
+        this.money.stop();
         this.notificationPreferenceService.clearForOwner();
         // The consent question belongs to a signed-in session; don't leave it
         // blocking the sign-in screen after a logout.
