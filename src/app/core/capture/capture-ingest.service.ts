@@ -19,7 +19,7 @@ export class CaptureIngestService {
     const list = this.accounts.accounts.length ? this.accounts.accounts : await this.accounts.load();
     // a message only the generic reader understood is never matched to an account on its own
     const account = parsed.generic ? null : matchAccount(list, parsed);
-    const item = await this.inbox.add({ ...toNewCapture(parsed, account?.id), origin, title: parsed.title ?? (appLabel?.trim() || undefined) });
+    const item = await this.inbox.add({ ...toNewCapture(parsed, account?.id), origin, title: parsed.title });
     return item ? { status: 'added', item } : { status: 'duplicate' };
   }
 }

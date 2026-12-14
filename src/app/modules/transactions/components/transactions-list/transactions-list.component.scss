@@ -59,6 +59,16 @@
   }
 }
 
+.acct-select {
+  width: 100%;
+  min-height: var(--mf-touch-target);
+  padding: 0 var(--mf-space-3);
+  border-radius: var(--mf-radius-md);
+  background: var(--mf-surface);
+  font-size: var(--mf-text-callout);
+  color: var(--mf-ink);
+}
+
 .cat-select-trigger {
   display: flex;
   align-items: center;
