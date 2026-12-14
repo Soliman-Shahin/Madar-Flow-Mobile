@@ -1450,8 +1450,8 @@
     "EMPTY_TITLE": "No accounts yet",
     "TOTAL": "Total in {{currency}}",
     "LAST4": "Last 4 digits of the card or account (optional)",
-    "LAST4_HELP": "Only 4 digits, never the full number. Used to match bank messages to this account. Separate several with commas.",
-    "ERROR_LAST4": "Enter groups of exactly 4 digits, separated by commas.",
+    "LAST4_HELP": "Only 4 digits, never the full number. Bank messages carry them, so the app can tell which account a payment belongs to. Separate several with spaces.",
+    "ERROR_LAST4": "Enter groups of exactly 4 digits, separated by spaces.",
     "ARCHIVE": "Archive",
     "UNARCHIVE": "Restore from archive",
     "ARCHIVED": "archived",
@@ -1490,7 +1490,13 @@
       "WALLET": "Wallet",
       "CARD": "Card",
       "OTHER": "Other"
-    }
+    },
+    "FORM_BALANCE_NEW": "What is in it now",
+    "FORM_BALANCE_NEW_HINT": "Type the real amount today. Everything you record from here on is counted on top of it.",
+    "FORM_BALANCE_EDIT": "Balance before the first record",
+    "FORM_BALANCE_EDIT_HINT": "The starting point of this account. Today it holds {{now}}, worked out from this number and your records. Changing it changes the whole balance.",
+    "CURRENCY_CHANGE": "Change currency",
+    "ARCHIVE_HINT": "Hidden from choices when you add a record. Its balance and history stay."
   },
   "VAULT": {
     "TITLE": "Vault",
