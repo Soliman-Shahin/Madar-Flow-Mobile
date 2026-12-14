@@ -4,7 +4,7 @@ import { switchMap } from 'rxjs/operators';
 import { OfflineStorageService } from './offline-storage.service';
 import { PlanService } from './plan.service';
 
-export type PlanLimitKind = 'categories' | 'transactions';
+export type PlanLimitKind = 'categories' | 'transactions' | 'autoCaptured';
 
 /** Thrown when a create is refused locally because the plan limit is reached. */
 export class LocalPlanLimitError extends Error {
@@ -41,6 +41,8 @@ export class PlanLimitGuardService {
     const max =
       kind === 'categories'
         ? limits?.maxCategories
+        : kind === 'autoCaptured'
+        ? limits?.maxAutoCapturedPerMonth
         : limits?.maxTransactionsPerMonth;
     if (max === null || max === undefined) return of(void 0);
 
@@ -49,6 +51,8 @@ export class PlanLimitGuardService {
         const used =
           kind === 'categories'
             ? usage.categories
+            : kind === 'autoCaptured'
+            ? usage.autoCapturedThisMonth
             : usage.transactionsThisMonth;
         return used >= max
           ? throwError(() => new LocalPlanLimitError(kind, used, max))

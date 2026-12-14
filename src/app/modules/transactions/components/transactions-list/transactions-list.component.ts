@@ -18,7 +18,7 @@ import {
   inject,
   DestroyRef,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   Subject,
   debounceTime,
@@ -45,6 +45,8 @@ import {
   ledgerDayLabel,
 } from '../../../../shared/utils/ledger-day.util';
 import { TranslateModule } from '@ngx-translate/core';
+import { AccountService } from '../../../../core/accounts/account.service';
+import { Account } from '../../../../core/accounts/account.types';
 import { PlanService } from '../../../../core/services/plan.service';
 import { PlanLimitBannerComponent } from '../../../../shared/components/plan-limit-banner/plan-limit-banner.component';
 
@@ -55,6 +57,7 @@ interface TransactionItem {
   amount: number;
   date: Date;
   categoryName: string;
+  accountName: string;
   categoryIcon: string;
   categoryColor: string;
   type: 'income' | 'outcome';
@@ -95,8 +98,17 @@ export class TransactionsListComponent extends BaseComponent implements OnInit {
   readonly syncAttention = expenseSyncAttention;
   // Signals for state management
   rawTransactions = signal<Expense[]>([]);
+  /** Show only one account's transactions; '' = all. Filtered on the device. */
+  selectedAccount = signal<string>('');
+  private readonly accountService = inject(AccountService);
+  readonly accountList = toSignal(this.accountService.accounts$, {
+    initialValue: [] as Account[],
+  });
   transactions = computed(() => {
-    const raw = this.rawTransactions();
+    const acc = this.selectedAccount();
+    const raw = this.rawTransactions().filter(
+      (e) => !acc || (e as any).accountId === acc
+    );
     const items = raw.map((e) => this.mapToViewModel(e));
     return items.sort((a, b) => b.date.getTime() - a.date.getTime());
   });
@@ -409,6 +421,9 @@ export class TransactionsListComponent extends BaseComponent implements OnInit {
       date: dateObj,
       formattedDate: dateObj.toISOString(),
       categoryName,
+      accountName:
+        this.accountList().find((a) => a.id === (e as any).accountId)?.name ??
+        '',
       categoryIcon,
       categoryColor,
       type,
@@ -649,6 +664,7 @@ export class TransactionsListComponent extends BaseComponent implements OnInit {
     this.searchTerm.set('');
     this.selectedCategories.set([]);
     this.selectedType.set('');
+    this.selectedAccount.set('');
     this.startDate.set(null);
     this.endDate.set(null);
     this.loadTransactions();
@@ -659,6 +675,7 @@ export class TransactionsListComponent extends BaseComponent implements OnInit {
       !!this.searchTerm() ||
       this.selectedCategories().length > 0 ||
       !!this.selectedType() ||
+      !!this.selectedAccount() ||
       !!this.startDate() ||
       !!this.endDate()
     );

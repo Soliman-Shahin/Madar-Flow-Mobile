@@ -509,7 +509,11 @@ export class ExpenseService {
     // A new record the plan would refuse is not saved at all.
     return type === 'CREATE'
       ? this.planGuard
-          .assertCanCreate('transactions')
+          .assertCanCreate(
+            expense.source === 'notification' || expense.source === 'sms'
+              ? 'autoCaptured'
+              : 'transactions'
+          )
           .pipe(switchMap(() => this._persistOffline(type, expense)))
       : this._persistOffline(type, expense);
   }

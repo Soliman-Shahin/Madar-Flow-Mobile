@@ -100,6 +100,24 @@
           ></ion-icon>
         </button>
       </div>
+      @if (accountList().length) {
+      <div class="form-group filter-item">
+        <ion-label>{{ "TRANSACTIONS.ACCOUNT" | translate }}</ion-label>
+        <ion-select
+          interface="popover"
+          [value]="selectedAccount()"
+          (ionChange)="selectedAccount.set($event.detail.value || '')"
+          [placeholder]="'TRANSACTIONS.ALL_ACCOUNTS' | translate"
+        >
+          <ion-select-option value="">{{
+            "TRANSACTIONS.ALL_ACCOUNTS" | translate
+          }}</ion-select-option>
+          @for (a of accountList(); track a.id) {
+          <ion-select-option [value]="a.id">{{ a.name }}</ion-select-option>
+          }
+        </ion-select>
+      </div>
+      }
       <!-- Date Range Filter -->
       <div class="form-group filter-item">
         <ion-label>{{ "TRANSACTIONS.DATE_RANGE" | translate }}</ion-label>
@@ -257,7 +275,9 @@
         >
           <app-ledger-row
             [title]="t.title"
-            [category]="t.categoryName"
+            [category]="
+              t.accountName ? t.categoryName + ' · ' + t.accountName : t.categoryName
+            "
             [color]="t.categoryColor"
             [icon]="t.categoryIcon"
             [amount]="t.amount"

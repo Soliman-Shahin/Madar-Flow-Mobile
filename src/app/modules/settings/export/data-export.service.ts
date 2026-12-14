@@ -5,6 +5,7 @@ import { SyncService } from 'src/app/core/services/sync.service';
 import { TelemetryService } from 'src/app/core/services/telemetry.service';
 import { OfflineStorageService } from 'src/app/core/services/offline-storage.service';
 import { ProfileService } from 'src/app/modules/profile/services/profile.service';
+import { AccountService } from 'src/app/core/accounts/account.service';
 import { BRAND } from 'src/app/config/brand.config';
 import {
   ExportOutcome,
@@ -37,6 +38,7 @@ export class DataExportService {
   private readonly share = inject(FileShareService);
   private readonly sync = inject(SyncService);
   private readonly telemetry = inject(TelemetryService);
+  private readonly accountService = inject(AccountService);
 
   /**
    * Build and hand over an export from this device's data (works offline and
@@ -64,6 +66,8 @@ export class DataExportService {
         amount: t('EXPORT.COL_AMOUNT'),
         income: t('EXPORT.TYPE_INCOME'),
         expense: t('EXPORT.TYPE_EXPENSE'),
+        account: t('EXPORT.COL_ACCOUNT'),
+        source: t('EXPORT.COL_SOURCE'),
       });
       return this.counted(
         this.share.deliver(
@@ -148,7 +152,10 @@ export class DataExportService {
       expenses,
       categories,
       periodRange(period),
-      this.translate.instant('EXPORT.UNCATEGORIZED')
+      this.translate.instant('EXPORT.UNCATEGORIZED'),
+      new Map(
+        (await this.accountService.load()).map((a) => [a.id, a.name] as const)
+      )
     );
   }
 }

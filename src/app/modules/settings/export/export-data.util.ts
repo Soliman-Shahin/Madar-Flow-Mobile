@@ -15,6 +15,10 @@ export interface ExportRow {
   description: string;
   /** Positive magnitude, as stored. */
   amount: number;
+  /** Name of the account it belongs to; empty when none. */
+  account?: string;
+  /** How it got here: manual, receipt, notification, ... */
+  source?: string;
 }
 
 export interface DateRange {
@@ -61,6 +65,8 @@ interface RawExpense {
   description?: string;
   amount?: number | string;
   category?: RawCategory | string | null;
+  accountId?: string;
+  source?: string;
   date?: Date | string;
   _isDeleted?: boolean;
 }
@@ -95,7 +101,8 @@ export function buildExportRows(
   expenses: RawExpense[],
   categories: RawCategory[],
   range: DateRange = { start: null, end: null },
-  uncategorizedLabel = 'Uncategorized'
+  uncategorizedLabel = 'Uncategorized',
+  accountNames: ReadonlyMap<string, string> = new Map()
 ): ExportRow[] {
   const byId = new Map<string, RawCategory>();
   for (const c of categories) {
@@ -122,6 +129,8 @@ export function buildExportRows(
       category: (cat?.title ?? '').trim() || uncategorizedLabel,
       description: (e.description ?? '').trim(),
       amount,
+      account: e.accountId ? accountNames.get(e.accountId) ?? '' : '',
+      source: e.source ?? 'manual',
     });
   }
   rows.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
@@ -189,6 +198,8 @@ export interface CsvLabels {
   amount: string;
   income: string;
   expense: string;
+  account?: string;
+  source?: string;
 }
 
 /** UTF-8 CSV with a BOM so Excel reads Arabic text correctly. */
@@ -199,6 +210,8 @@ export function toCsv(rows: ExportRow[], labels: CsvLabels): string {
     labels.category,
     labels.description,
     labels.amount,
+    ...(labels.account ? [labels.account] : []),
+    ...(labels.source ? [labels.source] : []),
   ]
     .map(csvCell)
     .join(',');
@@ -210,6 +223,8 @@ export function toCsv(rows: ExportRow[], labels: CsvLabels): string {
       csvCell(r.description),
       // Numbers are written plain (no quotes) so spreadsheets keep them numeric.
       r.amount.toFixed(2),
+      ...(labels.account ? [csvCell(r.account ?? '')] : []),
+      ...(labels.source ? [csvCell(r.source ?? 'manual')] : []),
     ].join(',')
   );
   return '﻿' + [header, ...lines].join('\r\n') + '\r\n';

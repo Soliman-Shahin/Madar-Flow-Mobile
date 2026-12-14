@@ -72,11 +72,16 @@ describe('local plan usage', () => {
         mine({ _id: 'e1', date: thisMonth() }),
         mine({ _id: 'e2', date: lastYear() }),
         mine({ _id: 'e3', date: thisMonth(), _isDeleted: true }),
+        mine({ _id: 'e4', date: thisMonth(), source: 'notification' }),
+        mine({ _id: 'e5', date: thisMonth(), source: 'sms' }),
+        mine({ _id: 'e6', date: lastYear(), source: 'sms' }),
       ],
     });
+    // captured items use their own allowance, like on the server
     expect(await service.countPlanUsage()).toEqual({
       categories: 1,
       transactionsThisMonth: 1,
+      autoCapturedThisMonth: 2,
     });
   });
 });

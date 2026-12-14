@@ -57,6 +57,23 @@ describe('export data util', () => {
   });
 
   describe('buildExportRows', () => {
+    it('carries the account name and how the record was added', () => {
+      const rows = buildExportRows(
+        [
+          { description: 'Coffee', amount: 30, category: 'c-food', date: new Date(2026, 9, 2), accountId: 'a1', source: 'notification' },
+          { description: 'Gone', amount: 5, category: 'c-food', date: new Date(2026, 9, 1), accountId: 'deleted' },
+        ],
+        categories,
+        { start: null, end: null },
+        'Uncategorized',
+        new Map([['a1', 'CIB']])
+      );
+      expect(rows[0].account).toBe('CIB');
+      expect(rows[0].source).toBe('notification');
+      expect(rows[1].account).toBe('');
+      expect(rows[1].source).toBe('manual');
+    });
+
     it('joins categories, skips deleted/invalid rows and sorts newest first', () => {
       const rows = buildExportRows(
         [
@@ -72,7 +89,7 @@ describe('export data util', () => {
         'Uncategorized'
       );
       expect(rows.map((r) => r.description)).toEqual(['Pay', 'Orphan', 'Lunch']);
-      expect(rows[0]).toEqual({ date: '2026-10-05', type: 'income', category: 'Salary', description: 'Pay', amount: 5000 });
+      expect(rows[0]).toEqual({ date: '2026-10-05', type: 'income', category: 'Salary', description: 'Pay', amount: 5000, account: '', source: 'manual' });
       expect(rows[1].category).toBe('Uncategorized');
       expect(rows[2].description).toBe('Lunch');
     });
