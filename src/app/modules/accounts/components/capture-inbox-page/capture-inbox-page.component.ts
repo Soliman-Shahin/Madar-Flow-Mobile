@@ -5,7 +5,11 @@ import { TransferService } from 'src/app/core/transfers/transfer.service';
 import { AlertController, IonicModule, ModalController } from '@ionic/angular';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import {
+  LocalPlanLimitError,
+  PlanLimitGuardService,
+} from 'src/app/core/services/plan-limit-guard.service';
 import { CaptureNativeService } from 'src/app/core/capture/capture-native.service';
 import { CaptureConsentComponent } from '../capture-consent/capture-consent.component';
 import { MerchantCategoryService } from 'src/app/core/capture/merchant-category.service';
@@ -248,6 +252,8 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
   private readonly accounts = inject(AccountService);
   private readonly transfers = inject(TransferService);
   private readonly alerts = inject(AlertController);
+  private readonly planGuard = inject(PlanLimitGuardService);
+  private readonly router = inject(Router);
   private readonly t = inject(TranslateService);
   readonly native = inject(CaptureNativeService);
   private sub?: Subscription;
@@ -281,6 +287,7 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
 
   /** Opens the transaction form for one message; true when the person saved it. */
   async accept(c: CaptureItem): Promise<boolean> {
+    if (!(await this.withinAutoAllowance(c))) return false;
     const income = this.incomeOf(c);
     const merchant = income?.label ?? c.title;
     const suggested = await this.merchants.suggest(merchant);
@@ -312,6 +319,33 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
       return true;
     }
     return false;
+  }
+
+  /**
+   * Captured items have their own monthly allowance. When it is used up the
+   * item stays here and the person is offered an upgrade, nothing is lost.
+   */
+  private async withinAutoAllowance(c: CaptureItem): Promise<boolean> {
+    if (c.origin !== 'notification' && c.origin !== 'sms') return true;
+    try {
+      await firstValueFrom(this.planGuard.assertCanCreate('autoCaptured'));
+      return true;
+    } catch (e) {
+      if (!(e instanceof LocalPlanLimitError)) return true;
+      const alert = await this.alerts.create({
+        header: this.t.instant('CAPTURE.LIMIT_TITLE'),
+        message: this.t.instant('CAPTURE.LIMIT_BODY', { n: e.maxAllowed }),
+        buttons: [
+          { text: this.t.instant('COMMON.CANCEL'), role: 'cancel' },
+          {
+            text: this.t.instant('CAPTURE.LIMIT_UPGRADE'),
+            handler: () => void this.router.navigateByUrl('/subscription'),
+          },
+        ],
+      });
+      await alert.present();
+      return false;
+    }
   }
 
   openAccess(): Promise<void> {

@@ -62,6 +62,8 @@ export enum Permission {
 export interface PlanLimits {
   maxCategories: number | null;
   maxTransactionsPerMonth: number | null;
+  /** Notification/SMS captures; they do not count toward the manual limit. */
+  maxAutoCapturedPerMonth?: number | null;
   maxBackupFiles: number | null;
   maxDevices: number | null;
 }

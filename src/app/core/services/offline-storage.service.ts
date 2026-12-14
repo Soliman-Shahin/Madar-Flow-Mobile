@@ -690,9 +690,12 @@ export class OfflineStorageService {
   async countPlanUsage(): Promise<{
     categories: number;
     transactionsThisMonth: number;
+    autoCapturedThisMonth: number;
   }> {
     const ownerUserId = this.tokenService.getUserId();
-    if (!ownerUserId) return { categories: 0, transactionsThisMonth: 0 };
+    if (!ownerUserId) {
+      return { categories: 0, transactionsThisMonth: 0, autoCapturedThisMonth: 0 };
+    }
     const owner = String(ownerUserId);
     const now = new Date();
     const start = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
@@ -712,15 +715,19 @@ export class OfflineStorageService {
         return true;
       });
     };
+    const inMonth = unique(expenses as any[]).filter((e: any) => {
+      if (e._isDeleted) return false;
+      const time = new Date(e.date).getTime();
+      return Number.isFinite(time) && time >= start && time < end;
+    });
+    // Same rule as the server: captured items have their own allowance.
+    const isAuto = (e: any) => e.source === 'notification' || e.source === 'sms';
     return {
+      autoCapturedThisMonth: inMonth.filter(isAuto).length,
       categories: unique(categories as any[]).filter(
         (c: any) => !c._isDeleted && !c.isStarter && !c.isDefault
       ).length,
-      transactionsThisMonth: unique(expenses as any[]).filter((e: any) => {
-        if (e._isDeleted) return false;
-        const time = new Date(e.date).getTime();
-        return Number.isFinite(time) && time >= start && time < end;
-      }).length,
+      transactionsThisMonth: inMonth.filter((e: any) => !isAuto(e)).length,
     };
   }
 

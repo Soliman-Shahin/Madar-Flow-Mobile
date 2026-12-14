@@ -210,6 +210,8 @@ export class PlanService {
   getKnownLimits(): {
     maxCategories: number | null;
     maxTransactionsPerMonth: number | null;
+    /** Only known while the plan is loaded; undefined means do not block. */
+    maxAutoCapturedPerMonth?: number | null;
   } | null {
     const userId = this.tokenService.getUserId();
     const live = this.currentPlanSubject.value?.context?.limits;
@@ -217,6 +219,7 @@ export class PlanService {
       return {
         maxCategories: live.maxCategories ?? null,
         maxTransactionsPerMonth: live.maxTransactionsPerMonth ?? null,
+        maxAutoCapturedPerMonth: live.maxAutoCapturedPerMonth,
       };
     }
     return this.readStoredLimits(userId);
