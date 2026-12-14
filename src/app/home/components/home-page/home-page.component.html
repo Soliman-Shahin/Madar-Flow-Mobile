@@ -410,7 +410,9 @@
           </span>
           <ion-icon name="chevron-forward" class="mf-home-start__go" flip-rtl aria-hidden="true"></ion-icon>
         </a>
-        } }
+        } } @else {
+        <app-skeleton-block variant="card-md"></app-skeleton-block>
+        }
         @if (vm.totals; as totals) {<app-month-card
           class="mf-home-month"
           [income]="totals.income"

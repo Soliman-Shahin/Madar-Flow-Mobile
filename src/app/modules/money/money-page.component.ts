@@ -207,7 +207,10 @@ export class MoneyPageComponent implements OnInit, OnDestroy {
     return (this.picture?.accounts ?? []).some((l) => l.account.kind === 'cash');
   }
 
+  private computeSeq = 0;
+
   private async compute(): Promise<void> {
+    const seq = ++this.computeSeq;
     const p = this.picture;
     const names = new Map((p?.accounts ?? []).map((l) => [l.account.id, l.account.name]));
     const owner = String(this.token.getUserId() ?? '');
@@ -217,6 +220,8 @@ export class MoneyPageComponent implements OnInit, OnDestroy {
           this.db.categories.where('ownerUserId').equals(owner).toArray(),
         ])
       : [[], []];
+    // a newer pass has started while this one was reading: let it have the last word
+    if (seq !== this.computeSeq) return;
     const received = receivedThisMonth(records as any[], categories as any[]);
     this.incomes = this.salary.map((d) => ({
       label: d.label,

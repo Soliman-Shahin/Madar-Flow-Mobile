@@ -18,7 +18,7 @@
 
 <ion-content [fullscreen]="true">
   <div class="tp">
-    @if ((transfers.transfers$ | async); as list) {
+    @if (loaded && (transfers.transfers$ | async); as list) {
       @if (list.length) {
         <ion-list class="mf-ledger__group" lines="none">
           @for (t of list; track t.id) {

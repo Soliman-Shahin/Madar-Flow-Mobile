@@ -8,6 +8,8 @@ import { AmountComponent } from '../amount/amount.component';
  * projects under it. It wears the same flat brand field as the month hero, so Home and the Money
  * tab look like parts of one app. The mask button hides the digits (privacy mode) when asked.
  */
+let nextHeroId = 0;
+
 @Component({
   selector: 'app-balance-hero',
   standalone: true,
@@ -18,6 +20,8 @@ import { AmountComponent } from '../amount/amount.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BalanceHeroComponent {
+  /** Each hero names itself: two pages can be alive at once. */
+  readonly labelId = `mf-balance-label-${nextHeroId++}`;
   readonly label = input.required<string>();
   readonly amount = input<number | null | undefined>(null);
   readonly currency = input<string | null | undefined>(null);

@@ -29,11 +29,13 @@ export class TransfersPageComponent implements OnInit, OnDestroy {
   private sub?: Subscription;
   private all: Account[] = [];
   active: Account[] = [];
+  loaded = false;
 
   async ngOnInit(): Promise<void> {
     this.sub = this.accounts.accounts$.subscribe(() => this.refresh());
     await Promise.all([this.accounts.load(), this.transfers.load()]);
     this.refresh();
+    this.loaded = true;
     void this.transfers.sync();
   }
 

@@ -66,10 +66,17 @@ export class TabsBarComponent extends BaseComponent implements OnInit {
     void this.quickAdd.requestAdd();
   }
 
+  /** Pages opened from a tab keep that tab lit: the money tools under Money, Categories under Settings. */
+  private static readonly BELONGS_TO: Record<string, string[]> = {
+    '/money': ['/budgets', '/recurring', '/accounts', '/vault'],
+    '/settings': ['/categories'],
+  };
+
   isActiveTab(link: string, activeRoute: string): boolean {
     const base = link.replace(/\/$/, '') || '/';
     const current = activeRoute.split('?')[0].replace(/\/$/, '') || '/';
-    return current === base || current.startsWith(`${base}/`);
+    const own = [base, ...(TabsBarComponent.BELONGS_TO[base] ?? [])];
+    return own.some((b) => current === b || current.startsWith(`${b}/`));
   }
 
   override ngOnInit(): void {
