@@ -35,6 +35,7 @@ import { ProfileService } from 'src/app/modules/profile/services/profile.service
 import { trapFocus, releaseFocus } from 'src/app/shared/utils/focus-trap';
 import { IonicModule } from '@ionic/angular';
 import { AccountService } from 'src/app/core/accounts/account.service';
+import { MoneyService } from 'src/app/core/money/money.service';
 import { AsyncPipe, DatePipe, NgTemplateOutlet } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 import { ExpenseDraftService } from 'src/app/core/services/expense-draft.service';
@@ -76,6 +77,7 @@ export class ExpenseFormComponent
   readonly syncLabel = expenseSyncLabel;
   private readonly receiptStore = inject(ReceiptStoreService);
   readonly accountService = inject(AccountService);
+  private readonly money = inject(MoneyService);
   private readonly receiptUpgrade = inject(ReceiptUpgradeService);
   /** The receipt this transaction was filled from (picture kept after saving). */
   receiptScan: ScanResult | null = null;
@@ -249,7 +251,14 @@ export class ExpenseFormComponent
         [Validators.required, this.amountValidator()],
       ],
       category: [categoryId, Validators.required],
-      accountId: [(this.expense as any)?.accountId ?? this.prefill?.accountId ?? null],
+      // a new record starts on the account the person used last; editing or a captured payment keeps its own
+      accountId: [
+        this.expense
+          ? (this.expense as any)?.accountId ?? null
+          : this.prefill
+          ? this.prefill.accountId ?? null
+          : this.money.defaultAccountId(),
+      ],
       description: [
         this.expense?.description ?? this.prefill?.description,
         [
