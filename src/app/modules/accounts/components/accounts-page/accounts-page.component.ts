@@ -13,6 +13,7 @@ import { normalizeIncomeLabel } from 'src/app/core/accounts/income-received';
 import { IncomeLinksService } from 'src/app/core/accounts/income-links.service';
 import { CaptureInboxService } from 'src/app/core/capture/capture-inbox.service';
 import { DatabaseService } from 'src/app/core/services/database.service';
+import { OfflineStorageService } from 'src/app/core/services/offline-storage.service';
 import { TransferService } from 'src/app/core/transfers/transfer.service';
 import { TokenService } from 'src/app/modules/auth/services';
 import { ProfileService } from 'src/app/modules/profile/services/profile.service';
@@ -108,6 +109,16 @@ const KIND_ICON: Record<AccountKind, string> = {
             <p class="ac__note ac__note--warn" role="alert">{{ 'ACCOUNTS.LIMIT_REACHED' | translate }}</p>
           }
 
+          @if (unlinked.count && !oldHidden) {
+            <section class="ac__gap" role="group" [attr.aria-label]="'ACCOUNTS.OLD_TITLE' | translate: { n: unlinked.count }">
+              <h3 class="ac__gap-title">{{ 'ACCOUNTS.OLD_TITLE' | translate: { n: unlinked.count } }}</h3>
+              <p class="ac__gap-text">{{ 'ACCOUNTS.OLD_TEXT' | translate }}</p>
+              <div class="ac__gap-actions">
+                <button type="button" class="ac__primary" (click)="linkOld()">{{ 'ACCOUNTS.OLD_ACTION' | translate }}</button>
+                <button type="button" (click)="hideOld()">{{ 'ACCOUNTS.GAP_LATER' | translate }}</button>
+              </div>
+            </section>
+          }
           @for (g of gaps; track g.accountId) {
             <section class="ac__gap" role="group" [attr.aria-label]="'ACCOUNTS.GAP_TITLE' | translate">
               <h3 class="ac__gap-title">{{ 'ACCOUNTS.GAP_TITLE' | translate: { name: nameOf(g.accountId) } }}</h3>
@@ -193,6 +204,7 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
   private readonly profile = inject(ProfileService);
   private readonly transferService = inject(TransferService);
   private readonly inbox = inject(CaptureInboxService);
+  private readonly offline = inject(OfflineStorageService);
   private readonly incomeLinks = inject(IncomeLinksService);
   private readonly modal = inject(ModalController);
   private readonly alerts = inject(AlertController);
@@ -215,6 +227,10 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
 
   accounts: Account[] = [];
   balances: Record<string, number> = {};
+  /** Records made before accounts existed: they belong to no account yet. */
+  unlinked = { count: 0, net: 0 };
+  private unlinkedRows: any[] = [];
+  oldHidden = false;
   /** Accounts whose bank-quoted balance does not match what the app adds up to. */
   gaps: BalanceGap[] = [];
   totalBase = 0;
@@ -341,6 +357,61 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
     await this.service.save({ ...a, openingBalance: Math.round((a.openingBalance + g.gap) * 100) / 100 });
   }
 
+  private oldKey(): string {
+    return `madarflow.old-link-hidden.v1.${String(this.token.getUserId() ?? '')}`;
+  }
+
+  hideOld(): void {
+    try {
+      localStorage.setItem(this.oldKey(), '1');
+    } catch {
+      /* storage unavailable: the card just comes back */
+    }
+    this.oldHidden = true;
+    this.cdr.markForCheck();
+  }
+
+  /**
+   * Ties the records made before accounts existed to one account the person picks.
+   * It shows how much that changes the account's balance and asks first.
+   */
+  async linkOld(): Promise<void> {
+    const options = this.accounts.filter((a) => !a.deleted && !a.isArchived);
+    if (!options.length || !this.unlinkedRows.length) return;
+    const picked = await new Promise<Account | null>(async (resolve) => {
+      const alert = await this.alerts.create({
+        header: this.t.instant('ACCOUNTS.OLD_PICK'),
+        inputs: options.map((a, i) => ({ type: 'radio' as const, label: a.name, value: a.id, checked: i === 0 })),
+        buttons: [
+          { text: this.t.instant('COMMON.CANCEL'), role: 'cancel', handler: () => resolve(null) },
+          { text: this.t.instant('COMMON.OK'), handler: (id: string) => resolve(options.find((a) => a.id === id) ?? null) },
+        ],
+      });
+      alert.onDidDismiss().then(() => resolve(null));
+      await alert.present();
+    });
+    if (!picked) return;
+    const sure = await new Promise<boolean>(async (resolve) => {
+      const alert = await this.alerts.create({
+        header: this.t.instant('ACCOUNTS.OLD_CONFIRM_TITLE'),
+        message: this.t.instant('ACCOUNTS.OLD_CONFIRM', { n: this.unlinked.count, name: picked.name, net: this.num(this.unlinked.net), currency: picked.currency }),
+        buttons: [
+          { text: this.t.instant('COMMON.CANCEL'), role: 'cancel', handler: () => resolve(false) },
+          { text: this.t.instant('ACCOUNTS.OLD_ACTION'), handler: () => resolve(true) },
+        ],
+      });
+      alert.onDidDismiss().then(() => resolve(false));
+      await alert.present();
+    });
+    if (!sure) return;
+    // each record is saved like any edit, so it syncs and works offline
+    for (const r of this.unlinkedRows) {
+      await firstValueFrom(this.offline.saveEntity('expense', { _id: r._id, accountId: picked.id } as any, 'UPDATE'));
+    }
+    await this.loadEntries();
+    this.recompute();
+  }
+
   balanceText(a: Account): string {
     return this.format(this.balances[a.id] ?? a.openingBalance, a.currency);
   }
@@ -362,6 +433,13 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
       if (r._isDeleted || cat !== 'income' || !key || !(at >= from && at < to)) continue;
       this.receivedThisMonth.set(key, (this.receivedThisMonth.get(key) ?? 0) + (Number(r.amount) || 0));
     }
+    const kindOf = (r: any) => (type.get(typeof r.category === 'string' ? r.category : r.category?._id) ?? 'outcome') === 'income' ? 1 : -1;
+    this.unlinkedRows = rows.filter((r) => !r._isDeleted && !r.accountId);
+    this.unlinked = {
+      count: this.unlinkedRows.length,
+      net: Math.round(this.unlinkedRows.reduce((n, r) => n + kindOf(r) * (Number(r.amount) || 0), 0) * 100) / 100,
+    };
+    this.oldHidden = localStorage.getItem(this.oldKey()) === '1';
     this.entries = rows.map((r) => ({
       accountId: r.accountId,
       amount: Number(r.amount) || 0,

@@ -25,7 +25,7 @@ export class NotificationPreferencesPage extends BaseComponent implements OnInit
   private readonly preferenceService = inject(NotificationPreferenceService);
   private readonly summary = inject(DailySummaryService);
   /** Evening hours offered for the daily summary. */
-  readonly summaryHours = [18, 19, 20, 21, 22, 23];
+  readonly summaryHours = [18, 19, 20, 21, 22];
   readonly summarySupported = this.summary.supported;
   summaryEnabled = this.summary.settings().enabled;
   summaryHour = this.summary.settings().hour;

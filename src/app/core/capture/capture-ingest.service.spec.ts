@@ -1,0 +1,46 @@
+import { TestBed } from '@angular/core/testing';
+import { AccountService } from '../accounts/account.service';
+import { CaptureIngestService } from './capture-ingest.service';
+import { CaptureInboxService } from './capture-inbox.service';
+
+const CIB = 'يرجى العلم انه تم تنفيذ عملية شراء لحظي من حسابك المنتهي بـ ********8204 بمبلغ 214.29 جم من شحن موبايل برقم مرجعي 610a29bf بتاريخ 2026-12-10 16:15 الرصيد المتاح 24454.1 جم للمزيد، برجاء الاتصال بـ 19666.';
+
+describe('CaptureIngestService: notifications', () => {
+  let added: any[];
+  let service: CaptureIngestService;
+
+  beforeEach(() => {
+    added = [];
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: CaptureInboxService, useValue: { add: async (i: any) => { added.push(i); return { ...i, id: 'x' }; } } },
+        { provide: AccountService, useValue: { accounts: [], load: async () => [] } },
+      ],
+    });
+    service = TestBed.inject(CaptureIngestService);
+  });
+
+  it('reads a text message shown by the phone\'s messages app as that bank\'s SMS', async () => {
+    const r = await service.ingest(`CIB\n${CIB}`, 'notification', 'com.google.android.apps.messaging', 'Messages');
+    expect(r.status).toBe('added');
+    expect(added[0].origin).toBe('sms');
+    expect(added[0].amount).toBe(214.29);
+    expect(added[0].last4).toBe('8204');
+    expect(added[0].title).toBe('شحن موبايل');
+    expect(added[0].balance).toBe(24454.1);
+  });
+
+  it('does not let another app pass itself off as a bank', async () => {
+    const r = await service.ingest(`CIB\n${CIB}`, 'notification', 'com.evil.app', 'Evil');
+    // at most the generic reader's guess: never the bank's rules, never an account match
+    if (r.status === 'added') {
+      expect(added[0].origin).toBe('notification');
+      expect(added[0].last4).toBeUndefined();
+    }
+  });
+
+  it('falls back to the plain reader when the sender is not a known bank', async () => {
+    const r = await service.ingest('Some Shop\nYou paid EGP 50.00 at Some Shop', 'notification', 'com.google.android.apps.messaging', 'Messages');
+    if (r.status === 'added') expect(added[0].origin).toBe('notification');
+  });
+});
