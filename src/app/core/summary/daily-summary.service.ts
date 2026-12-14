@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Capacitor } from '@capacitor/core';
 import { App } from '@capacitor/app';
+import type { PluginListenerHandle } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { TranslateService } from '@ngx-translate/core';
 import { Subscription, debounceTime, firstValueFrom } from 'rxjs';
@@ -20,7 +21,9 @@ export interface DailySummarySettings {
 
 const DEFAULTS: DailySummarySettings = { enabled: false, hour: 21 };
 const NOTIFICATION_ID = 91001;
-const CHANNEL_ID = 'madar_flow_daily_summary';
+// Private on the lock screen: the body has the day's spending in it. (A channel's
+// visibility cannot be changed once created, hence a new id.)
+const CHANNEL_ID = 'madar_flow_daily_summary_private';
 const ROUTE_KEY = 'daily-summary';
 
 /**
@@ -42,6 +45,7 @@ export class DailySummaryService {
   private readonly translate = inject(TranslateService);
   private readonly router = inject(Router);
   private sub?: Subscription;
+  private listeners: PluginListenerHandle[] = [];
   private started = false;
 
   /** Local notifications only exist on the phone's own apps. */
@@ -89,17 +93,28 @@ export class DailySummaryService {
     if (this.started || !this.supported) return;
     this.started = true;
     this.sub = this.expenses.expenseReconciled$.pipe(debounceTime(2000)).subscribe(() => void this.refresh());
-    void App.addListener('resume', () => void this.refresh());
+    void App.addListener('resume', () => void this.refresh()).then((h) => this.keep(h));
     void LocalNotifications.addListener('localNotificationActionPerformed', (a) => {
       if (a.notification.extra?.routeKey === ROUTE_KEY) void this.router.navigateByUrl('/transactions');
-    });
+    }).then((h) => this.keep(h));
     void this.refresh();
   }
 
+  /** Signed out: stop following and take down a notification that holds this person's figures. */
   stop(): void {
     this.sub?.unsubscribe();
     this.sub = undefined;
+    const gone = this.listeners.splice(0);
+    gone.forEach((h) => void h.remove());
     this.started = false;
+    if (this.supported) {
+      void LocalNotifications.cancel({ notifications: [{ id: NOTIFICATION_ID }] }).catch(() => undefined);
+    }
+  }
+
+  private keep(handle: PluginListenerHandle): void {
+    if (this.started) this.listeners.push(handle);
+    else void handle.remove();
   }
 
   /** Puts the next evening's notification in place (or removes it when switched off). */
@@ -116,7 +131,7 @@ export class DailySummaryService {
         name: this.translate.instant('SUMMARY.CHANNEL'),
         description: this.translate.instant('SUMMARY.CHANNEL_DESC'),
         importance: 3,
-        visibility: 1,
+        visibility: 0,
       });
       const { at, today } = nextSummaryTime(new Date(), s.hour);
       await LocalNotifications.schedule({
