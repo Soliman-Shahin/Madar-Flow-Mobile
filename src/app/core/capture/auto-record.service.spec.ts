@@ -1,0 +1,79 @@
+import { TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
+import { ExpenseService } from '../services/expense.service';
+import { LocalPlanLimitError, PlanLimitGuardService } from '../services/plan-limit-guard.service';
+import { TokenService } from 'src/app/modules/auth/services';
+import { AutoRecordService } from './auto-record.service';
+import { CaptureInboxService } from './capture-inbox.service';
+import { CaptureItem } from './capture.types';
+import { MerchantCategoryService } from './merchant-category.service';
+
+const item = (extra: Partial<CaptureItem> = {}): CaptureItem => ({
+  id: 'i1', ownerUserId: 'u1', origin: 'sms', fingerprint: 'fp1', amount: 90, currency: 'EGP', type: 'outcome',
+  title: 'Talabat', occurredAt: '2026-12-10T21:05:00.000Z', accountId: 'a1', kind: 'purchase', state: 'pending', createdAt: '2026-12-10T21:06:00.000Z', ...extra,
+});
+
+describe('AutoRecordService', () => {
+  let service: AutoRecordService;
+  let created: any[];
+  let marked: any[];
+  let trusted: string | null;
+  let guardFails: boolean;
+
+  beforeEach(() => {
+    localStorage.clear();
+    created = [];
+    marked = [];
+    trusted = 'food';
+    guardFails = false;
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: TokenService, useValue: { getUserId: () => 'u1' } },
+        { provide: CaptureInboxService, useValue: { markAuto: async (...a: any[]) => { marked.push(a); }, markUndone: async () => undefined } },
+        { provide: MerchantCategoryService, useValue: { trustedCategory: async () => trusted, distrust: async () => undefined } },
+        { provide: ExpenseService, useValue: { createExpense: (e: any) => { created.push(e); return of({ _id: 'e1', _clientId: 'c1' }); }, deleteExpense: () => of(null) } },
+        { provide: PlanLimitGuardService, useValue: { assertCanCreate: () => (guardFails ? (() => { throw new LocalPlanLimitError('autoCaptured', 5, 5); })() : of(void 0)) } },
+      ],
+    });
+    service = TestBed.inject(AutoRecordService);
+  });
+
+  it('does nothing until the person turns it on', async () => {
+    expect(await service.tryRecord(item(), true)).toBeFalse();
+    expect(created.length).toBe(0);
+  });
+
+  describe('when on', () => {
+    beforeEach(() => service.setEnabled(true));
+
+    it('records a trusted merchant from a bank message and remembers the expense', async () => {
+      expect(await service.tryRecord(item(), true)).toBeTrue();
+      expect(created[0]).toEqual(jasmine.objectContaining({ description: 'Talabat', amount: 90, category: 'food', accountId: 'a1', source: 'sms', captureRef: 'fp1' }));
+      expect(marked[0]).toEqual(['i1', 'e1', 'c1']);
+    });
+
+    it('never records what only the plain reader understood', async () => {
+      expect(await service.tryRecord(item(), false)).toBeFalse();
+    });
+
+    it('leaves money coming in, ATM withdrawals and unlinked cards for the person', async () => {
+      expect(await service.tryRecord(item({ type: 'income' }), true)).toBeFalse();
+      expect(await service.tryRecord(item({ kind: 'atm' }), true)).toBeFalse();
+      expect(await service.tryRecord(item({ accountId: null }), true)).toBeFalse();
+      expect(await service.tryRecord(item({ title: undefined }), true)).toBeFalse();
+      expect(created.length).toBe(0);
+    });
+
+    it('leaves a merchant that is not trusted yet', async () => {
+      trusted = null;
+      expect(await service.tryRecord(item(), true)).toBeFalse();
+      expect(created.length).toBe(0);
+    });
+
+    it('leaves the payment for review when the plan allowance is used up', async () => {
+      guardFails = true;
+      expect(await service.tryRecord(item(), true)).toBeFalse();
+      expect(created.length).toBe(0);
+    });
+  });
+});

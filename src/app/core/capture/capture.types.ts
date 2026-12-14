@@ -27,6 +27,13 @@ export interface CaptureItem {
   /** Sender or app the message came from. */
   sender?: string;
   state: CaptureState;
+  /** Recorded without asking, because the merchant had earned the person's trust. */
+  auto?: boolean;
+  /** The expense an automatic record created (so it can be taken back). */
+  expenseId?: string;
+  expenseClientId?: string;
+  /** The person took the automatic record back. */
+  undone?: boolean;
   createdAt: string;
 }
 

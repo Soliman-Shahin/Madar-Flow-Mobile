@@ -17,6 +17,7 @@ import { firstValueFrom } from 'rxjs';
 import { IncomeLinksService } from 'src/app/core/accounts/income-links.service';
 import { IncomeSource, matchIncome } from 'src/app/core/accounts/income-match';
 import { ProfileService } from 'src/app/modules/profile/services/profile.service';
+import { AutoRecordService } from 'src/app/core/capture/auto-record.service';
 import { CaptureInboxService } from 'src/app/core/capture/capture-inbox.service';
 import { CaptureItem } from 'src/app/core/capture/capture.types';
 import { CaptureEvent, groupCaptureEvents } from 'src/app/core/capture/capture-events';
@@ -103,6 +104,36 @@ import { ledgerFormSheet } from 'src/app/shared/ui/sheet/sheet-options';
           </ul>
         }
 
+        <section class="ac__banner" aria-labelledby="auto-title">
+          <h2 id="auto-title">{{ 'CAPTURE.AUTO_TITLE' | translate }}</h2>
+          <p>{{ 'CAPTURE.AUTO_DESC' | translate }}</p>
+          <label class="ac__switch">
+            <span>{{ 'CAPTURE.AUTO_TOGGLE' | translate }}</span>
+            <ion-toggle color="primary" [checked]="autoOn" (ionChange)="setAuto($event.detail.checked)"></ion-toggle>
+          </label>
+        </section>
+        @if (autoItems.length) {
+          <section aria-labelledby="auto-recent">
+            <h2 id="auto-recent" class="ac__section-title">{{ 'CAPTURE.AUTO_RECENT' | translate }}</h2>
+            <ul class="ac__list">
+              @for (i of autoItems; track i.id) {
+                <li>
+                  <div class="ac__row" role="group">
+                    <span class="ac__text">
+                      <span class="ac__name">{{ i.title }}</span>
+                      <span class="ac__sub">{{ when(i) }}</span>
+                    </span>
+                    <span class="ac__amount" dir="ltr">−{{ i.amount }} {{ i.currency }}</span>
+                  </div>
+                  <div class="ac__actions">
+                    <button type="button" (click)="undoAuto(i)">{{ 'CAPTURE.AUTO_UNDO' | translate }}</button>
+                  </div>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+
         @if (native.setup$ | async; as setup) {
           @if (setup.state !== 'unsupported') {
             <section class="ac__banner" role="status">
@@ -147,6 +178,24 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
   private separate = new Set<string>();
   events: CaptureEvent[] = [];
   readonly originKey = originKey;
+  private readonly autoRecord = inject(AutoRecordService);
+  autoOn = this.autoRecord.enabled();
+  autoItems: CaptureItem[] = [];
+
+  setAuto(on: boolean): void {
+    this.autoRecord.setEnabled(on);
+    this.autoOn = on;
+  }
+
+  async undoAuto(i: CaptureItem): Promise<void> {
+    await this.autoRecord.undo(i);
+    await this.refreshAuto();
+  }
+
+  private async refreshAuto(): Promise<void> {
+    this.autoItems = await this.inbox.recentAuto();
+    this.cdr.markForCheck();
+  }
 
   sourceOf(i: CaptureItem): string {
     return sourceName(i) || this.t.instant('CAPTURE.UNTITLED');
@@ -279,7 +328,9 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
       this.cdr.markForCheck();
     });
     void this.native.refreshSetup();
+    void this.refreshAuto();
     this.sub = this.inbox.pending$.subscribe((list) => {
+      void this.refreshAuto();
       this.items = list;
       this.refreshEvents();
     });
@@ -323,7 +374,7 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
     if (result.role === 'confirm') {
       // remember the category the person finally chose for this merchant
       const chosen = (result.data as { category?: { _id?: string } | string } | undefined)?.category;
-      await this.merchants.learn(merchant, typeof chosen === 'string' ? chosen : chosen?._id);
+      await this.merchants.learn(merchant, typeof chosen === 'string' ? chosen : chosen?._id, c.amount);
       await this.inbox.resolve(c.id, 'accepted');
       await this.noteBalance(c);
       return true;

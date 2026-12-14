@@ -2,17 +2,19 @@ import { Injectable, inject } from '@angular/core';
 import { AccountService } from '../accounts/account.service';
 import { parseBankMessage, toNewCapture } from './bank-message-parser';
 import { splitSmsNotification } from './sms-notification';
+import { AutoRecordService } from './auto-record.service';
 import { CaptureInboxService } from './capture-inbox.service';
 import { CaptureItem, CaptureOrigin } from './capture.types';
 import { matchAccount, parseSharedText } from './shared-message';
 
-export type IngestResult = { status: 'added'; item: CaptureItem } | { status: 'duplicate' } | { status: 'unrecognised' };
+export type IngestResult = { status: 'added'; item: CaptureItem } | { status: 'auto'; item: CaptureItem } | { status: 'duplicate' } | { status: 'unrecognised' };
 
 /** Entry point for message text that reached the app (shared by the person, or from a notification). */
 @Injectable({ providedIn: 'root' })
 export class CaptureIngestService {
   private readonly inbox = inject(CaptureInboxService);
   private readonly accounts = inject(AccountService);
+  private readonly auto = inject(AutoRecordService);
 
   async ingest(text: string, origin: Extract<CaptureOrigin, 'share' | 'shortcut' | 'notification'>, senderHint?: string, appLabel?: string): Promise<IngestResult> {
     // A text message shown as a notification by the phone's own messages app is the SMS itself:
@@ -26,6 +28,18 @@ export class CaptureIngestService {
     // a message only the generic reader understood is never matched to an account on its own
     const account = parsed.generic ? null : matchAccount(list, parsed);
     const item = await this.inbox.add({ ...toNewCapture(parsed, account?.id), origin, title: parsed.title });
-    return item ? { status: 'added', item } : { status: 'duplicate' };
+    if (!item) return { status: 'duplicate' };
+    // a message about a payment that was already recorded automatically is the same payment
+    const sameEvent = await this.inbox.sameEvent(item);
+    if (sameEvent.some((r) => r.auto && !r.undone)) {
+      await this.inbox.resolve(item.id, 'accepted');
+      return { status: 'duplicate' };
+    }
+    if (await this.auto.tryRecord(item, !parsed.generic)) {
+      // the other messages about this payment are covered too
+      for (const r of sameEvent) if (r.state === 'pending') await this.inbox.resolve(r.id, 'accepted');
+      return { status: 'auto', item };
+    }
+    return { status: 'added', item };
   }
 }
