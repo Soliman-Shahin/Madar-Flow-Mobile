@@ -6,15 +6,14 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Subscription, firstValueFrom } from 'rxjs';
 import { AccountService } from 'src/app/core/accounts/account.service';
 import { Account, AccountKind } from 'src/app/core/accounts/account.types';
-import { accountBalance, BalanceEntry, totalInCurrency } from 'src/app/core/accounts/account-balance';
-import { AccountFlow, monthFlowByAccount } from 'src/app/core/accounts/account-flow';
+import { AccountFlow } from 'src/app/core/accounts/account-flow';
+import { MoneyService } from 'src/app/core/money/money.service';
 import { BalanceGap, balanceGap } from 'src/app/core/accounts/balance-gap';
 import { ExpenseFormComponent } from 'src/app/home/components/expense-form/expense-form.component';
 import { normalizeIncomeLabel } from 'src/app/core/accounts/income-received';
 import { IncomeLinksService } from 'src/app/core/accounts/income-links.service';
 import { CaptureInboxService } from 'src/app/core/capture/capture-inbox.service';
 import { DatabaseService } from 'src/app/core/services/database.service';
-import { OfflineStorageService } from 'src/app/core/services/offline-storage.service';
 import { TransferService } from 'src/app/core/transfers/transfer.service';
 import { TokenService } from 'src/app/modules/auth/services';
 import { ProfileService } from 'src/app/modules/profile/services/profile.service';
@@ -217,7 +216,7 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
   private readonly profile = inject(ProfileService);
   private readonly transferService = inject(TransferService);
   private readonly inbox = inject(CaptureInboxService);
-  private readonly offline = inject(OfflineStorageService);
+  private readonly money = inject(MoneyService);
   private readonly incomeLinks = inject(IncomeLinksService);
   private readonly modal = inject(ModalController);
   private readonly alerts = inject(AlertController);
@@ -257,7 +256,6 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
   loaded = false;
   incomes: { label: string; amount: number; received: number; accountName: string | null }[] = [];
   private receivedThisMonth = new Map<string, number>();
-  private entries: BalanceEntry[] = [];
   private salary: { label: string; amount: number }[] = [];
 
   get hasCash(): boolean {
@@ -270,6 +268,8 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
       this.recompute();
     });
     this.sub.add(this.transferService.transfers$.subscribe(() => this.recompute()));
+    // every figure on this screen comes from the one place that adds things up
+    this.sub.add(this.money.picture$.subscribe(() => this.recompute()));
     this.sub.add(
       this.inbox.pending$.subscribe((list) => {
         this.pending = list.length;
@@ -286,6 +286,7 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
     this.salary = (profile?.salary ?? []).filter((d) => d?.label && d.amount > 0);
     this.base = /^[A-Z]{3}$/.test(profile?.currency ?? '') ? (profile!.currency as string) : suggestCurrency();
     await Promise.all([this.service.load(), this.transferService.load(), this.inbox.load(), this.loadEntries()]);
+    await this.money.refresh();
     this.loaded = true;
     this.recompute();
     await Promise.all([this.service.sync(), this.transferService.sync()]);
@@ -362,6 +363,7 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
     await modal.present();
     await modal.onDidDismiss();
     await this.loadEntries();
+    await this.money.refresh();
     this.recompute();
   }
 
@@ -419,11 +421,9 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
       await alert.present();
     });
     if (!sure) return;
-    // each record is saved like any edit, so it syncs and works offline
-    for (const r of this.unlinkedRows) {
-      await firstValueFrom(this.offline.saveEntity('expense', { _id: r._id, accountId: picked.id } as any, 'UPDATE'));
-    }
+    await this.money.linkUnlinked(picked.id);
     await this.loadEntries();
+    await this.money.refresh();
     this.recompute();
   }
 
@@ -448,36 +448,26 @@ export class AccountsPageComponent implements OnInit, OnDestroy {
       if (r._isDeleted || cat !== 'income' || !key || !(at >= from && at < to)) continue;
       this.receivedThisMonth.set(key, (this.receivedThisMonth.get(key) ?? 0) + (Number(r.amount) || 0));
     }
-    const kindOf = (r: any) => (type.get(typeof r.category === 'string' ? r.category : r.category?._id) ?? 'outcome') === 'income' ? 1 : -1;
+    // the records to link are needed by id; how many there are comes from the money picture
     this.unlinkedRows = rows.filter((r) => !r._isDeleted && !r.accountId);
-    this.unlinked = {
-      count: this.unlinkedRows.length,
-      net: Math.round(this.unlinkedRows.reduce((n, r) => n + kindOf(r) * (Number(r.amount) || 0), 0) * 100) / 100,
-    };
     this.oldHidden = localStorage.getItem(this.oldKey()) === '1';
-    this.entries = rows.map((r) => ({
-      accountId: r.accountId,
-      amount: Number(r.amount) || 0,
-      type: (type.get(typeof r.category === 'string' ? r.category : r.category?._id) ?? 'outcome') === 'income' ? 'income' : 'outcome',
-      isDeleted: !!r._isDeleted,
-      date: r.date,
-    }));
   }
 
   private recompute(): void {
     const transfers = this.transferService.transfers;
-    this.balances = Object.fromEntries(this.accounts.map((a) => [a.id, accountBalance(a, this.entries, transfers)]));
-    this.flows = monthFlowByAccount(this.entries);
+    const picture = this.money.picture;
+    this.balances = picture?.balances ?? {};
+    this.flows = Object.fromEntries((picture?.accounts ?? []).map((l) => [l.account.id, l.month]));
+    this.unlinked = picture?.unlinked ?? { count: 0, net: 0 };
     this.refreshIncomes();
     const dismissed = this.dismissedGaps();
     this.gaps = this.accounts
       .filter((a) => !a.isArchived)
-      .map((a) => balanceGap(a, this.entries, transfers))
+      .map((a) => balanceGap(a, this.money.entries, transfers))
       .filter((g): g is BalanceGap => !!g && dismissed[g.accountId] !== g.at);
-    const live = this.accounts.filter((a) => !a.isArchived && a.currency === this.base);
-    this.cashTotal = live.filter((a) => a.kind === 'cash').reduce((n, a) => n + (this.balances[a.id] ?? 0), 0);
-    this.bankTotal = live.filter((a) => a.kind !== 'cash').reduce((n, a) => n + (this.balances[a.id] ?? 0), 0);
-    this.totalBase = this.base ? totalInCurrency(this.accounts, this.entries, this.base, transfers) : 0;
+    this.cashTotal = picture?.cashTotal ?? 0;
+    this.bankTotal = picture?.bankTotal ?? 0;
+    this.totalBase = picture?.accountsTotal ?? 0;
     this.cdr.markForCheck();
   }
 
