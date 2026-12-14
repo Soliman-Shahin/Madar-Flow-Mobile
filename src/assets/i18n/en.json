@@ -1164,6 +1164,20 @@
     "PRO": "Pro",
     "ENTERPRISE": "Enterprise"
   },
+  "SUMMARY": {
+    "TITLE": "Daily summary",
+    "DESC": "A short evening notification with what you spent today. It is made on your phone and nothing is sent anywhere.",
+    "TOGGLE": "Send me a daily summary",
+    "TIME": "Time",
+    "PERMISSION_DENIED": "Notifications are off for this app in your phone settings.",
+    "CHANNEL": "Daily summary",
+    "CHANNEL_DESC": "The evening summary of your day",
+    "NOTHING": "Nothing recorded today. Anything to add?",
+    "GENERIC": "How was your day? Take a look at what you spent.",
+    "BODY": "Today: {{count}} recorded, {{expense}} spent{{top}}.",
+    "INCOME_ONLY": "Today: {{count}} recorded, {{income}} came in.",
+    "TOP": ", most on {{name}}"
+  },
   "EXPORT": {
     "TITLE": "Export data",
     "SUBTITLE": "Download your transactions as a spreadsheet or a printable summary. Files are created on this device and work offline.",

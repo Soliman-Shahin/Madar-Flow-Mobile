@@ -27,6 +27,7 @@ import { ledgerDetailSheet } from './shared/ui/sheet/sheet-options';
 import { ConsentSheetComponent } from './shared/components/prompt-sheets/consent-sheet.component';
 import { takeUntil } from 'rxjs/operators';
 import { PushNotificationService } from './core/services/push-notification.service';
+import { DailySummaryService } from './core/summary/daily-summary.service';
 import { ConnectionService } from './core/services/connection.service';
 import { DeviceLockService } from './core/services/device-lock.service';
 import { NotificationService } from './core/services/notification.service';
@@ -57,6 +58,8 @@ export class AppComponent extends BaseComponent implements OnInit {
   private consentPromptScheduled = false;
   private readonly modalController = inject(ModalController);
   private consentAlert: HTMLIonModalElement | null = null;
+
+  private readonly dailySummary = inject(DailySummaryService);
 
   constructor(
     private zone: NgZone,
@@ -97,6 +100,7 @@ export class AppComponent extends BaseComponent implements OnInit {
         void this.telemetry.flush();
         this.scheduleTelemetryConsentPrompt();
         this.notificationService.startRealtime();
+        this.dailySummary.start();
         // device-read receipts get re-read by the online reader when possible
         this.receiptUpgrade.start();
         // receipts (items and pictures) follow the account to any device
@@ -106,6 +110,7 @@ export class AppComponent extends BaseComponent implements OnInit {
           .subscribe({ error: () => undefined });
       } else {
         this.notificationService.clearForOwner();
+        this.dailySummary.stop();
         this.notificationPreferenceService.clearForOwner();
         // The consent question belongs to a signed-in session; don't leave it
         // blocking the sign-in screen after a logout.
