@@ -47,4 +47,23 @@ describe('MerchantCategoryService', () => {
     userId = 'u2';
     expect(await service.suggest('Carrefour')).toBeNull();
   });
+
+  it('trusts a merchant only after three confirmations and for amounts in line with them', async () => {
+    await service.learn('Talabat', 'cat-groceries', 80);
+    await service.learn('Talabat', 'cat-groceries', 100);
+    expect(await service.trustedCategory('Talabat', 90)).toBeNull();
+    await service.learn('Talabat', 'cat-groceries', 90);
+    expect(await service.trustedCategory('Talabat', 90)).toBe('cat-groceries');
+    expect(await service.trustedCategory('Talabat', 400)).toBeNull();
+  });
+
+  it('stops trusting after an automatic record is taken back, and when the category changes', async () => {
+    for (let i = 0; i < 3; i++) await service.learn('Talabat', 'cat-groceries', 50);
+    await service.distrust('Talabat');
+    expect(await service.trustedCategory('Talabat', 50)).toBeNull();
+    for (let i = 0; i < 3; i++) await service.learn('Talabat', 'cat-groceries', 50);
+    await db.categories.put({ _id: 'cat-food', title: 'Food' });
+    await service.learn('Talabat', 'cat-food', 50);
+    expect(await service.trustedCategory('Talabat', 50)).toBeNull();
+  });
 });

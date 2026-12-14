@@ -72,6 +72,36 @@ export class CaptureInboxService {
     await this.load();
   }
 
+  /** Marks a waiting item as recorded automatically, with the expense that was created. */
+  async markAuto(id: string, expenseId: string, expenseClientId?: string): Promise<void> {
+    await this.db.captureInbox.update(id, { state: 'accepted', auto: true, expenseId, expenseClientId });
+    await this.load();
+  }
+
+  async markUndone(id: string): Promise<void> {
+    await this.db.captureInbox.update(id, { undone: true });
+  }
+
+  /** Payments recorded automatically in the last days that the person has not taken back. */
+  async recentAuto(days = 7): Promise<CaptureItem[]> {
+    const owner = this.owner();
+    if (!owner) return [];
+    const cutoff = new Date(Date.now() - days * 86400000).toISOString();
+    const rows = await this.db.captureInbox.where('ownerUserId').equals(owner).toArray();
+    return rows.filter((r) => r.auto && !r.undone && r.createdAt >= cutoff).sort((a, b) => b.occurredAt.localeCompare(a.occurredAt));
+  }
+
+  /** Other waiting items about the same payment (same amount and currency, minutes apart). */
+  async sameEvent(item: CaptureItem, minutes = 10): Promise<CaptureItem[]> {
+    const owner = this.owner();
+    if (!owner) return [];
+    const at = new Date(item.occurredAt).getTime();
+    const rows = await this.db.captureInbox.where('ownerUserId').equals(owner).toArray();
+    return rows.filter(
+      (r) => r.id !== item.id && r.currency === item.currency && r.amount === item.amount && r.type === item.type && Math.abs(new Date(r.occurredAt).getTime() - at) <= minutes * 60000
+    );
+  }
+
   /** Forgets resolved items older than `days`, keeping fingerprints for recent ones so they are not re-detected. */
   async prune(days = 30): Promise<void> {
     const owner = this.owner();

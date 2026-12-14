@@ -396,3 +396,20 @@ ion-content.ac {
     }
   }
 }
+
+.ac__switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mf-space-3);
+  margin-top: var(--mf-space-2);
+  font-size: var(--mf-text-callout);
+  color: var(--mf-ink);
+}
+
+.ac__section-title {
+  margin: var(--mf-space-4) var(--mf-gutter) var(--mf-space-2);
+  font-size: var(--mf-text-body);
+  font-weight: var(--mf-weight-semibold);
+  color: var(--mf-ink);
+}

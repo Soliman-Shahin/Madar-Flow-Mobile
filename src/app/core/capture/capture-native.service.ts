@@ -77,12 +77,15 @@ export class CaptureNativeService {
     try {
       const { items } = await Bridge.drain();
       let added = 0;
+      let auto = 0;
       let unknown = 0;
       for (const item of items ?? []) {
         const r = await this.ingest.ingest(item.text, item.kind === 'share' ? 'share' : 'notification', item.kind === 'notification' ? item.package : undefined, item.label);
         if (r.status === 'added') added++;
+        else if (r.status === 'auto') auto++;
         else if (r.status === 'unrecognised' && item.kind === 'share') unknown++;
       }
+      if (auto) await this.say('CAPTURE.TOAST_AUTO', { count: auto });
       if (added) await this.say('CAPTURE.TOAST_ADDED', { count: added });
       else if (unknown) await this.say('CAPTURE.TOAST_UNRECOGNISED');
     } catch {
