@@ -5,6 +5,9 @@
   translucent="false"
 >
   <ion-toolbar class="title-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/settings/list" [text]="''"></ion-back-button>
+    </ion-buttons>
     <ion-title>
       <div class="header-title-container">
         <span class="main-title">{{ "SIDEBAR.CATEGORIES" | translate }}</span>

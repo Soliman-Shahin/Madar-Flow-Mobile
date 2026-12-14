@@ -49,6 +49,13 @@ export const routes: Routes = [
     canLoad: [AuthGuardService],
   },
   {
+    path: APP_ROUTES.MONEY.INDEX,
+    loadComponent: () =>
+      import('./modules/money/money-page.component').then((m) => m.MoneyPageComponent),
+    canActivate: [AuthGuard],
+    data: { title: 'SIDEBAR.MONEY' },
+  },
+  {
     path: 'recurring',
     loadComponent: () =>
       import('./modules/recurring/recurring-page.component').then((m) => m.RecurringPageComponent),

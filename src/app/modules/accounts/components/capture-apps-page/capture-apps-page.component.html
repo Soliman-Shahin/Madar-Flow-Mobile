@@ -1,0 +1,43 @@
+<ion-header mode="ios" class="mf-page-header" translucent="false">
+  <ion-toolbar class="title-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/settings/smart-tracking" [text]="''"></ion-back-button>
+    </ion-buttons>
+    <ion-title>
+      <div class="header-title-container">
+        <span class="main-title">{{ 'CAPTURE.APPS_TITLE' | translate }}</span>
+      </div>
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="refresh()" [attr.aria-label]="'CAPTURE.APPS_REFRESH' | translate">
+        <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="ca">
+    <p class="ca__hint">{{ 'CAPTURE.APPS_INTRO' | translate }}</p>
+    @if (apps.length) {
+      <ion-list class="mf-ledger__group" lines="none">
+        @for (a of apps; track a.package) {
+          <ion-item class="mf-ledger__item" lines="none">
+            <ion-toggle justify="space-between" [checked]="chosen.has(a.package)" (ionChange)="toggle(a, $event.detail.checked)">
+              <span class="ca__app">
+                <span class="ca__name">{{ a.label }}</span>
+                <span class="ca__pkg" dir="ltr">{{ a.package }}</span>
+              </span>
+            </ion-toggle>
+          </ion-item>
+        }
+      </ion-list>
+    } @else {
+      <div class="mf-empty" role="status">
+        <ion-icon class="mf-empty__icon" name="apps-outline" aria-hidden="true"></ion-icon>
+        <p class="mf-empty__title">{{ 'CAPTURE.APPS_EMPTY_TITLE' | translate }}</p>
+        <p class="mf-empty__hint">{{ 'CAPTURE.APPS_EMPTY' | translate }}</p>
+      </div>
+    }
+  </div>
+</ion-content>

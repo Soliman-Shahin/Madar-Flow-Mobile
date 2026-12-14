@@ -32,7 +32,8 @@
     "ADD": "إضافة",
     "ADD_TRANSACTION": "إضافة معاملة",
     "RECENT": "الأحدث",
-    "VIEW_ALL": "عرض الكل"
+    "VIEW_ALL": "عرض الكل",
+    "SPENT": "صرف"
   },
   "MOBILE_UI": {
     "MARK_ALL_READ": "تعليم الكل كمقروء",
@@ -144,7 +145,10 @@
     "EXPENSES_LESS_ARIA": "المصروفات أقل بنسبة {{value}} بالمئة من الشهر الماضي",
     "EXPENSES_MORE_ARIA": "المصروفات أكثر بنسبة {{value}} بالمئة من الشهر الماضي",
     "EXPENSES_NEW_ARIA": "توجد مصروفات جديدة مقارنة بالشهر الماضي",
-    "EXPENSES_SAME_ARIA": "المصروفات مثل الشهر الماضي"
+    "EXPENSES_SAME_ARIA": "المصروفات مثل الشهر الماضي",
+    "BALANCE_NOW": "الرصيد الآن",
+    "NO_ACCOUNTS_TITLE": "ابدأ بإضافة حساب",
+    "NO_ACCOUNTS": "رصيدك هيظهر هنا أول ما تضيف حساب كاش أو بنك."
   },
   "SIDEBAR": {
     "HOME": "الرئيسية",
@@ -158,7 +162,8 @@
     "OPEN_MENU": "فتح القائمة",
     "CLOSE_MENU": "إغلاق القائمة",
     "VAULT": "الخزنة",
-    "ACCOUNTS": "الحسابات"
+    "ACCOUNTS": "الحسابات",
+    "MONEY": "فلوسي"
   },
   "DASHBOARD": "الرئيسية",
   "TRANSACTIONS": {
@@ -1606,5 +1611,41 @@
     "NO_INTERNET": "لا يوجد اتصال بالإنترنت. تحقق من الشبكة.",
     "FORBIDDEN": "ليس لديك صلاحية للوصول إلى هذا.",
     "SERVER": "خطأ في الخادم. حاول مرة أخرى لاحقًا."
+  },
+  "MONEY": {
+    "NET_WORTH": "إجمالي الثروة",
+    "ACCOUNTS_TOTAL": "حساباتك",
+    "FACT_ASSETS": "الأصول {{value}}",
+    "FACT_UNPRICED": "{{n}} من غير سعر",
+    "SEC_ACCOUNTS": "حساباتي",
+    "SEC_INCOME": "دخلي الشهري",
+    "SEC_ASSETS": "أصولي",
+    "SEC_TRACK": "تتبّع",
+    "ARCHIVED": "المؤرشفة ({{n}})",
+    "MONTH_OUT": "صرف {{n}} الشهر ده",
+    "INCOME_LANDS": "بينزل في {{account}}",
+    "INCOME_PICK": "اختار الحساب",
+    "INCOME_GOT": "وصل الشهر ده",
+    "INCOME_WAIT": "متوقع",
+    "ASSETS_N": "{{n}} عناصر",
+    "ASSETS_EMPTY": "لسه ما حطيتش حاجة",
+    "ASSETS_EMPTY_HINT": "أضف ذهب أو عملات أو شهادات",
+    "BUDGETS_NONE": "مفيش حدود محددة",
+    "BUDGETS_OK": "{{set}} محددة، كلها في الحدود",
+    "BUDGETS_RISK": "{{set}} محددة، {{risk}} قربت أو عدّت",
+    "RECURRING_NONE": "مفيش مدفوعات متكررة لسه",
+    "RECURRING_NEXT": "الجاية: {{name}}، {{when}}",
+    "TRANSFERS_NONE": "مفيش تحويلات لسه",
+    "TRANSFERS_LAST": "آخر تحويل: {{amount}} {{currency}}",
+    "REVIEW_BADGE": "{{n}} بانتظارك"
+  },
+  "SMART": {
+    "TITLE": "التتبّع الذكي",
+    "SUB": "الإشعارات، التسجيل التلقائي، التذكيرات",
+    "SECTION": "الفلوس",
+    "INTRO": "اختار إيه اللي مدار فلو يراقبه لك. كل ده بيتحسب على موبايلك.",
+    "CAPTURE": "المدفوعات من الإشعارات",
+    "REMIND": "التذكيرات والتنبيهات",
+    "BUDGET_ALERTS": "تنبيه عند 80% وعند تعدّي الحد"
   }
 }

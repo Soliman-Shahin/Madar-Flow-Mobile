@@ -1,0 +1,92 @@
+.mp {
+  display: flex;
+  flex-direction: column;
+  padding: var(--mf-space-2) var(--mf-gutter)
+    calc(var(--mf-space-6) + var(--mf-tabbar-clearance));
+}
+
+.mp__h {
+  margin: var(--mf-space-5) var(--mf-space-1) var(--mf-space-2);
+  font-size: var(--mf-text-footnote);
+  font-weight: var(--mf-weight-semibold);
+  color: var(--mf-ink-3);
+}
+
+.mp__note {
+  margin: var(--mf-space-3) var(--mf-space-1) 0;
+  font-size: var(--mf-text-footnote);
+  line-height: var(--mf-leading-snug);
+  color: var(--mf-ink-3);
+
+  &--warn {
+    color: var(--mf-warning);
+  }
+}
+
+// A question that needs an answer: the bank's balance and the app's disagree.
+.mp__card {
+  margin-block-start: var(--mf-space-3);
+  padding: var(--mf-space-4);
+  border-radius: var(--mf-radius-lg);
+  background: var(--mf-surface);
+}
+
+.mp__card-title {
+  margin: 0 0 var(--mf-space-1);
+  font-size: var(--mf-text-body);
+  font-weight: var(--mf-weight-semibold);
+}
+
+.mp__card-text {
+  margin: 0 0 var(--mf-space-2);
+  font-size: var(--mf-text-callout);
+  line-height: var(--mf-leading-snug);
+  color: var(--mf-ink-2);
+}
+
+.mp__card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mf-space-1);
+  margin-inline: calc(-1 * var(--mf-space-2));
+}
+
+.mp__more {
+  align-self: flex-start;
+  min-height: 48px;
+  margin-block-start: var(--mf-space-1);
+  padding-inline: var(--mf-space-1);
+  border: 0;
+  background: transparent;
+  color: var(--mf-primary);
+  font: inherit;
+  font-size: var(--mf-text-callout);
+  cursor: pointer;
+}
+
+// The first look while the numbers are being worked out: the real layout in flat bars.
+.mp__loading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mf-space-3);
+}
+
+.mp__bone {
+  display: block;
+  border-radius: var(--mf-radius-lg);
+  background: var(--mf-surface);
+
+  &--hero {
+    height: 132px;
+    border-radius: 28px;
+  }
+
+  &--row {
+    height: 56px;
+  }
+}
+
+// The page-level empty state already sits inside the page margin: do not inset it twice.
+.mf-empty--page {
+  margin-inline: calc(-1 * var(--mf-gutter));
+}

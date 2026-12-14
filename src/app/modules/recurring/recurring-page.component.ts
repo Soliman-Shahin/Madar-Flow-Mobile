@@ -6,7 +6,6 @@ import { RecurringItem, daysUntil } from 'src/app/core/recurring/recurring-detec
 import { RecurringService } from 'src/app/core/recurring/recurring.service';
 import { ProfileService } from 'src/app/modules/profile/services/profile.service';
 import { LedgerRowComponent } from 'src/app/shared/ui/ledger-row/ledger-row.component';
-import { ToastService } from 'src/app/shared/services/toast.service';
 
 /** Payments that come back every month, found from what the person recorded. */
 @Component({
@@ -21,13 +20,11 @@ export class RecurringPageComponent implements OnInit, OnDestroy {
   readonly service = inject(RecurringService);
   private readonly profile = inject(ProfileService);
   private readonly t = inject(TranslateService);
-  private readonly toast = inject(ToastService);
   private readonly cdr = inject(ChangeDetectorRef);
   private sub?: Subscription;
 
   items: RecurringItem[] = [];
   loaded = false;
-  remind = this.service.remindersOn();
   currency = '';
 
   ngOnInit(): void {
@@ -56,13 +53,6 @@ export class RecurringPageComponent implements OnInit, OnDestroy {
     if (d === 0) return this.t.instant('RECURRING.TODAY');
     if (d === 1) return this.t.instant('RECURRING.TOMORROW');
     return this.t.instant('RECURRING.IN_DAYS', { n: d });
-  }
-
-  async setRemind(on: boolean): Promise<void> {
-    const ok = await this.service.setReminders(on);
-    this.remind = ok && on;
-    if (!ok) this.toast.presentErrorToast('bottom', this.t.instant('SUMMARY.PERMISSION_DENIED'));
-    this.cdr.markForCheck();
   }
 
   async notRecurring(i: RecurringItem): Promise<void> {

@@ -1,0 +1,47 @@
+.rv {
+  padding: var(--mf-space-2) var(--mf-gutter)
+    calc(var(--mf-space-6) + var(--mf-tabbar-clearance));
+}
+
+.rv__h {
+  margin: var(--mf-space-5) var(--mf-space-1) var(--mf-space-2);
+  font-size: var(--mf-text-footnote);
+  font-weight: var(--mf-weight-semibold);
+  color: var(--mf-ink-3);
+}
+
+.rv__event {
+  position: relative;
+  background: var(--mf-surface);
+
+  & + & {
+    border-block-start: 1px solid var(--mf-separator);
+  }
+}
+
+// What the item is based on: small, quiet, under the row, lined up with its text.
+.rv__evidence {
+  margin: calc(-1 * var(--mf-space-2)) var(--mf-space-4) var(--mf-space-1)
+    calc(36px + var(--mf-space-4) + var(--mf-space-3));
+  font-size: var(--mf-text-footnote);
+  line-height: var(--mf-leading-snug);
+  color: var(--mf-ink-3);
+}
+
+.rv__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mf-space-1);
+  padding: 0 var(--mf-space-3) var(--mf-space-2);
+}
+
+.rv__setup {
+  margin-block-start: var(--mf-space-5);
+}
+
+.rv__hint {
+  margin: var(--mf-space-4) var(--mf-space-1) 0;
+  font-size: var(--mf-text-footnote);
+  line-height: var(--mf-leading-body);
+  color: var(--mf-ink-3);
+}

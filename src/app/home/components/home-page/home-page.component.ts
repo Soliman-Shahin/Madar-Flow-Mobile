@@ -54,7 +54,10 @@ import { DashboardFacade } from 'src/app/shared/facades';
 import { Expense } from 'src/app/shared/models';
 import { CaptureHomeCardComponent } from '../capture-home-card/capture-home-card.component';
 import { RecurringHomeCardComponent } from '../recurring-home-card/recurring-home-card.component';
-import { MonthHeroComponent } from '../month-hero/month-hero.component';
+import { BalanceHeroComponent } from 'src/app/shared/ui/balance-hero/balance-hero.component';
+import { MoneyService } from 'src/app/core/money/money.service';
+import { MonthCardComponent } from '../month-card/month-card.component';
+import { UnlinkedBarComponent } from '../unlinked-bar/unlinked-bar.component';
 import { AmountComponent } from 'src/app/shared/ui/amount/amount.component';
 import { QuickAddService } from 'src/app/shared/services/quick-add.service';
 import { MonthsScrollHeaderComponent } from 'src/app/shared/components/months-scroll-header/months-scroll-header.component';
@@ -75,7 +78,9 @@ import { ExpenseService } from 'src/app/core/services/expense.service';
     TransactionsComponent,
     DateRangeSelectorComponent,
     SkeletonBlockComponent,
-    MonthHeroComponent,
+    BalanceHeroComponent,
+    MonthCardComponent,
+    UnlinkedBarComponent,
     AmountComponent,
     MonthsScrollHeaderComponent,
     CaptureHomeCardComponent,
@@ -164,6 +169,7 @@ export class HomePageComponent
 
   // Privacy: hide amounts on the hero (remembered per device).
   amountsMasked = false;
+  readonly money = inject(MoneyService);
   private readonly quickAdd = inject(QuickAddService);
   private readonly alertController = inject(AlertController);
   private readonly profileData = inject(ProfileService);
@@ -191,6 +197,11 @@ export class HomePageComponent
     }).format(
       new Date(this.selectedMonth.year, this.selectedMonth.month - 1, 1)
     );
+  }
+
+  /** The assets figure shown under the balance, in the app's number style. */
+  assetsText(value: number): string {
+    return new Intl.NumberFormat(this.translateService.currentLang || undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
   }
 
   setAmountsMasked(masked: boolean): void {

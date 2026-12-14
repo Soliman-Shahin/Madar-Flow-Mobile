@@ -67,3 +67,19 @@ export function monthSpentByCategory(expenses: RawExpense[], categories: RawCate
   }
   return out;
 }
+
+/** How the budgets stand, for a one-line summary: how many are set, and how many are close or over. */
+export function budgetSummary(
+  limits: { overall: number | null; byCategory: Record<string, number> },
+  spentByCategory: Record<string, number>
+): { set: number; atRisk: number } {
+  let set = 0;
+  let atRisk = 0;
+  const check = (limit: number, spent: number) => {
+    set++;
+    if (budgetLevel(spent, limit) !== 'ok') atRisk++;
+  };
+  if (limits.overall) check(limits.overall, totalOf(spentByCategory));
+  for (const [id, limit] of Object.entries(limits.byCategory)) check(limit, spentByCategory[id] ?? 0);
+  return { set, atRisk };
+}

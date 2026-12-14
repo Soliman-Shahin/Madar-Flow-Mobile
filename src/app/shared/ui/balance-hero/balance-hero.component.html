@@ -1,0 +1,30 @@
+<section class="mf-hero" aria-labelledby="mf-balance-label">
+  <div class="mf-hero__top">
+    <h2 id="mf-balance-label" class="mf-hero__label">{{ label() }}</h2>
+    @if (maskable()) {
+    <button
+      type="button"
+      class="mf-hero__mask"
+      (click)="toggleMasked()"
+      [attr.aria-pressed]="masked()"
+      [attr.aria-label]="(masked() ? 'LEDGER.SHOW_AMOUNTS' : 'LEDGER.HIDE_AMOUNTS') | translate"
+    >
+      <ion-icon [name]="masked() ? 'eye-off-outline' : 'eye-outline'" aria-hidden="true"></ion-icon>
+    </button>
+    }
+  </div>
+
+  <app-amount
+    class="mf-hero__amount"
+    size="hero"
+    kind="neutral"
+    [value]="amount()"
+    [currency]="currency()"
+    [masked]="masked()"
+    [maskedLabel]="'LEDGER.HIDDEN_AMOUNT' | translate"
+  />
+
+  <div class="mf-balance__facts">
+    <ng-content />
+  </div>
+</section>

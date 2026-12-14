@@ -1,0 +1,46 @@
+:host {
+  display: block;
+  font-family: var(--mf-font-sans);
+}
+
+.ub {
+  display: flex;
+  align-items: center;
+  gap: var(--mf-space-3);
+  inline-size: 100%;
+  min-height: 48px;
+  padding: var(--mf-space-2) var(--mf-space-4);
+  border: 0;
+  border-radius: var(--mf-radius-lg);
+  background: var(--mf-surface);
+  color: var(--mf-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  ion-icon {
+    flex: 0 0 auto;
+    font-size: 18px;
+    color: var(--mf-ink-3);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mf-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+.ub__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--mf-text-footnote);
+  line-height: var(--mf-leading-snug);
+  color: var(--mf-ink-2);
+}
+
+.ub__action {
+  flex: 0 0 auto;
+  font-size: var(--mf-text-callout);
+  font-weight: var(--mf-weight-semibold);
+  color: var(--mf-primary);
+}

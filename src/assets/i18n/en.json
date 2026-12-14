@@ -32,7 +32,8 @@
     "ADD": "Add",
     "ADD_TRANSACTION": "Add transaction",
     "RECENT": "Recent",
-    "VIEW_ALL": "View all"
+    "VIEW_ALL": "View all",
+    "SPENT": "Spent"
   },
   "MOBILE_UI": {
     "MARK_ALL_READ": "Mark all as read",
@@ -143,7 +144,10 @@
     "EXPENSES_LESS_ARIA": "Expenses are {{value}} percent lower than last month",
     "EXPENSES_MORE_ARIA": "Expenses are {{value}} percent higher than last month",
     "EXPENSES_NEW_ARIA": "There is new spending compared with last month",
-    "EXPENSES_SAME_ARIA": "Expenses are the same as last month"
+    "EXPENSES_SAME_ARIA": "Expenses are the same as last month",
+    "BALANCE_NOW": "Balance now",
+    "NO_ACCOUNTS_TITLE": "Add your first account",
+    "NO_ACCOUNTS": "Your balance shows here once you add a cash or bank account."
   },
   "SIDEBAR": {
     "HOME": "Home",
@@ -157,7 +161,8 @@
     "OPEN_MENU": "Open menu",
     "CLOSE_MENU": "Close menu",
     "VAULT": "Vault",
-    "ACCOUNTS": "Accounts"
+    "ACCOUNTS": "Accounts",
+    "MONEY": "My money"
   },
   "DASHBOARD": "Dashboard",
   "TRANSACTIONS": {
@@ -1605,5 +1610,41 @@
     "NO_INTERNET": "No internet connection. Please check your network.",
     "FORBIDDEN": "You don't have permission to access this.",
     "SERVER": "Server error. Please try again later."
+  },
+  "MONEY": {
+    "NET_WORTH": "Total wealth",
+    "ACCOUNTS_TOTAL": "Your accounts",
+    "FACT_ASSETS": "Assets {{value}}",
+    "FACT_UNPRICED": "{{n}} without a price",
+    "SEC_ACCOUNTS": "My accounts",
+    "SEC_INCOME": "My income",
+    "SEC_ASSETS": "My assets",
+    "SEC_TRACK": "Tracking",
+    "ARCHIVED": "Archived ({{n}})",
+    "MONTH_OUT": "spent {{n}} this month",
+    "INCOME_LANDS": "Lands in {{account}}",
+    "INCOME_PICK": "Choose the account",
+    "INCOME_GOT": "received this month",
+    "INCOME_WAIT": "expected",
+    "ASSETS_N": "{{n}} items held",
+    "ASSETS_EMPTY": "Nothing saved yet",
+    "ASSETS_EMPTY_HINT": "Add gold, currency or certificates",
+    "BUDGETS_NONE": "No limits set",
+    "BUDGETS_OK": "{{set}} set, all within",
+    "BUDGETS_RISK": "{{set}} set, {{risk}} close or over",
+    "RECURRING_NONE": "None found yet",
+    "RECURRING_NEXT": "Next: {{name}}, {{when}}",
+    "TRANSFERS_NONE": "No transfers yet",
+    "TRANSFERS_LAST": "Last: {{amount}} {{currency}}",
+    "REVIEW_BADGE": "{{n}} waiting"
+  },
+  "SMART": {
+    "TITLE": "Smart tracking",
+    "SUB": "Notifications, automatic recording, reminders",
+    "SECTION": "Money",
+    "INTRO": "Choose what Madar Flow watches for you. Everything is worked out on this phone.",
+    "CAPTURE": "Payments from notifications",
+    "REMIND": "Reminders and alerts",
+    "BUDGET_ALERTS": "Alerts at 80% and when a limit is passed"
   }
 }

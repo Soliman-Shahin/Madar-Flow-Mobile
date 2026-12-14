@@ -1,0 +1,99 @@
+<ion-header mode="ios" class="settings-header" translucent="false">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button routerLink="/settings/list" class="modern-back-btn" [attr.aria-label]="'COMMON.BACK' | translate">
+        <ion-icon name="chevron-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>{{ 'SMART.TITLE' | translate }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="settings-content" [fullscreen]="true">
+  <div class="settings-container">
+    <p class="section-note">{{ 'SMART.INTRO' | translate }}</p>
+
+    @if (native.setup$ | async; as setup) {
+      @if (setup.state !== 'unsupported') {
+        <h2 class="section-label">{{ 'SMART.CAPTURE' | translate }}</h2>
+        <ion-list class="premium-list">
+          @switch (setup.state) {
+            @case ('off') {
+              <ion-item button detail="true" lines="none" (click)="enableNotifications()">
+                <div slot="start" class="icon-wrapper color-blue"><ion-icon name="notifications-outline" aria-hidden="true"></ion-icon></div>
+                <ion-label>
+                  <h3>{{ 'CAPTURE.NOTIF_ENABLE' | translate }}</h3>
+                  <p>{{ 'CAPTURE.STATE_OFF_BODY' | translate: { count: setup.apps } }}</p>
+                </ion-label>
+              </ion-item>
+            }
+            @case ('needsAccess') {
+              <ion-item button detail="true" lines="none" (click)="openAccess()">
+                <div slot="start" class="icon-wrapper color-blue"><ion-icon name="notifications-outline" aria-hidden="true"></ion-icon></div>
+                <ion-label>
+                  <h3>{{ 'CAPTURE.OPEN_ACCESS' | translate }}</h3>
+                  <p>{{ 'CAPTURE.STATE_NEEDSACCESS_BODY' | translate: { count: setup.apps } }}</p>
+                </ion-label>
+              </ion-item>
+            }
+            @default {
+              <ion-item button detail="true" lines="none" routerLink="/accounts/capture-apps">
+                <div slot="start" class="icon-wrapper color-blue"><ion-icon name="apps-outline" aria-hidden="true"></ion-icon></div>
+                <ion-label>
+                  <h3>{{ 'CAPTURE.APPS_TITLE' | translate }}</h3>
+                  <p>{{ ('CAPTURE.STATE_' + setup.state.toUpperCase() + '_TITLE') | translate: { count: setup.apps } }}</p>
+                </ion-label>
+              </ion-item>
+            }
+          }
+          <ion-item lines="none">
+            <div slot="start" class="icon-wrapper color-green"><ion-icon name="flash-outline" aria-hidden="true"></ion-icon></div>
+            <ion-label>
+              <h3>{{ 'CAPTURE.AUTO_TOGGLE' | translate }}</h3>
+              <p>{{ 'CAPTURE.AUTO_DESC' | translate }}</p>
+            </ion-label>
+            <ion-toggle slot="end" [attr.aria-label]="'CAPTURE.AUTO_TOGGLE' | translate" [checked]="autoOn" (ionChange)="setAuto($event.detail.checked)"></ion-toggle>
+          </ion-item>
+        </ion-list>
+      }
+    }
+
+    @if (android) {
+      <h2 class="section-label">{{ 'SMART.REMIND' | translate }}</h2>
+      <ion-list class="premium-list">
+        <ion-item lines="none">
+          <div slot="start" class="icon-wrapper color-purple"><ion-icon name="moon-outline" aria-hidden="true"></ion-icon></div>
+          <ion-label>
+            <h3>{{ 'SUMMARY.TOGGLE' | translate }}</h3>
+            <p>{{ 'SUMMARY.DESC' | translate }}</p>
+          </ion-label>
+          <ion-toggle slot="end" [attr.aria-label]="'SUMMARY.TOGGLE' | translate" [checked]="summaryOn" [disabled]="busy" (ionChange)="setSummary($event.detail.checked, summaryHour)"></ion-toggle>
+        </ion-item>
+        @if (summaryOn) {
+          <ion-item lines="none">
+            <ion-select interface="popover" [label]="'SUMMARY.TIME' | translate" labelPlacement="start" [value]="summaryHour" (ionChange)="setSummary(true, $event.detail.value)">
+              @for (h of hours; track h) {
+                <ion-select-option [value]="h">{{ hourLabel(h) }}</ion-select-option>
+              }
+            </ion-select>
+          </ion-item>
+        }
+        <ion-item lines="none">
+          <div slot="start" class="icon-wrapper color-orange"><ion-icon name="repeat-outline" aria-hidden="true"></ion-icon></div>
+          <ion-label>
+            <h3>{{ 'RECURRING.REMIND_TOGGLE' | translate }}</h3>
+            <p>{{ 'RECURRING.REMIND_DESC' | translate }}</p>
+          </ion-label>
+          <ion-toggle slot="end" [attr.aria-label]="'RECURRING.REMIND_TOGGLE' | translate" [checked]="remindOn" (ionChange)="setRemind($event.detail.checked)"></ion-toggle>
+        </ion-item>
+        <ion-item button detail="true" lines="none" routerLink="/budgets">
+          <div slot="start" class="icon-wrapper color-blue"><ion-icon name="pie-chart-outline" aria-hidden="true"></ion-icon></div>
+          <ion-label>
+            <h3>{{ 'BUDGET.TITLE' | translate }}</h3>
+            <p>{{ 'SMART.BUDGET_ALERTS' | translate }}</p>
+          </ion-label>
+        </ion-item>
+      </ion-list>
+    }
+  </div>
+</ion-content>
