@@ -4,6 +4,7 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import { TranslateService } from '@ngx-translate/core';
 import { BehaviorSubject, Subscription, debounceTime, firstValueFrom } from 'rxjs';
 import { BRAND } from 'src/app/config/brand.config';
+import { clearLocalNotifications } from 'src/app/core/notifications/clear-local';
 import { ExpenseService } from 'src/app/core/services/expense.service';
 import { OfflineStorageService } from 'src/app/core/services/offline-storage.service';
 import { TokenService } from 'src/app/modules/auth/services';
@@ -99,13 +100,7 @@ export class RecurringService {
   /** Takes down every reminder this feature placed, whatever happened to the app since. */
   private async cancelAll(): Promise<void> {
     if (!this.supported) return;
-    try {
-      const { notifications } = await LocalNotifications.getPending();
-      const mine = notifications.filter((n) => n.id >= ID_BASE && n.id < ID_BASE + ID_SPAN);
-      if (mine.length) await LocalNotifications.cancel({ notifications: mine.map((n) => ({ id: n.id })) });
-    } catch {
-      /* nothing to take down */
-    }
+    await clearLocalNotifications(ID_BASE, ID_SPAN);
   }
 
   /** Finds the repeating payments again and puts the reminders in place. */
