@@ -38,6 +38,9 @@
       </ion-button>
       }
       } @if (!reorderMode) {
+      <ion-button routerLink="/budgets" [attr.aria-label]="'BUDGET.TITLE' | translate">
+        <ion-icon slot="icon-only" name="pie-chart-outline"></ion-icon>
+      </ion-button>
       <ion-button
         (click)="navigateToAdd()"
         [attr.aria-label]="'CATEGORY.ADD' | translate"

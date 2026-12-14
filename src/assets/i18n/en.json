@@ -1178,6 +1178,21 @@
     "INCOME_ONLY": "Today: {{count}} recorded, {{income}} came in.",
     "TOP": ", most on {{name}}"
   },
+  "BUDGET": {
+    "TITLE": "Budgets",
+    "SUB": "A monthly limit for each category",
+    "EMPTY_TITLE": "No spending categories yet",
+    "EMPTY": "Add a category first, then set how much you want to spend on it each month.",
+    "HINT": "Tap a category to set its monthly limit. You are told when you reach 80% of it and when you go over. Limits stay on this phone.",
+    "USED": "{{spent}} of {{limit}} {{currency}} this month",
+    "NO_LIMIT": "{{spent}} {{currency}} this month, no limit",
+    "SET_HINT": "Monthly limit",
+    "REMOVE": "Remove limit",
+    "NEAR": "{{name}}: {{spent}} of your {{limit}} budget is used.",
+    "OVER": "{{name}}: over budget, {{spent}} spent of {{limit}}.",
+    "CHANNEL": "Budgets",
+    "CHANNEL_DESC": "When a category reaches its monthly limit"
+  },
   "EXPORT": {
     "TITLE": "Export data",
     "SUBTITLE": "Download your transactions as a spreadsheet or a printable summary. Files are created on this device and work offline.",
