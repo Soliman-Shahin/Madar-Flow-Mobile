@@ -1,0 +1,149 @@
+<ion-header mode="ios" class="mf-page-header" translucent="false">
+  <ion-toolbar class="title-toolbar">
+    <ion-title>
+      <div class="header-title-container">
+        <span class="main-title">{{ 'SIDEBAR.MONEY' | translate }}</span>
+      </div>
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="add()" [attr.aria-label]="'ACCOUNTS.ADD' | translate">
+        <ion-icon slot="icon-only" name="add"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="mp">
+    @if (!loaded) {
+      <div class="mp__loading" aria-busy="true">
+        <span class="mp__bone mp__bone--hero"></span>
+        <span class="mp__bone mp__bone--row"></span>
+        <span class="mp__bone mp__bone--row"></span>
+      </div>
+    } @else if (picture) {
+      <app-balance-hero [label]="heroLabel" [amount]="heroAmount" [currency]="currency">
+        <span>{{ accountsFact() }}</span>
+        @if (hasAssets) {
+          <span>{{ assetsFact() }}</span>
+          @if (picture.assets?.skipped; as n) {
+            <span>{{ 'MONEY.FACT_UNPRICED' | translate: { n: n } }}</span>
+          }
+        }
+        @for (o of picture.otherCurrencies; track o.currency) {
+          <span dir="ltr">{{ num(o.total) }} {{ o.currency }}</span>
+        }
+      </app-balance-hero>
+
+      @if (limitReached) {
+        <p class="mp__note mp__note--warn" role="alert">{{ 'ACCOUNTS.LIMIT_REACHED' | translate }}</p>
+      }
+
+      @for (g of gaps; track g.accountId) {
+        <section class="mp__card" role="group" [attr.aria-label]="'ACCOUNTS.GAP_TITLE' | translate: { name: nameOf(g.accountId) }">
+          <h3 class="mp__card-title">{{ 'ACCOUNTS.GAP_TITLE' | translate: { name: nameOf(g.accountId) } }}</h3>
+          <p class="mp__card-text">
+            {{ (g.gap < 0 ? 'ACCOUNTS.GAP_LESS' : 'ACCOUNTS.GAP_MORE') | translate: { bank: num(g.reported), app: num(g.expected), diff: num(abs(g.gap)), currency: currencyOf(g.accountId) } }}
+          </p>
+          <div class="mp__card-actions">
+            <ion-button size="small" (click)="recordGap(g)">{{ (g.gap < 0 ? 'ACCOUNTS.GAP_RECORD_OUT' : 'ACCOUNTS.GAP_RECORD_IN') | translate }}</ion-button>
+            <ion-button size="small" fill="clear" (click)="adjustOpening(g)">{{ 'ACCOUNTS.GAP_ADJUST' | translate }}</ion-button>
+            <ion-button size="small" fill="clear" (click)="dismissGap(g)">{{ 'ACCOUNTS.GAP_LATER' | translate }}</ion-button>
+          </div>
+        </section>
+      }
+
+      <h2 class="mp__h">{{ 'MONEY.SEC_ACCOUNTS' | translate }}</h2>
+      @if (picture.accounts.length) {
+        <ion-list class="mf-ledger__group" lines="none">
+          @for (l of picture.accounts; track l.account.id) {
+            <ion-item class="mf-ledger__item" lines="none" button [detail]="false" (click)="edit(l.account)">
+              <app-ledger-row
+                [title]="l.account.name"
+                [category]="accountMeta(l)"
+                [icon]="mark(l.account.kind).icon"
+                [color]="mark(l.account.kind).color"
+                [amount]="l.balance"
+                kind="neutral"
+                [currency]="l.account.currency"
+              />
+            </ion-item>
+          }
+          @if (!hasCash) {
+            <ion-item class="mf-ledger__item" lines="none" button [detail]="false" (click)="addCash()">
+              <app-ledger-row [title]="'ACCOUNTS.CASH_TIP_ACTION' | translate" [category]="'ACCOUNTS.CASH_TIP_BODY' | translate" icon="add-circle-outline" color="var(--mf-cat-2)" [chevron]="true" />
+            </ion-item>
+          }
+        </ion-list>
+      } @else {
+        <div class="mf-empty mf-empty--page" role="status">
+          <ion-icon class="mf-empty__icon" name="wallet-outline" aria-hidden="true"></ion-icon>
+          <p class="mf-empty__title">{{ 'ACCOUNTS.EMPTY_TITLE' | translate }}</p>
+          <p class="mf-empty__hint">{{ 'ACCOUNTS.EMPTY' | translate }}</p>
+          <ion-button class="mf-empty__action" (click)="addCash()">{{ 'ACCOUNTS.CASH_TIP_ACTION' | translate }}</ion-button>
+        </div>
+      }
+
+      @if (archived.length) {
+        <button type="button" class="mp__more" [attr.aria-expanded]="showArchived" (click)="showArchived = !showArchived">
+          {{ 'MONEY.ARCHIVED' | translate: { n: archived.length } }}
+        </button>
+        @if (showArchived) {
+          <ion-list class="mf-ledger__group" lines="none">
+            @for (a of archived; track a.id) {
+              <ion-item class="mf-ledger__item" lines="none" button [detail]="false" (click)="edit(a)">
+                <app-ledger-row
+                  [title]="a.name"
+                  [category]="'ACCOUNTS.ARCHIVED' | translate"
+                  [icon]="mark(a.kind).icon"
+                  [color]="mark(a.kind).color"
+                  [amount]="picture.balances[a.id]"
+                  kind="neutral"
+                  [currency]="a.currency"
+                />
+              </ion-item>
+            }
+          </ion-list>
+        }
+      }
+
+      @if (incomes.length) {
+        <h2 class="mp__h">{{ 'MONEY.SEC_INCOME' | translate }}</h2>
+        <ion-list class="mf-ledger__group" lines="none">
+          @for (i of incomes; track i.label) {
+            <ion-item class="mf-ledger__item" lines="none" button [detail]="false" (click)="chooseIncomeAccount(i.label)">
+              <app-ledger-row [title]="i.label" [category]="incomeMeta(i)" icon="arrow-down-circle-outline" color="var(--mf-cat-2)" [amount]="i.amount" kind="income" [currency]="currency" />
+            </ion-item>
+          }
+        </ion-list>
+      }
+
+      <h2 class="mp__h">{{ 'MONEY.SEC_ASSETS' | translate }}</h2>
+      <ion-list class="mf-ledger__group" lines="none">
+        <ion-item class="mf-ledger__item" lines="none" button [detail]="false" routerLink="/vault">
+          @if (picture.assets; as a) {
+            <app-ledger-row [title]="'SIDEBAR.VAULT' | translate" [category]="'MONEY.ASSETS_N' | translate: { n: a.count }" icon="diamond-outline" color="var(--mf-cat-4)" [amount]="a.value" kind="neutral" [currency]="currency" />
+          } @else {
+            <app-ledger-row [title]="'MONEY.ASSETS_EMPTY' | translate" [category]="'MONEY.ASSETS_EMPTY_HINT' | translate" icon="diamond-outline" color="var(--mf-cat-4)" [chevron]="true" />
+          }
+        </ion-item>
+      </ion-list>
+
+      <h2 class="mp__h">{{ 'MONEY.SEC_TRACK' | translate }}</h2>
+      <ion-list class="mf-ledger__group" lines="none">
+        <ion-item class="mf-ledger__item" lines="none" button [detail]="false" routerLink="/budgets">
+          <app-ledger-row [title]="'BUDGET.TITLE' | translate" [category]="budgetsLine" icon="pie-chart-outline" color="var(--mf-cat-3)" [chevron]="true" />
+        </ion-item>
+        <ion-item class="mf-ledger__item" lines="none" button [detail]="false" routerLink="/recurring">
+          <app-ledger-row [title]="'RECURRING.TITLE' | translate" [category]="recurringLine" icon="repeat-outline" color="var(--mf-cat-6)" [chevron]="true" />
+        </ion-item>
+        <ion-item class="mf-ledger__item" lines="none" button [detail]="false" routerLink="/accounts/transfers">
+          <app-ledger-row [title]="'TRANSFERS.TITLE' | translate" [category]="transfersLine" icon="swap-horizontal-outline" color="var(--mf-cat-8)" [chevron]="true" />
+        </ion-item>
+        <ion-item class="mf-ledger__item" lines="none" button [detail]="false" routerLink="/accounts/inbox">
+          <app-ledger-row [title]="'CAPTURE.TITLE' | translate" [category]="reviewLine" [status]="pending ? ('MONEY.REVIEW_BADGE' | translate: { n: pending }) : null" icon="file-tray-full-outline" color="var(--mf-cat-1)" [chevron]="true" />
+        </ion-item>
+      </ion-list>
+    }
+  </div>
+</ion-content>

@@ -1,0 +1,34 @@
+<section class="mc" aria-labelledby="mc-title">
+  <h2 id="mc-title" class="mc__title">{{ monthLabel() }}</h2>
+
+  <dl class="mc__facts">
+    <div class="mc__fact">
+      <dt>{{ 'LEDGER.INCOME' | translate }}</dt>
+      <dd>
+        <app-amount size="md" kind="neutral" [showSign]="false" [value]="income()" [currency]="currency()" [masked]="masked()" [maskedLabel]="'LEDGER.HIDDEN_AMOUNT' | translate" />
+      </dd>
+    </div>
+    <div class="mc__fact">
+      <dt>{{ 'LEDGER.SPENT' | translate }}</dt>
+      <dd>
+        <app-amount size="md" kind="neutral" [showSign]="false" [value]="expenses()" [currency]="currency()" [masked]="masked()" [maskedLabel]="'LEDGER.HIDDEN_AMOUNT' | translate" />
+      </dd>
+    </div>
+  </dl>
+
+  @if (hasIncome() && !masked()) {
+  <div class="mc__pace" [class.mc__pace--over]="over()" role="progressbar" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="rounded()" [attr.aria-label]="'LEDGER.PACE_ARIA' | translate : { value: rounded() }">
+    <span class="mc__fill" [style.inline-size.%]="width()"></span>
+  </div>
+  <p class="mc__note">{{ 'LEDGER.PACE_ARIA' | translate : { value: rounded() } }}</p>
+  } @else if (!hasIncome()) {
+  <p class="mc__note">{{ 'LEDGER.NO_INCOME' | translate }}</p>
+  }
+
+  @if (comparison(); as c) { @if (c.status === 'ready' && !masked() && (c.direction === 'less' || c.direction === 'more')) {
+  <p class="mc__note">
+    @if (c.direction === 'less') { {{ 'LEDGER.LESS_THAN_LAST' | translate : { value: percent() } }} }
+    @else { {{ 'LEDGER.MORE_THAN_LAST' | translate : { value: percent() } }} }
+  </p>
+  } }
+</section>

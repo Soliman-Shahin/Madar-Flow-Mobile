@@ -25,6 +25,9 @@ export const APP_ROUTES = {
   ACCOUNTS: {
     INDEX: 'accounts',
   },
+  MONEY: {
+    INDEX: 'money',
+  },
   VAULT: {
     INDEX: 'vault',
   },

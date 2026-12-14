@@ -1,0 +1,72 @@
+<ion-header mode="ios" class="mf-page-header" translucent="false">
+  <ion-toolbar class="title-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/money" [text]="''"></ion-back-button>
+    </ion-buttons>
+    <ion-title>
+      <div class="header-title-container">
+        <span class="main-title">{{ 'BUDGET.TITLE' | translate }}</span>
+        <span class="sub-title">{{ 'BUDGET.SUB' | translate }}</span>
+      </div>
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="bp">
+    @if (loaded) {
+      <ion-list class="mf-ledger__group" lines="none">
+        <ion-item class="mf-ledger__item" lines="none" button [detail]="false" (click)="edit(total)">
+          <div class="bp__cell">
+            <app-ledger-row
+              [title]="'BUDGET.TOTAL' | translate"
+              [category]="describe(total)"
+              [icon]="'wallet-outline'"
+              [amount]="total.spent"
+              kind="expense"
+              [currency]="currency"
+            />
+            @if (total.limit) {
+              <div class="bp__bar" role="progressbar" [attr.aria-valuenow]="pct(total)" aria-valuemin="0" aria-valuemax="100">
+                <span class="bp__fill" [attr.data-level]="total.level" [style.width.%]="pct(total)"></span>
+              </div>
+            }
+          </div>
+        </ion-item>
+      </ion-list>
+
+      <h2 class="bp__h">{{ 'BUDGET.BY_CATEGORY' | translate }}</h2>
+      @if (rows.length) {
+        <ion-list class="mf-ledger__group" lines="none">
+          @for (r of rows; track r.id) {
+            <ion-item class="mf-ledger__item" lines="none" button [detail]="false" (click)="edit(r)">
+              <div class="bp__cell">
+                <app-ledger-row
+                  [title]="r.title"
+                  [category]="describe(r)"
+                  [color]="r.color"
+                  [icon]="r.icon"
+                  [amount]="r.spent"
+                  kind="expense"
+                  [currency]="currency"
+                />
+                @if (r.limit) {
+                  <div class="bp__bar" role="progressbar" [attr.aria-valuenow]="pct(r)" aria-valuemin="0" aria-valuemax="100">
+                    <span class="bp__fill" [attr.data-level]="r.level" [style.width.%]="pct(r)"></span>
+                  </div>
+                }
+              </div>
+            </ion-item>
+          }
+        </ion-list>
+      } @else {
+        <div class="mf-empty mf-empty--page" role="status">
+          <ion-icon class="mf-empty__icon" name="pie-chart-outline" aria-hidden="true"></ion-icon>
+          <p class="mf-empty__title">{{ 'BUDGET.EMPTY_TITLE' | translate }}</p>
+          <p class="mf-empty__hint">{{ 'BUDGET.EMPTY' | translate }}</p>
+        </div>
+      }
+      <p class="bp__hint">{{ 'BUDGET.HINT' | translate }}</p>
+    }
+  </div>
+</ion-content>

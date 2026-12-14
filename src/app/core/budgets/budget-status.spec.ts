@@ -1,4 +1,4 @@
-import { budgetLevel, monthKey, monthSpentByCategory, worsened } from './budget-status';
+import { budgetLevel, budgetSummary, monthKey, monthSpentByCategory, totalOf, worsened } from './budget-status';
 
 describe('budgetLevel', () => {
   it('is ok below 80%, warn from 80%, over at the limit', () => {
@@ -54,5 +54,22 @@ describe('monthSpentByCategory', () => {
 
   it('keys a month the same way everywhere', () => {
     expect(monthKey(new Date(2026, 0, 5))).toBe('2026-01');
+  });
+
+  it('adds everything spent in the month for the overall budget', () => {
+    expect(totalOf({ a: 100.5, b: 20.25 })).toBe(120.75);
+    expect(totalOf({})).toBe(0);
+  });
+});
+
+describe('budgetSummary', () => {
+  it('counts the limits set and the ones close or over, overall included', () => {
+    const r = budgetSummary({ overall: 1000, byCategory: { food: 500, fun: 200 } }, { food: 450, fun: 10, car: 600 });
+    // overall: 1060 of 1000 is over, food 90% is close, fun is fine
+    expect(r).toEqual({ set: 3, atRisk: 2 });
+  });
+
+  it('is empty when nothing is set', () => {
+    expect(budgetSummary({ overall: null, byCategory: {} }, { food: 5 })).toEqual({ set: 0, atRisk: 0 });
   });
 });

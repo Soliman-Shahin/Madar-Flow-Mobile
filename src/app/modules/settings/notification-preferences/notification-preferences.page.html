@@ -20,33 +20,6 @@
       }
     </div>
     }
-    @if (summarySupported) {
-    <section class="notification-category" aria-labelledby="summary-title">
-      <div class="notification-category-heading">
-        <div class="icon-wrapper color-blue"><ion-icon name="moon-outline" aria-hidden="true"></ion-icon></div>
-        <div>
-          <h2 id="summary-title">{{ 'SUMMARY.TITLE' | translate }}</h2>
-          <p>{{ 'SUMMARY.DESC' | translate }}</p>
-        </div>
-      </div>
-      <div class="notification-channel-list">
-        <div class="notification-channel-row">
-          <span id="summary-on-label" class="notification-channel-label">{{ 'SUMMARY.TOGGLE' | translate }}</span>
-          <ion-toggle color="primary" [checked]="summaryEnabled" [disabled]="summaryBusy" aria-labelledby="summary-on-label" (ionChange)="setSummary($event.detail.checked, summaryHour)"></ion-toggle>
-        </div>
-        @if (summaryEnabled) {
-        <div class="notification-channel-row">
-          <span id="summary-hour-label" class="notification-channel-label">{{ 'SUMMARY.TIME' | translate }}</span>
-          <ion-select interface="popover" [value]="summaryHour" aria-labelledby="summary-hour-label" (ionChange)="setSummary(true, $event.detail.value)">
-            @for (h of summaryHours; track h) {
-            <ion-select-option [value]="h">{{ hourLabel(h) }}</ion-select-option>
-            }
-          </ion-select>
-        </div>
-        }
-      </div>
-    </section>
-    }
     @for (category of notificationCategories; track category.key) {
     <section class="notification-category" [attr.data-category]="category.key" [attr.aria-labelledby]="category.key + '-title'">
       <div class="notification-category-heading">

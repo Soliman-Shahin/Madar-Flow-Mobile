@@ -583,11 +583,16 @@ export class ProfilePageComponent extends BaseComponent implements OnInit {
     this.setLoading(true);
     this.errorMessage$.next(null);
     const detailsRaw = this.details.getRawValue() || [];
+    // the account an income lands in is not edited here: keep it with the entry it belongs to
+    const linked = new Map(
+      (this.profileService.getProfile()?.salary ?? []).filter((s) => s.accountId).map((s) => [s.label, s.accountId as string])
+    );
     const salaryPayload = detailsRaw.map(
-      (d: { label?: unknown; amount?: unknown }) => ({
-        label: String(d?.label ?? '').trim(),
-        amount: Number(d?.amount),
-      })
+      (d: { label?: unknown; amount?: unknown }) => {
+        const label = String(d?.label ?? '').trim();
+        const accountId = linked.get(label);
+        return { label, amount: Number(d?.amount), ...(accountId ? { accountId } : {}) };
+      }
     );
     if (
       salaryPayload.some(

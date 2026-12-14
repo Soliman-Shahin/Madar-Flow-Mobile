@@ -1,0 +1,106 @@
+<ion-header mode="ios" class="mf-page-header" translucent="false">
+  <ion-toolbar class="title-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/money" [text]="''"></ion-back-button>
+    </ion-buttons>
+    <ion-title>
+      <div class="header-title-container">
+        <span class="main-title">{{ 'CAPTURE.TITLE' | translate }}</span>
+        @if (events.length) {
+          <span class="sub-title">{{ 'CAPTURE.WAITING' | translate: { n: events.length } }}</span>
+        }
+      </div>
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="rv">
+    @if (events.length === 0) {
+      <div class="mf-empty" role="status">
+        <ion-icon class="mf-empty__icon" name="checkmark-done-outline" aria-hidden="true"></ion-icon>
+        <p class="mf-empty__title">{{ 'CAPTURE.EMPTY_TITLE' | translate }}</p>
+        <p class="mf-empty__hint">{{ 'CAPTURE.EMPTY' | translate }}</p>
+      </div>
+    } @else {
+      <ion-list class="mf-ledger__group" lines="none">
+        @for (e of events; track e.id) {
+          <div class="rv__event">
+            <ion-item class="mf-ledger__item" lines="none" [attr.aria-label]="headline(e)">
+              <app-ledger-row
+                [title]="headline(e)"
+                [category]="when(e.main) + (detail(e) ? ' · ' + detail(e) : '')"
+                [icon]="eventIcon(e)"
+                [color]="eventColor(e)"
+                [amount]="e.amount"
+                [kind]="e.kind === 'income' ? 'income' : e.kind === 'transfer' ? 'neutral' : 'expense'"
+                [currency]="e.currency"
+              />
+            </ion-item>
+            <p class="rv__evidence">
+              @if (e.items.length > 1) {
+                {{ 'CAPTURE.FROM_MESSAGES' | translate: { n: e.items.length } }}
+                @for (i of e.items; track i.id; let last = $last) {
+                  <bdi>{{ sourceOf(i) }} ({{ originKey(i.origin) | translate }})</bdi>@if (!last) {, }
+                }
+              } @else {
+                <bdi>{{ sourceOf(e.main) }} ({{ originKey(e.main.origin) | translate }})</bdi>
+              }
+            </p>
+            <div class="rv__actions">
+              @switch (e.kind) {
+                @case ('transfer') {
+                  <ion-button size="small" (click)="recordEvent(e)">{{ 'CAPTURE.PAIR_ACTION' | translate }}</ion-button>
+                  <ion-button size="small" fill="clear" (click)="keepApart(e)">{{ 'CAPTURE.PAIR_NOT' | translate }}</ion-button>
+                }
+                @case ('atm') {
+                  <ion-button size="small" (click)="recordWithdrawal(e.main)">{{ 'CAPTURE.ATM_ACCEPT' | translate }}</ion-button>
+                }
+                @default {
+                  <ion-button size="small" (click)="acceptEvent(e)">{{ 'CAPTURE.ACCEPT' | translate }}</ion-button>
+                }
+              }
+              @if (e.main.last4 && !e.main.accountId && e.kind !== 'transfer') {
+                <ion-button size="small" fill="clear" (click)="linkAccount(e.main)">{{ 'CAPTURE.LINK' | translate: { last4: e.main.last4 } }}</ion-button>
+              }
+              <ion-button size="small" fill="clear" (click)="dismissEvent(e)">{{ 'CAPTURE.DISMISS' | translate }}</ion-button>
+            </div>
+          </div>
+        }
+      </ion-list>
+    }
+
+    @if (autoItems.length) {
+      <h2 class="rv__h">{{ 'CAPTURE.AUTO_RECENT' | translate }}</h2>
+      <ion-list class="mf-ledger__group" lines="none">
+        @for (i of autoItems; track i.id) {
+          <div class="rv__event">
+            <ion-item class="mf-ledger__item" lines="none">
+              <app-ledger-row [title]="i.title || ''" [category]="when(i)" icon="flash-outline" color="var(--mf-cat-6)" [amount]="i.amount" kind="expense" [currency]="i.currency" />
+            </ion-item>
+            <div class="rv__actions">
+              <ion-button size="small" fill="clear" (click)="undoAuto(i)">{{ 'CAPTURE.AUTO_UNDO' | translate }}</ion-button>
+            </div>
+          </div>
+        }
+      </ion-list>
+    }
+
+    @if (native.setup$ | async; as setup) {
+      @if (setup.state !== 'unsupported') {
+        <ion-list class="mf-ledger__group rv__setup" lines="none">
+          <ion-item class="mf-ledger__item" lines="none" button [detail]="false" routerLink="/settings/smart-tracking">
+            <app-ledger-row
+              [title]="('CAPTURE.STATE_' + setup.state.toUpperCase() + '_TITLE') | translate: { count: setup.apps }"
+              [category]="('CAPTURE.STATE_' + setup.state.toUpperCase() + '_BODY') | translate: { count: setup.apps }"
+              icon="notifications-outline"
+              color="var(--mf-cat-1)"
+              [chevron]="true"
+            />
+          </ion-item>
+        </ion-list>
+      }
+    }
+    <p class="rv__hint">{{ 'CAPTURE.SHARE_HINT' | translate }}</p>
+  </div>
+</ion-content>

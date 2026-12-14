@@ -1,0 +1,59 @@
+<ion-header mode="ios" class="mf-page-header" translucent="false">
+  <ion-toolbar class="title-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/money" [text]="''"></ion-back-button>
+    </ion-buttons>
+    <ion-title>
+      <div class="header-title-container">
+        <span class="main-title">{{ 'TRANSFERS.TITLE' | translate }}</span>
+      </div>
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="add()" [disabled]="!canAdd" [attr.aria-label]="'TRANSFERS.NEW' | translate">
+        <ion-icon slot="icon-only" name="add"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="tp">
+    @if (loaded && (transfers.transfers$ | async); as list) {
+      @if (list.length) {
+        <ion-list class="mf-ledger__group" lines="none">
+          @for (t of list; track t.id) {
+            <ion-item-sliding class="mf-ledger__sliding">
+              <ion-item class="mf-ledger__item" lines="none" button [detail]="false" (click)="actions(t)">
+                <app-ledger-row
+                  [title]="title(t)"
+                  [category]="(t.date | date: 'mediumDate') + (t.note ? ' · ' + t.note : '')"
+                  icon="swap-horizontal-outline"
+                  color="var(--mf-cat-8)"
+                  [amount]="t.amount"
+                  kind="neutral"
+                 
+                  [currency]="t.currency"
+                />
+              </ion-item>
+              <ion-item-options side="end" class="custom-item-options">
+                <ion-item-option class="option-btn option-delete" color="danger" (click)="transfers.remove(t.id)">
+                  <div class="option-content">
+                    <ion-icon name="trash-outline"></ion-icon>
+                    <span>{{ 'COMMON.DELETE' | translate }}</span>
+                  </div>
+                </ion-item-option>
+              </ion-item-options>
+            </ion-item-sliding>
+          }
+        </ion-list>
+        <p class="tp__hint">{{ 'TRANSFERS.INTRO' | translate }}</p>
+      } @else {
+        <div class="mf-empty mf-empty--page" role="status">
+          <ion-icon class="mf-empty__icon" name="swap-horizontal-outline" aria-hidden="true"></ion-icon>
+          <p class="mf-empty__title">{{ 'TRANSFERS.EMPTY' | translate }}</p>
+          <p class="mf-empty__hint">{{ (canAdd ? 'TRANSFERS.INTRO' : 'TRANSFERS.NEED_TWO') | translate }}</p>
+        </div>
+      }
+    }
+  </div>
+</ion-content>

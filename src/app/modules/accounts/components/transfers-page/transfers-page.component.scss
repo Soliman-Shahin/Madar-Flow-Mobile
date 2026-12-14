@@ -1,0 +1,16 @@
+.tp {
+  padding: var(--mf-space-2) var(--mf-gutter)
+    calc(var(--mf-space-6) + var(--mf-tabbar-clearance));
+}
+
+.tp__hint {
+  margin: var(--mf-space-4) var(--mf-space-1) 0;
+  font-size: var(--mf-text-footnote);
+  line-height: var(--mf-leading-body);
+  color: var(--mf-ink-3);
+}
+
+// The page-level empty state already sits inside the page margin: do not inset it twice.
+.mf-empty--page {
+  margin-inline: calc(-1 * var(--mf-gutter));
+}

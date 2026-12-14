@@ -1,0 +1,31 @@
+.ca {
+  padding: var(--mf-space-2) var(--mf-gutter)
+    calc(var(--mf-space-6) + var(--mf-tabbar-clearance));
+}
+
+.ca__hint {
+  margin: 0 var(--mf-space-1) var(--mf-space-3);
+  font-size: var(--mf-text-footnote);
+  line-height: var(--mf-leading-body);
+  color: var(--mf-ink-3);
+}
+
+.ca__app {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-block: var(--mf-space-2);
+  white-space: normal;
+}
+
+.ca__name {
+  font-size: var(--mf-text-callout);
+  font-weight: var(--mf-weight-medium);
+  color: var(--mf-ink);
+}
+
+.ca__pkg {
+  font-size: var(--mf-text-caption);
+  color: var(--mf-ink-3);
+  overflow-wrap: anywhere;
+}

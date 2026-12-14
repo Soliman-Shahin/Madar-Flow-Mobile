@@ -1,0 +1,53 @@
+.mf-pick {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mf-space-2);
+  max-height: 34dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px;
+}
+
+.mf-pick__row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 56px;
+  padding: var(--mf-space-3) var(--mf-space-4);
+  border: 0;
+  border-radius: var(--mf-radius-lg);
+  background: var(--mf-surface);
+  color: var(--mf-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px transparent;
+  transition: box-shadow var(--mf-dur-quick) var(--mf-ease-standard);
+
+  &.is-selected {
+    box-shadow: inset 0 0 0 2px var(--mf-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mf-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+.mf-pick__name {
+  font-size: var(--mf-text-body);
+  font-weight: var(--mf-weight-medium);
+}
+
+.mf-pick__sub {
+  font-size: var(--mf-text-footnote);
+  color: var(--mf-ink-3);
+}
+
+.mf-pick__effect {
+  margin: var(--mf-space-4) 0 0;
+  font-size: var(--mf-text-footnote);
+  line-height: var(--mf-leading-body);
+  color: var(--mf-ink-2);
+}

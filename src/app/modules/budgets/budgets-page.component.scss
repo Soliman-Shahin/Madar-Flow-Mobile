@@ -1,0 +1,53 @@
+.bp {
+  padding: var(--mf-space-2) var(--mf-gutter)
+    calc(var(--mf-space-6) + var(--mf-tabbar-clearance));
+}
+
+.bp__cell {
+  width: 100%;
+}
+
+// The bar sits under the row, lined up with the text after the category mark.
+.bp__bar {
+  height: 6px;
+  margin: calc(-1 * var(--mf-space-1)) var(--mf-space-4) var(--mf-space-3)
+    calc(36px + var(--mf-space-3));
+  border-radius: 3px;
+  background: var(--mf-surface-sunken);
+  overflow: hidden;
+}
+
+.bp__fill {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--mf-primary);
+  transition: width var(--mf-dur-quick) var(--mf-ease-standard);
+
+  &[data-level="warn"] {
+    background: var(--mf-warning, #f59e0b);
+  }
+
+  &[data-level="over"] {
+    background: var(--mf-danger);
+  }
+}
+
+.bp__h {
+  margin: var(--mf-space-5) var(--mf-space-1) var(--mf-space-2);
+  font-size: var(--mf-text-footnote);
+  font-weight: var(--mf-weight-semibold);
+  color: var(--mf-ink-3);
+}
+
+.bp__hint {
+  margin: var(--mf-space-4) var(--mf-space-1) 0;
+  font-size: var(--mf-text-footnote);
+  line-height: var(--mf-leading-body);
+  color: var(--mf-ink-3);
+}
+
+// The page-level empty state already sits inside the page margin: do not inset it twice.
+.mf-empty--page {
+  margin-inline: calc(-1 * var(--mf-gutter));
+}

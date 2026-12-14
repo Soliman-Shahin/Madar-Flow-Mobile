@@ -29,6 +29,11 @@ interface RawExpense {
   _isDeleted?: boolean;
 }
 
+/** Everything spent in the month, whatever the category. */
+export function totalOf(byCategory: Record<string, number>): number {
+  return Math.round(Object.values(byCategory).reduce((n, v) => n + v, 0) * 100) / 100;
+}
+
 /** `YYYY-MM` in local time. */
 export function monthKey(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
@@ -61,4 +66,20 @@ export function monthSpentByCategory(expenses: RawExpense[], categories: RawCate
     out[id] = Math.round(((out[id] ?? 0) + amount) * 100) / 100;
   }
   return out;
+}
+
+/** How the budgets stand, for a one-line summary: how many are set, and how many are close or over. */
+export function budgetSummary(
+  limits: { overall: number | null; byCategory: Record<string, number> },
+  spentByCategory: Record<string, number>
+): { set: number; atRisk: number } {
+  let set = 0;
+  let atRisk = 0;
+  const check = (limit: number, spent: number) => {
+    set++;
+    if (budgetLevel(spent, limit) !== 'ok') atRisk++;
+  };
+  if (limits.overall) check(limits.overall, totalOf(spentByCategory));
+  for (const [id, limit] of Object.entries(limits.byCategory)) check(limit, spentByCategory[id] ?? 0);
+  return { set, atRisk };
 }

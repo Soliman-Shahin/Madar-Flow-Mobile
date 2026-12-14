@@ -1,0 +1,19 @@
+// What sits under the amount: short quiet facts ("4 accounts", "Assets 12,000"), not tiles.
+.mf-balance__facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--mf-space-1) var(--mf-space-3);
+  margin-block-start: var(--mf-space-1);
+  font-size: var(--mf-text-footnote);
+  color: var(--mf-hero-ink-2);
+
+  &:empty {
+    display: none;
+  }
+}
+
+// A long total (six digits and cents) must stay inside the field: smaller than the month hero's.
+.mf-hero__amount {
+  --mf-amount-hero-size: clamp(1.75rem, 10.5vw, 2.6rem);
+}

@@ -388,17 +388,40 @@
     @if (activeTab === 'summary') {
     <div class="tab-content" [@tabAnimation]>
       <section class="mf-home-hero">
-        @if (vm.totals; as totals) {<app-month-hero
-          [income]="totals.income"
-          [expenses]="totals.expenses"
-          [balance]="totals.balance"
-          [currency]="vm.currency"
-          [comparison]="vm.expenseComparison"
-          [isCurrentMonth]="isSelectedMonthCurrent"
-          [monthLabel]="selectedMonthLabel"
+        @if (money.picture$ | async; as m) { @if (m.accounts.length) {
+        <app-balance-hero
+          [label]="'HOME.BALANCE_NOW' | translate"
+          [amount]="m.accountsTotal"
+          [currency]="m.currency"
+          [maskable]="true"
           [masked]="amountsMasked"
           (maskedChange)="setAmountsMasked($event)"
-        ></app-month-hero
+        >
+          <span>{{ (m.accounts.length === 1 ? 'ACCOUNTS.COUNT_ONE' : 'ACCOUNTS.COUNT_OTHER') | translate : { n: m.accounts.length } }}</span>
+          @if (m.assets; as a) {<span>{{ 'MONEY.FACT_ASSETS' | translate : { value: assetsText(a.value) } }}</span>}
+        </app-balance-hero>
+        <app-unlinked-bar class="mf-home-unlinked"></app-unlinked-bar>
+        } @else {
+        <a class="mf-home-start" routerLink="/money">
+          <ion-icon name="wallet-outline" aria-hidden="true"></ion-icon>
+          <span class="mf-home-start__text">
+            <strong>{{ 'HOME.NO_ACCOUNTS_TITLE' | translate }}</strong>
+            <span>{{ 'HOME.NO_ACCOUNTS' | translate }}</span>
+          </span>
+          <ion-icon name="chevron-forward" class="mf-home-start__go" flip-rtl aria-hidden="true"></ion-icon>
+        </a>
+        } } @else {
+        <app-skeleton-block variant="card-md"></app-skeleton-block>
+        }
+        @if (vm.totals; as totals) {<app-month-card
+          class="mf-home-month"
+          [income]="totals.income"
+          [expenses]="totals.expenses"
+          [currency]="vm.currency"
+          [comparison]="vm.expenseComparison"
+          [monthLabel]="selectedMonthLabel"
+          [masked]="amountsMasked"
+        ></app-month-card
         >} @else {
         <div class="widget-error" role="status">
           <ion-icon name="cloud-offline-outline"></ion-icon

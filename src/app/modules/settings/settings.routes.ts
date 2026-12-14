@@ -44,6 +44,11 @@ export const routes: Routes = [
       import('./export/data-export.page').then((m) => m.DataExportPage),
   },
   {
+    path: 'smart-tracking',
+    loadComponent: () =>
+      import('./smart-tracking/smart-tracking.page').then((m) => m.SmartTrackingPage),
+  },
+  {
     path: APP_ROUTES.SETTINGS.NOTIFICATION_PREFERENCES,
     loadComponent: () =>
       import('./notification-preferences/notification-preferences.page').then(

@@ -9,27 +9,21 @@ export const MENU_ITEMS: MenuItem[] = [
     requiresAuth: false,
   },
   {
-    title: 'SIDEBAR.CATEGORIES',
-    icon: 'pricetags-outline',
-    link: APP_ROUTES.BASE + APP_ROUTES.CATEGORIES.INDEX,
-    requiresAuth: true,
-  },
-  {
     title: 'SIDEBAR.TRANSACTIONS',
     icon: 'swap-horizontal-outline',
     link: APP_ROUTES.BASE + APP_ROUTES.TRANSACTIONS.INDEX,
     requiresAuth: true,
   },
   {
-    title: 'SIDEBAR.ACCOUNTS',
+    title: 'SIDEBAR.MONEY',
     icon: 'wallet-outline',
-    link: APP_ROUTES.BASE + APP_ROUTES.ACCOUNTS.INDEX,
+    link: APP_ROUTES.BASE + APP_ROUTES.MONEY.INDEX,
     requiresAuth: true,
   },
   {
-    title: 'SIDEBAR.VAULT',
-    icon: 'diamond-outline',
-    link: APP_ROUTES.BASE + APP_ROUTES.VAULT.INDEX,
+    title: 'SIDEBAR.CATEGORIES',
+    icon: 'pricetags-outline',
+    link: APP_ROUTES.BASE + APP_ROUTES.CATEGORIES.INDEX,
     requiresAuth: true,
   },
   {

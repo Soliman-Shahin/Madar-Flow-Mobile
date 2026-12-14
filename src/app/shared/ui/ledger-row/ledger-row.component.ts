@@ -28,4 +28,6 @@ export class LedgerRowComponent {
   /** Translated sync status; pass null when the row is in sync. */
   readonly status = input<string | null | undefined>(null);
   readonly statusTone = input<'pending' | 'problem'>('pending');
+  /** A row that opens something (no amount): a chevron closes the row instead of a figure. */
+  readonly chevron = input(false);
 }

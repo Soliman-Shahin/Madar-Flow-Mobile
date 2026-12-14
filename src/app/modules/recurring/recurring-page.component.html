@@ -1,0 +1,52 @@
+<ion-header mode="ios" class="mf-page-header" translucent="false">
+  <ion-toolbar class="title-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/money" [text]="''"></ion-back-button>
+    </ion-buttons>
+    <ion-title>
+      <div class="header-title-container">
+        <span class="main-title">{{ 'RECURRING.TITLE' | translate }}</span>
+        <span class="sub-title">{{ 'RECURRING.SUB' | translate }}</span>
+      </div>
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="rp">
+    @if (loaded && items.length) {
+      <h2 class="rp__h">{{ 'RECURRING.FOUND' | translate: { n: items.length } }}</h2>
+      <ion-list class="mf-ledger__group" lines="none">
+        @for (i of items; track i.key) {
+          <ion-item-sliding class="mf-ledger__sliding">
+            <ion-item class="mf-ledger__item" lines="none">
+              <app-ledger-row
+                [title]="i.label"
+                [category]="dueText(i)"
+                [icon]="'repeat-outline'"
+                [amount]="i.amount"
+                kind="expense"
+                [currency]="currency"
+              />
+            </ion-item>
+            <ion-item-options side="end" class="custom-item-options">
+              <ion-item-option class="option-btn option-delete" color="danger" (click)="notRecurring(i)">
+                <div class="option-content">
+                  <ion-icon name="close-circle-outline"></ion-icon>
+                  <span>{{ 'RECURRING.NOT' | translate }}</span>
+                </div>
+              </ion-item-option>
+            </ion-item-options>
+          </ion-item-sliding>
+        }
+      </ion-list>
+      <p class="rp__hint">{{ 'RECURRING.HINT' | translate }}</p>
+    } @else if (loaded) {
+      <div class="mf-empty mf-empty--page" role="status">
+        <ion-icon class="mf-empty__icon" name="repeat-outline" aria-hidden="true"></ion-icon>
+        <p class="mf-empty__title">{{ 'RECURRING.EMPTY_TITLE' | translate }}</p>
+        <p class="mf-empty__hint">{{ 'RECURRING.EMPTY' | translate }}</p>
+      </div>
+    }
+  </div>
+</ion-content>
