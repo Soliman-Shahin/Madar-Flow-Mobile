@@ -1,5 +1,5 @@
 import { AsyncPipe, DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { ActionSheetController, IonicModule, ModalController } from '@ionic/angular';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
@@ -26,6 +26,7 @@ export class TransfersPageComponent implements OnInit, OnDestroy {
   private readonly modal = inject(ModalController);
   private readonly sheets = inject(ActionSheetController);
   private readonly t = inject(TranslateService);
+  private readonly cdr = inject(ChangeDetectorRef);
   private sub?: Subscription;
   private all: Account[] = [];
   active: Account[] = [];
@@ -36,6 +37,7 @@ export class TransfersPageComponent implements OnInit, OnDestroy {
     await Promise.all([this.accounts.load(), this.transfers.load()]);
     this.refresh();
     this.loaded = true;
+    this.cdr.markForCheck();
     void this.transfers.sync();
   }
 
@@ -50,6 +52,7 @@ export class TransfersPageComponent implements OnInit, OnDestroy {
   private refresh(): void {
     this.all = this.accounts.accounts;
     this.active = this.all.filter((a) => !a.isArchived);
+    this.cdr.markForCheck();
   }
 
   name(id: string): string {

@@ -47,7 +47,7 @@
   color: var(--mf-ink-3);
 }
 
-// The page-level empty state already sits inside the page margin: do not inset it twice.
+// This page already has its own side margin, so the empty card is only centred inside it.
 .mf-empty--page {
-  margin-inline: calc(-1 * var(--mf-gutter));
+  margin-inline: auto;
 }
