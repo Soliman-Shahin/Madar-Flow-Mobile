@@ -41,6 +41,13 @@ export interface MonthTotal {
   expense: number;
 }
 
+export interface AccountTotal {
+  /** Empty for records that belong to no account. */
+  account: string;
+  income: number;
+  expense: number;
+}
+
 export interface ExportSummary {
   count: number;
   income: number;
@@ -50,6 +57,8 @@ export interface ExportSummary {
   expenseByCategory: CategoryTotal[];
   /** Chronological. */
   byMonth: MonthTotal[];
+  /** Per account, largest total first. Empty when no record belongs to an account. */
+  byAccount: AccountTotal[];
 }
 
 interface RawCategory {
@@ -142,6 +151,7 @@ export function summarize(rows: ExportRow[]): ExportSummary {
   let expense = 0;
   const cats = new Map<string, number>();
   const months = new Map<string, MonthTotal>();
+  const accounts = new Map<string, AccountTotal>();
 
   for (const r of rows) {
     const month = r.date.slice(0, 7);
@@ -155,6 +165,10 @@ export function summarize(rows: ExportRow[]): ExportSummary {
       cats.set(r.category, (cats.get(r.category) ?? 0) + r.amount);
     }
     months.set(month, bucket);
+    const acc = accounts.get(r.account ?? '') ?? { account: r.account ?? '', income: 0, expense: 0 };
+    if (r.type === 'income') acc.income += r.amount;
+    else acc.expense += r.amount;
+    accounts.set(acc.account, acc);
   }
 
   const expenseByCategory = [...cats.entries()]
@@ -174,6 +188,9 @@ export function summarize(rows: ExportRow[]): ExportSummary {
     byMonth: [...months.values()].sort((a, b) =>
       a.month < b.month ? -1 : a.month > b.month ? 1 : 0
     ),
+    byAccount: [...accounts.keys()].some((k) => k)
+      ? [...accounts.values()].sort((a, b) => b.income + b.expense - (a.income + a.expense))
+      : [],
   };
 }
 

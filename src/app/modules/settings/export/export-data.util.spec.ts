@@ -109,6 +109,21 @@ describe('export data util', () => {
   });
 
   describe('summarize', () => {
+    it('totals each account, largest first, and counts records without one', () => {
+      const row = (account: string, type: 'income' | 'expense', amount: number) => ({ date: '2026-10-02', type, category: 'c', description: '', amount, account });
+      const s = summarize([row('CIB', 'expense', 100), row('CIB', 'income', 500), row('Cash', 'expense', 20), row('', 'expense', 5)]);
+      expect(s.byAccount).toEqual([
+        { account: 'CIB', income: 500, expense: 100 },
+        { account: 'Cash', income: 0, expense: 20 },
+        { account: '', income: 0, expense: 5 },
+      ]);
+    });
+
+    it('has no account section when nothing belongs to an account', () => {
+      const s = summarize([{ date: '2026-10-02', type: 'expense', category: 'c', description: '', amount: 5 }]);
+      expect(s.byAccount).toEqual([]);
+    });
+
     it('totals income/expense, ranks categories and groups by month', () => {
       const s = summarize([
         { date: '2026-10-05', type: 'income', category: 'Salary', description: '', amount: 1000 },
@@ -127,7 +142,7 @@ describe('export data util', () => {
 
     it('is safe on empty input', () => {
       const s = summarize([]);
-      expect(s).toEqual({ count: 0, income: 0, expense: 0, net: 0, expenseByCategory: [], byMonth: [] });
+      expect(s).toEqual({ count: 0, income: 0, expense: 0, net: 0, expenseByCategory: [], byMonth: [], byAccount: [] });
     });
   });
 

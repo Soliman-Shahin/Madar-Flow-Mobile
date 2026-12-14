@@ -10,6 +10,8 @@ export interface ReportLabels {
   expenses: string;
   net: string;
   byCategory: string;
+  byAccount: string;
+  noAccount: string;
   byMonth: string;
   month: string;
   transactions: string;
@@ -239,6 +241,26 @@ function categoryBars(p: Painter, input: ReportInput, y: number): number {
   return y + 14;
 }
 
+function accountTable(p: Painter, input: ReportInput, y: number): number {
+  const { summary, labels, currency } = input;
+  if (!summary.byAccount.length) return y;
+  p.text(labels.byAccount, MARGIN, y, { size: 13, weight: 600 });
+  y += 16;
+  const head = [
+    { text: labels.income, x: 330, align: 'end' as Align },
+    { text: labels.expenses, x: W - MARGIN, align: 'end' as Align },
+  ];
+  head.forEach((h) => p.text(h.text, h.x, y, { size: 9.5, color: MUTED, align: h.align }));
+  y += 12;
+  summary.byAccount.slice(0, 6).forEach((a) => {
+    p.text(a.account || labels.noAccount, MARGIN, y + 12, { size: 10.5, maxWidth: 220 });
+    p.text(money(a.income, currency), 330, y + 12, { size: 10.5, align: 'end', ltr: true, color: INCOME });
+    p.text(money(a.expense, currency), W - MARGIN, y + 12, { size: 10.5, align: 'end', ltr: true });
+    y += 20;
+  });
+  return y + 14;
+}
+
 function monthTable(p: Painter, input: ReportInput, y: number): number {
   const { summary, labels, currency } = input;
   if (summary.byMonth.length < 2) return y;
@@ -335,6 +357,7 @@ export async function renderReportPages(input: ReportInput): Promise<PdfPage[]> 
     let y = header(p, input, MARGIN);
     y = summaryCards(p, input, y);
     y = categoryBars(p, input, y);
+    y = accountTable(p, input, y);
     monthTable(p, input, y);
     footer(p, input.labels, 1, total);
     pages.push(await toJpegPage(canvas));

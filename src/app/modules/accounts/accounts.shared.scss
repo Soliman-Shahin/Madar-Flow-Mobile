@@ -413,3 +413,9 @@ ion-content.ac {
   font-weight: var(--mf-weight-semibold);
   color: var(--mf-ink);
 }
+
+.ac__flow {
+  margin: calc(-1 * var(--mf-space-2)) var(--mf-space-4) var(--mf-space-3);
+  font-size: var(--mf-text-footnote);
+  color: var(--mf-ink-3);
+}

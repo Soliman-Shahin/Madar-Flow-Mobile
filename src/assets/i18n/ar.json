@@ -1215,6 +1215,8 @@
     "COL_TYPE": "النوع",
     "COL_CATEGORY": "الفئة",
     "COL_DESCRIPTION": "الوصف",
+    "BY_ACCOUNT": "حسب الحساب",
+    "NO_ACCOUNT": "من غير حساب",
     "COL_ACCOUNT": "الحساب",
     "COL_SOURCE": "المصدر",
     "COL_AMOUNT": "المبلغ",
@@ -1440,6 +1442,7 @@
     "OLD_PICK": "تربطهم بأنهي حساب؟",
     "OLD_CONFIRM_TITLE": "نربط المعاملات القديمة؟",
     "OLD_CONFIRM": "{{n}} معاملة هتتربط بحساب {{name}}. ده هيغيّر رصيده بـ {{net}} {{currency}}. تقدر تعدّل أي معاملة منهم لوحدها بعد كده.",
+    "MONTH_FLOW": "الشهر ده: دخل {{income}}، صرف {{spent}} ({{currency}})",
     "CASH_TIP_ACTION": "إضافة حساب كاش",
     "KIND": { "CASH": "كاش", "BANK": "بنك", "WALLET": "محفظة", "CARD": "بطاقة", "OTHER": "أخرى" }
   },
