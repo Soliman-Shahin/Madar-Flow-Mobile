@@ -1,52 +1,183 @@
 import { Injectable, inject } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, firstValueFrom } from 'rxjs';
+import { ApiService } from '../services/api.service';
+import { ConnectionService } from '../services/connection.service';
+import { DatabaseService } from '../services/database.service';
 import { TokenService } from 'src/app/modules/auth/services';
+import { ProfileService } from 'src/app/modules/profile/services/profile.service';
+import { Budget, BudgetLimits, OVERALL_BUDGET_ID, budgetIdFor } from './budget.types';
+
+interface ServerBudget {
+  clientId: string;
+  scope: Budget['scope'];
+  categoryId: string | null;
+  amount: number;
+  currency: string;
+  isDeleted: boolean;
+  updatedAt: string;
+}
+
+const EMPTY: BudgetLimits = { overall: null, byCategory: {} };
 
 /**
- * Monthly spending limits per category. They are kept on this phone only (like the
- * merchant memory), so a limit set here is not shared with the person's other devices.
+ * Monthly spending limits, overall and per category. They are written on this phone
+ * first and sent to the account when online, so they follow the person to another
+ * device (the same way accounts and transfers do).
  */
 @Injectable({ providedIn: 'root' })
 export class BudgetService {
+  private readonly db = inject(DatabaseService);
+  private readonly api = inject(ApiService);
+  private readonly connection = inject(ConnectionService);
   private readonly token = inject(TokenService);
-  private readonly subject = new BehaviorSubject<Record<string, number>>({});
+  private readonly profile = inject(ProfileService);
+  private readonly subject = new BehaviorSubject<BudgetLimits>(EMPTY);
   readonly limits$ = this.subject.asObservable();
+  private syncing = false;
 
-  private key(): string {
-    return `madarflow.budgets.v1.${String(this.token.getUserId() ?? '')}`;
+  private owner(): string | null {
+    const id = this.token.getUserId();
+    return id ? String(id) : null;
   }
 
-  /** Reads the saved limits for the signed-in person. */
-  load(): Record<string, number> {
-    let out: Record<string, number> = {};
-    try {
-      const raw = JSON.parse(localStorage.getItem(this.key()) ?? '{}');
-      if (raw && typeof raw === 'object') {
-        for (const [id, v] of Object.entries(raw)) {
-          if (typeof v === 'number' && Number.isFinite(v) && v > 0) out[id] = v;
-        }
-      }
-    } catch {
-      out = {};
-    }
-    this.subject.next(out);
-    return out;
-  }
-
-  get limits(): Record<string, number> {
+  get limits(): BudgetLimits {
     return this.subject.value;
   }
 
-  /** Sets a category's monthly limit; a missing or non-positive amount removes it. */
-  set(categoryId: string, amount: number | null): void {
-    const next = { ...this.load() };
-    if (amount && Number.isFinite(amount) && amount > 0) next[categoryId] = Math.round(amount * 100) / 100;
-    else delete next[categoryId];
-    try {
-      localStorage.setItem(this.key(), JSON.stringify(next));
-    } catch {
-      /* storage unavailable: it just will not remember */
+  /** The currency the limits are in: the person's own. */
+  private currency(): string {
+    const c = this.profile.getProfile()?.currency ?? '';
+    return /^[A-Z]{3}$/.test(c) ? c : 'EGP';
+  }
+
+  async load(): Promise<BudgetLimits> {
+    const owner = this.owner();
+    if (!owner) {
+      this.subject.next(EMPTY);
+      return EMPTY;
     }
-    this.subject.next(next);
+    await this.adoptOldLimits(owner);
+    const rows = await this.db.budgets.where('ownerUserId').equals(owner).toArray();
+    const limits: BudgetLimits = { overall: null, byCategory: {} };
+    for (const b of rows) {
+      if (b.deleted || !(b.amount > 0)) continue;
+      if (b.scope === 'overall') limits.overall = b.amount;
+      else if (b.categoryId) limits.byCategory[b.categoryId] = b.amount;
+    }
+    this.subject.next(limits);
+    return limits;
+  }
+
+  /** Sets a limit (`null` category = the overall one); a missing or non-positive amount removes it. */
+  async set(categoryId: string | null, amount: number | null): Promise<void> {
+    const owner = this.owner();
+    if (!owner) return;
+    const id = budgetIdFor(categoryId);
+    const existing = await this.db.budgets.get(id);
+    const now = new Date().toISOString();
+    if (amount && Number.isFinite(amount) && amount > 0) {
+      await this.db.budgets.put({
+        id,
+        ownerUserId: owner,
+        scope: categoryId ? 'category' : 'overall',
+        categoryId: categoryId ?? undefined,
+        amount: Math.round(amount * 100) / 100,
+        currency: this.currency(),
+        updatedAt: now,
+        synced: 0,
+      });
+    } else if (existing && existing.ownerUserId === owner) {
+      await this.db.budgets.put({ ...existing, deleted: true, updatedAt: now, synced: 0 });
+    }
+    await this.load();
+    void this.sync();
+  }
+
+  async sync(): Promise<void> {
+    const owner = this.owner();
+    if (!owner || this.syncing || !this.connection.isOnline()) return;
+    this.syncing = true;
+    try {
+      const pending = await this.db.budgets.where('[ownerUserId+synced]').equals([owner, 0]).toArray();
+      for (const b of pending) {
+        try {
+          const id = encodeURIComponent(b.id);
+          if (b.deleted) {
+            await firstValueFrom(this.api.delete(`/budgets/${id}`));
+            await this.db.budgets.put({ ...b, synced: 1 });
+          } else {
+            const saved = await firstValueFrom(this.api.put<ServerBudget>(`/budgets/${id}`, toServer(b)));
+            if (saved.updatedAt > b.updatedAt) await this.db.budgets.put(fromServer(saved, owner));
+            else await this.db.budgets.update(b.id, { synced: 1 });
+          }
+        } catch {
+          /* stays queued for the next attempt */
+        }
+      }
+      const remote = await firstValueFrom(this.api.get<ServerBudget[]>('/budgets'));
+      for (const r of remote ?? []) {
+        const local = await this.db.budgets.get(r.clientId);
+        if (local && (local.ownerUserId !== owner || local.updatedAt >= r.updatedAt)) continue;
+        await this.db.budgets.put(fromServer(r, owner));
+      }
+    } catch {
+      /* offline or server trouble: the phone copy is complete on its own */
+    } finally {
+      this.syncing = false;
+      await this.load();
+    }
+  }
+
+  /**
+   * Limits set before they were kept in the account lived in this phone's storage.
+   * They move into the account's records once, then the old copy is removed.
+   */
+  private async adoptOldLimits(owner: string): Promise<void> {
+    const key = `madarflow.budgets.v1.${owner}`;
+    let raw: string | null = null;
+    try {
+      raw = localStorage.getItem(key);
+    } catch {
+      return;
+    }
+    if (!raw) return;
+    try {
+      const old = JSON.parse(raw) as Record<string, unknown>;
+      const now = new Date().toISOString();
+      for (const [categoryId, v] of Object.entries(old ?? {})) {
+        if (typeof v !== 'number' || !(v > 0) || !/^[A-Za-z0-9_-]{1,64}$/.test(categoryId)) continue;
+        const id = budgetIdFor(categoryId);
+        if (await this.db.budgets.get(id)) continue;
+        await this.db.budgets.put({ id, ownerUserId: owner, scope: 'category', categoryId, amount: v, currency: this.currency(), updatedAt: now, synced: 0 });
+      }
+      localStorage.removeItem(key);
+    } catch {
+      /* unreadable: leave it */
+    }
+  }
+
+  async clearOwner(ownerUserId: string): Promise<void> {
+    await this.db.budgets.where('ownerUserId').equals(ownerUserId).delete();
+    this.subject.next(EMPTY);
   }
 }
+
+function toServer(b: Budget) {
+  return { scope: b.scope, categoryId: b.categoryId, amount: b.amount, currency: b.currency, updatedAt: b.updatedAt };
+}
+
+function fromServer(r: ServerBudget, owner: string): Budget {
+  return {
+    id: r.clientId,
+    ownerUserId: owner,
+    scope: r.scope,
+    categoryId: r.categoryId ?? undefined,
+    amount: r.amount,
+    currency: r.currency,
+    deleted: r.isDeleted || undefined,
+    updatedAt: r.updatedAt,
+    synced: 1,
+  };
+}
+
+export { OVERALL_BUDGET_ID };

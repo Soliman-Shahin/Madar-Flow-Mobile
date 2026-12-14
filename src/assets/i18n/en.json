@@ -487,7 +487,23 @@
     "UPDATE_TO": "Update available: {{version}}"
   },
   "BUDGET": {
-    "TITLE": "Budget"
+    "TITLE": "Budgets",
+    "SUB": "A monthly limit for each category",
+    "EMPTY_TITLE": "No spending categories yet",
+    "EMPTY": "Add a category first, then set how much you want to spend on it each month.",
+    "HINT": "Tap one to set its monthly limit. You are told when you reach 80% of it and when you go over. Limits follow you to your other devices.",
+    "USED": "of {{limit}}, {{left}} left",
+    "NO_LIMIT": "No limit",
+    "SET_HINT": "Monthly limit",
+    "REMOVE": "Remove limit",
+    "NEAR": "{{name}}: {{spent}} of your {{limit}} budget is used.",
+    "OVER": "{{name}}: over budget, {{spent}} spent of {{limit}}.",
+    "CHANNEL": "Budgets",
+    "CHANNEL_DESC": "When a category reaches its monthly limit",
+    "TOTAL": "This month's total",
+    "BY_CATEGORY": "By category",
+    "NEAR_ALL": "Your monthly total: {{spent}} of {{limit}} is used.",
+    "OVER_ALL": "Your monthly total is over budget: {{spent}} spent of {{limit}}."
   },
   "REPORTS": {
     "TITLE": "Reports"
@@ -1178,21 +1194,6 @@
     "INCOME_ONLY": "Today: {{count}} recorded, {{income}} came in.",
     "TOP": ", most on {{name}}"
   },
-  "BUDGET": {
-    "TITLE": "Budgets",
-    "SUB": "A monthly limit for each category",
-    "EMPTY_TITLE": "No spending categories yet",
-    "EMPTY": "Add a category first, then set how much you want to spend on it each month.",
-    "HINT": "Tap a category to set its monthly limit. You are told when you reach 80% of it and when you go over. Limits stay on this phone.",
-    "USED": "{{spent}} of {{limit}} {{currency}} this month",
-    "NO_LIMIT": "{{spent}} {{currency}} this month, no limit",
-    "SET_HINT": "Monthly limit",
-    "REMOVE": "Remove limit",
-    "NEAR": "{{name}}: {{spent}} of your {{limit}} budget is used.",
-    "OVER": "{{name}}: over budget, {{spent}} spent of {{limit}}.",
-    "CHANNEL": "Budgets",
-    "CHANNEL_DESC": "When a category reaches its monthly limit"
-  },
   "RECURRING": {
     "TITLE": "Recurring payments",
     "SUB": "Payments that come back every month",
@@ -1210,7 +1211,8 @@
     "REMIND_TOGGLE": "Remind me a day before",
     "REMINDER": "Tomorrow: {{name}}, about {{amount}}.",
     "CHANNEL": "Recurring payments",
-    "CHANNEL_DESC": "A reminder before a repeating payment"
+    "CHANNEL_DESC": "A reminder before a repeating payment",
+    "FOUND": "{{n}} found"
   },
   "EXPORT": {
     "TITLE": "Export data",
@@ -1332,7 +1334,7 @@
   },
   "CAPTURE": {
     "TITLE": "Review",
-    "EMPTY": "Nothing to review.",
+    "EMPTY": "Payments found in your bank messages and notifications wait here for you to check.",
     "INTRO": "Payments found in your bank messages. Add the ones you want to keep, and dismiss the rest.",
     "WAITING": "{{n}} waiting for review",
     "IS_INCOME": "Matches your income",
@@ -1367,7 +1369,7 @@
     "ATM_NEEDS_BANK": "Link this card to a bank account first: add the last 4 digits of the card to that account, then try again.",
     "ATM_NEEDS_CASH": "Add exactly one active Cash account in the same currency, then try again.",
     "AUTO_TITLE": "Record known merchants for me",
-    "AUTO_DESC": "Once you have confirmed a merchant three times with the same category, a payment from it in a bank text message is recorded without asking. First-time merchants, money coming in, ATM withdrawals and unusually large amounts still wait for you. Every automatic record can be undone below.",
+    "AUTO_DESC": "Once you have confirmed a merchant three times, its payments in bank texts are recorded without asking. Undo any of them below.",
     "AUTO_TOGGLE": "Record known merchants automatically",
     "AUTO_RECENT": "Recorded automatically",
     "AUTO_UNDO": "Undo",
@@ -1477,7 +1479,13 @@
     "OLD_CONFIRM": "{{n}} records will be linked to {{name}}. This changes its balance by {{net}} {{currency}}. You can still change any of them one by one.",
     "MONTH_FLOW": "This month: {{income}} in, {{spent}} out ({{currency}})",
     "CASH_TIP_ACTION": "Add Cash account",
-    "KIND": { "CASH": "Cash", "BANK": "Bank", "WALLET": "Wallet", "CARD": "Card", "OTHER": "Other" }
+    "KIND": {
+      "CASH": "Cash",
+      "BANK": "Bank",
+      "WALLET": "Wallet",
+      "CARD": "Card",
+      "OTHER": "Other"
+    }
   },
   "VAULT": {
     "TITLE": "Vault",

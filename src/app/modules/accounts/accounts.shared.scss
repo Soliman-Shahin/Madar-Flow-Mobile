@@ -443,3 +443,24 @@ ion-content.ac {
     background: var(--mf-danger, #e5484d);
   }
 }
+
+// A setting row in the project's list style: a title, one quiet line, the switch at the end.
+.ac__toggle-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-block: var(--mf-space-2);
+  white-space: normal;
+}
+
+.ac__toggle-title {
+  font-size: var(--mf-text-callout);
+  font-weight: var(--mf-weight-medium);
+  color: var(--mf-ink);
+}
+
+.ac__toggle-hint {
+  font-size: var(--mf-text-footnote);
+  line-height: var(--mf-leading-snug);
+  color: var(--mf-ink-3);
+}

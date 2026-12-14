@@ -53,7 +53,7 @@ import { ledgerFormSheet } from 'src/app/shared/ui/sheet/sheet-options';
     <ion-content [fullscreen]="true" class="ac">
       <div class="ac__body">
         @if (events.length === 0) {
-          <section class="mf-empty">
+          <section class="mf-empty mf-empty--page">
             <ion-icon class="mf-empty__icon" name="checkmark-done-outline" aria-hidden="true"></ion-icon>
             <h2 class="mf-empty__title">{{ 'CAPTURE.EMPTY_TITLE' | translate }}</h2>
             <p class="mf-empty__hint">{{ 'CAPTURE.EMPTY' | translate }}</p>
@@ -104,14 +104,16 @@ import { ledgerFormSheet } from 'src/app/shared/ui/sheet/sheet-options';
           </ul>
         }
 
-        <section class="ac__banner" aria-labelledby="auto-title">
-          <h2 id="auto-title">{{ 'CAPTURE.AUTO_TITLE' | translate }}</h2>
-          <p>{{ 'CAPTURE.AUTO_DESC' | translate }}</p>
-          <label class="ac__switch">
-            <span>{{ 'CAPTURE.AUTO_TOGGLE' | translate }}</span>
-            <ion-toggle color="primary" [checked]="autoOn" (ionChange)="setAuto($event.detail.checked)"></ion-toggle>
-          </label>
-        </section>
+        <ion-list class="mf-ledger__group" lines="none">
+          <ion-item class="mf-ledger__item" lines="none">
+            <ion-toggle justify="space-between" color="primary" [checked]="autoOn" (ionChange)="setAuto($event.detail.checked)">
+              <span class="ac__toggle-text">
+                <span class="ac__toggle-title">{{ 'CAPTURE.AUTO_TOGGLE' | translate }}</span>
+                <span class="ac__toggle-hint">{{ 'CAPTURE.AUTO_DESC' | translate }}</span>
+              </span>
+            </ion-toggle>
+          </ion-item>
+        </ion-list>
         @if (autoItems.length) {
           <section aria-labelledby="auto-recent">
             <h2 id="auto-recent" class="ac__section-title">{{ 'CAPTURE.AUTO_RECENT' | translate }}</h2>
