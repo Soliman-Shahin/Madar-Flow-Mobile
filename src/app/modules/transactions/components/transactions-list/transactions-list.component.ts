@@ -180,6 +180,8 @@ export class TransactionsListComponent extends BaseComponent implements OnInit {
     super.ngOnInit();
     this.loadUserCurrency();
 
+    // accounts load on their own page; the list needs them for names and the filter too
+    void this.accountService.load();
     this.loadCategories();
     this.loadTransactions();
     this.checkPlanLimits();

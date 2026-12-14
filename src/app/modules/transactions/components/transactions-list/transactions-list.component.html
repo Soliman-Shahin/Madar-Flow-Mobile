@@ -104,6 +104,7 @@
       <div class="form-group filter-item">
         <ion-label>{{ "TRANSACTIONS.ACCOUNT" | translate }}</ion-label>
         <ion-select
+          class="acct-select"
           interface="popover"
           [value]="selectedAccount()"
           (ionChange)="selectedAccount.set($event.detail.value || '')"
