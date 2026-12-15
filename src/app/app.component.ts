@@ -27,6 +27,7 @@ import { ledgerDetailSheet } from './shared/ui/sheet/sheet-options';
 import { ConsentSheetComponent } from './shared/components/prompt-sheets/consent-sheet.component';
 import { takeUntil } from 'rxjs/operators';
 import { PushNotificationService } from './core/services/push-notification.service';
+import { applyTextZoom } from './core/layout/text-zoom';
 import { DailySummaryService } from './core/summary/daily-summary.service';
 import { MoneyService } from './core/money/money.service';
 import { LaunchActionService } from './core/launch/launch-action.service';
@@ -108,6 +109,8 @@ export class AppComponent extends BaseComponent implements OnInit {
 
   override ngOnInit(): void {
     super.ngOnInit();
+    applyTextZoom();
+    window.addEventListener('resize', () => applyTextZoom());
     this.connectionService.initialize();
     // Dashboard-managed content (support, legal, notices). Never blocks startup.
     void this.appSettings.refresh();
