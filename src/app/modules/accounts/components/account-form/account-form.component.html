@@ -1,0 +1,116 @@
+<ion-content [dir]="rtl ? 'rtl' : 'ltr'" class="mf-form" [fullscreen]="true">
+  <form class="mf-form__body" (ngSubmit)="save()" novalidate>
+    <header class="mf-form__head">
+      <button type="button" class="mf-form__cancel" (click)="close()">{{ 'COMMON.CANCEL' | translate }}</button>
+      <h1 class="mf-form__title">{{ (isEdit ? 'ACCOUNTS.EDIT' : 'ACCOUNTS.ADD') | translate }}</h1>
+      <span class="mf-form__head-spacer" aria-hidden="true"></span>
+    </header>
+
+    <!-- What it is -->
+    <div class="mf-form__chips" role="radiogroup" [attr.aria-label]="'ACCOUNTS.KIND_PROMPT' | translate">
+      @for (k of kinds; track k) {
+        <button
+          type="button"
+          role="radio"
+          class="mf-chip"
+          [class.mf-chip--on]="kind() === k"
+          [attr.aria-checked]="kind() === k"
+          [style.--mf-chip-cat]="mark(k).color"
+          (click)="pickKind(k)"
+        >
+          <span class="mf-chip__mark" aria-hidden="true"><ion-icon [name]="mark(k).icon"></ion-icon></span>
+          <bdi class="mf-chip__text">{{ kindLabel(k) }}</bdi>
+        </button>
+      }
+    </div>
+
+    <!-- How much is in it: the hero of the form -->
+    <div class="mf-form__amount">
+      <label class="af__caption" for="af-balance">{{ balanceLabel }}</label>
+      <div class="mf-form__amount-row" dir="ltr">
+        <ion-input
+          id="af-balance"
+          type="text"
+          inputmode="decimal"
+          enterkeyhint="next"
+          class="mf-form__amount-input"
+          [style.width.ch]="amountWidthCh"
+          name="opening"
+          placeholder="0.00"
+          [ngModel]="opening()"
+          (ngModelChange)="opening.set($event ?? '')"
+          [attr.aria-describedby]="'af-balance-hint'"
+        ></ion-input>
+        @if (isEdit) {
+          <bdi class="mf-form__currency">{{ currency() }}</bdi>
+        } @else {
+          <button type="button" class="af__currency" (click)="pickCurrency()" [attr.aria-label]="('ACCOUNTS.CURRENCY_CHANGE' | translate) + ': ' + currency()">
+            <span>{{ currency() }}</span>
+            <ion-icon name="chevron-down" aria-hidden="true"></ion-icon>
+          </button>
+        }
+      </div>
+      <p id="af-balance-hint" class="af__hint">{{ balanceHint }}</p>
+    </div>
+
+    <ion-list class="mf-form__group" lines="none">
+      <ion-item class="mf-form__field">
+        <ion-input
+          [label]="'ACCOUNTS.NAME' | translate"
+          labelPlacement="stacked"
+          name="name"
+          maxlength="60"
+          autocomplete="off"
+          enterkeyhint="done"
+          class="mf-form__input"
+          [ngModel]="name()"
+          (ngModelChange)="onName($event)"
+        ></ion-input>
+      </ion-item>
+      @if (hasDigits()) {
+        <ion-item class="mf-form__field">
+          <ion-input
+            [label]="'ACCOUNTS.LAST4' | translate"
+            labelPlacement="stacked"
+            name="last4"
+            inputmode="numeric"
+            maxlength="40"
+            class="mf-form__input"
+            [ngModel]="last4Text()"
+            (ngModelChange)="last4Text.set($event ?? '')"
+            [attr.aria-invalid]="!!digitsError()"
+          ></ion-input>
+        </ion-item>
+      }
+    </ion-list>
+    @if (hasDigits()) {
+      <p class="af__hint af__hint--note">{{ 'ACCOUNTS.LAST4_HELP' | translate }}</p>
+    }
+    @if (digitsError(); as e) {
+      <p class="mf-form__error" role="alert">{{ e | translate }}</p>
+    }
+
+    @if (isEdit) {
+      <ion-list class="mf-form__group af__more" lines="none">
+        <ion-item class="mf-form__field" button [detail]="false" (click)="toggleArchive()">
+          <ion-label class="mf-form__label">
+            <span class="mf-form__value">{{ (account!.isArchived ? 'ACCOUNTS.UNARCHIVE' : 'ACCOUNTS.ARCHIVE') | translate }}</span>
+            <span class="mf-form__caption">{{ 'ACCOUNTS.ARCHIVE_HINT' | translate }}</span>
+          </ion-label>
+        </ion-item>
+        <ion-item class="mf-form__field" button [detail]="false" (click)="remove()">
+          <ion-label class="mf-form__label">
+            <span class="mf-form__value af__danger">{{ 'COMMON.DELETE' | translate }}</span>
+          </ion-label>
+        </ion-item>
+      </ion-list>
+    }
+  </form>
+</ion-content>
+<ion-footer class="mf-form__footer">
+  <div class="mf-form__actions">
+    <ion-button type="button" class="mf-form__submit" [disabled]="!valid()" (click)="save()">
+      <span>{{ (isEdit ? 'COMMON.SAVE' : 'COMMON.CREATE') | translate }}</span>
+    </ion-button>
+  </div>
+</ion-footer>

@@ -258,7 +258,7 @@ export class MoneyPageComponent implements OnInit, OnDestroy {
     const modal = await this.modal.create({
       component: AccountFormComponent,
       ...ledgerFormSheet(),
-      componentProps: { account, defaultCurrency: this.currency || suggestCurrency() },
+      componentProps: { account, defaultCurrency: this.currency || suggestCurrency(), currentBalance: account ? this.picture?.balances[account.id] : undefined },
     });
     await modal.present();
     const { data } = await modal.onDidDismiss<AccountFormResult | null>();

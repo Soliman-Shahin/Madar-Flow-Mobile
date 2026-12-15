@@ -45,3 +45,8 @@
   line-height: var(--mf-leading-body);
   color: var(--mf-ink-3);
 }
+
+// This page already has its own side margin, so the empty card is only centred inside it.
+.mf-empty--page {
+  margin-inline: auto;
+}
