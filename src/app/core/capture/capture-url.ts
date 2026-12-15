@@ -19,6 +19,14 @@ export interface CaptureUrl {
 
 const clean = (v: string): string => v.replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim();
 
+/** A message and sender handed over by a Shortcut, in the same shape and with the same limits as an address carries. */
+export function cleanCapture(text: unknown, sender?: unknown): CaptureUrl | null {
+  const body = clean(typeof text === 'string' ? text : '');
+  if (!body || body.length > MAX_TEXT) return null;
+  const from = clean(typeof sender === 'string' ? sender : '').slice(0, MAX_SENDER);
+  return from ? { text: body, sender: from } : { text: body };
+}
+
 /** The message (and sender) in a capture address, or null when the address is anything else or has no message. */
 export function parseCaptureUrl(url: string | null | undefined): CaptureUrl | null {
   if (!url || typeof url !== 'string') return null;
@@ -30,8 +38,5 @@ export function parseCaptureUrl(url: string | null | undefined): CaptureUrl | nu
   }
   if (u.protocol !== `${CAPTURE_URL_SCHEME}:` || u.hostname.toLowerCase() !== 'capture') return null;
   // the line breaks of a message matter little to the reader; keep them as spaces, but not unbounded
-  const text = clean(u.searchParams.get('text') ?? '');
-  if (!text || text.length > MAX_TEXT) return null;
-  const sender = clean(u.searchParams.get('sender') ?? '').slice(0, MAX_SENDER);
-  return sender ? { text, sender } : { text };
+  return cleanCapture(u.searchParams.get('text'), u.searchParams.get('sender'));
 }

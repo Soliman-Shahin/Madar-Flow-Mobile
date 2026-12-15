@@ -4,6 +4,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { TokenService } from 'src/app/modules/auth/services';
 import { CaptureIngestService } from './capture-ingest.service';
 import { ShortcutCaptureService } from './shortcut-capture.service';
+import { MADAR_CAPTURE } from './shortcut-intent';
 
 describe('ShortcutCaptureService', () => {
   let service: ShortcutCaptureService;
@@ -12,6 +13,10 @@ describe('ShortcutCaptureService', () => {
   let signedIn: boolean;
   let lockRequired: boolean;
   let toasts: string[];
+  let stored: { text?: string; sender?: string }[];
+  let drains: number;
+  let owners: string[];
+  let drainedFor: string[];
 
   beforeEach(() => {
     ingested = [];
@@ -19,9 +24,14 @@ describe('ShortcutCaptureService', () => {
     signedIn = true;
     lockRequired = false;
     toasts = [];
+    stored = [];
+    drains = 0;
+    owners = [];
+    drainedFor = [];
     TestBed.configureTestingModule({
       providers: [
         { provide: CaptureIngestService, useValue: { ingest: async (text: string, origin: string, sender?: string) => { ingested.push({ text, origin, sender }); return { status }; } } },
+        { provide: MADAR_CAPTURE, useValue: { setOwner: async (o: { userId: string }) => void owners.push(o.userId), drain: async (o: { userId: string }) => { drains++; drainedFor.push(o.userId); const items = stored; stored = []; return { items }; } } },
         { provide: TokenService, useValue: { getUserId: () => (signedIn ? 'u1' : null), isBiometricUnlockRequired: () => lockRequired } },
         { provide: TranslateService, useValue: { instant: (k: string) => k } },
         { provide: ToastController, useValue: { create: async (o: any) => ({ present: async () => { toasts.push(o.message); } }) } },
@@ -85,5 +95,62 @@ describe('ShortcutCaptureService', () => {
     status = 'unrecognised';
     await service.accept('madarflow://capture?text=hello');
     expect(toasts).toEqual(['CAPTURE.TOAST_UNRECOGNISED']);
+  });
+
+  describe('on an iPhone, the messages the "Add a bank message" action left', () => {
+    beforeEach(() => spyOnProperty(service, 'supported', 'get').and.returnValue(true));
+
+    it('are filed in Review as Shortcut messages, and the phone forgets them', async () => {
+      stored = [{ text: 'paid 50 EGP at Talabat', sender: 'CIB' }, { text: 'received 900 EGP' }];
+      await service.collect();
+      expect(ingested).toEqual([
+        { text: 'paid 50 EGP at Talabat', origin: 'shortcut', sender: 'CIB' },
+        { text: 'received 900 EGP', origin: 'shortcut', sender: undefined },
+      ]);
+      expect(stored.length).toBe(0);
+    });
+
+    it('stay on the phone while the app lock is up or nobody is signed in, and come in once the app can show them', async () => {
+      stored = [{ text: 'paid 50 EGP' }];
+      lockRequired = true;
+      await service.tryRun();
+      expect(owners).toEqual(['u1']); // the phone still learns who is signed in
+      expect(drains).toBe(0);
+      expect(ingested.length).toBe(0);
+      lockRequired = false;
+      signedIn = false;
+      await service.tryRun();
+      expect(drains).toBe(0);
+      signedIn = true;
+      await service.tryRun();
+      expect(ingested.length).toBe(1);
+    });
+
+    it('are asked for as the signed-in person, who is also told to the phone first', async () => {
+      stored = [{ text: 'paid 50 EGP' }];
+      await service.collect();
+      expect(owners).toEqual(['u1']);
+      expect(drainedFor).toEqual(['u1']);
+    });
+
+    it('are cleaned like an address: no empty text, no control characters, none too long', async () => {
+      stored = [{ text: '  ' }, { text: 'a\u0000b', sender: 'S'.repeat(80) }, { text: 'x'.repeat(2001) }, {}];
+      await service.collect();
+      expect(ingested.length).toBe(1);
+      expect(ingested[0].text).toBe('a b');
+      expect(ingested[0].sender?.length).toBe(40);
+    });
+
+    it('take no more than twenty at once', async () => {
+      stored = Array.from({ length: 30 }, (_, i) => ({ text: `paid ${i + 1} EGP` }));
+      await service.collect();
+      expect(ingested.length).toBe(20);
+    });
+
+    it('survive a build that does not have the action', async () => {
+      TestBed.inject(MADAR_CAPTURE).drain = async () => { throw new Error('not implemented'); };
+      await expectAsync(service.collect()).toBeResolved();
+      expect(ingested.length).toBe(0);
+    });
   });
 });
