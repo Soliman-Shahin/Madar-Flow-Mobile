@@ -49,6 +49,8 @@
             </p>
             @if (isTextMessageOnly(e)) {
               <p class="rv__evidence">{{ 'CAPTURE.SENDER_UNCONFIRMED' | translate }}</p>
+            } @else if (isShortcutOnly(e)) {
+              <p class="rv__evidence">{{ 'CAPTURE.SHORTCUT_UNCONFIRMED' | translate }}</p>
             }
             <div class="rv__actions">
               @switch (e.kind) {

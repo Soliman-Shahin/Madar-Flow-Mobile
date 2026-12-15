@@ -50,6 +50,11 @@ describe('AutoRecordService', () => {
   describe('when on', () => {
     beforeEach(() => service.setEnabled(true));
 
+    it('never records a message that came from a Shortcut', async () => {
+      expect(await service.tryRecord(item({ origin: 'shortcut' }), true)).toBeFalse();
+      expect(created.length).toBe(0);
+    });
+
     it('leaves a text message for Review once five were recorded automatically today', async () => {
       smsToday = 5;
       expect(await service.tryRecord(item(), true)).toBeFalse();

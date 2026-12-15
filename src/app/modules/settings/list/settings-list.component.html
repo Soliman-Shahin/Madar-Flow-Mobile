@@ -75,6 +75,17 @@
         </ion-label>
       </ion-item>
       }
+      @if (shortcutsSupported) {
+      <ion-item button detail="true" lines="none" routerLink="/settings/shortcuts">
+        <div slot="start" class="icon-wrapper color-blue">
+          <ion-icon name="flash-outline" aria-hidden="true"></ion-icon>
+        </div>
+        <ion-label>
+          <h3>{{ "SHORTCUTS.TITLE" | translate }}</h3>
+          <p>{{ "SHORTCUTS.SUB" | translate }}</p>
+        </ion-label>
+      </ion-item>
+      }
       @if (widgetSupported) {
       <ion-item button detail="false" lines="none" (click)="addWidget()">
         <div slot="start" class="icon-wrapper color-green">

@@ -57,6 +57,17 @@
     <string>Production</string>
     <key>IonUpdateMethod</key>
     <string>background</string>
+    <key>CFBundleURLTypes</key>
+    <array>
+      <dict>
+        <key>CFBundleURLName</key>
+        <string>com.orbitmadar.madarflow</string>
+        <key>CFBundleURLSchemes</key>
+        <array>
+          <string>madarflow</string>
+        </array>
+      </dict>
+    </array>
     <key>NSFaceIDUsageDescription</key>
     <string>Use Face ID to unlock the app</string>
     <key>NSMicrophoneUsageDescription</key>

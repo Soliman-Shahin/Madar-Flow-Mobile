@@ -1,0 +1,54 @@
+<ion-header mode="ios" class="settings-header" translucent="false">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button routerLink="/settings/list" class="modern-back-btn" [attr.aria-label]="'COMMON.BACK' | translate">
+        <ion-icon name="chevron-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>{{ 'SHORTCUTS.TITLE' | translate }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="settings-content" [fullscreen]="true">
+  <div class="settings-container">
+    <p class="section-note">{{ 'SHORTCUTS.INTRO' | translate }}</p>
+
+    <h2 class="section-label">{{ 'SHORTCUTS.LINK_TITLE' | translate }}</h2>
+    <ion-list class="premium-list">
+      <ion-item lines="none">
+        <ion-label class="ion-text-wrap">
+          <p>{{ 'SHORTCUTS.LINK_BODY' | translate }}</p>
+        </ion-label>
+      </ion-item>
+      <ion-item lines="none">
+        <code class="sc__link" dir="ltr">{{ link }}</code>
+      </ion-item>
+      <ion-item button detail="false" lines="none" (click)="copy()">
+        <div slot="start" class="icon-wrapper color-blue"><ion-icon name="copy-outline" aria-hidden="true"></ion-icon></div>
+        <ion-label>
+          <h3>{{ 'SHORTCUTS.COPY' | translate }}</h3>
+        </ion-label>
+      </ion-item>
+    </ion-list>
+
+    <h2 class="section-label">{{ 'SHORTCUTS.WAYS' | translate }}</h2>
+    <ion-list class="premium-list">
+      <ion-item lines="none">
+        <div slot="start" class="icon-wrapper color-green"><ion-icon name="flash-outline" aria-hidden="true"></ion-icon></div>
+        <ion-label class="ion-text-wrap">
+          <h3>{{ 'SHORTCUTS.AUTO_TITLE' | translate }}</h3>
+          <p>{{ 'SHORTCUTS.AUTO_BODY' | translate }}</p>
+        </ion-label>
+      </ion-item>
+      <ion-item lines="none">
+        <div slot="start" class="icon-wrapper color-purple"><ion-icon name="share-outline" aria-hidden="true"></ion-icon></div>
+        <ion-label class="ion-text-wrap">
+          <h3>{{ 'SHORTCUTS.SHARE_TITLE' | translate }}</h3>
+          <p>{{ 'SHORTCUTS.SHARE_BODY' | translate }}</p>
+        </ion-label>
+      </ion-item>
+    </ion-list>
+
+    <p class="section-note">{{ 'SHORTCUTS.SAFETY' | translate }}</p>
+  </div>
+</ion-content>

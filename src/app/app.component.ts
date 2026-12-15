@@ -28,6 +28,7 @@ import { ConsentSheetComponent } from './shared/components/prompt-sheets/consent
 import { takeUntil } from 'rxjs/operators';
 import { PushNotificationService } from './core/services/push-notification.service';
 import { applyTextZoom } from './core/layout/text-zoom';
+import { ShortcutCaptureService } from './core/capture/shortcut-capture.service';
 import { DailySummaryService } from './core/summary/daily-summary.service';
 import { MoneyService } from './core/money/money.service';
 import { LaunchActionService } from './core/launch/launch-action.service';
@@ -59,6 +60,7 @@ export class AppComponent extends BaseComponent implements OnInit {
   set isLocked(value: boolean) {
     this.lockState = value;
     this.launchAction.setLocked(value);
+    this.shortcutCapture.setLocked(value);
   }
   private isAuthenticating = false;
   private deviceLockUnsubscribe?: () => Promise<void>;
@@ -77,6 +79,7 @@ export class AppComponent extends BaseComponent implements OnInit {
   private readonly recurring = inject(RecurringService);
   private readonly money = inject(MoneyService);
   private readonly launchAction = inject(LaunchActionService);
+  private readonly shortcutCapture = inject(ShortcutCaptureService);
 
   constructor(
     private zone: NgZone,
@@ -96,6 +99,7 @@ export class AppComponent extends BaseComponent implements OnInit {
     void inject(DeviceInfoService).init();
     void inject(CaptureNativeService).init();
     void this.launchAction.init();
+    void this.shortcutCapture.init();
     // The branded splash (index.html) goes away when the saved session has been
     // looked for, so neither the signed-out welcome nor an empty frame shows.
     effect(() => {
@@ -126,6 +130,7 @@ export class AppComponent extends BaseComponent implements OnInit {
         this.money.start();
         // a widget tap that arrived before the sign-in finished opens the form now
         void this.launchAction.tryRun();
+        void this.shortcutCapture.tryRun();
         // device-read receipts get re-read by the online reader when possible
         this.receiptUpgrade.start();
         // receipts (items and pictures) follow the account to any device
@@ -140,6 +145,7 @@ export class AppComponent extends BaseComponent implements OnInit {
         this.recurring.stop();
         this.money.stop();
         this.launchAction.clear();
+        this.shortcutCapture.clear();
         this.notificationPreferenceService.clearForOwner();
         // The consent question belongs to a signed-in session; don't leave it
         // blocking the sign-in screen after a logout.

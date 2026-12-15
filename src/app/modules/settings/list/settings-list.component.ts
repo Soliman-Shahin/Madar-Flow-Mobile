@@ -33,6 +33,8 @@ export class SettingsListComponent extends BaseComponent implements OnInit {
   /** The home-screen widget exists on Android only. */
   readonly widgetSupported = Capacitor.getPlatform() === 'android';
   /** Smart tracking is the phone's notifications and reminders, which only Android has so far: elsewhere its page would be empty. */
+  /** On an iPhone the way in is a Shortcut of the person's own (see ShortcutsPage). */
+  readonly shortcutsSupported = Capacitor.getPlatform() === 'ios';
   readonly smartTrackingSupported = Capacitor.getPlatform() === 'android';
   /** Asks the launcher to offer the quick-add widget; if it cannot, says how to add it by hand. */
   async addWidget(): Promise<void> {
