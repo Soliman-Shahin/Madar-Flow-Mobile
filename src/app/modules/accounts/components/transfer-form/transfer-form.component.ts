@@ -60,7 +60,8 @@ export interface TransferFormResult {
   `,
 })
 export class TransferFormComponent implements OnInit {
-  private readonly modal = inject(ModalController);
+  // not named `modal`: Ionic puts the sheet element on a property of that name
+  private readonly modalCtrl = inject(ModalController);
   /** Active accounts only. */
   @Input() accounts: Account[] = [];
   /** Starting values, for example from two bank messages that are one transfer. */
@@ -86,7 +87,7 @@ export class TransferFormComponent implements OnInit {
   }
 
   close(): void {
-    void this.modal.dismiss(null, 'cancel');
+    void this.modalCtrl.dismiss(null, 'cancel');
   }
 
   save(): void {
@@ -101,6 +102,6 @@ export class TransferFormComponent implements OnInit {
       currency: src.currency,
       note: this.note.trim() || undefined,
     };
-    void this.modal.dismiss(result, 'confirm');
+    void this.modalCtrl.dismiss(result, 'confirm');
   }
 }

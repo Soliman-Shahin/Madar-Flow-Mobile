@@ -42,7 +42,8 @@ const digitsOnly = (s: string) => s.replace(/[٠-٩]/g, (d) => String(d.charCode
   styleUrls: ['../../../../home/components/expense-form/expense-form.component.scss', './account-form.component.scss'],
 })
 export class AccountFormComponent implements OnInit {
-  private readonly modal = inject(ModalController);
+  // not named `modal`: Ionic puts the sheet element on a property of that name
+  private readonly modalCtrl = inject(ModalController);
   private readonly t = inject(TranslateService);
   @Input() account?: Account;
   @Input() defaultCurrency = 'EGP';
@@ -141,7 +142,7 @@ export class AccountFormComponent implements OnInit {
 
   async pickCurrency(): Promise<void> {
     if (this.isEdit) return;
-    const sheet = await this.modal.create({
+    const sheet = await this.modalCtrl.create({
       component: CurrencySheetComponent,
       componentProps: { suggested: this.currency(), locale: this.t.currentLang || 'en' },
       backdropDismiss: true,
@@ -153,22 +154,22 @@ export class AccountFormComponent implements OnInit {
   }
 
   close(): void {
-    void this.modal.dismiss(null, 'cancel');
+    void this.modalCtrl.dismiss(null, 'cancel');
   }
 
   toggleArchive(): void {
-    void this.modal.dismiss({ action: 'archive', archived: !this.account!.isArchived } satisfies AccountFormResult, 'archive');
+    void this.modalCtrl.dismiss({ action: 'archive', archived: !this.account!.isArchived } satisfies AccountFormResult, 'archive');
   }
 
   remove(): void {
-    void this.modal.dismiss({ action: 'delete' } satisfies AccountFormResult, 'delete');
+    void this.modalCtrl.dismiss({ action: 'delete' } satisfies AccountFormResult, 'delete');
   }
 
   save(): void {
     if (!this.valid()) return;
     const openingBalance = this.openingValue() as number;
     const last4 = this.hasDigits() ? this.parseDigits() ?? [] : [];
-    void this.modal.dismiss(
+    void this.modalCtrl.dismiss(
       { action: 'save', name: this.name().trim(), kind: this.kind(), currency: this.currency(), openingBalance, last4 } satisfies AccountFormResult,
       'confirm'
     );

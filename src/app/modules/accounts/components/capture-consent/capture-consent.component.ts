@@ -28,11 +28,12 @@ import { TranslateModule } from '@ngx-translate/core';
   `,
 })
 export class CaptureConsentComponent {
-  private readonly modal = inject(ModalController);
+  // not named `modal`: Ionic puts the sheet element on a property of that name
+  private readonly modalCtrl = inject(ModalController);
   agree(): void {
-    void this.modal.dismiss(null, 'confirm');
+    void this.modalCtrl.dismiss(null, 'confirm');
   }
   decline(): void {
-    void this.modal.dismiss(null, 'cancel');
+    void this.modalCtrl.dismiss(null, 'cancel');
   }
 }
