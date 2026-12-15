@@ -5,10 +5,13 @@ import { TranslateService } from '@ngx-translate/core';
 import { ToastController } from '@ionic/angular';
 import { TokenService } from 'src/app/modules/auth/services';
 import { CaptureIngestService } from './capture-ingest.service';
-import { CaptureUrl, parseCaptureUrl } from './capture-url';
+import { CaptureUrl, cleanCapture, parseCaptureUrl } from './capture-url';
+import { MADAR_CAPTURE } from './shortcut-intent';
 
-/** A few Shortcuts firing together is normal; more than this waiting at once is not. */
+/** A few addresses opening together is normal; more than this waiting at once is not. */
 const MAX_WAITING = 5;
+/** The action keeps at most this many while the app is closed (the same number on the phone's side). */
+const MAX_FROM_ACTION = 20;
 
 /**
  * Takes a bank message from a Shortcut on an iPhone (iOS cannot read notifications or text messages, so
@@ -24,6 +27,7 @@ export class ShortcutCaptureService {
   private readonly token = inject(TokenService);
   private readonly t = inject(TranslateService);
   private readonly toast = inject(ToastController);
+  private readonly plugin = inject(MADAR_CAPTURE);
   private waiting: CaptureUrl[] = [];
   private started = false;
   private locked = false;
@@ -38,25 +42,60 @@ export class ShortcutCaptureService {
     this.started = true;
     try {
       await App.addListener('appUrlOpen', (e) => void this.accept(e.url));
+      await App.addListener('resume', () => void this.collect());
       const launch = await App.getLaunchUrl();
       if (launch?.url) await this.accept(launch.url);
     } catch {
       /* no URL events here: nothing to collect */
     }
+    await this.collect();
+  }
+
+  /** True when a signed-in person can see the app (after the app lock). */
+  private get ready(): boolean {
+    return !this.locked && !this.token.isBiometricUnlockRequired() && !!this.token.getUserId();
+  }
+
+  /**
+   * Takes the messages the "Add a bank message" action left while the app was closed. Only when they can be
+   * filed right away: the phone forgets them once handed over, so they stay there until then.
+   */
+  async collect(): Promise<void> {
+    if (!this.supported || !this.ready) return;
+    let items: { text?: string; sender?: string }[] = [];
+    try {
+      ({ items = [] } = await this.plugin.drain());
+    } catch {
+      return; // an older build without the action: nothing waits
+    }
+    for (const item of items.slice(0, MAX_FROM_ACTION)) {
+      const m = cleanCapture(item?.text, item?.sender);
+      if (m) this.enqueue(m, MAX_FROM_ACTION);
+    }
+    await this.runWaiting();
   }
 
   /** An address the app was opened with: kept only if it is a capture address, then run when possible. */
   async accept(url: string | null | undefined): Promise<void> {
     const parsed = parseCaptureUrl(url);
     if (!parsed) return;
-    if (this.waiting.length < MAX_WAITING && !this.waiting.some((w) => w.text === parsed.text)) this.waiting.push(parsed);
+    this.enqueue(parsed, MAX_WAITING);
     await this.tryRun();
   }
 
-  /** Runs what is waiting if the person can see the app; called again after an unlock or a sign-in. */
+  /** Keeps a message to run, once, and no more than `max` of them at a time. */
+  private enqueue(m: CaptureUrl, max: number): void {
+    if (this.waiting.length < max && !this.waiting.some((w) => w.text === m.text)) this.waiting.push(m);
+  }
+
+  /** Runs what is waiting, and takes what the action left, if the person can see the app; called again after an unlock or a sign-in. */
   async tryRun(): Promise<void> {
-    if (this.running || !this.waiting.length) return;
-    if (this.locked || this.token.isBiometricUnlockRequired() || !this.token.getUserId()) return;
+    if (this.supported) await this.collect();
+    else await this.runWaiting();
+  }
+
+  private async runWaiting(): Promise<void> {
+    if (this.running || !this.waiting.length || !this.ready) return;
     this.running = true;
     try {
       const batch = this.waiting;

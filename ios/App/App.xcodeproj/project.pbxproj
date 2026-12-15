@@ -17,6 +17,10 @@
 		A084ECDBA7D38E1E42DFC39D /* Pods_App.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AF277DCFFFF123FFC6DF26C7 /* Pods_App.framework */; };
 		B1D0A0000000000000000104 /* MadarWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1D0A0000000000000000101 /* MadarWidget.swift */; };
 		B1D0A0000000000000000105 /* MadarWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B1D0A0000000000000000103 /* MadarWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		B1D0A0000000000000000205 /* PendingCaptureStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1D0A0000000000000000201 /* PendingCaptureStore.swift */; };
+		B1D0A0000000000000000206 /* AddBankMessageIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1D0A0000000000000000202 /* AddBankMessageIntent.swift */; };
+		B1D0A0000000000000000207 /* MadarCapturePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1D0A0000000000000000203 /* MadarCapturePlugin.swift */; };
+		B1D0A0000000000000000208 /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1D0A0000000000000000204 /* MainViewController.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -61,6 +65,10 @@
 		B1D0A0000000000000000101 /* MadarWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MadarWidget.swift; sourceTree = "<group>"; };
 		B1D0A0000000000000000102 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		B1D0A0000000000000000103 /* MadarWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MadarWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		B1D0A0000000000000000201 /* PendingCaptureStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PendingCaptureStore.swift; sourceTree = "<group>"; };
+		B1D0A0000000000000000202 /* AddBankMessageIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddBankMessageIntent.swift; sourceTree = "<group>"; };
+		B1D0A0000000000000000203 /* MadarCapturePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MadarCapturePlugin.swift; sourceTree = "<group>"; };
+		B1D0A0000000000000000204 /* MainViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewController.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -115,6 +123,10 @@
 			children = (
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
+				B1D0A0000000000000000201 /* PendingCaptureStore.swift */,
+				B1D0A0000000000000000202 /* AddBankMessageIntent.swift */,
+				B1D0A0000000000000000203 /* MadarCapturePlugin.swift */,
+				B1D0A0000000000000000204 /* MainViewController.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
@@ -292,6 +304,10 @@
 			buildActionMask = 2147483647;
 			files = (
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
+				B1D0A0000000000000000205 /* PendingCaptureStore.swift in Sources */,
+				B1D0A0000000000000000206 /* AddBankMessageIntent.swift in Sources */,
+				B1D0A0000000000000000207 /* MadarCapturePlugin.swift in Sources */,
+				B1D0A0000000000000000208 /* MainViewController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
