@@ -13,6 +13,11 @@ export class VoiceError extends Error {
 }
 
 /** What the speech service says when it fails, in the few kinds the person can act on. */
+/** Whose speech service turns the voice into words on this platform: it is who the audio may be sent to. */
+export function speechProviderOf(platform: string): 'google' | 'apple' {
+  return platform === 'ios' ? 'apple' : 'google';
+}
+
 export function voiceFailureOf(error: unknown): VoiceFailure {
   const text = String((error as { message?: string })?.message ?? error ?? '');
   if (/permission|denied/i.test(text)) return 'denied';
@@ -32,7 +37,13 @@ export class VoiceEntryService {
   private readonly token = inject(TokenService);
 
   get supported(): boolean {
-    return Capacitor.getPlatform() === 'android';
+    const platform = Capacitor.getPlatform();
+    return platform === 'android' || platform === 'ios';
+  }
+
+  /** The consent text names the provider that really receives the audio. */
+  consentBodyKey(): string {
+    return speechProviderOf(Capacitor.getPlatform()) === 'apple' ? 'VOICE.CONSENT_BODY_IOS' : 'VOICE.CONSENT_BODY';
   }
 
   /** Egyptian Arabic for the Arabic app, US English otherwise. */
