@@ -62,7 +62,7 @@
     "cordova-plugin-ionic": "5.5.3",
     "crypto-js": "^4.2.0",
     "dexie": "^4.4.4",
-    "firebase": "^12.19.0",
+    "firebase": "^13.5.1",
     "ionicons": "^7.4.0",
     "ngx-cookie-service": "^18.0.0",
     "onnxruntime-web": "^1.22.0",
@@ -119,6 +119,7 @@
     "@angular-eslint/schematics": "19.8.1",
     "@angular-eslint/template-parser": "19.8.1",
     "@typescript-eslint/*": "^8.0.0",
+    "websocket-driver": "^0.8.3",
     "ngx-cookie-service": {
       "@angular/core": "$@angular/core",
       "@angular/common": "$@angular/common"
