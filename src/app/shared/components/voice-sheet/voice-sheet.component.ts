@@ -22,7 +22,7 @@ type State = 'consent' | 'listening' | 'failed';
         @case ('consent') {
           <div class="mf-prompt__icon"><ion-icon name="mic-outline" aria-hidden="true"></ion-icon></div>
           <h2 id="vs-title" class="mf-prompt__title">{{ 'VOICE.CONSENT_TITLE' | translate }}</h2>
-          <p class="mf-prompt__lead">{{ 'VOICE.CONSENT_BODY' | translate }}</p>
+          <p class="mf-prompt__lead">{{ consentBodyKey | translate }}</p>
           <div class="mf-prompt__actions">
             <button type="button" class="mf-prompt__primary" (click)="agree()">{{ 'VOICE.CONSENT_AGREE' | translate }}</button>
             <button type="button" class="mf-prompt__secondary" (click)="cancel()">{{ 'COMMON.CANCEL' | translate }}</button>
@@ -54,6 +54,7 @@ export class VoiceSheetComponent implements OnInit, OnDestroy {
   // not named `modal`: Ionic puts the sheet element on a property of that name
   private readonly modalCtrl = inject(ModalController);
   private readonly voice = inject(VoiceEntryService);
+  readonly consentBodyKey = this.voice.consentBodyKey();
   private readonly cdr = inject(ChangeDetectorRef);
 
   state: State = 'consent';

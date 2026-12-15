@@ -1666,6 +1666,7 @@
     "BUTTON": "Say it",
     "CONSENT_TITLE": "Say it instead of typing it",
     "CONSENT_BODY": "Madar Flow uses your phone's own speech service to turn what you say into words, the same one the keyboard microphone uses. That service may send the sound to its provider (Google) to do it. Madar Flow never records or keeps your voice, it only gets the words back, and nothing is saved until you press Create.",
+    "CONSENT_BODY_IOS": "Madar Flow uses the iPhone's own speech recognition to turn your voice into words. That service may send the audio to Apple to do so. Madar Flow does not record or keep your voice: it only gets the words back, and nothing is saved until you tap Create.",
     "CONSENT_AGREE": "Agree and start",
     "LISTENING": "Listening…",
     "EXAMPLE": "Say it like: I spent 50 on coffee",

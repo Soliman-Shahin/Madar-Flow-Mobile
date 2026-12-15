@@ -64,6 +64,7 @@
           <h3>{{ "SIDEBAR.CATEGORIES" | translate }}</h3>
         </ion-label>
       </ion-item>
+      @if (smartTrackingSupported) {
       <ion-item button detail="true" lines="none" routerLink="/settings/smart-tracking">
         <div slot="start" class="icon-wrapper color-blue">
           <ion-icon name="flash-outline" aria-hidden="true"></ion-icon>
@@ -73,6 +74,7 @@
           <p>{{ "SMART.SUB" | translate }}</p>
         </ion-label>
       </ion-item>
+      }
       @if (widgetSupported) {
       <ion-item button detail="false" lines="none" (click)="addWidget()">
         <div slot="start" class="icon-wrapper color-green">

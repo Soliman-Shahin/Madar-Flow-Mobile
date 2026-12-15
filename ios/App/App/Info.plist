@@ -59,5 +59,9 @@
     <string>background</string>
     <key>NSFaceIDUsageDescription</key>
     <string>Use Face ID to unlock the app</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Madar Flow listens only while you tap the microphone, to hear the payment you say aloud.</string>
+    <key>NSSpeechRecognitionUsageDescription</key>
+    <string>Madar Flow uses speech recognition to turn the payment you say aloud into an amount and a description. Nothing is saved until you tap Create.</string>
   </dict>
 </plist>
