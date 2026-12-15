@@ -64,11 +64,9 @@
     "dexie": "^4.4.4",
     "firebase": "^13.5.1",
     "ionicons": "^7.4.0",
-    "ngx-cookie-service": "^18.0.0",
     "onnxruntime-web": "^1.22.0",
     "rxjs": "~7.8.2",
     "socket.io-client": "^4.8.3",
-    "socket.io-parser": "^4.2.7",
     "tesseract.js": "^5.1.1",
     "tslib": "^2.8.1",
     "web-vitals": "^5.3.0",
@@ -120,10 +118,6 @@
     "@angular-eslint/template-parser": "19.8.1",
     "@typescript-eslint/*": "^8.0.0",
     "websocket-driver": "^0.8.3",
-    "ngx-cookie-service": {
-      "@angular/core": "$@angular/core",
-      "@angular/common": "$@angular/common"
-    },
     "@codetrix-studio/capacitor-google-auth": {
       "@capacitor/core": "$@capacitor/core"
     }
