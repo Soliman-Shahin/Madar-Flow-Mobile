@@ -37,11 +37,11 @@
   }
 }
 
-// 6em of room at least: at normal size this is a small basis (the title takes what is left),
-// at 200% it is wide enough to force the amount onto its own line.
+// 4em of room at least: at normal size, even on a 320px phone, this leaves the amount beside the
+// title; at 200% text 4em is wide enough that the amount drops onto its own line.
 .mf-row__text {
   display: flex;
-  flex: 1 1 6em;
+  flex: 1 1 4em;
   flex-direction: column;
   gap: 2px;
   min-width: 0;

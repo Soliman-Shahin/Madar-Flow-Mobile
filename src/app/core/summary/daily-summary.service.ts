@@ -27,6 +27,8 @@ const NOTIFICATION_ID = 91001;
 // Private on the lock screen: the body has the day's spending in it. (A channel's
 // visibility cannot be changed once created, hence a new id.)
 const CHANNEL_ID = 'madar_flow_daily_summary_private';
+/** The first version of the channel, which showed the amounts on a locked screen; removed so it is not listed twice. */
+const LEGACY_CHANNEL_ID = 'madar_flow_daily_summary';
 const ROUTE_KEY = 'daily-summary';
 
 /**
@@ -127,6 +129,7 @@ export class DailySummaryService {
       if (!s.enabled) return;
       const perm = await LocalNotifications.checkPermissions();
       if (perm.display !== 'granted') return;
+      await LocalNotifications.deleteChannel({ id: LEGACY_CHANNEL_ID }).catch(() => undefined);
       await LocalNotifications.createChannel({
         id: CHANNEL_ID,
         name: this.translate.instant('SUMMARY.CHANNEL'),
