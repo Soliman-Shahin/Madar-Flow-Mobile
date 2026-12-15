@@ -21,6 +21,7 @@
 		B1D0A0000000000000000206 /* AddBankMessageIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1D0A0000000000000000202 /* AddBankMessageIntent.swift */; };
 		B1D0A0000000000000000207 /* MadarCapturePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1D0A0000000000000000203 /* MadarCapturePlugin.swift */; };
 		B1D0A0000000000000000208 /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1D0A0000000000000000204 /* MainViewController.swift */; };
+		B1D0A0000000000000000304 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = B1D0A0000000000000000301 /* InfoPlist.strings */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -69,6 +70,8 @@
 		B1D0A0000000000000000202 /* AddBankMessageIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddBankMessageIntent.swift; sourceTree = "<group>"; };
 		B1D0A0000000000000000203 /* MadarCapturePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MadarCapturePlugin.swift; sourceTree = "<group>"; };
 		B1D0A0000000000000000204 /* MainViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewController.swift; sourceTree = "<group>"; };
+		B1D0A0000000000000000302 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		B1D0A0000000000000000303 /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -131,6 +134,7 @@
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
 				504EC3131FED79650016851F /* Info.plist */,
+				B1D0A0000000000000000301 /* InfoPlist.strings */,
 				A11A00010000000000000001 /* AppDebug.entitlements */,
 				A11A00010000000000000002 /* AppRelease.entitlements */,
 				2FAD9762203C412B000D30F8 /* config.xml */,
@@ -227,6 +231,7 @@
 			knownRegions = (
 				en,
 				Base,
+				ar,
 			);
 			mainGroup = 504EC2FB1FED79650016851F;
 			productRefGroup = 504EC3051FED79650016851F /* Products */;
@@ -250,6 +255,7 @@
 				50379B232058CBB4000EE86E /* capacitor.config.json in Resources */,
 				504EC30D1FED79650016851F /* Main.storyboard in Resources */,
 				2FAD9763203C412B000D30F8 /* config.xml in Resources */,
+				B1D0A0000000000000000304 /* InfoPlist.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -344,6 +350,15 @@
 				504EC3111FED79650016851F /* Base */,
 			);
 			name = LaunchScreen.storyboard;
+			sourceTree = "<group>";
+		};
+		B1D0A0000000000000000301 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				B1D0A0000000000000000302 /* en */,
+				B1D0A0000000000000000303 /* ar */,
+			);
+			name = InfoPlist.strings;
 			sourceTree = "<group>";
 		};
 /* End PBXVariantGroup section */
