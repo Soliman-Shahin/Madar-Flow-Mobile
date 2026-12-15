@@ -56,15 +56,29 @@ export class ShortcutCaptureService {
     return !this.locked && !this.token.isBiometricUnlockRequired() && !!this.token.getUserId();
   }
 
+  /** Tells the phone who is signed in, also while the app lock is up, so a message the action keeps is kept for them. */
+  private async tellOwner(): Promise<void> {
+    const userId = String(this.token.getUserId() ?? '');
+    if (!userId) return;
+    try {
+      await this.plugin.setOwner({ userId });
+    } catch {
+      /* an older build without the action */
+    }
+  }
+
   /**
    * Takes the messages the "Add a bank message" action left while the app was closed. Only when they can be
    * filed right away: the phone forgets them once handed over, so they stay there until then.
    */
   async collect(): Promise<void> {
-    if (!this.supported || !this.ready) return;
+    if (!this.supported) return;
+    await this.tellOwner();
+    if (!this.ready) return;
+    const userId = String(this.token.getUserId() ?? '');
     let items: { text?: string; sender?: string }[] = [];
     try {
-      ({ items = [] } = await this.plugin.drain());
+      ({ items = [] } = await this.plugin.drain({ userId }));
     } catch {
       return; // an older build without the action: nothing waits
     }

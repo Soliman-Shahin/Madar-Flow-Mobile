@@ -9,8 +9,10 @@ export interface StoredCapture {
 }
 
 export interface MadarCapturePlugin {
-  /** Everything waiting; the phone forgets it once returned. */
-  drain(): Promise<{ items?: StoredCapture[] }>;
+  /** Who is signed in: a message the action keeps is kept for this person, and nobody else can receive it. */
+  setOwner(options: { userId: string }): Promise<void>;
+  /** What waits for this person; the phone forgets everything once it answers (what was left for anyone else is thrown away). */
+  drain(options: { userId: string }): Promise<{ items?: StoredCapture[] }>;
 }
 
 /** The plugin written inside the iOS app (MadarCapturePlugin.swift). It exists on iOS only. */
