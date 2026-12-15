@@ -4,7 +4,7 @@ import { App } from '@capacitor/app';
 import { NativeBridge } from 'src/app/core/capture/capture-native.service';
 import { TokenService } from 'src/app/modules/auth/services';
 import { QuickAddService } from 'src/app/shared/services/quick-add.service';
-import { QuickAddStart, parseLaunchKind } from './launch-action';
+import { QuickAddStart, parseAddUrl, parseLaunchKind } from './launch-action';
 
 /**
  * Opens the add form when the person taps a button of the home-screen widget.
@@ -26,7 +26,13 @@ export class LaunchActionService {
   }
 
   async init(): Promise<void> {
-    if (!this.supported || this.started) return;
+    if (this.started) return;
+    if (Capacitor.getPlatform() === 'ios') {
+      this.started = true;
+      await this.initIos();
+      return;
+    }
+    if (!this.supported) return;
     this.started = true;
     try {
       await NativeBridge.addListener('launchAction', () => void this.collect());
@@ -34,6 +40,17 @@ export class LaunchActionService {
       await this.collect();
     } catch {
       /* an older build without the widget: nothing to collect */
+    }
+  }
+
+  /** On an iPhone the widget's buttons open an address (madarflow://add?kind=...), which arrives as a URL event. */
+  private async initIos(): Promise<void> {
+    try {
+      await App.addListener('appUrlOpen', (e) => void this.accept(parseAddUrl(e.url)));
+      const launch = await App.getLaunchUrl();
+      if (launch?.url) await this.accept(parseAddUrl(launch.url));
+    } catch {
+      /* no URL events here: the widget simply does nothing */
     }
   }
 
