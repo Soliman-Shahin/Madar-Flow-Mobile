@@ -71,8 +71,15 @@ describe('AutoRecordService', () => {
       });
 
       it('also accepts a message the person shared themselves', async () => {
-        nearby = [{ id: 's1', origin: 'share' }];
+        nearby = [{ id: 's1', origin: 'share', accountId: 'a1' }];
         expect(await service.tryRecord(item(), true)).toBeTrue();
+      });
+
+      it('counts a shared message only when it names the same account', async () => {
+        nearby = [{ id: 's2', origin: 'share' }];
+        expect(await service.tryRecord(item(), true)).toBeFalse();
+        nearby = [{ id: 's3', origin: 'share', accountId: 'other' }];
+        expect(await service.tryRecord(item(), true)).toBeFalse();
       });
 
       it('does not count another text message as a confirmation', async () => {

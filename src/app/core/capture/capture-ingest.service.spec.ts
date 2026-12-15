@@ -45,15 +45,34 @@ describe('CaptureIngestService: notifications', () => {
     expect(added[0].balance).toBe(24454.1);
   });
 
-  it('records a text message that was waiting once the bank\'s app confirms it', async () => {
+  describe('a text message waiting for the bank\'s app', () => {
     const waiting = { id: 'w1', origin: 'sms', state: 'pending', accountId: 'a1' };
-    nearby = [waiting, { id: 'o', origin: 'notification', state: 'pending' }];
-    const tried: string[] = [];
-    TestBed.inject(AutoRecordService).tryRecord = async (i: any) => { tried.push(i.id); return i.id === 'w1'; };
-    const r = await service.ingest('Faisal Bank\nYou paid EGP 214.29 at Talabat', 'notification', 'com.evil.app', 'Bank app');
-    expect(r.status).toBe('auto');
-    expect(tried).toContain('w1');
-    expect(resolved).toContain('x');
+    let tried: string[];
+
+    beforeEach(() => {
+      tried = [];
+      nearby = [waiting];
+      TestBed.inject(AutoRecordService).tryRecord = async (i: any) => { tried.push(i.id); return i.id === 'w1'; };
+    });
+
+    it('is recorded when a notification for the same payment arrives', async () => {
+      const r = await service.ingest('Some Shop\nYou paid EGP 214.29 at Some Shop', 'notification', 'com.cibeg.app', 'CIB app');
+      expect(r.status).toBe('auto');
+      expect(tried).toContain('w1');
+      expect(resolved).toContain('x');
+    });
+
+    it('is left waiting when nothing about it is recognised in the notification', async () => {
+      const r = await service.ingest('Welcome back to the app', 'notification', 'com.cibeg.app', 'CIB app');
+      expect(r.status).toBe('unrecognised');
+      expect(tried).not.toContain('w1');
+    });
+
+    it('is not touched by a message the person shares', async () => {
+      const r = await service.ingest('Some Shop\nYou paid EGP 214.29 at Some Shop', 'share');
+      expect(tried).not.toContain('w1');
+      expect(r.status).not.toBe('auto');
+    });
   });
 
   it('does not let another app pass itself off as a bank', async () => {

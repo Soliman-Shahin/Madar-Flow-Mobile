@@ -73,8 +73,15 @@ export class AutoRecordService {
     if (item.origin !== 'sms' && item.origin !== 'notification' && item.origin !== 'share') return false;
     if (item.origin === 'sms') {
       if ((await this.inbox.autoFromSmsToday()) >= MAX_AUTO_FROM_SMS_PER_DAY) return false;
-      // a notification made by the bank's own app cannot carry a made-up sender, and a message the person shared is their own doing
-      if (this.requiresAppConfirmation() && !(await this.inbox.sameEvent(item)).some((r) => r.origin === 'notification' || r.origin === 'share')) return false;
+      // A notification comes from an app the person chose, and an app cannot take another's package name, so it cannot carry a
+      // made-up sender. It is read by the plain reader on purpose (a package is not a bank), so it never names an account:
+      // amount, currency, direction and time are what tie it to the message. A message the person shared is their own doing,
+      // and counts only when it names the same account.
+      if (
+        this.requiresAppConfirmation() &&
+        !(await this.inbox.sameEvent(item)).some((r) => r.origin === 'notification' || (r.origin === 'share' && !!r.accountId && r.accountId === item.accountId))
+      )
+        return false;
     }
     const category = await this.merchants.trustedCategory(item.title, item.amount);
     if (!category) return false;
