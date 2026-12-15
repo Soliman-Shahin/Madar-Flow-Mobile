@@ -1,0 +1,14 @@
+@use "src/theme/mobile-secondary" as secondary;
+@include secondary.settings;
+
+.sc__link {
+  display: block;
+  margin: 0;
+  padding: var(--mf-space-3) var(--mf-space-4);
+  overflow-wrap: anywhere;
+  direction: ltr;
+  text-align: start;
+  font-family: var(--mf-font-sans);
+  font-size: var(--mf-text-callout);
+  color: var(--mf-ink);
+}

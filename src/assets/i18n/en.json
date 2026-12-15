@@ -1356,6 +1356,7 @@
     "EV_PAYMENT": "Payment through {{from}}",
     "EV_ATM": "Cash withdrawal from {{from}}",
     "FROM_MESSAGES": "{{n}} messages about this:",
+    "SHORTCUT_UNCONFIRMED": "This came from a Shortcut on the iPhone: any app or page can send a message like this. Make sure it is from your bank before recording it.",
     "SENDER_UNCONFIRMED": "This is a text message: the sender name is not confirmed. Check it before recording.",
     "ORIGIN_NOTIFICATION": "notification",
     "ORIGIN_SHARED": "shared message",
@@ -1661,6 +1662,22 @@
     "TITLE": "Quick add widget",
     "SUB": "Add an expense, an income or a receipt from your home screen",
     "MANUAL": "Press and hold an empty spot on your home screen, choose Widgets, then Madar Flow."
+  },
+  "SHORTCUTS": {
+    "TITLE": "Capture with Shortcuts",
+    "SUB": "Send a bank message to the app from a Shortcut",
+    "INTRO": "iPhone does not let any app read your messages or notifications. So you make a Shortcut of your own in the Shortcuts app that sends the bank message to Madar Flow. It lands in Review, and you are the one who records it.",
+    "LINK_TITLE": "The link",
+    "LINK_BODY": "Your Shortcut opens this link with the text of the message added at the end (URL encoded). You can add &sender= and the bank's name before the message.",
+    "COPY": "Copy the link",
+    "COPIED": "Link copied.",
+    "COPY_FAILED": "Could not copy the link.",
+    "WAYS": "Two ways",
+    "AUTO_TITLE": "Automatically when a message arrives",
+    "AUTO_BODY": "In Shortcuts, make a personal automation for a Message from your bank's sender and let it run immediately. The Shortcut opens the link with the message text, so the app opens for a moment and puts the payment in Review.",
+    "SHARE_TITLE": "From the Share button",
+    "SHARE_BODY": "Make a Shortcut that accepts text and opens the link, and show it in the Share Sheet. Then share any bank message through it.",
+    "SAFETY": "Any app or page can open this link, so a message that comes through it only goes to Review, marked as not confirmed, and is never recorded on its own."
   },
   "VOICE": {
     "BUTTON": "Say it",

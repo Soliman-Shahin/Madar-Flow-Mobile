@@ -44,6 +44,11 @@ export const routes: Routes = [
       import('./export/data-export.page').then((m) => m.DataExportPage),
   },
   {
+    path: 'shortcuts',
+    loadComponent: () =>
+      import('./shortcuts/shortcuts.page').then((m) => m.ShortcutsPage),
+  },
+  {
     path: 'smart-tracking',
     loadComponent: () =>
       import('./smart-tracking/smart-tracking.page').then((m) => m.SmartTrackingPage),

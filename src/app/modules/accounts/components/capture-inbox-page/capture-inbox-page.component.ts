@@ -51,6 +51,11 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
   events: CaptureEvent[] = [];
   readonly originKey = originKey;
 
+  /** Only from a Shortcut: any app or page can open that address, so the person is told it is not confirmed. */
+  isShortcutOnly(e: { items: CaptureItem[] }): boolean {
+    return e.items.length > 0 && e.items.every((i) => i.origin === 'shortcut');
+  }
+
   /** A text message alone: anyone can write the sender name on one, so the person is told it is not confirmed. */
   isTextMessageOnly(e: { items: CaptureItem[] }): boolean {
     return e.items.length > 0 && e.items.every((i) => i.origin === 'sms');
