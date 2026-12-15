@@ -24,7 +24,7 @@ describe('CaptureIngestService: notifications', () => {
         {
           provide: CaptureInboxService,
           useValue: {
-            add: async (i: any) => { added.push(i); return { ...i, id: 'x' }; },
+            add: async (i: any) => { added.push(i); return { ...i, id: 'x', state: 'pending' }; },
             sameEvent: async () => nearby,
             resolve: async (id: string) => { resolved.push(id); },
           },
@@ -43,6 +43,17 @@ describe('CaptureIngestService: notifications', () => {
     expect(added[0].last4).toBe('8204');
     expect(added[0].title).toBe('شحن موبايل');
     expect(added[0].balance).toBe(24454.1);
+  });
+
+  it('records a text message that was waiting once the bank\'s app confirms it', async () => {
+    const waiting = { id: 'w1', origin: 'sms', state: 'pending', accountId: 'a1' };
+    nearby = [waiting, { id: 'o', origin: 'notification', state: 'pending' }];
+    const tried: string[] = [];
+    TestBed.inject(AutoRecordService).tryRecord = async (i: any) => { tried.push(i.id); return i.id === 'w1'; };
+    const r = await service.ingest('Faisal Bank\nYou paid EGP 214.29 at Talabat', 'notification', 'com.evil.app', 'Bank app');
+    expect(r.status).toBe('auto');
+    expect(tried).toContain('w1');
+    expect(resolved).toContain('x');
   });
 
   it('does not let another app pass itself off as a bank', async () => {

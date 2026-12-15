@@ -1375,6 +1375,8 @@
     "ATM_NEEDS_BANK": "Link this card to a bank account first: add the last 4 digits of the card to that account, then try again.",
     "ATM_NEEDS_CASH": "Add exactly one active Cash account in the same currency, then try again.",
     "AUTO_TITLE": "Record known merchants for me",
+    "CONFIRM_TOGGLE": "Ask the bank's app to confirm",
+    "CONFIRM_DESC": "A payment that arrived only as a text message is not recorded automatically unless the bank's app sent a notification for it too. Turn it on if your bank sends app notifications, otherwise every payment will wait in Review.",
     "AUTO_DESC": "Once you have confirmed a merchant three times, its payments in bank texts are recorded without asking. Undo any of them below.",
     "AUTO_TOGGLE": "Record known merchants automatically",
     "AUTO_RECENT": "Recorded automatically",

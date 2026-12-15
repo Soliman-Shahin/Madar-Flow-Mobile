@@ -40,6 +40,16 @@ export class CaptureIngestService {
       for (const r of sameEvent) if (r.state === 'pending') await this.inbox.resolve(r.id, 'accepted');
       return { status: 'auto', item };
     }
+    // the bank's app may confirm a text message that was left waiting for exactly that
+    if (origin === 'notification') {
+      for (const r of sameEvent) {
+        if (r.origin !== 'sms' || r.state !== 'pending' || !r.accountId) continue;
+        if (await this.auto.tryRecord(r, true)) {
+          for (const other of [item, ...sameEvent]) if (other.id !== r.id && other.state === 'pending') await this.inbox.resolve(other.id, 'accepted');
+          return { status: 'auto', item: r };
+        }
+      }
+    }
     return { status: 'added', item };
   }
 }
