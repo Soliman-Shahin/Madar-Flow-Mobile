@@ -47,6 +47,9 @@
                 <bdi>{{ sourceOf(e.main) }} ({{ originKey(e.main.origin) | translate }})</bdi>
               }
             </p>
+            @if (isTextMessageOnly(e)) {
+              <p class="rv__evidence">{{ 'CAPTURE.SENDER_UNCONFIRMED' | translate }}</p>
+            }
             <div class="rv__actions">
               @switch (e.kind) {
                 @case ('transfer') {

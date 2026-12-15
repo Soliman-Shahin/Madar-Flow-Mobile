@@ -41,4 +41,10 @@ describe('balanceGap', () => {
     ]);
     expect(g).toBeNull();
   });
+
+  it("says where the quoted balance came from", () => {
+    const e = [{ accountId: "a1", amount: 100, type: "outcome" as const, date: "2026-12-10T11:00:00Z" }];
+    expect(balanceGap(acc(), e)?.source).toBe("sms");
+    expect(balanceGap(acc({ reportedBalance: { amount: 700, at: "2026-12-10T12:00:00Z", source: "notification" } }), e)?.source).toBe("notification");
+  });
 });

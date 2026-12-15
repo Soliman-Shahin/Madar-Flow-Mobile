@@ -8,6 +8,13 @@ import { CaptureItem } from './capture.types';
 import { MerchantCategoryService } from './merchant-category.service';
 
 /**
+ * A text message's sender name can be written by anyone, so a fake one can look like the bank.
+ * What a fake can do is limited: it needs a merchant and card the person already trusts, and
+ * no more than this many text messages are recorded automatically per day; the rest wait in Review.
+ */
+export const MAX_AUTO_FROM_SMS_PER_DAY = 5;
+
+/**
  * Records a payment from a merchant the person has confirmed enough times, without
  * asking again. It is off until the person turns it on, never touches a payment the
  * app is unsure about, and every payment it records can be undone from Review.
@@ -46,6 +53,7 @@ export class AutoRecordService {
     if (!this.enabled() || !readByBankRules) return false;
     if (item.type !== 'outcome' || item.kind !== 'purchase' || !item.accountId || !item.title) return false;
     if (item.origin !== 'sms' && item.origin !== 'notification' && item.origin !== 'share') return false;
+    if (item.origin === 'sms' && (await this.inbox.autoFromSmsToday()) >= MAX_AUTO_FROM_SMS_PER_DAY) return false;
     const category = await this.merchants.trustedCategory(item.title, item.amount);
     if (!category) return false;
     try {

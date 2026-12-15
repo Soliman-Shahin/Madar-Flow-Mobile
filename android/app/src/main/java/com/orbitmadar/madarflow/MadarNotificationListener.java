@@ -44,6 +44,8 @@ public class MadarNotificationListener extends NotificationListenerService {
         if ((n.flags & Notification.FLAG_GROUP_SUMMARY) != 0) return;
 
         Bundle extras = n.extras;
+        // A bank never writes in a group chat; anyone in a group can put any sender name on a message.
+        if (extras.getBoolean("android.isGroupConversation", false)) return;
         CharSequence body = extras.getCharSequence(Notification.EXTRA_BIG_TEXT);
         if (body == null) body = extras.getCharSequence(Notification.EXTRA_TEXT);
         if (body == null) return;

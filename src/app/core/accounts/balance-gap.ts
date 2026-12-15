@@ -11,6 +11,8 @@ export interface BalanceGap {
   gap: number;
   /** When the bank quoted it (ISO). */
   at: string;
+  /** Where the quote came from; a text message's sender is not confirmed. */
+  source: 'manual' | 'notification' | 'sms';
 }
 
 /** Differences smaller than this are rounding, not missing money. */
@@ -44,5 +46,5 @@ export function balanceGap(
   const expected = accountBalance(account, upTo(entries), upTo(transfers));
   const gap = Math.round((r.amount - expected) * 100) / 100;
   if (Math.abs(gap) < GAP_TOLERANCE) return null;
-  return { accountId: account.id, reported: r.amount, expected, gap, at: r.at };
+  return { accountId: account.id, reported: r.amount, expected, gap, at: r.at, source: r.source };
 }

@@ -19,6 +19,7 @@ describe('AutoRecordService', () => {
   let marked: any[];
   let trusted: string | null;
   let guardFails: boolean;
+  let smsToday: number;
 
   beforeEach(() => {
     localStorage.clear();
@@ -26,10 +27,11 @@ describe('AutoRecordService', () => {
     marked = [];
     trusted = 'food';
     guardFails = false;
+    smsToday = 0;
     TestBed.configureTestingModule({
       providers: [
         { provide: TokenService, useValue: { getUserId: () => 'u1' } },
-        { provide: CaptureInboxService, useValue: { markAuto: async (...a: any[]) => { marked.push(a); }, markUndone: async () => undefined } },
+        { provide: CaptureInboxService, useValue: { autoFromSmsToday: async () => smsToday, markAuto: async (...a: any[]) => { marked.push(a); }, markUndone: async () => undefined } },
         { provide: MerchantCategoryService, useValue: { trustedCategory: async () => trusted, distrust: async () => undefined } },
         { provide: ExpenseService, useValue: { createExpense: (e: any) => { created.push(e); return of({ _id: 'e1', _clientId: 'c1' }); }, deleteExpense: () => of(null) } },
         { provide: PlanLimitGuardService, useValue: { assertCanCreate: () => (guardFails ? (() => { throw new LocalPlanLimitError('autoCaptured', 5, 5); })() : of(void 0)) } },
@@ -45,6 +47,13 @@ describe('AutoRecordService', () => {
 
   describe('when on', () => {
     beforeEach(() => service.setEnabled(true));
+
+    it('leaves a text message for Review once five were recorded automatically today', async () => {
+      smsToday = 5;
+      expect(await service.tryRecord(item(), true)).toBeFalse();
+      expect(created.length).toBe(0);
+      expect(await service.tryRecord(item({ origin: 'notification' }), true)).toBeTrue();
+    });
 
     it('records a trusted merchant from a bank message and remembers the expense', async () => {
       expect(await service.tryRecord(item(), true)).toBeTrue();
