@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, Input, OnInit, ViewChild, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { IonicModule, ModalController } from '@ionic/angular';
 import { TranslateModule } from '@ngx-translate/core';
 
@@ -9,7 +10,8 @@ import { TranslateModule } from '@ngx-translate/core';
 @Component({
   selector: 'app-budget-limit-sheet',
   standalone: true,
-  imports: [IonicModule, TranslateModule],
+  // FormsModule is what keeps the <form> from being sent by the browser (which reloads the app)
+  imports: [IonicModule, FormsModule, TranslateModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../shared/components/prompt-sheets/prompt-sheets.scss', './budget-limit-sheet.component.scss'],
   template: `
@@ -48,7 +50,8 @@ import { TranslateModule } from '@ngx-translate/core';
   `,
 })
 export class BudgetLimitSheetComponent implements OnInit {
-  private readonly modal = inject(ModalController);
+  // not named `modal`: Ionic puts the sheet element on a property of that name
+  private readonly modalCtrl = inject(ModalController);
   @ViewChild('field') field?: ElementRef<HTMLInputElement>;
 
   @Input() heading = '';
@@ -73,10 +76,10 @@ export class BudgetLimitSheetComponent implements OnInit {
   }
 
   save(): void {
-    if (this.valid()) void this.modal.dismiss({ amount: Number(this.value()) }, 'save');
+    if (this.valid()) void this.modalCtrl.dismiss({ amount: Number(this.value()) }, 'save');
   }
 
   remove(): void {
-    void this.modal.dismiss({ amount: null }, 'save');
+    void this.modalCtrl.dismiss({ amount: null }, 'save');
   }
 }

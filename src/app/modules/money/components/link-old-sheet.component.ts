@@ -40,7 +40,8 @@ import { Account } from 'src/app/core/accounts/account.types';
   `,
 })
 export class LinkOldSheetComponent implements OnInit {
-  private readonly modal = inject(ModalController);
+  // not named `modal`: Ionic puts the sheet element on a property of that name
+  private readonly modalCtrl = inject(ModalController);
   private readonly t = inject(TranslateService);
 
   @Input() accounts: Account[] = [];
@@ -63,10 +64,10 @@ export class LinkOldSheetComponent implements OnInit {
 
   link(): void {
     const id = this.selected();
-    if (id) void this.modal.dismiss({ accountId: id }, 'link');
+    if (id) void this.modalCtrl.dismiss({ accountId: id }, 'link');
   }
 
   later(): void {
-    void this.modal.dismiss(null, 'later');
+    void this.modalCtrl.dismiss(null, 'later');
   }
 }
