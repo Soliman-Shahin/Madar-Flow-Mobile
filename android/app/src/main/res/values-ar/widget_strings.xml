@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">أضف مصروف أو دخل أو فاتورة بضغطة واحدة</string>
+    <string name="widget_expense">مصروف</string>
+    <string name="widget_income">دخل</string>
+    <string name="widget_scan">فاتورة</string>
+    <string name="widget_expense_cd">إضافة مصروف</string>
+    <string name="widget_income_cd">إضافة دخل</string>
+    <string name="widget_scan_cd">إضافة معاملة من صورة فاتورة</string>
+</resources>

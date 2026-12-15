@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Add an expense, an income or a receipt in one tap</string>
+    <string name="widget_expense">Expense</string>
+    <string name="widget_income">Income</string>
+    <string name="widget_scan">Receipt</string>
+    <string name="widget_expense_cd">Add an expense</string>
+    <string name="widget_income_cd">Add an income</string>
+    <string name="widget_scan_cd">Add a transaction from a receipt photo</string>
+</resources>

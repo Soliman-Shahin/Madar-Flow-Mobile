@@ -1,4 +1,6 @@
 import { AppVersionService } from 'src/app/core/services/app-version.service';
+import { Capacitor } from '@capacitor/core';
+import { NativeBridge } from 'src/app/core/capture/capture-native.service';
 import { Component, OnInit, inject } from '@angular/core';
 import { BaseComponent } from 'src/app/shared/base/base.component';
 import { BiometricService } from 'src/app/core/services/biometric.service';
@@ -28,6 +30,21 @@ import { BRAND } from 'src/app/config/brand.config';
 export class SettingsListComponent extends BaseComponent implements OnInit {
   readonly brand = BRAND;
   readonly appVersion = inject(AppVersionService);
+  /** The home-screen widget exists on Android only. */
+  readonly widgetSupported = Capacitor.getPlatform() === 'android';
+  /** Asks the launcher to offer the quick-add widget; if it cannot, says how to add it by hand. */
+  async addWidget(): Promise<void> {
+    let requested = false;
+    try {
+      requested = (await NativeBridge.requestPinWidget()).requested;
+    } catch {
+      requested = false;
+    }
+    if (!requested) {
+      await this.toastService.presentInfoToast('bottom', this.translateService.instant('WIDGET.MANUAL'));
+    }
+  }
+
   biometricAvailable = false;
   biometricSignInAvailable = false;
   biometricEnabled = false;

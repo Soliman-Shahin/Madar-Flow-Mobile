@@ -42,6 +42,7 @@ import { ExpenseDraftService } from 'src/app/core/services/expense-draft.service
 import { isPlanLimitError } from 'src/app/core/services/plan-limit-guard.service';
 import { ReceiptScanComponent } from 'src/app/shared/components/receipt-scan/receipt-scan.component';
 import { ScanResult } from 'src/app/core/receipts/receipt-scan.service';
+import type { QuickAddStart } from 'src/app/core/launch/launch-action';
 import { rememberMerchantName } from 'src/app/core/receipts/receipt-corrections';
 import { ReceiptStoreService } from 'src/app/core/receipts/receipt-store.service';
 import { ReceiptUpgradeService } from 'src/app/core/receipts/receipt-upgrade.service';
@@ -110,6 +111,8 @@ export class ExpenseFormComponent
   @Input() expense?: Expense;
   /** Starting values for a new transaction (e.g. a payment detected from a bank message). */
   @Input() prefill?: { amount: number; description?: string; date: string; accountId?: string | null; type: 'income' | 'outcome'; source: NonNullable<Expense['source']>; captureRef: string; category?: string };
+  /** How the home-screen widget asked for the form: as an income, or straight to a receipt photo. */
+  @Input() start?: QuickAddStart;
   @Input() onClose: () => void = () => {};
 
   @ViewChild('formContainer', { read: ElementRef })
@@ -168,6 +171,10 @@ export class ExpenseFormComponent
     this.loadCategoryShortcuts();
     this.initForm();
     if (!this.isEditMode) this.restoreDraft();
+    // the widget's income button: start as an income (a draft that was an expense does not win over a tap)
+    if (this.start === 'income' && !this.isEditMode && !this.prefill && this.typeSubject$.value !== 'income') {
+      this.changeType('income');
+    }
     this.watchDraft();
     if (!this.categoriesLoaded) {
       this.loadCategories();
@@ -221,6 +228,10 @@ export class ExpenseFormComponent
   }
 
   ngAfterViewInit() {
+    // the widget's receipt button goes straight to the camera or gallery choice (the tap on it stays the person's)
+    if (this.start === 'scan' && !this.expense && !this.prefill) {
+      setTimeout(() => void this.scanner?.openPicker(), 450);
+    }
     setTimeout(() => {
       if (this.formContainerRef?.nativeElement) {
         trapFocus(

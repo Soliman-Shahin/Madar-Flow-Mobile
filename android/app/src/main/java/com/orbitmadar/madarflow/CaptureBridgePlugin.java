@@ -38,6 +38,35 @@ public class CaptureBridgePlugin extends Plugin {
         if (p != null) p.notifyListeners("captureAvailable", new JSObject());
     }
 
+    /** Tells the web layer the home-screen widget asked for something. */
+    static void pokeLaunch() {
+        CaptureBridgePlugin p = instance;
+        if (p != null) p.notifyListeners("launchAction", new JSObject());
+    }
+
+    /** The widget request waiting, once: {kind} or an empty object. */
+    @PluginMethod
+    public void takeLaunchAction(PluginCall call) {
+        JSObject result = new JSObject();
+        String kind = QuickAddStore.take();
+        if (kind != null) result.put("kind", kind);
+        call.resolve(result);
+    }
+
+    /** Asks the launcher to offer pinning the quick-add widget to the home screen. */
+    @PluginMethod
+    public void requestPinWidget(PluginCall call) {
+        android.appwidget.AppWidgetManager manager = android.appwidget.AppWidgetManager.getInstance(getContext());
+        JSObject result = new JSObject();
+        boolean supported = manager.isRequestPinAppWidgetSupported();
+        if (supported) {
+            supported = manager.requestPinAppWidget(
+                new android.content.ComponentName(getContext(), QuickAddWidgetProvider.class), null, null);
+        }
+        result.put("requested", supported);
+        call.resolve(result);
+    }
+
     @PluginMethod
     public void drain(PluginCall call) {
         JSONArray items = CaptureStore.drain(getContext());

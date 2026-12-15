@@ -29,6 +29,7 @@ import { takeUntil } from 'rxjs/operators';
 import { PushNotificationService } from './core/services/push-notification.service';
 import { DailySummaryService } from './core/summary/daily-summary.service';
 import { MoneyService } from './core/money/money.service';
+import { LaunchActionService } from './core/launch/launch-action.service';
 import { RecurringService } from './core/recurring/recurring.service';
 import { BudgetAlertService } from './core/budgets/budget-alert.service';
 import { ConnectionService } from './core/services/connection.service';
@@ -49,7 +50,15 @@ import { ReceiptSyncService } from './core/receipts/receipt-sync.service';
   imports: [LayoutComponent, OnboardingComponent, IonicModule, TranslateModule],
 })
 export class AppComponent extends BaseComponent implements OnInit {
-  isLocked = false;
+  private lockState = false;
+  /** The lock screen is up. The widget's request waits for it to come down (see LaunchActionService). */
+  get isLocked(): boolean {
+    return this.lockState;
+  }
+  set isLocked(value: boolean) {
+    this.lockState = value;
+    this.launchAction.setLocked(value);
+  }
   private isAuthenticating = false;
   private deviceLockUnsubscribe?: () => Promise<void>;
   private backgroundedAt: number | null = null;
@@ -66,6 +75,7 @@ export class AppComponent extends BaseComponent implements OnInit {
   private readonly budgetAlerts = inject(BudgetAlertService);
   private readonly recurring = inject(RecurringService);
   private readonly money = inject(MoneyService);
+  private readonly launchAction = inject(LaunchActionService);
 
   constructor(
     private zone: NgZone,
@@ -84,6 +94,7 @@ export class AppComponent extends BaseComponent implements OnInit {
     this.translate.setDefaultLang('en');
     void inject(DeviceInfoService).init();
     void inject(CaptureNativeService).init();
+    void this.launchAction.init();
     // The branded splash (index.html) goes away when the saved session has been
     // looked for, so neither the signed-out welcome nor an empty frame shows.
     effect(() => {
@@ -110,6 +121,8 @@ export class AppComponent extends BaseComponent implements OnInit {
         this.budgetAlerts.start();
         this.recurring.start();
         this.money.start();
+        // a widget tap that arrived before the sign-in finished opens the form now
+        void this.launchAction.tryRun();
         // device-read receipts get re-read by the online reader when possible
         this.receiptUpgrade.start();
         // receipts (items and pictures) follow the account to any device
@@ -123,6 +136,7 @@ export class AppComponent extends BaseComponent implements OnInit {
         this.budgetAlerts.stop();
         this.recurring.stop();
         this.money.stop();
+        this.launchAction.clear();
         this.notificationPreferenceService.clearForOwner();
         // The consent question belongs to a signed-in session; don't leave it
         // blocking the sign-in screen after a logout.

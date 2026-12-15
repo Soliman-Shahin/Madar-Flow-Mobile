@@ -21,9 +21,15 @@ interface CaptureBridgePlugin {
   getSeenApps(): Promise<{ apps: SeenApp[] }>;
   getStatus(): Promise<{ consent: boolean; accessEnabled: boolean }>;
   openAccessSettings(): Promise<void>;
-  addListener(event: 'captureAvailable', cb: () => void): Promise<{ remove(): Promise<void> }>;
+  addListener(event: 'captureAvailable' | 'launchAction', cb: () => void): Promise<{ remove(): Promise<void> }>;
+  /** What a tap on the home-screen widget asked for, once. */
+  takeLaunchAction(): Promise<{ kind?: string }>;
+  /** Asks the launcher to offer pinning the quick-add widget. */
+  requestPinWidget(): Promise<{ requested: boolean }>;
 }
 const Bridge = registerPlugin<CaptureBridgePlugin>('CaptureBridge');
+/** The one native bridge: the widget and the capture service share it (a plugin is registered once). */
+export const NativeBridge = Bridge;
 
 const APPS_KEY = 'madarflow_capture_apps';
 

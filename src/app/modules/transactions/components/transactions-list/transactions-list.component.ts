@@ -40,6 +40,7 @@ import { LowerCasePipe, DecimalPipe, DatePipe } from '@angular/common';
 import { LedgerRowComponent } from '../../../../shared/ui/ledger-row/ledger-row.component';
 import { LedgerDayHeaderComponent } from '../../../../shared/ui/ledger-day-header/ledger-day-header.component';
 import { QuickAddService } from '../../../../shared/services/quick-add.service';
+import type { QuickAddStart } from 'src/app/core/launch/launch-action';
 import {
   groupByLedgerDay,
   ledgerDayLabel,
@@ -212,8 +213,8 @@ export class TransactionsListComponent extends BaseComponent implements OnInit {
 
   ionViewWillEnter() {
     this.unregisterQuickAdd?.();
-    this.unregisterQuickAdd = this.quickAdd.register(() =>
-      this.openAddTransactionModal()
+    this.unregisterQuickAdd = this.quickAdd.register((start) =>
+      this.openAddTransactionModal(start)
     );
     this.checkPlanLimits();
     if (this.hasEntered) {
@@ -239,7 +240,7 @@ export class TransactionsListComponent extends BaseComponent implements OnInit {
       });
   }
 
-  async openAddTransactionModal() {
+  async openAddTransactionModal(start?: QuickAddStart) {
     if (!this.canAddTransaction) {
       this.router.navigate(['/subscription'], {
         queryParams: {
@@ -255,6 +256,7 @@ export class TransactionsListComponent extends BaseComponent implements OnInit {
       const modal = await this.modalController.create({
         component: ExpenseFormComponent,
         ...ledgerFormSheet(),
+        componentProps: { start },
       });
       await modal.present();
       const { role } = await modal.onDidDismiss();

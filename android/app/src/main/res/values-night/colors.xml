@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Same names, the app's dark tokens. -->
+<resources>
+    <color name="widget_surface">#141B28</color>
+    <color name="widget_ink">#EEF2F8</color>
+    <color name="widget_ink_3">#8F9AAD</color>
+    <color name="widget_primary">#7EA2FF</color>
+    <color name="widget_primary_soft">#1A2747</color>
+    <color name="widget_income">#5FD39A</color>
+    <color name="widget_income_soft">#173528</color>
+    <color name="widget_neutral">#B5BFD1</color>
+    <color name="widget_neutral_soft">#1F2838</color>
+</resources>
