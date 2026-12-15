@@ -796,8 +796,9 @@ export class ExpenseFormComponent
     }
     const category = suggestSpokenCategory(heard.description, this.allCategories, this.typeSubject$.value);
     if (category?._id && !this.expenseForm.get('category')?.value) this.selectCategory(category._id);
+    const needsCategory = !this.expenseForm.get('category')?.value;
     const text = heard.amount !== null
-      ? this.translateService.instant('VOICE.HEARD', { amount: heard.amount, what: heard.description || '' })
+      ? this.translateService.instant(needsCategory ? 'VOICE.HEARD_PICK_CATEGORY' : 'VOICE.HEARD', { amount: heard.amount, what: heard.description || '' })
       : this.translateService.instant('VOICE.NO_AMOUNT');
     void this.toastService.presentInfoToast('bottom', text);
     this.cdr.markForCheck();

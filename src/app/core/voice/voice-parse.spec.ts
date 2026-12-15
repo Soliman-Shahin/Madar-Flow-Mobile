@@ -129,4 +129,18 @@ describe('number helpers', () => {
   it('gives the place of the amount', () => {
     expect(findSpokenAmount(['صرفت', '50', 'جنيه'])).toEqual({ value: 50, from: 1, length: 1 });
   });
+
+  it('reads thousands spoken as one word', () => {
+    expect(parseVoiceEntry('قبضت خمستلاف').amount).toBe(5000);
+    expect(parseVoiceEntry('قبضت تلاتلاف جنيه').amount).toBe(3000);
+    expect(parseVoiceEntry('دفعت اربعتلاف ايجار').amount).toBe(4000);
+    expect(parseVoiceEntry('قبضت خمستلاف').type).toBe('income');
+  });
+
+  it('finds a category from a word with "ال" or a suffix', () => {
+    const cats = [{ _id: 'e', title: 'Electric', type: 'outcome' }, { _id: 'f', title: 'Foods', type: 'outcome' }];
+    expect(suggestCategory('الكهرباء', cats, 'outcome')?._id).toBe('e');
+    expect(suggestCategory('عشاء', cats, 'outcome')?._id).toBe('f');
+    expect(suggestCategory('حاجة غريبة', cats, 'outcome')).toBeNull();
+  });
 });

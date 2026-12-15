@@ -1671,6 +1671,7 @@
     "UNAVAILABLE": "This phone has no speech service to listen with.",
     "FAILED": "Listening did not work. Check your connection and try again.",
     "HEARD": "Heard: {{amount}} {{what}}. Check it, then press Create.",
+    "HEARD_PICK_CATEGORY": "Heard: {{amount}} {{what}}. Pick a category, then tap Create.",
     "NO_AMOUNT": "I did not hear an amount. Fill it in, or try again."
   }
 }

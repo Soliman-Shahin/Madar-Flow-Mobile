@@ -124,11 +124,25 @@ export const isCurrencyToken = (t: string): boolean => CURRENCY.has(t);
 /** Number words that are also everyday words ("ميه" is water, "ست" a lady): only trusted with a clue. */
 const AMBIGUOUS = new Set(["ميه", "ميت", "ست", "تمن", "واحد", "عشر", "عشره", "خمس", "ربع"]);
 
-/** "بخمسين" is "ب" (for) and "خمسين"; the same for "ب50". */
+/** Thousands spoken as one word: "خمستلاف" is five thousand, "تلاتلاف" three thousand. */
+const FUSED_THOUSANDS = /^(.+?)(?:ت?لاف|تالاف|الاف)$/;
+function splitFusedThousand(token: string): string[] | null {
+  const m = FUSED_THOUSANDS.exec(token);
+  if (!m || WORDS[token]) return null;
+  let head = m[1];
+  // "تلاتلاف" is "تلات" and "تلاف": the last letter of the number is shared with the "ت" of "تلاف"
+  if (!isNumberToken(head) && isNumberToken(head + 'ت')) head += 'ت';
+  if (!isNumberToken(head) && head.endsWith('ت') && isNumberToken(head.slice(0, -1))) head = head.slice(0, -1);
+  return isNumberToken(head) ? [head, 'الاف'] : null;
+}
+
+/** "بخمسين" is "ب" (for) and "خمسين"; the same for "ب50". Fused thousands are split too. */
 export function splitPricePrefix(tokens: string[]): string[] {
   const out: string[] = [];
   for (const t of tokens) {
-    if (t.length > 1 && t.startsWith("ب") && !WORDS[t] && isNumberToken(t.slice(1))) out.push("ب", t.slice(1));
+    const fused = splitFusedThousand(t);
+    if (fused) out.push(...fused);
+    else if (t.length > 1 && t.startsWith("ب") && !WORDS[t] && isNumberToken(t.slice(1))) out.push("ب", t.slice(1));
     else out.push(t);
   }
   return out;

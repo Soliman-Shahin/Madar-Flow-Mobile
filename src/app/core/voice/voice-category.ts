@@ -28,6 +28,21 @@ const GROUPS: { words: string[]; titles: string[] }[] = [
 
 const norm = (s: string) => normalizeSpeech(s);
 
+/** A spoken word with its "ال", "و", "ب" or "ل" front taken off ("الكهرباء" -> "كهرباه"). */
+function stems(word: string): string[] {
+  const out = [word];
+  if (word.length > 3 && word.startsWith('ال')) out.push(word.slice(2));
+  if (word.length > 3 && /^[وبل]/.test(word)) {
+    out.push(word.slice(1));
+    if (word.length > 5 && word.slice(1).startsWith('ال')) out.push(word.slice(3));
+  }
+  return out;
+}
+
+const NORM_GROUPS = GROUPS.map((g) => ({ words: g.words.map(norm), titles: g.titles.map(norm) }));
+const wordHits = (spoken: string, known: string): boolean =>
+  spoken === known || (known.length >= 3 && spoken.length > known.length && spoken.startsWith(known) && spoken.length - known.length <= 2);
+
 /**
  * The category the person most likely means, or null. A category whose name is in what was said
  * wins; then a word group (coffee, food, car ...) pointing at a category of that kind. null when unsure.
@@ -35,7 +50,7 @@ const norm = (s: string) => normalizeSpeech(s);
 export function suggestCategory<T extends CategoryLike>(description: string, categories: T[], type: 'income' | 'outcome'): T | null {
   const text = norm(description);
   if (!text) return null;
-  const words = text.split(' ');
+  const words = text.split(' ').flatMap(stems);
   const pool = categories.filter((c) => (c.type || 'outcome') === type);
 
   const byName = pool.find((c) => {
@@ -44,8 +59,8 @@ export function suggestCategory<T extends CategoryLike>(description: string, cat
   });
   if (byName) return byName;
 
-  for (const g of GROUPS) {
-    if (!words.some((w) => g.words.includes(w))) continue;
+  for (const g of NORM_GROUPS) {
+    if (!words.some((w) => g.words.some((k) => wordHits(w, k)))) continue;
     const hit = pool.find((c) => g.titles.includes(norm(c.title)));
     if (hit) return hit;
   }
