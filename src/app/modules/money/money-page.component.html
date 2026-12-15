@@ -45,6 +45,9 @@
           <p class="mp__card-text">
             {{ (g.gap < 0 ? 'ACCOUNTS.GAP_LESS' : 'ACCOUNTS.GAP_MORE') | translate: { bank: num(g.reported), app: num(g.expected), diff: num(abs(g.gap)), currency: currencyOf(g.accountId) } }}
           </p>
+          @if (g.source === 'sms') {
+            <p class="mp__card-text">{{ 'ACCOUNTS.GAP_FROM_SMS' | translate }}</p>
+          }
           <div class="mp__card-actions">
             <ion-button size="small" (click)="recordGap(g)">{{ (g.gap < 0 ? 'ACCOUNTS.GAP_RECORD_OUT' : 'ACCOUNTS.GAP_RECORD_IN') | translate }}</ion-button>
             <ion-button size="small" fill="clear" (click)="adjustOpening(g)">{{ 'ACCOUNTS.GAP_ADJUST' | translate }}</ion-button>

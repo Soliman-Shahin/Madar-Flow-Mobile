@@ -91,6 +91,15 @@ export class CaptureInboxService {
     return rows.filter((r) => r.auto && !r.undone && r.createdAt >= cutoff).sort((a, b) => b.occurredAt.localeCompare(a.occurredAt));
   }
 
+  /** Payments recorded automatically from text messages in the last day, whether or not they were taken back. */
+  async autoFromSmsToday(): Promise<number> {
+    const owner = this.owner();
+    if (!owner) return 0;
+    const cutoff = new Date(Date.now() - 86400000).toISOString();
+    const rows = await this.db.captureInbox.where('ownerUserId').equals(owner).toArray();
+    return rows.filter((r) => r.auto && r.origin === 'sms' && r.createdAt >= cutoff).length;
+  }
+
   /** Other waiting items about the same payment (same amount and currency, minutes apart). */
   async sameEvent(item: CaptureItem, minutes = 10): Promise<CaptureItem[]> {
     const owner = this.owner();

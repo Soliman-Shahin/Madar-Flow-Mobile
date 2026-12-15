@@ -8,6 +8,13 @@ import { CaptureItem } from './capture.types';
 import { MerchantCategoryService } from './merchant-category.service';
 
 /**
+ * A text message's sender name can be written by anyone, so a fake one can look like the bank.
+ * What a fake can do is limited: it needs a merchant and card the person already trusts, and
+ * no more than this many text messages are recorded automatically per day; the rest wait in Review.
+ */
+export const MAX_AUTO_FROM_SMS_PER_DAY = 5;
+
+/**
  * Records a payment from a merchant the person has confirmed enough times, without
  * asking again. It is off until the person turns it on, never touches a payment the
  * app is unsure about, and every payment it records can be undone from Review.
@@ -41,11 +48,41 @@ export class AutoRecordService {
     }
   }
 
+  private confirmKey(): string {
+    return `madarflow.auto-record-confirm.v1.${String(this.token.getUserId() ?? '')}`;
+  }
+
+  /** When on, a text message alone is never recorded automatically: the bank's app (or the person) must confirm it too. */
+  requiresAppConfirmation(): boolean {
+    return localStorage.getItem(this.confirmKey()) === '1';
+  }
+
+  setRequiresAppConfirmation(on: boolean): void {
+    try {
+      if (on) localStorage.setItem(this.confirmKey(), '1');
+      else localStorage.removeItem(this.confirmKey());
+    } catch {
+      /* storage unavailable: it just will not remember */
+    }
+  }
+
   /** True when the payment was recorded (and so no longer waits in Review). */
   async tryRecord(item: CaptureItem, readByBankRules: boolean): Promise<boolean> {
     if (!this.enabled() || !readByBankRules) return false;
     if (item.type !== 'outcome' || item.kind !== 'purchase' || !item.accountId || !item.title) return false;
     if (item.origin !== 'sms' && item.origin !== 'notification' && item.origin !== 'share') return false;
+    if (item.origin === 'sms') {
+      if ((await this.inbox.autoFromSmsToday()) >= MAX_AUTO_FROM_SMS_PER_DAY) return false;
+      // A notification comes from an app the person chose, and an app cannot take another's package name, so it cannot carry a
+      // made-up sender. It is read by the plain reader on purpose (a package is not a bank), so it never names an account:
+      // amount, currency, direction and time are what tie it to the message. A message the person shared is their own doing,
+      // and counts only when it names the same account.
+      if (
+        this.requiresAppConfirmation() &&
+        !(await this.inbox.sameEvent(item)).some((r) => r.origin === 'notification' || (r.origin === 'share' && !!r.accountId && r.accountId === item.accountId))
+      )
+        return false;
+    }
     const category = await this.merchants.trustedCategory(item.title, item.amount);
     if (!category) return false;
     try {

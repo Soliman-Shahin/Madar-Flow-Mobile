@@ -54,6 +54,16 @@
             </ion-label>
             <ion-toggle slot="end" [attr.aria-label]="'CAPTURE.AUTO_TOGGLE' | translate" [checked]="autoOn" (ionChange)="setAuto($event.detail.checked)"></ion-toggle>
           </ion-item>
+          @if (autoOn) {
+            <ion-item lines="none">
+              <div slot="start" class="icon-wrapper color-orange"><ion-icon name="shield-checkmark-outline" aria-hidden="true"></ion-icon></div>
+              <ion-label>
+                <h3>{{ 'CAPTURE.CONFIRM_TOGGLE' | translate }}</h3>
+                <p>{{ 'CAPTURE.CONFIRM_DESC' | translate }}</p>
+              </ion-label>
+              <ion-toggle slot="end" [attr.aria-label]="'CAPTURE.CONFIRM_TOGGLE' | translate" [checked]="confirmOn" (ionChange)="setConfirm($event.detail.checked)"></ion-toggle>
+            </ion-item>
+          }
         </ion-list>
       }
     }

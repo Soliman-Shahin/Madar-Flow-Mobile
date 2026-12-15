@@ -35,6 +35,7 @@ export class SmartTrackingPage implements OnInit {
   readonly android = this.summary.supported;
   readonly hours = [18, 19, 20, 21, 22];
   autoOn = this.auto.enabled();
+  confirmOn = this.auto.requiresAppConfirmation();
   summaryOn = this.summary.settings().enabled;
   summaryHour = this.summary.settings().hour;
   remindOn = this.recurring.remindersOn();
@@ -51,6 +52,11 @@ export class SmartTrackingPage implements OnInit {
   setAuto(on: boolean): void {
     this.auto.setEnabled(on);
     this.autoOn = on;
+  }
+
+  setConfirm(on: boolean): void {
+    this.auto.setRequiresAppConfirmation(on);
+    this.confirmOn = on;
   }
 
   async setSummary(on: boolean, hour: number): Promise<void> {

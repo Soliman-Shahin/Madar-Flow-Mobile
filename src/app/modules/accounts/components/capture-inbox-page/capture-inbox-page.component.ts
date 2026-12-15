@@ -50,6 +50,11 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
   private separate = new Set<string>();
   events: CaptureEvent[] = [];
   readonly originKey = originKey;
+
+  /** A text message alone: anyone can write the sender name on one, so the person is told it is not confirmed. */
+  isTextMessageOnly(e: { items: CaptureItem[] }): boolean {
+    return e.items.length > 0 && e.items.every((i) => i.origin === 'sms');
+  }
   private readonly autoRecord = inject(AutoRecordService);
   autoItems: CaptureItem[] = [];
 
