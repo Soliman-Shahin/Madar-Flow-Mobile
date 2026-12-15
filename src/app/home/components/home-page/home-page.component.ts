@@ -60,6 +60,7 @@ import { MonthCardComponent } from '../month-card/month-card.component';
 import { UnlinkedBarComponent } from '../unlinked-bar/unlinked-bar.component';
 import { AmountComponent } from 'src/app/shared/ui/amount/amount.component';
 import { QuickAddService } from 'src/app/shared/services/quick-add.service';
+import type { QuickAddStart } from 'src/app/core/launch/launch-action';
 import { MonthsScrollHeaderComponent } from 'src/app/shared/components/months-scroll-header/months-scroll-header.component';
 import { ExpenseService } from 'src/app/core/services/expense.service';
 
@@ -701,8 +702,8 @@ export class HomePageComponent
    */
   ionViewWillEnter(): void {
     this.unregisterQuickAdd?.();
-    this.unregisterQuickAdd = this.quickAdd.register(() =>
-      this.openExpenseModal()
+    this.unregisterQuickAdd = this.quickAdd.register((start) =>
+      this.openExpenseModal(undefined, start)
     );
     if (this.hasEntered) {
       this.refreshData();
@@ -827,14 +828,14 @@ export class HomePageComponent
   private isOpeningModal = false;
 
   // FAB: open expense form modal
-  async openExpenseModal(expense?: Expense): Promise<void> {
+  async openExpenseModal(expense?: Expense, start?: QuickAddStart): Promise<void> {
     if (this.isOpeningModal) return;
     this.isOpeningModal = true;
     try {
       const modal = await this.modalCtrl.create({
         component: ExpenseFormComponent,
         ...ledgerFormSheet(),
-        componentProps: { expense, onClose: () => modal.dismiss() },
+        componentProps: { expense, start, onClose: () => modal.dismiss() },
       });
 
       await modal.present();

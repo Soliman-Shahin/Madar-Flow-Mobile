@@ -10,13 +10,26 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(DeviceLockPlugin.class);
         registerPlugin(CaptureBridgePlugin.class);
         super.onCreate(savedInstanceState);
-        if (savedInstanceState == null) takeSharedText(getIntent());
+        if (savedInstanceState == null) {
+            takeSharedText(getIntent());
+            takeQuickAdd(getIntent());
+        }
     }
 
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         takeSharedText(intent);
+        takeQuickAdd(intent);
+    }
+
+    /** What a tap on the home-screen widget asked for (only the known kinds are kept). */
+    private void takeQuickAdd(Intent intent) {
+        if (intent == null || !QuickAddStore.ACTION.equals(intent.getAction())) return;
+        QuickAddStore.set(intent.getStringExtra(QuickAddStore.EXTRA_KIND));
+        CaptureBridgePlugin.pokeLaunch();
+        // consume it so a rotation or resume does not open the form again
+        setIntent(new Intent());
     }
 
     /** Text the person shared to the app (for example a bank message). */

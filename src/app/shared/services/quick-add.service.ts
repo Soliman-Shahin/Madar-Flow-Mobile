@@ -5,8 +5,10 @@ import { ModalController } from '@ionic/angular';
 import { Subject, firstValueFrom, take } from 'rxjs';
 import { ExpenseFormComponent } from 'src/app/home/components/expense-form/expense-form.component';
 import { PlanService } from 'src/app/core/services/plan.service';
+import type { QuickAddStart } from 'src/app/core/launch/launch-action';
 
-export type QuickAddHandler = () => void | Promise<void>;
+/** The page that owns the form opens it; `start` says how (an income, or straight to a receipt photo). */
+export type QuickAddHandler = (start?: QuickAddStart) => void | Promise<void>;
 
 /**
  * Global "add transaction" entry point used by the tab bar's center button.
@@ -36,16 +38,16 @@ export class QuickAddService {
     };
   }
 
-  async requestAdd(): Promise<void> {
+  async requestAdd(start?: QuickAddStart): Promise<void> {
     const handler = this.handlers[this.handlers.length - 1];
     if (handler) {
-      await handler();
+      await handler(start);
       return;
     }
-    await this.openDefault();
+    await this.openDefault(start);
   }
 
-  private async openDefault(): Promise<void> {
+  private async openDefault(start?: QuickAddStart): Promise<void> {
     if (this.opening) return;
     // Block only when the plan is known and its limit is reached; while the
     // plan is still loading the backend remains the source of truth (same
@@ -67,6 +69,7 @@ export class QuickAddService {
       const modal = await this.modalCtrl.create({
         component: ExpenseFormComponent,
         ...ledgerFormSheet(),
+        componentProps: { start },
       });
       await modal.present();
       const { role } = await modal.onDidDismiss();

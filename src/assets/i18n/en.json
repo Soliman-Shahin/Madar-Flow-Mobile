@@ -1652,5 +1652,10 @@
     "CAPTURE": "Payments from notifications",
     "REMIND": "Reminders and alerts",
     "BUDGET_ALERTS": "Alerts at 80% and when a limit is passed"
+  },
+  "WIDGET": {
+    "TITLE": "Quick add widget",
+    "SUB": "Add an expense, an income or a receipt from your home screen",
+    "MANUAL": "Press and hold an empty spot on your home screen, choose Widgets, then Madar Flow."
   }
 }

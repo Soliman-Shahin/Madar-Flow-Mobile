@@ -60,6 +60,19 @@
             </intent-filter>
         </service>
 
+        <!-- The home-screen widget: three buttons that open the add form; it shows no money -->
+        <receiver
+            android:name=".QuickAddWidgetProvider"
+            android:exported="false"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/quick_add_widget_info" />
+        </receiver>
+
         <!-- Add Google Sign In meta-data -->
         <meta-data
             android:name="com.google.android.gms.version"

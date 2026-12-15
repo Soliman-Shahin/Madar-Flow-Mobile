@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget's own colours: the app's Calm Personal Ledger tokens (light). -->
+<resources>
+    <color name="widget_surface">#FFFFFF</color>
+    <color name="widget_ink">#101828</color>
+    <color name="widget_ink_3">#656E81</color>
+    <color name="widget_primary">#1F4FD1</color>
+    <color name="widget_primary_soft">#E8EEFC</color>
+    <color name="widget_income">#157347</color>
+    <color name="widget_income_soft">#E3F3EA</color>
+    <color name="widget_neutral">#47506A</color>
+    <color name="widget_neutral_soft">#EEF0F4</color>
+</resources>

@@ -73,6 +73,17 @@
           <p>{{ "SMART.SUB" | translate }}</p>
         </ion-label>
       </ion-item>
+      @if (widgetSupported) {
+      <ion-item button detail="false" lines="none" (click)="addWidget()">
+        <div slot="start" class="icon-wrapper color-green">
+          <ion-icon name="apps-outline" aria-hidden="true"></ion-icon>
+        </div>
+        <ion-label>
+          <h3>{{ "WIDGET.TITLE" | translate }}</h3>
+          <p>{{ "WIDGET.SUB" | translate }}</p>
+        </ion-label>
+      </ion-item>
+      }
     </ion-list>
 
     <!-- General -->
