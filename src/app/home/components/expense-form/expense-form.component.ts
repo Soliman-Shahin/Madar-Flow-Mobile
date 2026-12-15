@@ -43,6 +43,11 @@ import { isPlanLimitError } from 'src/app/core/services/plan-limit-guard.service
 import { ReceiptScanComponent } from 'src/app/shared/components/receipt-scan/receipt-scan.component';
 import { ScanResult } from 'src/app/core/receipts/receipt-scan.service';
 import type { QuickAddStart } from 'src/app/core/launch/launch-action';
+import { VoiceEntryService } from 'src/app/core/voice/voice-entry.service';
+import { bestVoiceEntry } from 'src/app/core/voice/voice-parse';
+import { suggestCategory as suggestSpokenCategory } from 'src/app/core/voice/voice-category';
+import { VoiceSheetComponent } from 'src/app/shared/components/voice-sheet/voice-sheet.component';
+import { ledgerDetailSheet } from 'src/app/shared/ui/sheet/sheet-options';
 import { rememberMerchantName } from 'src/app/core/receipts/receipt-corrections';
 import { ReceiptStoreService } from 'src/app/core/receipts/receipt-store.service';
 import { ReceiptUpgradeService } from 'src/app/core/receipts/receipt-upgrade.service';
@@ -762,6 +767,40 @@ export class ExpenseFormComponent
         });
       this.cdr.markForCheck();
     }
+  }
+
+  /** The microphone button shows on a phone that can listen. */
+  readonly voiceSupported = inject(VoiceEntryService).supported;
+
+  /** Say it instead of typing it: "صرفت 50 على قهوة" fills the amount, what it was for and, when sure, the category. */
+  async startVoice(): Promise<void> {
+    const sheet = await this.modalCtrl.create({ component: VoiceSheetComponent, ...ledgerDetailSheet() });
+    await sheet.present();
+    const { data, role } = await sheet.onDidDismiss<{ matches: string[] }>();
+    if (role !== 'heard' || !data) return;
+    this.applyVoice(data.matches);
+  }
+
+  private applyVoice(matches: string[]): void {
+    const heard = bestVoiceEntry(matches);
+    if (!heard) return;
+    // only an income changes the type: a person on the income tab who says nothing about it stays there
+    if (heard.type === 'income' && this.typeSubject$.value !== 'income') this.changeType('income');
+    if (heard.amount !== null) {
+      this.expenseForm.get('amount')?.setValue(String(heard.amount));
+      this.expenseForm.get('amount')?.markAsDirty();
+    }
+    if (heard.description) {
+      this.expenseForm.get('description')?.setValue(heard.description);
+      this.expenseForm.get('description')?.markAsDirty();
+    }
+    const category = suggestSpokenCategory(heard.description, this.allCategories, this.typeSubject$.value);
+    if (category?._id && !this.expenseForm.get('category')?.value) this.selectCategory(category._id);
+    const text = heard.amount !== null
+      ? this.translateService.instant('VOICE.HEARD', { amount: heard.amount, what: heard.description || '' })
+      : this.translateService.instant('VOICE.NO_AMOUNT');
+    void this.toastService.presentInfoToast('bottom', text);
+    this.cdr.markForCheck();
   }
 
   changeType(type: 'income' | 'outcome'): void {

@@ -1657,5 +1657,20 @@
     "TITLE": "Quick add widget",
     "SUB": "Add an expense, an income or a receipt from your home screen",
     "MANUAL": "Press and hold an empty spot on your home screen, choose Widgets, then Madar Flow."
+  },
+  "VOICE": {
+    "BUTTON": "Say it",
+    "CONSENT_TITLE": "Say it instead of typing it",
+    "CONSENT_BODY": "Madar Flow uses your phone's own speech service to turn what you say into words, the same one the keyboard microphone uses. That service may send the sound to its provider (Google) to do it. Madar Flow never records or keeps your voice, it only gets the words back, and nothing is saved until you press Create.",
+    "CONSENT_AGREE": "Agree and start",
+    "LISTENING": "Listening…",
+    "EXAMPLE": "Say it like: I spent 50 on coffee",
+    "TRY_AGAIN": "Try again",
+    "NO_MATCH": "I didn't catch that. Try again, a little closer.",
+    "DENIED": "Madar Flow cannot use the microphone. Turn it on in your phone's settings, under the app's permissions.",
+    "UNAVAILABLE": "This phone has no speech service to listen with.",
+    "FAILED": "Listening did not work. Check your connection and try again.",
+    "HEARD": "Heard: {{amount}} {{what}}. Check it, then press Create.",
+    "NO_AMOUNT": "I did not hear an amount. Fill it in, or try again."
   }
 }
