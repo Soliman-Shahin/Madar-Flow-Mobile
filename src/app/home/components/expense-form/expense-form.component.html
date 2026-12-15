@@ -21,15 +21,27 @@
         }}
       </h1>
       @if (!isEditMode) {
-      <button
-        type="button"
-        class="mf-form__scan"
-        (click)="scanner?.openPicker()"
-        [attr.aria-label]="'RECEIPT.SCAN' | translate"
-      >
-        <ion-icon name="scan-outline" aria-hidden="true"></ion-icon>
-        <span>{{ "RECEIPT.SCAN_SHORT" | translate }}</span>
-      </button>
+      <div class="mf-form__head-actions">
+        @if (voiceSupported) {
+        <button
+          type="button"
+          class="mf-form__mic"
+          (click)="startVoice()"
+          [attr.aria-label]="'VOICE.BUTTON' | translate"
+        >
+          <ion-icon name="mic-outline" aria-hidden="true"></ion-icon>
+        </button>
+        }
+        <button
+          type="button"
+          class="mf-form__scan"
+          (click)="scanner?.openPicker()"
+          [attr.aria-label]="'RECEIPT.SCAN' | translate"
+        >
+          <ion-icon name="scan-outline" aria-hidden="true"></ion-icon>
+          <span>{{ "RECEIPT.SCAN_SHORT" | translate }}</span>
+        </button>
+      </div>
       } @else {
       <span class="mf-form__head-spacer" aria-hidden="true"></span>
       }
