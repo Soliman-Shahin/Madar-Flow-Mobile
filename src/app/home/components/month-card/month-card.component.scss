@@ -22,7 +22,8 @@
 
 .mc__facts {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  // two side by side while they fit; one under the other when large text leaves no room for both amounts
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(8.5em * var(--mf-text-zoom, 1))), 1fr));
   gap: var(--mf-space-3);
   margin: 0;
 }

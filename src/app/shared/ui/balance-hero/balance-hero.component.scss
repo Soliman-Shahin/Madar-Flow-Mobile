@@ -15,7 +15,8 @@
 
 // A long total (six digits and cents) must stay inside the field: smaller than the month hero's.
 .mf-hero__amount {
-  --mf-amount-hero-size: clamp(1.75rem, 10.5vw, 2.6rem);
+  // the web view enlarges px, rem and vw alike; past the usual large setting the extra is taken back out (see text-zoom.ts)
+  --mf-amount-hero-size: calc(clamp(1.75rem, 10.5vw, 2.6rem) / var(--mf-text-zoom-excess, 1));
   // at 200% text a total no longer fits one line: wrap it rather than cut the digits
   max-width: 100%;
   white-space: normal;

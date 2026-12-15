@@ -71,9 +71,9 @@ ion-tab-button {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  // 11px, capped at 13px under large text so five slots still fit at 320px
-  // (the full label stays available to screen readers).
-  font-size: min(0.6875rem, 13px);
+  // 11px on screen whatever the text size: the web view enlarges text (never below 8px before enlarging),
+  // and a longer name ("Transactions") must still fit its slot. The full label stays for screen readers; see text-zoom.ts.
+  font-size: calc(11px / var(--mf-text-zoom, 1));
   font-weight: var(--mf-weight-medium);
   line-height: 1.2;
   letter-spacing: 0;
