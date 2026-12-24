@@ -17,7 +17,6 @@ import { PlanService } from 'src/app/core/services/plan.service';
 import { Permission, PlanSlug } from 'src/app/shared/models/plan.model';
 import { UpgradePromptComponent } from '../upgrade-prompt/upgrade-prompt.component';
 import { takeUntil } from 'rxjs';
-import { OfflineStorageService } from 'src/app/core/services/offline-storage.service';
 
 @Component({
   selector: 'app-backup-restore',
@@ -49,7 +48,6 @@ export class BackupRestoreComponent extends BaseComponent implements OnInit {
 
   constructor(
     private backupService: BackupService,
-    private offlineStorage: OfflineStorageService,
     private alertController: AlertController,
     private planService: PlanService
   ) {
@@ -341,7 +339,12 @@ export class BackupRestoreComponent extends BaseComponent implements OnInit {
 
         // Export immediately
         try {
-          await this.backupService.exportBackup(backup);
+          const outcome = await this.backupService.exportBackup(
+            backup,
+            this.translateService.instant('BACKUP.TITLE')
+          );
+          // closing the share sheet means the file was not kept anywhere
+          if (outcome === 'cancelled') return;
           this.toastService.presentSuccessToast(
             'bottom',
             this.translateService.instant('BACKUP.SUCCESS_CREATE')
@@ -413,13 +416,6 @@ export class BackupRestoreComponent extends BaseComponent implements OnInit {
   }
 
   private async performRestore(content: string, password?: string) {
-    if (await this.offlineStorage.hasUnsyncedChanges()) {
-      this.toastService.presentErrorToast(
-        'bottom',
-        this.translateService.instant('BACKUP.RESTORE_BLOCKED_UNSYNCED')
-      );
-      return;
-    }
     this.setLoading(true);
     this.loadingMessage = this.translateService.instant('COMMON.LOADING');
 
@@ -447,7 +443,11 @@ export class BackupRestoreComponent extends BaseComponent implements OnInit {
           this.setLoading(false);
           this.toastService.presentErrorToast(
             'bottom',
-            this.translateService.instant('BACKUP.FAILED_RESTORE')
+            this.translateService.instant(
+              error?.code === 'BACKUP_NEEDS_CONNECTION'
+                ? 'BACKUP.RESTORE_NEEDS_CONNECTION'
+                : 'BACKUP.FAILED_RESTORE'
+            )
           );
           console.error(error);
         },

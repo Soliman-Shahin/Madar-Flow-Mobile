@@ -85,7 +85,7 @@ export class FileShareService {
       });
       await Promise.all(
         files
-          .filter((f) => /^madar-flow-.*\.(csv|pdf)$/.test(f.name))
+          .filter((f) => /^madar-flow-.*\.(csv|pdf|json)$/.test(f.name))
           .map((f) =>
             Filesystem.deleteFile({ path: f.name, directory: Directory.Cache })
           )

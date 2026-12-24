@@ -84,14 +84,6 @@ export interface SyncQueue {
   totalErrors: number;
 }
 
-export interface OfflineData {
-  expenses: any[];
-  categories: any[];
-  user: any;
-  lastBackup: Date;
-  version: string;
-}
-
 export interface SyncProgress {
   current: number;
   total: number;

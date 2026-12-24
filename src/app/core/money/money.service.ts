@@ -4,6 +4,7 @@ import { AccountService } from '../accounts/account.service';
 import { ExpenseService } from '../services/expense.service';
 import { DatabaseService } from '../services/database.service';
 import { TransferService } from '../transfers/transfer.service';
+import { BudgetService } from '../budgets/budget.service';
 import { VaultService } from '../vault/vault.service';
 import { TokenService } from 'src/app/modules/auth/services';
 import { ProfileService } from 'src/app/modules/profile/services/profile.service';
@@ -25,6 +26,7 @@ export class MoneyService {
   private readonly accounts = inject(AccountService);
   private readonly transfers = inject(TransferService);
   private readonly vault = inject(VaultService);
+  private readonly budgets = inject(BudgetService);
   private readonly profile = inject(ProfileService);
   private readonly expenses = inject(ExpenseService);
   private readonly offline = inject(OfflineStorageService);
@@ -101,7 +103,7 @@ export class MoneyService {
   }
 
   private async syncStores(): Promise<void> {
-    await Promise.all([this.accounts.sync(), this.transfers.sync(), this.vault.sync()]);
+    await Promise.all([this.accounts.sync(), this.transfers.sync(), this.vault.sync(), this.budgets.sync()]);
     await this.refresh();
   }
 

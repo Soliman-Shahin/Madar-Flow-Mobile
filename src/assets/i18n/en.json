@@ -840,9 +840,6 @@
     "DATA_CLEARED": "Offline data cleared",
     "CLEAR_FAILED": "Failed to clear data",
     "CLEAR_ERROR": "Error clearing data",
-    "BACKUP_CREATED": "Backup created successfully",
-    "BACKUP_FAILED": "Failed to create backup",
-    "BACKUP_ERROR": "Error creating backup",
     "SETTINGS_SAVED": "Settings saved successfully",
     "NO_CONFLICTS": "No conflicts found",
     "NO_CONFLICTS_DESC": "All your data is synchronized",
@@ -910,8 +907,7 @@
     "OFFLINE": "Offline",
     "BACKEND_CONNECTED": "Connected to server",
     "BACKEND_UNREACHABLE": "Server unreachable",
-    "NO_INTERNET": "No internet connection",
-    "CREATING_BACKUP": "Creating backup..."
+    "NO_INTERNET": "No internet connection"
   },
   "ERROR_CODES": {
     "AUTH_MISSING_OR_INVALID_HEADER": "Authentication header is missing or invalid.",
@@ -974,7 +970,7 @@
     "DECRYPT_ALERT_MSG": "Enter the password used when this backup file was created.",
     "RESTORE_CONFIRM_TITLE": "Confirm restore",
     "RESTORE_CONFIRM_MSG": "Compatible missing records from this backup will be recovered while current data is preserved. Continue?",
-    "RESTORE_BLOCKED_UNSYNCED": "Restore is blocked while unsynced changes remain. Sync them first.",
+    "RESTORE_NEEDS_CONNECTION": "Restoring needs a connection to your account. Check your internet and try again.",
     "OWNER_MISMATCH": "This backup belongs to a different account and cannot be restored here.",
     "OWNER_UNKNOWN": "This backup cannot be verified for the signed-in account.",
     "SUCCESS_CREATE": "Backup created and exported successfully",

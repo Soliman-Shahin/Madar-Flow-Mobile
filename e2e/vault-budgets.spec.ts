@@ -43,7 +43,7 @@ test('vault: an offline edit and a deletion reach the other device', async ({ pa
   await a.context().setOffline(false);
   await a.goto('/vault');
   await expect
-    .poll(async () => (await apiGet<{ details: { currentValue: number } }[]>(request, '/vault/assets'))[0].details.currentValue, { timeout: 30_000 })
+    .poll(async () => (await apiGet<{ name: string; details: { currentValue: number } }[]>(request, '/vault/assets')).find((x) => x.name === 'E2E Watch')?.details.currentValue, { timeout: 30_000 })
     .toBe(150);
 
   await b.goto('/vault');
@@ -52,7 +52,7 @@ test('vault: an offline edit and a deletion reach the other device', async ({ pa
   await b.locator('app-asset-form .vf__danger').click();
   await b.locator('ion-alert').getByRole('button', { name: 'Delete' }).click();
   await expect(item(b, 'E2E Watch')).toHaveCount(0);
-  await expect.poll(async () => (await apiGet<{ isDeleted: boolean }[]>(request, '/vault/assets'))[0].isDeleted).toBe(true);
+  await expect.poll(async () => (await apiGet<{ name: string; isDeleted: boolean }[]>(request, '/vault/assets')).find((x) => x.name === 'E2E Watch')?.isDeleted).toBe(true);
   await a.goto('/vault');
   await expect(item(a, 'E2E Watch')).toHaveCount(0, { timeout: 20_000 });
   await b.context().close();
@@ -80,7 +80,7 @@ test('budgets: the last limit set wins on both devices, and removing it removes 
   await setLimit(a, '800');
   await expect(total(a)).toContainText('of 800');
   await setLimit(b, '900');
-  await expect.poll(async () => (await apiGet<{ amount: number }[]>(request, '/budgets'))[0].amount).toBe(900);
+  await expect.poll(async () => (await apiGet<{ scope: string; amount: number }[]>(request, '/budgets')).find((x) => x.scope === 'overall')?.amount).toBe(900);
   await a.context().setOffline(false);
   await a.goto('/budgets');
   await expect(total(a)).toContainText('of 900', { timeout: 20_000 });
@@ -88,7 +88,7 @@ test('budgets: the last limit set wins on both devices, and removing it removes 
   await total(a).click();
   await a.getByRole('button', { name: 'Remove limit' }).click();
   await expect(total(a)).toContainText('No limit');
-  await expect.poll(async () => (await apiGet<{ isDeleted: boolean }[]>(request, '/budgets'))[0].isDeleted).toBe(true);
+  await expect.poll(async () => (await apiGet<{ scope: string; isDeleted: boolean }[]>(request, '/budgets')).find((x) => x.scope === 'overall')?.isDeleted).toBe(true);
   await b.goto('/budgets');
   await expect(total(b)).toContainText('No limit', { timeout: 20_000 });
   await b.context().close();

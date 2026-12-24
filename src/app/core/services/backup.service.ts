@@ -1,15 +1,22 @@
 import { Injectable, inject } from '@angular/core';
 import { TransferService } from 'src/app/core/transfers/transfer.service';
 import { AccountService } from 'src/app/core/accounts/account.service';
-import { Observable, from, of, forkJoin } from 'rxjs';
-import { map, catchError, switchMap, tap } from 'rxjs/operators';
+import { VaultService } from 'src/app/core/vault/vault.service';
+import { BudgetService } from 'src/app/core/budgets/budget.service';
+import { BudgetLimits } from 'src/app/core/budgets/budget.types';
+import {
+  ExportOutcome,
+  FileShareService,
+} from 'src/app/modules/settings/export/file-share.service';
+import { Observable, catchError, filter, firstValueFrom, from, of, timeout } from 'rxjs';
+import { DatabaseService } from './database.service';
+import { SyncService } from './sync.service';
 import { OfflineStorageService } from './offline-storage.service';
 import { EncryptionService } from './encryption.service';
 import { StorageService } from 'src/app/modules/auth/services/storage.service';
 import { GoogleDriveService } from './google-drive.service';
 import { TokenService } from 'src/app/modules/auth/services/token.service';
 import { ExpenseService } from './expense.service';
-import { CategoryService } from 'src/app/modules/categories/services/categories.service';
 import { debugLog } from 'src/app/shared/utils/debug-log.util';
 
 export interface BackupData {
@@ -22,6 +29,9 @@ export interface BackupData {
     accounts?: any[];
     /** Transfers between accounts; absent in older backups. */
     transfers?: any[];
+    /** Vault items and monthly limits; absent in older backups. */
+    vault?: any[];
+    budgets?: BudgetLimits;
     categories: any[];
     user: any;
     settings?: any;
@@ -60,6 +70,11 @@ export class BackupService {
 
   private readonly accountService = inject(AccountService);
   private readonly transferService = inject(TransferService);
+  private readonly vaultService = inject(VaultService);
+  private readonly budgetService = inject(BudgetService);
+  private readonly db = inject(DatabaseService);
+  private readonly sync = inject(SyncService);
+  private readonly fileShare = inject(FileShareService);
 
   constructor(
     private offlineStorage: OfflineStorageService,
@@ -67,91 +82,109 @@ export class BackupService {
     private storageService: StorageService,
     private googleDriveService: GoogleDriveService,
     private tokenService: TokenService,
-    private expenseService: ExpenseService,
-    private categoryService: CategoryService
+    private expenseService: ExpenseService
   ) {
     this.initAutoBackup();
   }
 
-  /**
-   * Create a full backup of all user data including profile image
-   */
   createFullBackup(
     encrypt: boolean = false,
     password?: string
   ): Observable<BackupData> {
-    return forkJoin({
-      expenses: this.expenseService.getExpenses(undefined, true),
-      categories: this.categoryService
-        .getCategories({ skip: 0, limit: 1000, sort: 'createdAt' }, true)
-        .pipe(map((result) => result.data)),
-      settings: of(this.getSettings()),
-      accounts: from(this.accountService.load()),
-      transfers: from(this.transferService.load()),
-      profileImage: from(this.getProfileImage()),
-    }).pipe(
-      switchMap(({ expenses, categories, settings, profileImage, accounts, transfers }) => {
-        const backupData: BackupData = {
-          version: this.BACKUP_VERSION,
-          timestamp: new Date(),
-          encrypted: encrypt,
-          data: {
-            expenses: expenses || [],
-            categories: categories || [],
-            accounts: accounts || [],
-            transfers: transfers || [],
-            user: this.tokenService.getUserId()
-              ? { _id: this.tokenService.getUserId() }
-              : null,
-            settings: settings,
-          },
-          profileImage: profileImage,
-          metadata: {
-            appVersion: this.BACKUP_VERSION,
-            totalExpenses: expenses?.length || 0,
-            totalCategories: categories?.length || 0,
-          },
-        };
-
-        if (encrypt) {
-          return from(this.encryptBackup(backupData, password));
-        }
-
-        return of(backupData);
-      }),
-      tap((backup) => this.saveBackupMetadata(backup)),
-      catchError((error) => {
-        console.error('Error creating backup:', error);
-        throw new Error('Failed to create backup');
-      })
-    );
+    return from(this.buildBackup(encrypt, password));
   }
 
   /**
-   * Export backup to file (web download)
+   * Everything is read from this phone after bringing it up to date: the list the server gives
+   * without a filter is only the newest page. Offline, it is what the phone has.
    */
-  async exportBackup(backup: BackupData, fileName?: string): Promise<string> {
+  private async buildBackup(
+    encrypt: boolean,
+    password?: string
+  ): Promise<BackupData> {
+    const owner = this.tokenService.getUserId();
+    if (!owner) throw new Error('Authenticated user is required');
+    await this.bringUpToDate();
+
+    const [allExpenses, allCategories, accounts, transfers, vault, budgets] =
+      await Promise.all([
+        firstValueFrom(this.offlineStorage.getEntities<any>('expense')),
+        firstValueFrom(this.offlineStorage.getEntities<any>('category')),
+        this.accountService.load(),
+        this.transferService.load(),
+        this.vaultService.load(),
+        this.budgetService.load(),
+      ]);
+    if (String(this.tokenService.getUserId()) !== String(owner))
+      throw new Error('Signed-in account changed');
+    const expenses = allExpenses.filter((e) => !e._isDeleted);
+    // A deleted category still says whether its transactions are income: keep it with them.
+    const used = new Set(
+      expenses.map((e) => String(e.category?._id ?? e.category))
+    );
+    const categories = allCategories.filter(
+      (c) => !c._isDeleted || used.has(String(c._id)) || used.has(String(c._clientId))
+    );
+
+    const backup: BackupData = {
+      version: this.BACKUP_VERSION,
+      timestamp: new Date(),
+      encrypted: false,
+      data: {
+        expenses,
+        categories,
+        accounts,
+        transfers,
+        vault,
+        budgets,
+        user: { _id: owner },
+        settings: {},
+      },
+      profileImage: await this.getProfileImage(),
+      metadata: {
+        appVersion: this.BACKUP_VERSION,
+        totalExpenses: expenses.length,
+        totalCategories: categories.length,
+      },
+    };
+    const result = encrypt ? await this.encryptBackup(backup, password) : backup;
+    this.saveBackupMetadata(result);
+    return result;
+  }
+
+  /** Sends what is waiting and gets what is new. False when any part of it did not work. */
+  private async bringUpToDate(): Promise<boolean> {
     try {
-      const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-      const name = fileName || `madar-flow-backup-${timestamp}.json`;
-      const jsonString = JSON.stringify(backup, null, 2);
-
-      // Web platform - download file
-      const blob = new Blob([jsonString], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = name;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-
-      return name;
-    } catch (error) {
-      console.error('Error exporting backup:', error);
-      throw new Error('Failed to export backup');
+      const limit = 60_000;
+      // one that is already running would make ours return at once
+      await firstValueFrom(
+        this.sync.syncMetadata$.pipe(filter((m) => !m.isSyncing), timeout(limit))
+      );
+      const records = await firstValueFrom(
+        this.sync.syncAll().pipe(timeout(limit), catchError(() => of(false)))
+      );
+      if (!records) return false;
+      const stores = await Promise.all([
+        this.accountService.sync(),
+        this.transferService.sync(),
+        this.vaultService.sync(),
+        this.budgetService.sync(),
+      ]);
+      return stores.every(Boolean);
+    } catch {
+      return false;
     }
+  }
+
+  /** Saves the file: a download in the browser, the share sheet on a phone. */
+  exportBackup(backup: BackupData, title: string): Promise<ExportOutcome> {
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+    return this.fileShare.deliver(
+      `madar-flow-backup-${timestamp}.json`,
+      'application/json',
+      JSON.stringify(backup, null, 2),
+      title
+    );
   }
 
   /**
@@ -213,13 +246,6 @@ export class BackupService {
             typeof entity.amount !== 'number' ||
             !Number.isFinite(entity.amount) ||
             entity.amount <= 0 ||
-            !(
-              (typeof entity.category === 'string' && entity.category.trim()) ||
-              (entity.category &&
-                typeof entity.category === 'object' &&
-                typeof entity.category._id === 'string' &&
-                entity.category._id.trim())
-            ) ||
             typeof entity.description !== 'string' ||
             typeof entity.date !== 'string' ||
             Number.isNaN(new Date(entity.date).getTime())
@@ -231,19 +257,6 @@ export class BackupService {
         if (entity._id) ids.add(String(entity._id));
         if (entity._clientId) clientIds.add(String(entity._clientId));
       }
-    }
-    const categoryIds = new Set(
-      backup.data.categories.map((category) =>
-        String(category._id || category._clientId)
-      )
-    );
-    for (const expense of backup.data.expenses) {
-      const categoryId =
-        typeof expense.category === 'object'
-          ? expense.category._id
-          : expense.category;
-      if (!categoryIds.has(String(categoryId)))
-        throw new Error('Invalid backup file format');
     }
     if (
       backup.data.user !== null &&
@@ -270,69 +283,62 @@ export class BackupService {
   }
 
   /**
-   * Restore data from backup
+   * Brings back what the backup has and the account does not. Everything here now stays.
+   * It is one transaction: either all of it is back or nothing changed.
    */
   restoreFromBackup(
     backup: BackupData,
     includeProfileImage: boolean = true
   ): Observable<boolean> {
-    return this.offlineStorage
-      .replaceEntitiesAtomically(backup.data.expenses, backup.data.categories)
-      .pipe(
-        switchMap((dataRestored) => {
-          if (!dataRestored) return of(false);
-          void this.accountService.restoreFromBackup(backup.data.accounts);
-          void this.transferService.restoreFromBackup(backup.data.transfers);
-          // Core records are atomic. Supplemental settings are intentionally not
-          // restored: app_settings has no writers outside this service and must
-          // never become a broad security/settings import surface.
-          if (includeProfileImage && backup.profileImage) {
-            return from(this.restoreProfileImage(backup.profileImage)).pipe(
-              map(() => true)
-            );
-          }
-          return of(true);
-        }),
-        catchError((error) => {
-          console.error('Error restoring backup:', error);
-          return of(false);
-        })
-      );
+    return from(this.restore(backup, includeProfileImage));
   }
 
-  /**
-   * Create automatic backup
-   */
-  createAutoBackup(): Observable<boolean> {
-    return this.createFullBackup(true).pipe(
-      switchMap((backup) => {
-        const backupString = JSON.stringify(backup);
-        this.storageService.set('auto_backup', backupString);
-        this.storageService.set(
-          'auto_backup_timestamp',
-          new Date().toISOString()
-        );
-        return of(true);
-      }),
-      catchError((error) => {
-        console.error('Error creating auto backup:', error);
-        return of(false);
-      })
-    );
-  }
-
-  /**
-   * Get auto backup
-   */
-  getAutoBackup(): BackupData | null {
-    const backupString = this.storageService.get<string>('auto_backup');
-    if (!backupString) return null;
-
-    try {
-      return JSON.parse(backupString);
-    } catch {
-      return null;
+  private async restore(
+    backup: BackupData,
+    includeProfileImage: boolean
+  ): Promise<boolean> {
+    // Without the account's latest records, one that is only missing on this phone
+    // would be added a second time.
+    if (!(await this.bringUpToDate())) {
+      const error = new Error('The account could not be reached');
+      (error as any).code = 'BACKUP_NEEDS_CONNECTION';
+      throw error;
     }
+    this.assertRestoreOwnership(backup);
+    const { data } = backup;
+    try {
+      const db = this.db;
+      await db.transaction(
+        'rw',
+        [db.expenses, db.categories, db.syncOperations, db.accounts, db.transfers, db.assets, db.budgets],
+        async () => {
+          const categoryIds = await this.offlineStorage.restoreMissing(
+            data.expenses,
+            data.categories
+          );
+          await this.accountService.restoreFromBackup(data.accounts);
+          await this.transferService.restoreFromBackup(data.transfers);
+          await this.vaultService.restoreFromBackup(data.vault);
+          await this.budgetService.restoreFromBackup(data.budgets, categoryIds);
+        }
+      );
+    } catch (error) {
+      console.error('Error restoring backup:', error);
+      return false;
+    }
+    if (includeProfileImage && backup.profileImage)
+      await this.restoreProfileImage(backup.profileImage);
+    await Promise.all([
+      this.offlineStorage.loadSyncQueue(),
+      this.accountService.load(),
+      this.transferService.load(),
+      this.vaultService.load(),
+      this.budgetService.load(),
+    ]);
+    this.expenseService.notifyExpenseReconciled();
+    // Safe on this phone already; the account gets it now or with the next sync.
+    void this.bringUpToDate();
+    return true;
   }
 
   /**
@@ -378,6 +384,8 @@ export class BackupService {
       backup.data,
       password
     );
+    // the service answers a failure with an empty text: never save that as a backup
+    if (!encryptedData) throw new Error('Backup encryption failed');
 
     return {
       ...backup,
@@ -436,10 +444,6 @@ export class BackupService {
     }
   }
 
-  private getSettings(): any {
-    return {};
-  }
-
   private generateId(): string {
     return Date.now().toString(36) + Math.random().toString(36).substr(2);
   }
@@ -491,7 +495,7 @@ export class BackupService {
   /**
    * Schedule automatic backup
    */
-  private scheduleAutoBackup(): void {
+  private scheduleAutoBackup(minDelay = 0): void {
     this.cancelAutoBackup(); // Clear any existing timer
 
     const settings = this.getAutoBackupSettings();
@@ -501,17 +505,21 @@ export class BackupService {
       : 0;
     const timeSinceLastBackup = now - lastBackup;
     const timeUntilNextBackup = Math.max(
-      0,
+      minDelay,
       settings.frequency - timeSinceLastBackup
     );
 
-    this.autoBackupTimer = setTimeout(() => {
-      this.performAutoBackup();
-      // Schedule next backup
-      this.autoBackupTimer = setInterval(() => {
-        this.performAutoBackup();
-      }, settings.frequency);
-    }, timeUntilNextBackup);
+    // After a failure (often: not signed in yet when the app opens) it tries again soon.
+    this.autoBackupTimer = setTimeout(
+      () =>
+        void this.performAutoBackup()
+          .catch((error) => console.error('❌ Auto backup failed:', error))
+          .then(() => {
+            if (this.getAutoBackupSettings().enabled)
+              this.scheduleAutoBackup(60_000);
+          }),
+      timeUntilNextBackup
+    );
   }
 
   /**
@@ -520,7 +528,6 @@ export class BackupService {
   private cancelAutoBackup(): void {
     if (this.autoBackupTimer) {
       clearTimeout(this.autoBackupTimer);
-      clearInterval(this.autoBackupTimer);
       this.autoBackupTimer = null;
     }
   }
@@ -528,51 +535,45 @@ export class BackupService {
   /**
    * Perform automatic backup
    */
-  private performAutoBackup(): void {
-    this.createFullBackup(false).subscribe({
-      next: (backup) => {
-        // Save backup to local storage
-        const backupJson = JSON.stringify(backup, null, 2);
-        const blob = new Blob([backupJson], { type: 'application/json' });
+  private async performAutoBackup(): Promise<void> {
+    const backup = await firstValueFrom(this.createFullBackup(false));
+    // Save backup to local storage
+    const backupJson = JSON.stringify(backup);
+    const blob = new Blob([backupJson], { type: 'application/json' });
 
-        // Store in IndexedDB or localStorage
-        this.storageService.set('last_auto_backup', {
-          timestamp: new Date(),
-          size: blob.size,
-          data: backupJson,
-        });
-
-        // Update last backup time
-        const settings = this.getAutoBackupSettings();
-        settings.lastBackup = new Date();
-        this.storageService.set(this.AUTO_BACKUP_KEY, settings);
-
-        // Upload to Google Drive if enabled
-        const driveSettings = this.getGoogleDriveSettings();
-        if (driveSettings.enabled && this.googleDriveService.isSignedIn()) {
-          const fileName = `auto-backup-${new Date().toISOString()}.json`;
-          this.googleDriveService.uploadBackup(fileName, backupJson).subscribe({
-            next: (file) => {
-              debugLog(
-                '✅ Auto backup uploaded to Google Drive:',
-                file.name
-              );
-            },
-            error: (error) => {
-              console.error(
-                '❌ Failed to upload backup to Google Drive:',
-                error
-              );
-            },
-          });
-        }
-
-        debugLog('✅ Auto backup completed successfully');
-      },
-      error: (error) => {
-        console.error('❌ Auto backup failed:', error);
-      },
+    // Store in IndexedDB or localStorage
+    this.storageService.set('last_auto_backup', {
+      timestamp: new Date(),
+      size: blob.size,
+      data: backupJson,
     });
+
+    // Update last backup time
+    const settings = this.getAutoBackupSettings();
+    settings.lastBackup = new Date();
+    this.storageService.set(this.AUTO_BACKUP_KEY, settings);
+
+    // Upload to Google Drive if enabled
+    const driveSettings = this.getGoogleDriveSettings();
+    if (driveSettings.enabled && this.googleDriveService.isSignedIn()) {
+      const fileName = `auto-backup-${new Date().toISOString()}.json`;
+      this.googleDriveService.uploadBackup(fileName, backupJson).subscribe({
+        next: (file) => {
+          debugLog(
+            '✅ Auto backup uploaded to Google Drive:',
+            file.name
+          );
+        },
+        error: (error) => {
+          console.error(
+            '❌ Failed to upload backup to Google Drive:',
+            error
+          );
+        },
+      });
+    }
+
+    debugLog('✅ Auto backup completed successfully');
   }
 
   /**
