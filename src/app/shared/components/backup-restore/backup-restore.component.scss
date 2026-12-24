@@ -49,15 +49,6 @@
   background: var(--mf-surface);
   box-shadow: inset 0 0 0 1px var(--mf-separator);
   list-style: none;
-
-  &.mf-bk__group--spaced {
-    margin-top: var(--mf-space-4);
-  }
-
-  // Upgrade prompt sits above the group when Drive is locked.
-  app-upgrade-prompt + & {
-    margin-top: var(--mf-space-4);
-  }
 }
 
 .mf-bk__row {
@@ -119,6 +110,11 @@
     font-size: 20px;
   }
 
+  &.mf-bk__icon--warn {
+    background: color-mix(in srgb, var(--mf-warning) 16%, transparent);
+    color: var(--mf-warning);
+  }
+
   &.mf-bk__icon--accent {
     background: var(--mf-primary-soft);
     color: var(--mf-primary);
@@ -152,67 +148,37 @@
   color: var(--mf-ink-3);
 }
 
-.mf-bk__chip {
-  display: inline-block;
-  max-width: 100%;
-  margin-top: var(--mf-space-1);
-  padding: 2px var(--mf-space-2);
-  overflow: hidden;
-  border-radius: var(--mf-radius-pill);
-  background: var(--mf-surface-sunken);
-  font-size: var(--mf-text-caption);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--mf-ink-2);
-}
-
 .mf-bk__muted {
   font-weight: var(--mf-weight-regular);
   color: var(--mf-ink-3);
-}
-
-// --- Settings rows ---------------------------------------------------------
-.mf-bk__setting-label {
-  font-size: var(--mf-text-callout);
-  color: var(--mf-ink-2);
-}
-
-.mf-bk__setting-value {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: flex-end;
-  text-align: end;
-  font-size: var(--mf-text-callout);
-  font-variant-numeric: tabular-nums;
-  color: var(--mf-ink);
-}
-
-ion-select.mf-bk__select {
-  flex: 0 1 auto;
-  max-width: 72%;
-  min-height: 36px;
-  font-size: var(--mf-text-callout);
-  font-weight: var(--mf-weight-medium);
-  color: var(--mf-primary);
-
-  // The caret is absolutely positioned at the end edge: reserve room for it.
-  &::part(inner) {
-    padding-inline-end: 24px;
-  }
-
-  &::part(icon) {
-    opacity: 0.7;
-  }
-}
-
-ion-toggle {
-  flex: 0 0 auto;
 }
 
 // --- History rows ----------------------------------------------------------
 .mf-bk__list {
   .mf-bk__row {
     align-items: flex-start;
+  }
+}
+
+.mf-bk__setting-label {
+  flex: 0 0 auto;
+  font-size: var(--mf-text-callout);
+  color: var(--mf-ink-2);
+}
+
+ion-select.mf-bk__select {
+  flex: 0 1 auto;
+  width: auto;
+  min-height: 36px;
+  font-size: var(--mf-text-callout);
+  font-weight: var(--mf-weight-medium);
+  color: var(--mf-primary);
+
+  // the shared style lays the caret over the text
+  &::part(icon) {
+    position: static;
+    transform: none;
+    margin-inline-start: var(--mf-space-2);
   }
 }
 
@@ -242,66 +208,6 @@ ion-toggle {
     background: color-mix(in srgb, var(--mf-warning) 16%, transparent);
     color: var(--mf-warning);
   }
-}
-
-// Drive rows: the row body restores, the trailing button deletes.
-.mf-bk__row-main {
-  display: flex;
-  flex: 1 1 auto;
-  align-items: center;
-  gap: var(--mf-space-3);
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  font: inherit;
-  text-align: start;
-  color: inherit;
-  cursor: pointer;
-
-  &:focus-visible {
-    outline: 2px solid var(--mf-focus-ring);
-    outline-offset: 2px;
-    border-radius: var(--mf-radius-sm);
-  }
-}
-
-.mf-bk__icon-btn {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  width: var(--mf-touch-target);
-  height: var(--mf-touch-target);
-  margin-block: calc(var(--mf-space-3) * -1);
-  border: 0;
-  border-radius: var(--mf-radius-md);
-  background: transparent;
-  font-size: 20px;
-  color: var(--mf-ink-2);
-  cursor: pointer;
-
-  &:disabled {
-    opacity: 0.4;
-    cursor: default;
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--mf-focus-ring);
-    outline-offset: -2px;
-  }
-
-  &.mf-bk__icon-btn--danger {
-    color: var(--mf-danger);
-  }
-}
-
-// In the section label the refresh button hugs the end edge.
-.mf-bk__label .mf-bk__icon-btn {
-  width: 36px;
-  height: 36px;
-  margin: -8px 0;
-  margin-inline-start: auto;
 }
 
 .mf-bk__empty-icon {

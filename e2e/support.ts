@@ -24,7 +24,9 @@ export async function submitLogin(page: Page, email: string, password: string): 
  */
 export async function login(page: Page, email: string = EMAIL): Promise<void> {
   requirePassword();
-  page.on('request', (r) => (authorization = r.headers()['authorization'] ?? authorization));
+  page.on('request', (r) => {
+    if (r.url().includes('/api/v1/')) authorization = r.headers()['authorization'] ?? authorization;
+  });
   await submitLogin(page, email, PASSWORD);
   await expect(page).not.toHaveURL(/\/auth\//, { timeout: 20_000 });
 }
