@@ -15,10 +15,9 @@ import { DirectionService } from './core/services/direction.service';
 import { TranslateService, TranslateModule } from '@ngx-translate/core';
 import { OnboardingService } from './core/services/onboarding.service';
 import { AppSettingsService } from './core/services/app-settings.service';
+import { DriveBackupService } from './core/services/drive-backup.service';
 import { BiometricService } from './core/services/biometric.service';
 import { GoogleAuth } from '@codetrix-studio/capacitor-google-auth';
-import { BackupService } from './core/services/backup.service';
-import { environment } from '../environments/environment';
 import { LayoutComponent } from './layout/pages/layout-component/layout.component';
 import { OnboardingComponent } from './shared/components/onboarding/onboarding.component';
 import { CaptureNativeService } from 'src/app/core/capture/capture-native.service';
@@ -70,6 +69,7 @@ export class AppComponent extends BaseComponent implements OnInit {
   private readonly receiptUpgrade = inject(ReceiptUpgradeService);
   private readonly receiptSync = inject(ReceiptSyncService);
   private readonly alertController = inject(AlertController);
+  private readonly driveBackup = inject(DriveBackupService);
   private consentPromptScheduled = false;
   private readonly modalController = inject(ModalController);
   private consentAlert: HTMLIonModalElement | null = null;
@@ -88,7 +88,6 @@ export class AppComponent extends BaseComponent implements OnInit {
     private directionService: DirectionService,
     public onboardingService: OnboardingService,
     private biometricService: BiometricService,
-    private backupService: BackupService,
     private pushNotificationService: PushNotificationService,
     private connectionService: ConnectionService,
     private deviceLockService: DeviceLockService,
@@ -96,6 +95,8 @@ export class AppComponent extends BaseComponent implements OnInit {
     private notificationPreferenceService: NotificationPreferenceService
   ) {
     super();
+    // left by the automatic backup of older versions: an unencrypted copy that nobody could restore
+    for (const key of ['last_auto_backup', 'auto_backup_settings', 'google_drive_backup_settings']) localStorage.removeItem(`madarflow_${key}`);
     this.translate.setDefaultLang('en');
     void inject(DeviceInfoService).init();
     void this.captureNative.init();
@@ -137,11 +138,13 @@ export class AppComponent extends BaseComponent implements OnInit {
         this.receiptUpgrade.start();
         // receipts (items and pictures) follow the account to any device
         this.receiptSync.start();
+        this.driveBackup.start();
         void this.notificationPreferenceService
           .load()
           .subscribe({ error: () => undefined });
       } else {
         this.notificationService.clearForOwner();
+        this.driveBackup.stop();
         this.dailySummary.stop();
         this.budgetAlerts.stop();
         this.recurring.stop();
@@ -162,9 +165,6 @@ export class AppComponent extends BaseComponent implements OnInit {
 
     // Initialize GoogleAuth for web/development
     this.initializeGoogleAuth();
-
-    // Initialize Google Drive for Backup
-    this.initializeGoogleDrive();
 
     // Check biometric on startup
     this.checkBiometric();
@@ -280,27 +280,6 @@ export class AppComponent extends BaseComponent implements OnInit {
         '⚠️ GoogleAuth initialization failed (normal on native):',
         error
       );
-    }
-  }
-
-  private async initializeGoogleDrive() {
-    try {
-      if (
-        environment.googleDriveClientId &&
-        environment.googleDriveClientId !==
-          'YOUR_CLIENT_ID_HERE.apps.googleusercontent.com'
-      ) {
-        await this.backupService.initializeGoogleDrive(
-          environment.googleDriveClientId
-        );
-        debugLog('✅ Google Drive initialized successfully');
-      } else {
-        console.warn(
-          '⚠️ Google Drive Client ID not configured. Please add it to environment files.'
-        );
-      }
-    } catch (error) {
-      console.error('❌ Failed to initialize Google Drive:', error);
     }
   }
 

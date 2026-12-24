@@ -8,6 +8,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(android.os.Bundle savedInstanceState) {
         registerPlugin(DeviceLockPlugin.class);
+        registerPlugin(DriveAccessPlugin.class);
         registerPlugin(CaptureBridgePlugin.class);
         super.onCreate(savedInstanceState);
         if (savedInstanceState == null) {

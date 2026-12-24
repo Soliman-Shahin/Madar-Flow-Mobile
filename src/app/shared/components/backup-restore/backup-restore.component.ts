@@ -2,6 +2,7 @@ import {
   Component,
   ChangeDetectionStrategy,
   ElementRef,
+  inject,
   OnInit,
   ViewChild,
 } from '@angular/core';
@@ -11,12 +12,18 @@ import {
   BackupMetadata,
 } from 'src/app/core/services/backup.service';
 import { BaseComponent } from '../../base/base.component';
+import { Capacitor } from '@capacitor/core';
 import { DatePipe } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
+import { takeUntil } from 'rxjs';
+import {
+  DriveBackupService,
+  DriveCopy,
+  DriveError,
+} from 'src/app/core/services/drive-backup.service';
 import { PlanService } from 'src/app/core/services/plan.service';
 import { Permission, PlanSlug } from 'src/app/shared/models/plan.model';
 import { UpgradePromptComponent } from '../upgrade-prompt/upgrade-prompt.component';
-import { takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-backup-restore',
@@ -31,25 +38,15 @@ export class BackupRestoreComponent extends BaseComponent implements OnInit {
 
   backupHistory: BackupMetadata[] = [];
   loadingMessage = '';
-  autoBackupEnabled = false;
-  autoBackupFrequency = 24; // hours
-  lastAutoBackup: { timestamp: Date; size: number } | null = null;
-
-  // Google Drive
-  googleDriveEnabled = false;
-  googleDriveEmail: string | null = null;
-  isSignedInToGoogleDrive = false;
-  googleDriveBackups: any[] = [];
-  isLoadingDriveBackups = false;
-
-  // Plan Permissions
-  hasDrivePermission = true;
-  PlanSlug = PlanSlug;
-
+  readonly drive = inject(DriveBackupService);
+  private readonly planService = inject(PlanService);
+  readonly PlanSlug = PlanSlug;
+  readonly onWeb = !Capacitor.isNativePlatform();
+  driveAllowed = true;
+  driveCopies: DriveCopy[] = [];
   constructor(
     private backupService: BackupService,
-    private alertController: AlertController,
-    private planService: PlanService
+    private alertController: AlertController
   ) {
     super();
   }
@@ -57,242 +54,111 @@ export class BackupRestoreComponent extends BaseComponent implements OnInit {
   override ngOnInit() {
     super.ngOnInit();
 
+    this.loadHistory();
     this.planService.currentPlan$
       .pipe(takeUntil(this.destroy$))
-      .subscribe((planData) => {
-        if (planData) {
-          this.hasDrivePermission = this.planService.hasPermission(
-            Permission.BACKUP_GDRIVE
-          );
-          this.cdr.markForCheck();
-        }
+      .subscribe((plan) => {
+        this.driveAllowed =
+          !plan || this.planService.hasPermission(Permission.BACKUP_GDRIVE);
+        this.cdr.markForCheck();
       });
-
-    this.loadHistory();
-    this.loadAutoBackupSettings();
-    this.loadGoogleDriveSettings();
-  }
-
-  loadAutoBackupSettings() {
-    const settings = this.backupService.getAutoBackupSettings();
-    this.autoBackupEnabled = settings.enabled;
-    this.autoBackupFrequency = settings.frequency / (60 * 60 * 1000); // Convert ms to hours
-
-    const lastBackup = this.backupService.getLastAutoBackup();
-    if (lastBackup) {
-      this.lastAutoBackup = {
-        timestamp: new Date(lastBackup.timestamp),
-        size: lastBackup.size,
-      };
+    if (this.drive.supported) {
+      this.drive.load();
+      void this.loadDriveCopies();
     }
   }
 
-  toggleAutoBackup(event: any) {
-    this.autoBackupEnabled = event.detail.checked;
-    const frequencyMs = this.autoBackupFrequency * 60 * 60 * 1000; // Convert hours to ms
-    this.backupService.setAutoBackupEnabled(
-      this.autoBackupEnabled,
-      frequencyMs
-    );
+  /** Connects a Google account, or asks the same one again. The first copy is made at once. */
+  connectDrive(account?: string) {
+    return this.driveTask(async () => {
+      await this.drive.connect(account);
+      if (!this.drive.state()?.lastAt) await this.drive.backupNow();
+      return 'BACKUP.DRIVE_CONNECTED';
+    });
+  }
 
-    if (this.autoBackupEnabled) {
+  backupToDrive() {
+    return this.driveTask(async () => {
+      await this.drive.backupNow();
+      return 'BACKUP.DRIVE_SAVED';
+    });
+  }
+
+  restoreFromDrive(id: string) {
+    return this.confirmRestore(
+      () =>
+        void this.driveTask(async () => {
+          await this.drive.restore(id);
+          return 'BACKUP.SUCCESS_RESTORE';
+        })
+    );
+  }
+
+  async disconnectDrive() {
+    const alert = await this.alertController.create({
+      header: this.translateService.instant('BACKUP.DRIVE_DISCONNECT'),
+      message: this.translateService.instant('BACKUP.DRIVE_DISCONNECT_MSG'),
+      cssClass: 'custom-alert backup-restore-alert',
+      buttons: [
+        {
+          text: this.translateService.instant('COMMON.CANCEL'),
+          role: 'cancel',
+          cssClass: 'backup-restore-alert-action',
+        },
+        {
+          text: this.translateService.instant('BACKUP.DRIVE_DISCONNECT'),
+          cssClass: 'backup-restore-alert-action',
+          handler: () => {
+            this.drive.disconnect();
+            this.driveCopies = [];
+            this.cdr.markForCheck();
+          },
+        },
+      ],
+    });
+    await alert.present();
+  }
+
+  private async driveTask(work: () => Promise<string>): Promise<void> {
+    if (this.isLoading) return;
+    this.setLoading(true);
+    this.loadingMessage = this.translateService.instant('COMMON.LOADING');
+    try {
+      const done = await work();
       this.toastService.presentSuccessToast(
         'bottom',
-        this.translateService.instant('BACKUP.AUTO_BACKUP_ENABLED')
+        this.translateService.instant(done)
       );
-    } else {
-      this.toastService.presentInfoToast(
-        'bottom',
-        this.translateService.instant('BACKUP.AUTO_BACKUP_DISABLED')
-      );
-    }
-  }
-
-  updateAutoBackupFrequency(event: any) {
-    this.autoBackupFrequency = event.detail.value;
-    if (this.autoBackupEnabled) {
-      const frequencyMs = this.autoBackupFrequency * 60 * 60 * 1000;
-      this.backupService.setAutoBackupEnabled(true, frequencyMs);
-    }
-  }
-
-  loadGoogleDriveSettings() {
-    const settings = this.backupService.getGoogleDriveSettings();
-    this.googleDriveEnabled = settings.enabled;
-    this.googleDriveEmail = settings.email || null;
-    this.isSignedInToGoogleDrive = this.backupService.isSignedInToGoogleDrive();
-
-    if (this.isSignedInToGoogleDrive) {
-      this.loadGoogleDriveBackups();
-    }
-  }
-
-  async toggleGoogleDrive(event: any) {
-    const enabled = event.detail.checked;
-
-    if (enabled) {
-      // Sign in to Google Drive
-      const loadingMsg = this.translateService.instant(
-        'BACKUP.CONNECTING_GOOGLE_DRIVE'
-      );
-      this.loadingService.show(loadingMsg);
-
-      try {
-        const success = await this.backupService.signInToGoogleDrive();
-        if (success) {
-          this.googleDriveEnabled = true;
-          this.isSignedInToGoogleDrive = true;
-          this.googleDriveEmail =
-            this.backupService.getGoogleDriveSettings().email || null;
-
-          this.toastService.presentSuccessToast(
-            'bottom',
-            this.translateService.instant('BACKUP.GOOGLE_DRIVE_CONNECTED')
-          );
-
-          this.loadGoogleDriveBackups();
-        } else {
-          this.googleDriveEnabled = false;
-          this.toastService.presentErrorToast(
-            'bottom',
-            this.translateService.instant('BACKUP.GOOGLE_DRIVE_FAILED')
-          );
-        }
-      } catch (error) {
-        console.error('Error connecting to Google Drive:', error);
-        this.googleDriveEnabled = false;
+    } catch (error) {
+      const code = (error as { code?: string })?.code ?? '';
+      if (code !== 'CANCELLED')
         this.toastService.presentErrorToast(
           'bottom',
-          this.translateService.instant('BACKUP.GOOGLE_DRIVE_FAILED')
+          this.translateService.instant(
+            error instanceof DriveError
+              ? `BACKUP.DRIVE_PROBLEM_${error.code}`
+              : code === 'BACKUP_NEEDS_CONNECTION'
+              ? 'BACKUP.RESTORE_NEEDS_CONNECTION'
+              : code === 'BACKUP_OWNER_MISMATCH'
+              ? 'BACKUP.OWNER_MISMATCH'
+              : 'BACKUP.FAILED_RESTORE'
+          )
         );
-      } finally {
-        this.loadingService.hide(loadingMsg);
-      }
-    } else {
-      // Sign out from Google Drive
-      await this.backupService.signOutFromGoogleDrive();
-      this.googleDriveEnabled = false;
-      this.isSignedInToGoogleDrive = false;
-      this.googleDriveEmail = null;
-
-      this.toastService.presentInfoToast(
-        'bottom',
-        this.translateService.instant('BACKUP.GOOGLE_DRIVE_DISCONNECTED')
-      );
+    } finally {
+      this.setLoading(false);
+      void this.loadDriveCopies();
     }
+  }
+
+  private async loadDriveCopies() {
+    if (!this.drive.state()) return;
+    // offline, the list that is already here stays
+    this.driveCopies = await this.drive.list().catch(() => this.driveCopies);
+    this.cdr.markForCheck();
   }
 
   loadHistory() {
     this.backupHistory = this.backupService.getBackupHistory();
-  }
-
-  loadGoogleDriveBackups() {
-    if (!this.isSignedInToGoogleDrive) return;
-    this.isLoadingDriveBackups = true;
-    this.setLoading(true);
-    this.cdr.markForCheck();
-
-    this.backupService.listGoogleDriveBackups().subscribe({
-      next: (backups) => {
-        this.googleDriveBackups = backups;
-        this.isLoadingDriveBackups = false;
-        this.setLoading(false);
-        this.cdr.markForCheck();
-      },
-      error: (error) => {
-        console.error('Failed to load Google Drive backups:', error);
-        this.isLoadingDriveBackups = false;
-        this.setLoading(false);
-        this.cdr.markForCheck();
-      },
-    });
-  }
-
-  async restoreFromDrive(fileId: string) {
-    const alert = await this.alertController.create({
-      header: this.translateService.instant('BACKUP.RESTORE_CONFIRM_TITLE'),
-      message: this.translateService.instant('BACKUP.RESTORE_CONFIRM_MSG'),
-      cssClass: 'custom-alert backup-restore-alert',
-      buttons: [
-        {
-          text: this.translateService.instant('COMMON.CANCEL'),
-          role: 'cancel',
-          cssClass: 'backup-restore-alert-action',
-        },
-        {
-          text: this.translateService.instant('BACKUP.RESTORE_ACTION'),
-          cssClass: 'backup-restore-alert-action',
-          handler: () => {
-            this.setLoading(true);
-            this.loadingMessage =
-              this.translateService.instant('COMMON.LOADING');
-            this.backupService.downloadGoogleDriveBackup(fileId).subscribe({
-              next: (content) => {
-                this.setLoading(false);
-                this.processImport(content);
-              },
-              error: (err) => {
-                this.setLoading(false);
-                this.toastService.presentErrorToast(
-                  'bottom',
-                  this.translateService.instant('BACKUP.FAILED_RESTORE')
-                );
-                console.error(err);
-              },
-            });
-          },
-        },
-      ],
-    });
-    await alert.present();
-  }
-
-  async deleteFromDrive(fileId: string, event: Event) {
-    event.stopPropagation();
-    const alert = await this.alertController.create({
-      header: this.translateService.instant('COMMON.DELETE_CONFIRM'),
-      message: this.translateService.instant('CONFIRM.DELETE_MESSAGE'),
-      cssClass: 'custom-alert backup-restore-alert',
-      buttons: [
-        {
-          text: this.translateService.instant('COMMON.CANCEL'),
-          role: 'cancel',
-        },
-        {
-          text: this.translateService.instant('COMMON.DELETE'),
-          role: 'destructive',
-          handler: () => {
-            this.setLoading(true);
-            this.backupService.deleteGoogleDriveBackup(fileId).subscribe({
-              next: (success) => {
-                this.setLoading(false);
-                if (success) {
-                  this.toastService.presentSuccessToast(
-                    'bottom',
-                    this.translateService.instant('TOAST.DELETE_SUCCESS')
-                  );
-                  this.loadGoogleDriveBackups();
-                } else {
-                  this.toastService.presentErrorToast(
-                    'bottom',
-                    'Failed to delete backup'
-                  );
-                }
-              },
-              error: (err) => {
-                this.setLoading(false);
-                console.error(err);
-                this.toastService.presentErrorToast(
-                  'bottom',
-                  'Error deleting backup'
-                );
-              },
-            });
-          },
-        },
-      ],
-    });
-    await alert.present();
   }
 
   async createBackup() {
@@ -405,7 +271,7 @@ export class BackupRestoreComponent extends BaseComponent implements OnInit {
         await this.showPasswordPrompt(content);
       } else {
         // For unencrypted backup, ask for confirmation
-        await this.showRestoreConfirmation(content);
+        await this.confirmRestore(() => void this.performRestore(content));
       }
     } catch (error) {
       this.toastService.presentErrorToast(
@@ -527,7 +393,7 @@ export class BackupRestoreComponent extends BaseComponent implements OnInit {
     await alert.present();
   }
 
-  private async showRestoreConfirmation(content: string) {
+  private async confirmRestore(restore: () => void) {
     const alert = await this.alertController.create({
       header: this.translateService.instant('BACKUP.RESTORE_CONFIRM_TITLE'),
       message: this.translateService.instant('BACKUP.RESTORE_CONFIRM_MSG'),
@@ -541,9 +407,7 @@ export class BackupRestoreComponent extends BaseComponent implements OnInit {
         {
           text: this.translateService.instant('BACKUP.RESTORE_ACTION'),
           cssClass: 'backup-restore-alert-action',
-          handler: () => {
-            this.performRestore(content);
-          },
+          handler: () => restore(),
         },
       ],
     });

@@ -14,10 +14,8 @@ import { SyncService } from './sync.service';
 import { OfflineStorageService } from './offline-storage.service';
 import { EncryptionService } from './encryption.service';
 import { StorageService } from 'src/app/modules/auth/services/storage.service';
-import { GoogleDriveService } from './google-drive.service';
 import { TokenService } from 'src/app/modules/auth/services/token.service';
 import { ExpenseService } from './expense.service';
-import { debugLog } from 'src/app/shared/utils/debug-log.util';
 
 export interface BackupData {
   version: string;
@@ -62,12 +60,6 @@ export class BackupService {
   private readonly BACKUP_VERSION = '1.0.0';
   private readonly BACKUP_STORAGE_KEY = 'backup_history';
   private readonly MAX_BACKUP_HISTORY = 10;
-  private readonly AUTO_BACKUP_KEY = 'auto_backup_settings';
-  private readonly AUTO_BACKUP_INTERVAL = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
-  private readonly GOOGLE_DRIVE_SETTINGS_KEY = 'google_drive_backup_settings';
-
-  private autoBackupTimer: any;
-
   private readonly accountService = inject(AccountService);
   private readonly transferService = inject(TransferService);
   private readonly vaultService = inject(VaultService);
@@ -80,25 +72,27 @@ export class BackupService {
     private offlineStorage: OfflineStorageService,
     private encryptionService: EncryptionService,
     private storageService: StorageService,
-    private googleDriveService: GoogleDriveService,
     private tokenService: TokenService,
     private expenseService: ExpenseService
-  ) {
-    this.initAutoBackup();
-  }
+  ) {}
 
   createFullBackup(
     encrypt: boolean = false,
     password?: string
   ): Observable<BackupData> {
-    return from(this.buildBackup(encrypt, password));
+    return from(
+      this.buildBackup(encrypt, password).then((backup) => {
+        this.saveBackupMetadata(backup);
+        return backup;
+      })
+    );
   }
 
   /**
    * Everything is read from this phone after bringing it up to date: the list the server gives
    * without a filter is only the newest page. Offline, it is what the phone has.
    */
-  private async buildBackup(
+  async buildBackup(
     encrypt: boolean,
     password?: string
   ): Promise<BackupData> {
@@ -147,9 +141,7 @@ export class BackupService {
         totalCategories: categories.length,
       },
     };
-    const result = encrypt ? await this.encryptBackup(backup, password) : backup;
-    this.saveBackupMetadata(result);
-    return result;
+    return encrypt ? this.encryptBackup(backup, password) : backup;
   }
 
   /** Sends what is waiting and gets what is new. False when any part of it did not work. */
@@ -446,217 +438,6 @@ export class BackupService {
 
   private generateId(): string {
     return Date.now().toString(36) + Math.random().toString(36).substr(2);
-  }
-
-  /**
-   * Initialize auto backup functionality
-   */
-  private initAutoBackup(): void {
-    const autoBackupSettings = this.getAutoBackupSettings();
-    if (autoBackupSettings.enabled) {
-      this.scheduleAutoBackup();
-    }
-  }
-
-  /**
-   * Get auto backup settings
-   */
-  getAutoBackupSettings(): {
-    enabled: boolean;
-    frequency: number;
-    lastBackup?: Date;
-  } {
-    const settings = this.storageService.get<{
-      enabled: boolean;
-      frequency: number;
-      lastBackup?: Date;
-    }>(this.AUTO_BACKUP_KEY);
-    return settings || { enabled: false, frequency: this.AUTO_BACKUP_INTERVAL };
-  }
-
-  /**
-   * Enable or disable auto backup
-   */
-  setAutoBackupEnabled(enabled: boolean, frequency?: number): void {
-    const settings = this.getAutoBackupSettings();
-    settings.enabled = enabled;
-    if (frequency) {
-      settings.frequency = frequency;
-    }
-    this.storageService.set(this.AUTO_BACKUP_KEY, settings);
-
-    if (enabled) {
-      this.scheduleAutoBackup();
-    } else {
-      this.cancelAutoBackup();
-    }
-  }
-
-  /**
-   * Schedule automatic backup
-   */
-  private scheduleAutoBackup(minDelay = 0): void {
-    this.cancelAutoBackup(); // Clear any existing timer
-
-    const settings = this.getAutoBackupSettings();
-    const now = new Date().getTime();
-    const lastBackup = settings.lastBackup
-      ? new Date(settings.lastBackup).getTime()
-      : 0;
-    const timeSinceLastBackup = now - lastBackup;
-    const timeUntilNextBackup = Math.max(
-      minDelay,
-      settings.frequency - timeSinceLastBackup
-    );
-
-    // After a failure (often: not signed in yet when the app opens) it tries again soon.
-    this.autoBackupTimer = setTimeout(
-      () =>
-        void this.performAutoBackup()
-          .catch((error) => console.error('❌ Auto backup failed:', error))
-          .then(() => {
-            if (this.getAutoBackupSettings().enabled)
-              this.scheduleAutoBackup(60_000);
-          }),
-      timeUntilNextBackup
-    );
-  }
-
-  /**
-   * Cancel scheduled auto backup
-   */
-  private cancelAutoBackup(): void {
-    if (this.autoBackupTimer) {
-      clearTimeout(this.autoBackupTimer);
-      this.autoBackupTimer = null;
-    }
-  }
-
-  /**
-   * Perform automatic backup
-   */
-  private async performAutoBackup(): Promise<void> {
-    const backup = await firstValueFrom(this.createFullBackup(false));
-    // Save backup to local storage
-    const backupJson = JSON.stringify(backup);
-    const blob = new Blob([backupJson], { type: 'application/json' });
-
-    // Store in IndexedDB or localStorage
-    this.storageService.set('last_auto_backup', {
-      timestamp: new Date(),
-      size: blob.size,
-      data: backupJson,
-    });
-
-    // Update last backup time
-    const settings = this.getAutoBackupSettings();
-    settings.lastBackup = new Date();
-    this.storageService.set(this.AUTO_BACKUP_KEY, settings);
-
-    // Upload to Google Drive if enabled
-    const driveSettings = this.getGoogleDriveSettings();
-    if (driveSettings.enabled && this.googleDriveService.isSignedIn()) {
-      const fileName = `auto-backup-${new Date().toISOString()}.json`;
-      this.googleDriveService.uploadBackup(fileName, backupJson).subscribe({
-        next: (file) => {
-          debugLog(
-            '✅ Auto backup uploaded to Google Drive:',
-            file.name
-          );
-        },
-        error: (error) => {
-          console.error(
-            '❌ Failed to upload backup to Google Drive:',
-            error
-          );
-        },
-      });
-    }
-
-    debugLog('✅ Auto backup completed successfully');
-  }
-
-  /**
-   * Get last auto backup
-   */
-  getLastAutoBackup(): { timestamp: Date; size: number; data: string } | null {
-    return this.storageService.get('last_auto_backup') || null;
-  }
-
-  /**
-   * Get Google Drive backup settings
-   */
-  getGoogleDriveSettings(): { enabled: boolean; email?: string } {
-    const settings = this.storageService.get<{
-      enabled: boolean;
-      email?: string;
-    }>(this.GOOGLE_DRIVE_SETTINGS_KEY);
-    return settings || { enabled: false };
-  }
-
-  /**
-   * Enable or disable Google Drive backup
-   */
-  setGoogleDriveEnabled(enabled: boolean): void {
-    const email = this.googleDriveService.getUserEmail();
-    this.storageService.set(this.GOOGLE_DRIVE_SETTINGS_KEY, {
-      enabled,
-      email: email || undefined,
-    });
-  }
-
-  /**
-   * Initialize Google Drive
-   */
-  async initializeGoogleDrive(clientId: string): Promise<void> {
-    await this.googleDriveService.initializeGoogleDrive(clientId);
-  }
-
-  /**
-   * Sign in to Google Drive
-   */
-  async signInToGoogleDrive(): Promise<boolean> {
-    const success = await this.googleDriveService.signIn();
-    if (success) {
-      this.setGoogleDriveEnabled(true);
-    }
-    return success;
-  }
-
-  /**
-   * Sign out from Google Drive
-   */
-  async signOutFromGoogleDrive(): Promise<void> {
-    await this.googleDriveService.signOut();
-    this.setGoogleDriveEnabled(false);
-  }
-
-  /**
-   * Check if signed in to Google Drive
-   */
-  isSignedInToGoogleDrive(): boolean {
-    return this.googleDriveService.isSignedIn();
-  }
-
-  /**
-   * List backups from Google Drive
-   */
-  listGoogleDriveBackups(): Observable<any[]> {
-    return this.googleDriveService.listBackups();
-  }
-
-  /**
-   * Download backup from Google Drive
-   */
-  downloadGoogleDriveBackup(fileId: string): Observable<string> {
-    return this.googleDriveService.downloadBackup(fileId);
-  }
-
-  /**
-   * Delete backup from Google Drive
-   */
-  deleteGoogleDriveBackup(fileId: string): Observable<boolean> {
-    return this.googleDriveService.deleteBackup(fileId);
   }
 
   /**

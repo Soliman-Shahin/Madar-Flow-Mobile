@@ -13,11 +13,6 @@ export const environment = {
       '353235771010-hrhbu0k5v93qbjqpuirdh4pcatb1sdvg.apps.googleusercontent.com',
   },
 
-  // Google Drive for Backup
-  // يمكنك استخدام نفس webClientId أو إنشاء Client ID منفصل
-  googleDriveClientId:
-    '353235771010-hrhbu0k5v93qbjqpuirdh4pcatb1sdvg.apps.googleusercontent.com',
-
   // Encryption is handled by backend
   enableEncryption: true,
 
