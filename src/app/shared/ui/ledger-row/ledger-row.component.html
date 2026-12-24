@@ -6,7 +6,7 @@
   <ion-icon [name]="icon() || 'pricetag-outline'"></ion-icon>
 </span>
 <span class="mf-row__text">
-  <span class="mf-row__title">{{ title() }}</span>
+  <span class="mf-row__title" dir="auto">{{ title() }}</span>
   @if (category() || status()) {
   <span class="mf-row__meta">
     @if (category()) {

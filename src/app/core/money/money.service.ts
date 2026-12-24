@@ -104,6 +104,8 @@ export class MoneyService {
 
   private async syncStores(): Promise<void> {
     await Promise.all([this.accounts.sync(), this.transfers.sync(), this.vault.sync(), this.budgets.sync()]);
+    // without today's prices, gold and foreign cash are left out of the total
+    if (this.vault.assets.length) await this.vault.refreshPrices();
     await this.refresh();
   }
 

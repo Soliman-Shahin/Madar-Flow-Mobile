@@ -14,8 +14,12 @@ export function formatCurrency(
     return new Intl.NumberFormat(locale, {
       style: 'currency',
       currency: currencyCode,
+      // Arabic: the code, as everywhere else in the app; its symbol pulls the sign to the wrong side
+      currencyDisplay: locale.startsWith('ar') ? 'code' : 'symbol',
       maximumFractionDigits: 2,
-    }).format(Number(value));
+    })
+      .format(Number(value))
+      .replace(/\u200f/g, '');
   } catch {
     return String(value);
   }

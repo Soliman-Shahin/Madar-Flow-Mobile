@@ -1,6 +1,6 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, inject } from '@angular/core';
 import { IonicModule } from '@ionic/angular';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { MyPlanResponse } from '../../../../shared/models/plan.model';
 
 interface UsageMeter {
@@ -20,6 +20,7 @@ interface UsageMeter {
   imports: [IonicModule, TranslateModule],
 })
 export class UsageStatsComponent {
+  private readonly translate = inject(TranslateService);
   @Input() planData!: MyPlanResponse;
 
   get meters(): UsageMeter[] {
@@ -57,6 +58,6 @@ export class UsageStatsComponent {
 
   formatDate(date: Date | null): string {
     if (!date) return '-';
-    return new Date(date).toLocaleDateString();
+    return new Date(date).toLocaleDateString(this.translate.currentLang);
   }
 }

@@ -859,10 +859,6 @@
   }
 }
 
-[dir="rtl"] .mf-onb__next ion-icon[name="arrow-forward"] {
-  transform: scaleX(-1);
-}
-
 .mf-onb :is(button):focus-visible {
   outline: 2px solid var(--mf-focus-ring);
   outline-offset: 2px;

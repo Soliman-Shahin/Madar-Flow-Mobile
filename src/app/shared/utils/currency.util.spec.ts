@@ -16,4 +16,8 @@ describe('formatCurrency', () => {
   it('keeps the placeholder for missing amounts', () => {
     expect(formatCurrency(null, 'EGP')).toBe('—');
   });
+
+  it('keeps an Arabic amount in one left-to-right piece, so a sign stays beside it', () => {
+    expect(formatCurrency(1234.5, 'EGP', 'ar')).toMatch(/^[\d.,\u00a0]+EGP$/);
+  });
 });

@@ -1031,6 +1031,7 @@
     "PRIVACY_CHANGES_BODY": "This policy may be updated when the product or its data handling changes. The displayed last-updated date identifies this version of the policy."
   },
   "SUBSCRIPTION": {
+    "MORE_FEATURES": "+{{n}} more",
     "TITLE": "Subscription plans",
     "PAGE_TITLE": "Subscription",
     "SUBTITLE": "Choose the plan that fits your needs",
@@ -1417,6 +1418,7 @@
     "DISMISS": "Dismiss"
   },
   "TRANSFERS": {
+    "FROM_TO": "From {{from}} to {{to}}",
     "TITLE": "Transfers",
     "NEW": "New transfer",
     "INTRO": "Moving money between your own accounts, like taking cash out of the bank. It is not spending and not income.",
@@ -1619,6 +1621,8 @@
     "VALUED_GLOBAL": "Gold is valued at the international price."
   },
   "HTTP_ERRORS": {
+    "BAD_REQUEST": "Invalid request. Please check your input.",
+    "NOT_FOUND": "This item was not found.",
     "SESSION_EXPIRED": "Your session has ended. Please sign in again.",
     "NO_INTERNET": "No internet connection. Please check your network.",
     "FORBIDDEN": "You don't have permission to access this.",

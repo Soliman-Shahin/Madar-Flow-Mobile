@@ -26,6 +26,7 @@ non-production) is intentionally left on, and each test signs in through the UI.
 | `currency.spec.ts` | account without a currency (`qa-user-nocurrency`) is asked after sign-in; Save stores it on the server |
 | `data.spec.ts` | server data shown in categories / transactions, search, account in settings |
 | `categories.spec.ts` | create category in the UI and verify it on the server, required title |
+| `screens.spec.ts` | every screen in English/light and Arabic/dark, then with a failing server: opens, direction, texts, width, arrows, axe-core accessibility scan |
 | `transactions.spec.ts` | create transaction + server check, **offline create then sync with no duplicate**, required amount |
 
 Notes: the first-run onboarding is pre-completed in `fixtures.ts`; server-side checks use the

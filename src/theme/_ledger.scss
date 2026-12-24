@@ -60,6 +60,7 @@ ion-item.mf-ledger__item {
 .mf-empty {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: var(--mf-space-1);
   padding: var(--mf-space-6) var(--mf-space-4);
   border-radius: var(--mf-radius-lg);

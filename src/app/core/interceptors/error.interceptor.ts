@@ -74,7 +74,7 @@ async function handleError(
       break;
     case 400:
       errorMessage =
-        error.error?.message || 'Invalid request. Please check your input.';
+        error.error?.message || t('HTTP_ERRORS.BAD_REQUEST', 'Invalid request. Please check your input.');
       break;
     case 401:
       // The renewal interceptor owns recovery: it refreshes, or ends the session
@@ -92,7 +92,7 @@ async function handleError(
       break;
     case 404:
       errorMessage =
-        error.error?.message || 'The requested resource was not found.';
+        error.error?.message || t('HTTP_ERRORS.NOT_FOUND', 'This item was not found.');
       break;
     case 422:
       errorMessage = extractValidationErrors(error);

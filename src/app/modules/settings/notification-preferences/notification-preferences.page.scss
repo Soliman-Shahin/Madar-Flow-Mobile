@@ -116,6 +116,11 @@
   border-top: 1px solid var(--mf-separator);
 }
 
+// the switch is centred only when the height is set, not just the minimum
+.notification-channel-row ion-toggle {
+  height: var(--mf-touch-target);
+}
+
 .notification-channel-label {
   font-size: var(--mf-text-body);
   color: var(--mf-ink);

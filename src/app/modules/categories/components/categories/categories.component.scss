@@ -111,7 +111,7 @@ ion-item.mf-cat-item {
 
 .mf-cat-item__title {
   // Align with the page direction, not the text's own (bdi) direction.
-  text-align: match-parent;
+  align-self: flex-start;
   font-size: var(--mf-text-callout);
   font-weight: var(--mf-weight-medium);
   line-height: var(--mf-leading-snug);

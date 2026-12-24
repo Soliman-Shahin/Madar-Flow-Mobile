@@ -30,7 +30,7 @@ const same = (control: AbstractControl): ValidationErrors | null =>
   standalone: true,
   imports: [IonicModule, ReactiveFormsModule, RouterLink, TranslateModule],
   template: `<ion-content class="mf-auth-content">
-    <main class="mf-auth">
+    <div class="mf-auth">
       <div class="mf-auth__top">
         <a
           routerLink="/auth/login"
@@ -86,7 +86,7 @@ const same = (control: AbstractControl): ValidationErrors | null =>
           'AUTH.BACK_TO_LOGIN' | translate
         }}</a>
       </p>
-    </main>
+    </div>
   </ion-content>`,
   styles: [
     `
@@ -129,7 +129,7 @@ export class ForgotPasswordComponent {
   standalone: true,
   imports: [IonicModule, ReactiveFormsModule, RouterLink, TranslateModule],
   template: `<ion-content class="mf-auth-content">
-    <main class="mf-auth">
+    <div class="mf-auth">
       <div class="mf-auth__top">
         <a
           routerLink="/auth/login"
@@ -217,7 +217,7 @@ export class ForgotPasswordComponent {
           'AUTH.BACK_TO_LOGIN' | translate
         }}</a>
       </p>
-    </main>
+    </div>
   </ion-content>`,
   styles: [
     `

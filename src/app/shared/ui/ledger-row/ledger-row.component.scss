@@ -48,6 +48,8 @@
 }
 
 .mf-row__title {
+  // the text keeps its own direction (dir=auto), the block stays on the page's start side
+  align-self: flex-start;
   font-size: var(--mf-text-callout);
   font-weight: var(--mf-weight-medium);
   line-height: var(--mf-leading-snug);

@@ -45,7 +45,7 @@ test('accounts and transfers: every balance is right after every step, on both d
   await page.getByRole('button', { name: 'New transfer' }).click();
   await page.locator('app-transfer-form input[type="number"]').fill('300.5');
   await page.locator('app-transfer-form').getByRole('button', { name: 'Save' }).click();
-  await expect(page.locator('app-transfers-page ion-item', { hasText: 'E2E Bank → E2E Box' })).toContainText('300.50');
+  await expect(page.locator('app-transfers-page ion-item', { hasText: 'From E2E Bank to E2E Box' })).toContainText('300.50');
   await openMoney(page);
   await expect(account(page, 'E2E Bank')).toContainText('899.50');
   await expect(account(page, 'E2E Box')).toContainText('350.50');
