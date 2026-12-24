@@ -446,7 +446,14 @@ export class OfflineStorageService {
     const table = this.db.getTable(entityType);
     this.db
       .transaction('rw', table, this.db.syncOperations, async () => {
-        await table.delete(id);
+        // Records of a deleted category stay, and it is what says they are income: without it
+        // they would count as spending and move the balance by twice their amount.
+        if (entityType === 'category')
+          await table.update(id, {
+            _isDeleted: true,
+            _syncStatus: SyncStatus.SYNCED,
+          });
+        else await table.delete(id);
         await this.dropWaitingEdits(ownerUserId, entityType, id);
       })
       .then(() => this.loadSyncQueue())

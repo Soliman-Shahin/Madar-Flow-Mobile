@@ -4,6 +4,7 @@ import { ApiService } from '../services/api.service';
 import { ConnectionService } from '../services/connection.service';
 import { DatabaseService } from '../services/database.service';
 import { TokenService } from 'src/app/modules/auth/services';
+import { editTimeAfter } from '../accounts/edit-time';
 import { Transfer } from './transfer.types';
 
 interface ServerTransfer {
@@ -30,6 +31,7 @@ export class TransferService {
   private readonly subject = new BehaviorSubject<Transfer[]>([]);
   readonly transfers$ = this.subject.asObservable();
   private syncing = false;
+  private syncAgain = false;
 
   private owner(): string | null {
     const id = this.token.getUserId();
@@ -71,18 +73,26 @@ export class TransferService {
   async remove(id: string): Promise<void> {
     const t = await this.db.transfers.get(id);
     if (!t || t.ownerUserId !== this.owner()) return;
-    await this.db.transfers.put({ ...t, deleted: true, updatedAt: new Date().toISOString(), synced: 0 });
+    await this.db.transfers.put({ ...t, deleted: true, updatedAt: editTimeAfter(t.updatedAt), synced: 0 });
     await this.load();
     void this.sync();
   }
 
   async sync(): Promise<void> {
     const owner = this.owner();
-    if (!owner || this.syncing || !this.connection.isOnline()) return;
+    if (!owner || !this.connection.isOnline()) return;
+    if (this.syncing) {
+      // a change made meanwhile may have missed this pass
+      this.syncAgain = true;
+      return;
+    }
     this.syncing = true;
+    this.syncAgain = false;
     try {
       const pending = await this.db.transfers.where('[ownerUserId+synced]').equals([owner, 0]).toArray();
       for (const t of pending) {
+        // the token now belongs to whoever is signed in: never send one person's rows as another
+        if (this.owner() !== owner) return;
         try {
           const id = encodeURIComponent(t.id);
           if (t.deleted) {
@@ -90,18 +100,22 @@ export class TransferService {
             await this.db.transfers.delete(t.id);
           } else {
             const saved = await firstValueFrom(this.api.put<ServerTransfer>(`/transfers/${id}`, toServer(t)));
-            if (saved.clientId !== t.id) {
-              // the account already had this transfer under another id: keep that one
-              await this.db.transfers.delete(t.id);
-              await this.db.transfers.put(fromServer(saved, owner));
-            } else if (saved.updatedAt > t.updatedAt) await this.db.transfers.put(fromServer(saved, owner));
-            else await this.db.transfers.update(t.id, { synced: 1 });
+            const now = await this.db.transfers.get(t.id);
+            if (now?.updatedAt !== t.updatedAt) {
+              // deleted while this was on its way: that is still waiting to be sent
+              this.syncAgain = true;
+              continue;
+            }
+            // under another id when the account already had this transfer, or deleted by another phone
+            if (saved.clientId !== t.id || saved.isDeleted) await this.db.transfers.delete(t.id);
+            if (!saved.isDeleted) await this.db.transfers.put(fromServer(saved, owner));
           }
         } catch {
           /* stays queued for the next attempt */
         }
       }
       const remote = await firstValueFrom(this.api.get<ServerTransfer[]>('/transfers'));
+      if (this.owner() !== owner) return;
       for (const r of remote ?? []) {
         const local = await this.db.transfers.get(r.clientId);
         if (local && (local.ownerUserId !== owner || local.updatedAt >= r.updatedAt)) continue;
@@ -116,6 +130,7 @@ export class TransferService {
     } finally {
       this.syncing = false;
       await this.load();
+      if (this.syncAgain) await this.sync();
     }
   }
 

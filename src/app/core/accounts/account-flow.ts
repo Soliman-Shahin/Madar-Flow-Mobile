@@ -1,4 +1,4 @@
-import { BalanceEntry } from './account-balance';
+import { BalanceEntry, roundMoney } from './account-balance';
 
 export interface AccountFlow {
   income: number;
@@ -22,8 +22,8 @@ export function monthFlowByAccount(entries: BalanceEntry[], now: Date = new Date
     else f.spent += e.amount;
   }
   for (const f of Object.values(out)) {
-    f.income = Math.round(f.income * 100) / 100;
-    f.spent = Math.round(f.spent * 100) / 100;
+    f.income = roundMoney(f.income);
+    f.spent = roundMoney(f.spent);
   }
   return out;
 }

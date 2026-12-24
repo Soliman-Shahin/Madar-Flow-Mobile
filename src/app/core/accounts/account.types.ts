@@ -1,3 +1,6 @@
+/** The most the server takes for a balance or a transfer; above it the row would never be sent. */
+export const MAX_AMOUNT = 1_000_000_000;
+
 export type AccountKind = 'cash' | 'bank' | 'wallet' | 'card' | 'other';
 
 /** One place the person keeps money. `id` is also the server's clientId. */

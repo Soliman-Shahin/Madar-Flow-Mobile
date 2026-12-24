@@ -20,7 +20,8 @@ export interface BalanceTransfer {
   date?: string;
 }
 
-const round = (n: number) => Math.round(n * 100) / 100;
+/** Two decimals; `+ 0` turns -0 into 0, which would show as "-0.00". */
+export const roundMoney = (n: number): number => Math.round(n * 100) / 100 + 0;
 
 /** Opening balance plus income minus outcome for one account. */
 export function accountBalance(account: Pick<Account, 'id' | 'openingBalance'>, entries: BalanceEntry[], transfers: BalanceTransfer[] = []): number {
@@ -34,12 +35,12 @@ export function accountBalance(account: Pick<Account, 'id' | 'openingBalance'>, 
     if (t.toAccountId === account.id) total += t.amount;
     if (t.fromAccountId === account.id) total -= t.amount;
   }
-  return round(total);
+  return roundMoney(total);
 }
 
 /** Total across accounts that share a currency (other currencies are not mixed in). */
 export function totalInCurrency(accounts: Account[], entries: BalanceEntry[], currency: string, transfers: BalanceTransfer[] = []): number {
-  return round(
+  return roundMoney(
     accounts
       .filter((a) => !a.deleted && !a.isArchived && a.currency === currency)
       .reduce((sum, a) => sum + accountBalance(a, entries, transfers), 0)

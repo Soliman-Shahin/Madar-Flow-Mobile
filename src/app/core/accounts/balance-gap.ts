@@ -1,5 +1,5 @@
 import { Account } from './account.types';
-import { BalanceEntry, BalanceTransfer, accountBalance } from './account-balance';
+import { BalanceEntry, BalanceTransfer, accountBalance, roundMoney } from './account-balance';
 
 export interface BalanceGap {
   accountId: string;
@@ -44,7 +44,7 @@ export function balanceGap(
       return t === null || t <= at;
     });
   const expected = accountBalance(account, upTo(entries), upTo(transfers));
-  const gap = Math.round((r.amount - expected) * 100) / 100;
+  const gap = roundMoney(r.amount - expected);
   if (Math.abs(gap) < GAP_TOLERANCE) return null;
   return { accountId: account.id, reported: r.amount, expected, gap, at: r.at, source: r.source };
 }

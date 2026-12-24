@@ -5,6 +5,7 @@ import { ConnectionService } from '../services/connection.service';
 import { DatabaseService } from '../services/database.service';
 import { TokenService } from 'src/app/modules/auth/services';
 import { Account, AccountUsage } from './account.types';
+import { editTimeAfter } from './edit-time';
 import { isPlanLimitError } from '../services/plan-limit-guard.service';
 
 interface ServerAccount {
@@ -38,6 +39,7 @@ export class AccountService {
   private readonly usageSubject = new BehaviorSubject<AccountUsage | null>(null);
   readonly usage$ = this.usageSubject.asObservable();
   private syncing = false;
+  private syncAgain = false;
 
   private owner(): string | null {
     const id = this.token.getUserId();
@@ -68,6 +70,7 @@ export class AccountService {
   ): Promise<Account> {
     const owner = this.owner();
     if (!owner) throw new Error('Authenticated user is required');
+    const previous = input.id ? await this.db.accounts.get(input.id) : undefined;
     const account: Account = {
       ...input,
       currency: input.currency.toUpperCase(),
@@ -75,7 +78,7 @@ export class AccountService {
       id: input.id ?? newId(),
       limited: undefined,
       ownerUserId: owner,
-      updatedAt: new Date().toISOString(),
+      updatedAt: editTimeAfter(previous?.updatedAt),
       synced: 0,
     };
     await this.db.accounts.put(account);
@@ -106,27 +109,55 @@ export class AccountService {
   async remove(id: string): Promise<void> {
     const a = await this.db.accounts.get(id);
     if (!a || a.ownerUserId !== this.owner()) return;
-    await this.db.accounts.put({ ...a, deleted: true, updatedAt: new Date().toISOString(), synced: 0 });
+    await this.db.accounts.put({ ...a, deleted: true, updatedAt: editTimeAfter(a.updatedAt), synced: 0 });
     await this.load();
     void this.sync();
   }
 
+  /** How many transactions and transfers use this account. One that is used is archived, never deleted. */
+  async useCount(id: string): Promise<number> {
+    const owner = this.owner();
+    if (!owner) return 0;
+    const [records, transfers] = await Promise.all([
+      this.db.expenses
+        .where('ownerUserId')
+        .equals(owner)
+        .filter((e: any) => e.accountId === id && !e._isDeleted)
+        .count(),
+      this.db.transfers
+        .where('ownerUserId')
+        .equals(owner)
+        .filter((t) => !t.deleted && (t.fromAccountId === id || t.toAccountId === id))
+        .count(),
+    ]);
+    return records + transfers;
+  }
+
   async sync(): Promise<void> {
     const owner = this.owner();
-    if (!owner || this.syncing || !this.connection.isOnline()) return;
+    if (!owner || !this.connection.isOnline()) return;
+    if (this.syncing) {
+      // an edit made meanwhile may have missed this pass
+      this.syncAgain = true;
+      return;
+    }
     this.syncing = true;
+    this.syncAgain = false;
     try {
       const pending = await this.db.accounts.where('[ownerUserId+synced]').equals([owner, 0]).toArray();
       for (const a of pending) {
+        // the token now belongs to whoever is signed in: never send one person's rows as another
+        if (this.owner() !== owner) return;
         try {
           if (a.deleted) {
             await firstValueFrom(this.api.delete(`/accounts/${encodeURIComponent(a.id)}`));
             await this.db.accounts.delete(a.id);
           } else {
             const saved = await firstValueFrom(this.api.put<ServerAccount>(`/accounts/${encodeURIComponent(a.id)}`, toServer(a)));
-            const fromServer = fromServerAccount(saved, owner);
-            if (fromServer.updatedAt > a.updatedAt) await this.db.accounts.put(fromServer);
-            else await this.db.accounts.update(a.id, { synced: 1 });
+            const now = await this.db.accounts.get(a.id);
+            // edited again while this was on its way: that edit is still waiting to be sent
+            if (now?.updatedAt !== a.updatedAt) this.syncAgain = true;
+            else await this.keepServerCopy(saved, owner);
           }
         } catch (e) {
           if (isPlanLimitError(e) || (e as { status?: number })?.status === 403) {
@@ -136,36 +167,49 @@ export class AccountService {
         }
       }
       const remote = await firstValueFrom(this.api.get<ServerAccount[]>('/accounts'));
+      if (this.owner() !== owner) return;
       for (const r of remote ?? []) {
         const local = await this.db.accounts.get(r.clientId);
         if (local && local.ownerUserId !== owner) continue;
         if (local && local.updatedAt >= r.updatedAt) continue;
-        if (r.isDeleted) {
-          if (local) {
-            // removed on another phone: if transactions here still use it, keep it
-            // archived so their history and balance are not lost
-            const used = await this.db.expenses
-              .where('ownerUserId')
-              .equals(owner)
-              .filter((e: any) => e.accountId === r.clientId && !e._isDeleted)
-              .count();
-            if (used > 0) {
-              await this.db.accounts.put({ ...local, isArchived: true, deleted: false, updatedAt: new Date().toISOString(), synced: 0 });
-            } else {
-              await this.db.accounts.delete(r.clientId);
-            }
-          }
-          continue;
-        }
-        await this.db.accounts.put(fromServerAccount(r, owner));
+        await this.keepServerCopy(r, owner);
       }
       await this.refreshUsage();
+      await this.retryLimited(owner);
     } catch {
       /* offline or server trouble: the phone copy is complete on its own */
     } finally {
       this.syncing = false;
       await this.load();
+      if (this.syncAgain) await this.sync();
     }
+  }
+
+  private async keepServerCopy(r: ServerAccount, owner: string): Promise<void> {
+    if (!r.isDeleted) {
+      await this.db.accounts.put(fromServerAccount(r, owner));
+      return;
+    }
+    const local = await this.db.accounts.get(r.clientId);
+    if (!local) return;
+    // removed on another phone: if something here still uses it, keep it archived so
+    // its history and balance are not lost
+    if ((await this.useCount(r.clientId)) > 0) {
+      await this.db.accounts.put({ ...local, isArchived: true, deleted: false, updatedAt: editTimeAfter(r.updatedAt), synced: 0 });
+    } else {
+      await this.db.accounts.delete(r.clientId);
+    }
+  }
+
+  /** Accounts the plan had refused go out with the next sync once it has room for them. */
+  private async retryLimited(owner: string): Promise<void> {
+    const usage = this.usageSubject.value;
+    if (!usage || (usage.limit !== null && usage.used >= usage.limit)) return;
+    await this.db.accounts
+      .where('ownerUserId')
+      .equals(owner)
+      .filter((a) => !!a.limited && !a.deleted)
+      .modify({ limited: false, synced: 0 });
   }
 
   async refreshUsage(): Promise<void> {

@@ -39,3 +39,47 @@ describe('account balance', () => {
     expect(accountBalance(bank, [], [{ ...t[0], deleted: true }])).toBe(5000);
   });
 });
+
+describe('balances with random movements', () => {
+  /** Small seeded generator, so a failure repeats. */
+  const random = (seed: number) => () => {
+    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    return seed / 4294967296;
+  };
+
+  it('always equals the same sum in whole cents, and transfers never change the total', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const next = random(seed);
+      const cents = () => 1 + Math.floor(next() * 5_000_000);
+      const ids = ['a', 'b', 'c'];
+      const opening = ids.map(() => cents() - 2_500_000);
+      const accounts = ids.map((id, i) => ({ id, openingBalance: opening[i] / 100 }));
+      const expected = [...opening];
+      const pick = () => Math.floor(next() * 3);
+
+      const entries = Array.from({ length: 60 }, () => {
+        const [i, c, income, isDeleted] = [pick(), cents(), next() < 0.4, next() < 0.1];
+        if (!isDeleted) expected[i] += income ? c : -c;
+        return { accountId: ids[i], amount: c / 100, type: income ? ('income' as const) : ('outcome' as const), isDeleted };
+      });
+      const total = expected.reduce((n, c) => n + c, 0);
+      const transfers = Array.from({ length: 30 }, () => {
+        const from = pick();
+        const to = (from + 1) % 3;
+        const [c, deleted] = [cents(), next() < 0.1];
+        if (!deleted) { expected[from] -= c; expected[to] += c; }
+        return { fromAccountId: ids[from], toAccountId: ids[to], amount: c / 100, deleted };
+      });
+
+      const balances = accounts.map((a) => accountBalance(a, entries, transfers));
+      expect(balances).withContext(`seed ${seed}`).toEqual(expected.map((c) => c / 100));
+      expect(Math.round(balances.reduce((n, b) => n + b, 0) * 100)).withContext(`seed ${seed}`).toBe(total);
+    }
+  });
+
+  it('an account spent down to nothing shows 0.00, not -0.00', () => {
+    const spent = [0.1, 0.2].map((amount) => ({ accountId: 'a', amount, type: 'outcome' as const }));
+    const balance = accountBalance({ id: 'a', openingBalance: 0.3 }, spent);
+    expect(Object.is(balance, 0)).toBeTrue();
+  });
+});

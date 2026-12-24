@@ -51,6 +51,9 @@
         }
       </div>
       <p id="af-balance-hint" class="af__hint">{{ balanceHint }}</p>
+      @if (balanceError(); as e) {
+        <p class="mf-form__error" role="alert">{{ e | translate }}</p>
+      }
     </div>
 
     <ion-list class="mf-form__group" lines="none">

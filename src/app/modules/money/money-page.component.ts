@@ -286,12 +286,11 @@ export class MoneyPageComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * An account with transactions is never deleted: its balance would silently change and those
-   * transactions would point at nothing. Archiving hides it from new entries and keeps everything.
+   * An account with transactions or transfers is never deleted: balances would silently change and
+   * they would point at nothing. Archiving hides it from new entries and keeps everything.
    */
   private async confirmDelete(a: Account): Promise<void> {
-    const owner = String(this.token.getUserId() ?? '');
-    const used = await this.db.expenses.where('ownerUserId').equals(owner).filter((e: any) => e.accountId === a.id && !e._isDeleted).count();
+    const used = await this.accountService.useCount(a.id);
     if (used === 0) {
       await this.accountService.remove(a.id);
       return;

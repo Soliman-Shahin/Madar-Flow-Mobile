@@ -53,6 +53,22 @@ describe('AccountFormComponent', () => {
     expect(dismissed[0].role).toBe('confirm');
   });
 
+  it('reads grouped amounts as they are written, and refuses what the server would refuse', () => {
+    const c = make();
+    c.onName('CIB');
+    const read: [string, number | null][] = [
+      ['1,000', 1000], ['12,345.50', 12345.5], ['1,234,567', 1234567], ['١٬٢٣٤٫٥', 1234.5], ['12,5', 12.5],
+      ['-250', -250], ['−250.75', -250.75], ['1 000', 1000], ['1,2,3', null], ['1e5', null], ['0x10', null], ['2000000000', null],
+    ];
+    for (const [typed, expected] of read) {
+      dismissed.length = 0;
+      c.opening.set(typed);
+      expect(c.valid()).withContext(typed).toBe(expected !== null);
+      c.save();
+      expect((dismissed[0]?.data as any)?.openingBalance ?? null).withContext(typed).toBe(expected);
+    }
+  });
+
   it('takes card digits only for kinds that bank messages can name, in groups of four', () => {
     const c = make();
     c.onName('CIB');

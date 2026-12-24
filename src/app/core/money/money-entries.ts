@@ -1,4 +1,4 @@
-import { BalanceEntry } from '../accounts/account-balance';
+import { BalanceEntry, roundMoney } from '../accounts/account-balance';
 import { Unlinked } from './money-picture';
 
 interface RawCategory {
@@ -13,8 +13,6 @@ interface RawRecord {
   date?: Date | string;
   _isDeleted?: boolean;
 }
-
-const round = (n: number) => Math.round(n * 100) / 100;
 
 /**
  * Turns the stored records into what a balance needs (income adds, anything else takes away),
@@ -57,5 +55,5 @@ export function entriesFromRecords(
       net += type === 'income' ? amount : -amount;
     }
   }
-  return { entries, unlinked: { count, net: round(net) } };
+  return { entries, unlinked: { count, net: roundMoney(net) } };
 }
