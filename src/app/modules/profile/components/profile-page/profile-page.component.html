@@ -55,6 +55,7 @@
         }
         <div
           class="avatar-image"
+          role="img"
           [style.background-image]="avatarUrl ? 'url(' + avatarUrl + ')' : ''"
           [attr.aria-label]="'PROFILE.AVATAR' | translate"
         >
@@ -147,9 +148,11 @@
       } @if (personalForm.get('username')?.value ||
       personalForm.get('email')?.value || getMemberSince()) {
       <div class="identity-text">
+        @if (personalForm.get("username")?.value) {
         <h2 class="user-name">
           <bdi>{{ personalForm.get("username")?.value }}</bdi>
         </h2>
+        }
         <p class="identity-email">
           <bdi dir="ltr">{{ personalForm.get("email")?.value }}</bdi>
         </p>

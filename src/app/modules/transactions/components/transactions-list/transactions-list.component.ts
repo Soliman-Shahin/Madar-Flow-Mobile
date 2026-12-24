@@ -691,17 +691,17 @@ export class TransactionsListComponent extends BaseComponent implements OnInit {
     if (sDate && eDate) {
       return `${new Date(
         sDate
-      ).toLocaleDateString()} ${this.translateService.instant(
+      ).toLocaleDateString(this.translateService.currentLang)} ${this.translateService.instant(
         'TRANSACTIONS.TO'
-      )} ${new Date(eDate).toLocaleDateString()}`;
+      )} ${new Date(eDate).toLocaleDateString(this.translateService.currentLang)}`;
     } else if (sDate) {
       return `${this.translateService.instant('TRANSACTIONS.FROM')} ${new Date(
         sDate
-      ).toLocaleDateString()}`;
+      ).toLocaleDateString(this.translateService.currentLang)}`;
     } else if (eDate) {
       return `${this.translateService.instant('TRANSACTIONS.UNTIL')} ${new Date(
         eDate
-      ).toLocaleDateString()}`;
+      ).toLocaleDateString(this.translateService.currentLang)}`;
     }
     return this.translateService.instant('TRANSACTIONS.CURRENT_MONTH');
   }

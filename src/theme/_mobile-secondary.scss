@@ -145,9 +145,6 @@
     margin: 4px;
     --background: transparent;
   }
-  :host-context([dir="rtl"]) .modern-back-btn ion-icon {
-    transform: scaleX(-1);
-  }
   .empty-state,
   .empty-state-wrapper {
     padding: 32px 20px;

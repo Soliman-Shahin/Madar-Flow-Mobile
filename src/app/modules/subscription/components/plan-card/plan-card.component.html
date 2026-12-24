@@ -7,7 +7,7 @@
     <div class="mf-plan__name">
       <h3>{{ plan.name }}</h3>
       @if (plan.description) {
-      <p>{{ plan.description }}</p>
+      <p dir="auto">{{ plan.description }}</p>
       }
     </div>
     @if (isCurrentPlan) {
@@ -83,7 +83,7 @@
     }
     @if (plan.features.length > 6) {
     <li class="mf-plan__more">
-      +{{ plan.features.length - 6 }} {{ "MORE" | translate }}
+      {{ "SUBSCRIPTION.MORE_FEATURES" | translate : { n: plan.features.length - 6 } }}
     </li>
     }
   </ul>

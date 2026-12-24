@@ -26,7 +26,7 @@
               <ion-item class="mf-ledger__item" lines="none" button [detail]="false" (click)="actions(t)">
                 <app-ledger-row
                   [title]="title(t)"
-                  [category]="(t.date | date: 'mediumDate') + (t.note ? ' · ' + t.note : '')"
+                  [category]="(t.date | date: 'mediumDate' : undefined : lang) + (t.note ? ' · ' + t.note : '')"
                   icon="swap-horizontal-outline"
                   color="var(--mf-cat-8)"
                   [amount]="t.amount"

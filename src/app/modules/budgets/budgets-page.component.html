@@ -27,7 +27,7 @@
               [currency]="currency"
             />
             @if (total.limit) {
-              <div class="bp__bar" role="progressbar" [attr.aria-valuenow]="pct(total)" aria-valuemin="0" aria-valuemax="100">
+              <div class="bp__bar" role="progressbar" [attr.aria-label]="'BUDGET.TOTAL' | translate" [attr.aria-valuenow]="pct(total)" aria-valuemin="0" aria-valuemax="100">
                 <span class="bp__fill" [attr.data-level]="total.level" [style.width.%]="pct(total)"></span>
               </div>
             }
@@ -51,7 +51,7 @@
                   [currency]="currency"
                 />
                 @if (r.limit) {
-                  <div class="bp__bar" role="progressbar" [attr.aria-valuenow]="pct(r)" aria-valuemin="0" aria-valuemax="100">
+                  <div class="bp__bar" role="progressbar" [attr.aria-label]="r.title" [attr.aria-valuenow]="pct(r)" aria-valuemin="0" aria-valuemax="100">
                     <span class="bp__fill" [attr.data-level]="r.level" [style.width.%]="pct(r)"></span>
                   </div>
                 }

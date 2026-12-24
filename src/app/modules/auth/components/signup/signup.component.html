@@ -114,7 +114,15 @@
       }
 
       <label class="mf-auth__consent">
-        <ion-checkbox [formControlName]="formFields.termsAccepted"></ion-checkbox>
+        <ion-checkbox
+          [formControlName]="formFields.termsAccepted"
+          [attr.aria-label]="
+            ('AUTH.I_AGREE_TO_THE' | translate) + ' ' +
+            ('AUTH.TERMS_AND_CONDITIONS' | translate) + ' ' +
+            ('AUTH.AND' | translate) + ' ' +
+            ('AUTH.PRIVACY_POLICY' | translate)
+          "
+        ></ion-checkbox>
         <span>
           {{ "AUTH.I_AGREE_TO_THE" | translate }}
           <a href="#" (click)="$event.preventDefault(); openTerms()">{{

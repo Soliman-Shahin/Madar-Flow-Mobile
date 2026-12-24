@@ -59,8 +59,12 @@ export class TransfersPageComponent implements OnInit, OnDestroy {
     return this.all.find((a) => a.id === id)?.name ?? '—';
   }
 
+  get lang(): string {
+    return this.t.currentLang || 'en';
+  }
+
   title(t: Transfer): string {
-    return `${this.name(t.fromAccountId)} → ${this.name(t.toAccountId)}`;
+    return this.t.instant('TRANSFERS.FROM_TO', { from: this.name(t.fromAccountId), to: this.name(t.toAccountId) });
   }
 
   async add(): Promise<void> {
