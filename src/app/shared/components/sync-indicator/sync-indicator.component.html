@@ -5,7 +5,6 @@
   [class.error]="state.hasSyncErrors"
   [class.offline]="state.isOffline && !state.isSyncing"
   (click)="navigate()"
-  [attr.aria-label]="label(state) | translate"
   type="button"
 >
   <ion-icon

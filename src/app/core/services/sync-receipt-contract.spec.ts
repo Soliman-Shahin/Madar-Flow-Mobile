@@ -138,18 +138,23 @@ describe('actual sync receipt transport contract', () => {
   });
 
   it('clears a coalesced operation receipt without changing unrelated receipts', async () => {
-    const rows: any[] = [operation('a', 'receipt-a'), operation('b', 'receipt-b')];
+    const db = new DatabaseService() as any;
+    db.name = `MadarFlowDB-receipt-coalesce-${Date.now()}-${Math.random()}`;
+    await db.open();
     const service = Object.create(OfflineStorageService.prototype) as any;
     service.tokenService = { getUserId: () => 'account-a' };
-    service.db = {
-      syncOperations: {
-        where: () => ({ equals: () => ({ filter: (predicate: any) => ({ first: async () => rows.find(predicate) }) }) }),
-        update: async (id: string, changes: any) => Object.assign(rows.find((item) => item.id === id), changes),
-      },
-    };
-    await service.addToSyncQueueAsync('UPDATE', 'category', rows[0].entityId, { changed: true, _serverVersion: 1 });
-    expect(rows[0].receiptId).toBeUndefined();
-    expect(rows[1].receiptId).toBe('receipt-b');
+    service.db = db;
+    await db.syncOperations.bulkPut([operation('a', 'receipt-a'), operation('b', 'receipt-b')]);
+    await service.addToSyncQueueAsync('UPDATE', 'category', 'offline-a', { changed: true, _serverVersion: 1 });
+    const rows = await db.syncOperations.toArray();
+    const edited = rows.find((row: any) => row.entityId === 'offline-a');
+    expect(rows.length).toBe(2);
+    // A receipt belongs to one exact change: the edited one is a new operation.
+    expect(edited.id).not.toBe('a');
+    expect(edited.receiptId).toBeUndefined();
+    expect(rows.find((row: any) => row.id === 'b').receiptId).toBe('receipt-b');
+    db.close();
+    await db.delete();
   });
 
   it('retains the existing local conflict and retry lifecycle coverage', () => {

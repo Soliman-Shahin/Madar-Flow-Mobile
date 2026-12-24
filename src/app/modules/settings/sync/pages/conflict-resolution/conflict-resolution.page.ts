@@ -1,6 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 
 import { SyncService } from 'src/app/core/services/sync.service';
+import { OfflineStorageService } from 'src/app/core/services/offline-storage.service';
 import { ConflictResolution } from 'src/app/shared/models/sync.model';
 import { BaseComponent } from 'src/app/shared/base';
 import { IonicModule } from '@ionic/angular';
@@ -26,6 +27,8 @@ interface ConflictField {
 })
 export class ConflictResolutionPage extends BaseComponent implements OnInit {
   private syncService = inject(SyncService);
+  private offlineStorage = inject(OfflineStorageService);
+  private categoryTitles = new Map<string, string>();
 
   conflicts: ConflictResolution[] = [];
   mergeConflict: ConflictResolution | null = null;
@@ -37,6 +40,15 @@ export class ConflictResolutionPage extends BaseComponent implements OnInit {
   }
 
   private loadConflicts(): void {
+    this.offlineStorage
+      .getEntities<any>('category')
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((categories) => {
+        this.categoryTitles = new Map(
+          categories.map((category) => [category._id, category.title])
+        );
+        this.cdr.markForCheck();
+      });
     this.syncService
       .getConflicts()
       .pipe(takeUntil(this.destroy$))
@@ -113,6 +125,7 @@ export class ConflictResolutionPage extends BaseComponent implements OnInit {
         { key: 'description', label: 'SYNC.FIELD_DESCRIPTION' },
         { key: 'category', label: 'SYNC.FIELD_CATEGORY' },
         { key: 'date', label: 'SYNC.FIELD_DATE' },
+        { key: '_isDeleted', label: 'SYNC.FIELD_STATUS' },
       ],
       category: [
         { key: 'title', label: 'SYNC.FIELD_TITLE' },
@@ -120,13 +133,15 @@ export class ConflictResolutionPage extends BaseComponent implements OnInit {
         { key: 'order', label: 'SYNC.FIELD_ORDER' },
         { key: 'icon', label: 'SYNC.FIELD_ICON' },
         { key: 'color', label: 'SYNC.FIELD_COLOR' },
+        { key: '_isDeleted', label: 'SYNC.FIELD_STATUS' },
       ],
     };
     const fields = definitions[conflict.entityType] || [];
     return fields
       .map(({ key, label }) => {
-        const localValue = conflict.localData?.[key];
-        const currentValue = conflict.serverData?.[key];
+        const read = (data: any) => this.readField(key, data?.[key]);
+        const localValue = read(conflict.localData);
+        const currentValue = read(conflict.serverData);
         return {
           key,
           label,
@@ -142,7 +157,20 @@ export class ConflictResolutionPage extends BaseComponent implements OnInit {
       .filter((field) => field.changed);
   }
 
+  /** The two sides store the same value in different shapes (id or object, any date format). */
+  private readField(key: string, value: any): any {
+    if (key === '_isDeleted') return !!value;
+    if (key === 'category' && value?._id) return value._id;
+    if (key === 'date' && !Number.isNaN(Date.parse(value)))
+      return new Date(value).toISOString();
+    return value;
+  }
+
   private formatFieldValue(key: string, value: any): string {
+    if (key === '_isDeleted')
+      return this.translateService.instant(
+        value ? 'SYNC.STATUS_DELETED' : 'SYNC.STATUS_ACTIVE'
+      );
     if (value === null || value === undefined || value === '') return '—';
     if (key === 'amount' && typeof value === 'number') {
       return new Intl.NumberFormat(this.translateService.currentLang || 'en', {
@@ -150,8 +178,7 @@ export class ConflictResolutionPage extends BaseComponent implements OnInit {
       }).format(value);
     }
     if (key === 'date') return this.formatDate(value);
-    if (key === 'category' && typeof value === 'object')
-      return String(value.title || '—');
+    if (key === 'category') return this.categoryTitles.get(value) || '—';
     if (typeof value === 'object') return '—';
     return String(value);
   }
@@ -245,6 +272,8 @@ export class ConflictResolutionPage extends BaseComponent implements OnInit {
           );
         } else {
           this.toastService.presentErrorToast('bottom', 'SYNC.RESOLVE_FAILED');
+          // Another device may have changed or settled it: show what is there now.
+          this.loadConflicts();
         }
       },
       error: () => {

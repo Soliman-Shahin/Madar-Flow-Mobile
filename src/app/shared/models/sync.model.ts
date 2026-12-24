@@ -52,6 +52,8 @@ export interface SyncOperation {
   ownerUserId?: string;
   baseServerVersion?: number;
   receiptId?: string;
+  /** An open conflict of the same item that this newer edit replaces. */
+  supersedesConflictId?: string;
 }
 
 export interface ConflictResolution {

@@ -12,6 +12,10 @@ import { DatabaseService } from './database.service';
 import { TokenService } from 'src/app/modules/auth/services/token.service';
 import { environment } from 'src/environments/environment';
 
+/** Per account: a second account on this device must not skip its own older data. */
+export const lastSyncKey = (ownerUserId: unknown): string =>
+  `sync_lastSyncTime_${ownerUserId}`;
+
 @Injectable({
   providedIn: 'root',
 })
@@ -69,17 +73,25 @@ export class OfflineStorageService {
               .equals([entity._clientId, ownerUserId])
               .first()
           : null;
-        await this.db.transaction('rw', table, async () => {
-          if (local && local._id !== entity._id) await table.delete(local._id);
-          await table.put({
-            ...local,
-            ...entity,
-            ownerUserId,
-            _syncStatus: SyncStatus.SYNCED,
-            _lastModified: entity._lastModified || new Date(),
-            _serverVersion: entity._version,
-          });
-        });
+        await this.db.transaction(
+          'rw',
+          table,
+          this.db.syncOperations,
+          async () => {
+            if (local && local._id !== entity._id)
+              await table.delete(local._id);
+            await this.dropWaitingEdits(ownerUserId, entityType, entity._id);
+            await table.put({
+              ...local,
+              ...entity,
+              ownerUserId,
+              _syncStatus: SyncStatus.SYNCED,
+              _lastModified: entity._lastModified || new Date(),
+              _serverVersion: entity._version,
+            });
+          }
+        );
+        await this.loadSyncQueue();
         return entity;
       })()
     ).pipe(
@@ -113,6 +125,7 @@ export class OfflineStorageService {
         _lastModified: new Date(),
         _version: (existing._version || 0) + 1,
         _serverVersion: existing._serverVersion ?? existing._version,
+        _syncStatus: SyncStatus.PENDING,
       };
     } else {
       updatedEntity = {
@@ -333,47 +346,54 @@ export class OfflineStorageService {
   ): Promise<boolean> {
     const ownerUserId = this.currentOwnerId();
     const table = this.db.getTable(entityType);
-    const localEntities = await table
-      .where('ownerUserId')
-      .equals(ownerUserId)
-      .toArray();
+    // One transaction: an edit saved while this runs must not be overwritten.
+    return this.db.transaction(
+      'rw',
+      table,
+      this.db.syncOperations,
+      async () => {
+        const [localEntities, operations] = await Promise.all([
+          table.where('ownerUserId').equals(ownerUserId).toArray(),
+          this.db.syncOperations
+            .where('ownerUserId')
+            .equals(ownerUserId)
+            .toArray(),
+        ]);
+        const waitingIds = new Set(
+          operations
+            .filter((op) => op.entityType === entityType)
+            .map((op) => op.entityId)
+        );
 
-    for (const serverEntity of serverEntities) {
-      // Find local entity by _id OR by _clientId
-      const matchingRows = localEntities.filter(
-        (e: any) =>
-          e._id === serverEntity._id ||
-          (serverEntity._clientId &&
-            (e._id === serverEntity._clientId ||
-              e._clientId === serverEntity._clientId))
-      );
-      const localEntity = matchingRows[0];
+        for (const serverEntity of serverEntities) {
+          const matchingRows = localEntities.filter(
+            (e: any) =>
+              e._id === serverEntity._id ||
+              (serverEntity._clientId &&
+                (e._id === serverEntity._clientId ||
+                  e._clientId === serverEntity._clientId))
+          );
+          const localEntity: any =
+            matchingRows.find((e: any) => e._id === serverEntity._id) ??
+            matchingRows[0];
 
-      if (serverEntity._isDeleted) {
-        if (localEntity) {
-          // Keep a durable tombstone so stale pull/cache data cannot resurrect it.
-          await table.put({
-            ...localEntity,
-            _isDeleted: true,
-            _syncStatus: SyncStatus.SYNCED,
-            ownerUserId,
-          });
-        }
-        continue;
-      }
+          // A change made here is still waiting. Keep it: the push compares it with the
+          // server and asks the user when another device changed the item too.
+          if (matchingRows.some((e: any) => waitingIds.has(e._id))) continue;
+          // An older answer (a cached or slow list) never replaces a newer revision.
+          // Clocks are not compared: they differ between devices.
+          if (
+            localEntity?._id === serverEntity._id &&
+            (serverEntity._version ?? 0) < (localEntity._serverVersion ?? 0)
+          )
+            continue;
+          // Nothing to hide on this device.
+          if (serverEntity._isDeleted && !localEntity) continue;
 
-      if (localEntity) {
-        // If we found it by _clientId (i.e. the local item is an offline item),
-        // we MUST delete the old offline ID record because its primary key will change.
-        for (const row of matchingRows) {
-          if (row._id !== serverEntity._id) await table.delete(row._id);
-        }
-
-        const serverTime = new Date(serverEntity._lastModified).getTime();
-        const localTime = new Date(localEntity._lastModified).getTime();
-
-        // Overwrite if server is newer, OR if the ID changed (we always want the real ID)
-        if (serverTime >= localTime || localEntity._id !== serverEntity._id) {
+          for (const row of matchingRows) {
+            if (row._id !== serverEntity._id) await table.delete(row._id);
+          }
+          // A deleted row stays as a tombstone so stale data cannot bring it back.
           await table.put({
             ...serverEntity,
             _serverVersion: serverEntity._version,
@@ -381,30 +401,9 @@ export class OfflineStorageService {
             _syncStatus: SyncStatus.SYNCED,
           });
         }
-      } else {
-        await table.put({
-          ...serverEntity,
-          _serverVersion: serverEntity._version,
-          ownerUserId,
-          _syncStatus: SyncStatus.SYNCED,
-        });
+        return true;
       }
-      if (
-        serverEntity._clientId ||
-        String(serverEntity._id || '').startsWith('offline_')
-      ) {
-        const afterPull = await table
-          .where('ownerUserId')
-          .equals(ownerUserId)
-          .toArray();
-        const pullRows = afterPull.filter(
-          (row: any) =>
-            row._clientId === serverEntity._clientId ||
-            row._id === serverEntity._id
-        );
-      }
-    }
-    return true;
+    );
   }
 
   deleteEntity(entityType: string, id: string): Observable<boolean> {
@@ -421,22 +420,59 @@ export class OfflineStorageService {
     id: string
   ): Promise<boolean> {
     const table = this.db.getTable(entityType);
-    const entity = await table.get(id);
-
-    if (entity && String(entity.ownerUserId) === this.currentOwnerId()) {
-      entity._isDeleted = true;
-      entity._lastModified = new Date();
-      entity._syncStatus = SyncStatus.PENDING;
-      await table.put(entity);
-      await this.addToSyncQueueAsync('DELETE', entityType, id, entity);
-      await this.loadSyncQueue();
-      return true;
-    }
-    return false;
+    const deleted = await this.db.transaction(
+      'rw',
+      table,
+      this.db.syncOperations,
+      async () => {
+        const entity = await table.get(id);
+        if (!entity || String(entity.ownerUserId) !== this.currentOwnerId())
+          return false;
+        entity._isDeleted = true;
+        entity._lastModified = new Date();
+        entity._syncStatus = SyncStatus.PENDING;
+        await table.put(entity);
+        await this.addToSyncQueueAsync('DELETE', entityType, id, entity);
+        return true;
+      }
+    );
+    await this.loadSyncQueue();
+    return deleted;
   }
 
+  /** The server already deleted it: drop the row and any older change still waiting. */
   removeEntityHard(entityType: string, id: string): void {
-    this.db.getTable(entityType).delete(id).catch(console.error);
+    const ownerUserId = this.currentOwnerId();
+    const table = this.db.getTable(entityType);
+    this.db
+      .transaction('rw', table, this.db.syncOperations, async () => {
+        await table.delete(id);
+        await this.dropWaitingEdits(ownerUserId, entityType, id);
+      })
+      .then(() => this.loadSyncQueue())
+      .catch(console.error);
+  }
+
+  private waitingOperations(
+    ownerUserId: string,
+    entityType: string,
+    entityId: string
+  ) {
+    return this.db.syncOperations
+      .where('ownerUserId')
+      .equals(ownerUserId)
+      .filter((op) => op.entityType === entityType && op.entityId === entityId);
+  }
+
+  /** An online save replaced these; pushing them later would conflict with it. */
+  private dropWaitingEdits(
+    ownerUserId: string,
+    entityType: string,
+    entityId: string
+  ) {
+    return this.waitingOperations(ownerUserId, entityType, entityId)
+      .and((op) => op.status !== SyncStatus.CONFLICT)
+      .delete();
   }
 
   // ==================== SYNC QUEUE MANAGEMENT ====================
@@ -463,92 +499,136 @@ export class OfflineStorageService {
     data: any
   ): Promise<void> {
     const ownerUserId = this.currentOwnerId();
-    if (type === 'UPDATE') {
-      const existing = await this.db.syncOperations
-        .where('ownerUserId')
-        .equals(ownerUserId)
-        .filter(
-          (operation) =>
-            operation.entityType === entityType &&
-            operation.entityId === entityId &&
-            operation.status === SyncStatus.PENDING
-        )
-        .first();
-      if (existing) {
-        await this.db.syncOperations.update(existing.id, {
-          data,
-          timestamp: new Date(),
-          baseServerVersion: existing.baseServerVersion ?? data._serverVersion,
-          receiptId: undefined,
-        });
-        return;
-      }
+    // One waiting operation per item, always with a new id: the previous one may be on its
+    // way to the server, and that answer must not remove this newer change from the queue.
+    const waiting =
+      type === 'CREATE'
+        ? []
+        : await this.waitingOperations(
+            ownerUserId,
+            entityType,
+            entityId
+          ).sortBy('timestamp');
+    const first = waiting[0];
+    const isCreate =
+      type === 'CREATE' || waiting.some((op) => op.type === 'CREATE');
+    const last = waiting[waiting.length - 1];
+    const limited = type === 'UPDATE' && last?.error === 'PLAN_LIMIT_EXCEEDED';
+    await this.db.syncOperations.bulkDelete(waiting.map((op) => op.id));
+    if (type === 'DELETE' && isCreate) {
+      // shortcut: assumes the server never got the create. If only its answer was lost, the
+      // item returns with the next pull and has to be deleted again.
+      await this.db.getTable(entityType).delete(entityId);
+      return;
     }
     const operation: SyncOperation = {
       id: this.generateId(),
-      type,
+      type: isCreate ? 'CREATE' : type,
       entityType: entityType as any,
       entityId,
       data,
       timestamp: new Date(),
-      retryCount: 0,
+      retryCount: limited ? last.retryCount : 0,
       maxRetries: 3,
-      status: SyncStatus.PENDING,
+      status: limited ? last.status : SyncStatus.PENDING,
+      ...(limited && { error: last.error }),
       ownerUserId,
-      baseServerVersion: type === 'CREATE' ? undefined : data._serverVersion,
+      baseServerVersion: isCreate
+        ? undefined
+        : first?.baseServerVersion ?? data._serverVersion,
+      supersedesConflictId: last?.conflictId ?? last?.supersedesConflictId,
     };
 
     await this.db.syncOperations.put(operation);
   }
 
-  removeFromSyncQueue(operationId: string): void {
+  async removeFromSyncQueue(operationId: string): Promise<void> {
     const ownerUserId = this.tokenService.getUserId();
     if (!ownerUserId) return;
-    this.db.syncOperations
+    await this.db.syncOperations
       .where('[ownerUserId+status]')
       .anyOf([
         [String(ownerUserId), SyncStatus.PENDING],
         [String(ownerUserId), SyncStatus.ERROR],
       ])
       .filter((op) => op.id === operationId)
-      .delete()
-      .then(() => this.loadSyncQueue())
-      .catch(console.error);
+      .delete();
+    await this.loadSyncQueue();
   }
 
-  markSynced(
+  /** `localId` is the id the item had on this device before the server gave it `entityId`. */
+  async markSynced(
     entityType: string,
     entityId: string,
-    serverVersion: number
-  ): void {
+    serverVersion: number,
+    localId = entityId
+  ): Promise<void> {
     const ownerUserId = this.currentOwnerId();
-    if (!ownerUserId) return;
-    void this.db.getTable(entityType).update(entityId, {
-      _serverVersion: serverVersion,
-      _version: serverVersion,
-      _syncStatus: SyncStatus.SYNCED,
-      ownerUserId,
+    const table = this.db.getTable(entityType);
+    await this.db.transaction('rw', table, this.db.syncOperations, async () => {
+      // Edited again while the push was running: that edit now builds on this revision.
+      const editedAgain = await this.waitingOperations(
+        ownerUserId,
+        entityType,
+        localId
+      ).modify((op) => {
+        op.entityId = entityId;
+        op.baseServerVersion = serverVersion;
+        if (op.type === 'CREATE') op.type = 'UPDATE';
+      });
+      await table.update(entityId, {
+        _serverVersion: serverVersion,
+        _version: serverVersion,
+        _syncStatus: editedAgain ? SyncStatus.PENDING : SyncStatus.SYNCED,
+        ownerUserId,
+      });
     });
+    await this.loadSyncQueue();
   }
 
-  markConflict(entityType: string, entityId: string): void {
+  async markConflict(entityType: string, entityId: string): Promise<void> {
     const ownerUserId = this.currentOwnerId();
-    if (!ownerUserId) return;
-    void this.db.getTable(entityType).update(entityId, {
+    await this.db.getTable(entityType).update(entityId, {
       _syncStatus: SyncStatus.CONFLICT,
       ownerUserId,
     });
   }
 
-  blockSyncOperation(operationId: string, conflictId: string): void {
+  async blockSyncOperation(
+    operationId: string,
+    conflictId: string,
+    entityId?: string
+  ): Promise<void> {
     const ownerUserId = this.tokenService.getUserId();
     if (!ownerUserId) return;
-    void this.db.syncOperations
-      .where('ownerUserId')
-      .equals(String(ownerUserId))
+    const operations = () =>
+      this.db.syncOperations.where('ownerUserId').equals(String(ownerUserId));
+    const blocked = await operations()
       .filter((op) => op.id === operationId)
-      .modify({ status: SyncStatus.CONFLICT, conflictId })
-      .then(() => this.loadSyncQueue());
+      .modify({ status: SyncStatus.CONFLICT, conflictId });
+    // Edited again while the push was running: the newer edit takes over the review.
+    if (!blocked && entityId) {
+      await operations()
+        .filter((op) => op.entityId === entityId)
+        .modify({ supersedesConflictId: conflictId });
+    }
+    await this.loadSyncQueue();
+  }
+
+  /** Conflicts that were settled on another device no longer block this one. */
+  async releaseResolvedConflicts(openConflictIds: string[]): Promise<void> {
+    const open = new Set(openConflictIds.map(String));
+    await this.db.syncOperations
+      .where('ownerUserId')
+      .equals(this.currentOwnerId())
+      .filter(
+        (op) =>
+          op.status === SyncStatus.CONFLICT &&
+          !!op.conflictId &&
+          !open.has(op.conflictId)
+      )
+      .delete();
+    await this.loadSyncQueue();
   }
 
   finalizeConflictResolution(
@@ -566,25 +646,25 @@ export class OfflineStorageService {
           table,
           this.db.syncOperations,
           async () => {
-        const local = await table.get(entityId);
-        if (local && String(local.ownerUserId) !== ownerUserId)
-          throw new Error('Offline entity belongs to another user');
-        await table.put({
-          ...local,
-          ...entity,
-          _id: entityId,
-          ownerUserId,
-          _syncStatus: SyncStatus.SYNCED,
-          _serverVersion: entity._version,
-        });
-        await this.db.syncOperations
-          .where('ownerUserId')
-          .equals(ownerUserId)
-          .filter(
-            (op) => op.entityId === entityId && op.conflictId === conflictId
-          )
-          .delete();
-        return true;
+            const local = await table.get(entityId);
+            if (local && String(local.ownerUserId) !== ownerUserId)
+              throw new Error('Offline entity belongs to another user');
+            await table.put({
+              ...local,
+              ...entity,
+              _id: entityId,
+              ownerUserId,
+              _syncStatus: SyncStatus.SYNCED,
+              _serverVersion: entity._version,
+            });
+            await this.db.syncOperations
+              .where('ownerUserId')
+              .equals(ownerUserId)
+              .filter(
+                (op) => op.entityId === entityId && op.conflictId === conflictId
+              )
+              .delete();
+            return true;
           }
         );
         await this.loadSyncQueue();
@@ -694,7 +774,11 @@ export class OfflineStorageService {
   }> {
     const ownerUserId = this.tokenService.getUserId();
     if (!ownerUserId) {
-      return { categories: 0, transactionsThisMonth: 0, autoCapturedThisMonth: 0 };
+      return {
+        categories: 0,
+        transactionsThisMonth: 0,
+        autoCapturedThisMonth: 0,
+      };
     }
     const owner = String(ownerUserId);
     const now = new Date();
@@ -721,7 +805,8 @@ export class OfflineStorageService {
       return Number.isFinite(time) && time >= start && time < end;
     });
     // Same rule as the server: captured items have their own allowance.
-    const isAuto = (e: any) => e.source === 'notification' || e.source === 'sms';
+    const isAuto = (e: any) =>
+      e.source === 'notification' || e.source === 'sms';
     return {
       autoCapturedThisMonth: inMonth.filter(isAuto).length,
       categories: unique(categories as any[]).filter(
@@ -796,13 +881,19 @@ export class OfflineStorageService {
     return limited.length;
   }
 
-  async persistSyncReceipt(operationId: string, receiptId: string): Promise<void> {
+  async persistSyncReceipt(
+    operationId: string,
+    receiptId: string
+  ): Promise<void> {
     const ownerUserId = this.tokenService.getUserId();
     if (!ownerUserId || !receiptId) return;
     const operation = await this.db.syncOperations
-      .where('ownerUserId').equals(String(ownerUserId))
-      .filter((op) => op.id === operationId).first();
-    if (operation) await this.db.syncOperations.update(operation.id, { receiptId });
+      .where('ownerUserId')
+      .equals(String(ownerUserId))
+      .filter((op) => op.id === operationId)
+      .first();
+    if (operation)
+      await this.db.syncOperations.update(operation.id, { receiptId });
   }
 
   getPendingOperations(): Observable<SyncOperation[]> {
@@ -971,6 +1062,8 @@ export class OfflineStorageService {
     ).pipe(
       tap(() => this.loadSyncQueue()),
       map(() => {
+        // The next sync has to fetch everything again, not only what is new.
+        localStorage.removeItem(lastSyncKey(ownerUserId));
         this.syncQueueSubject.next({
           operations: [],
           isProcessing: false,

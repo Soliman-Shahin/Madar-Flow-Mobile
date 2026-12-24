@@ -41,3 +41,9 @@ export async function apiGet<T = any>(request: APIRequestContext, path: string):
   expect(res.ok()).toBeTruthy();
   return (await res.json()).data as T;
 }
+
+export async function apiPost<T = any>(request: APIRequestContext, path: string, data: unknown): Promise<T> {
+  const res = await request.post(`${API}${path}`, { headers: { Authorization: authorization }, data });
+  expect(res.ok(), await res.text()).toBeTruthy();
+  return (await res.json()).data as T;
+}

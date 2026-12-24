@@ -10,6 +10,7 @@ import {
   Subscription,
   Subject,
   firstValueFrom,
+  EMPTY,
 } from 'rxjs';
 import {
   map,
@@ -20,9 +21,11 @@ import {
   finalize,
   distinctUntilChanged,
   debounceTime,
+  expand,
+  reduce,
 } from 'rxjs/operators';
 import { ApiService } from './api.service';
-import { OfflineStorageService } from './offline-storage.service';
+import { OfflineStorageService, lastSyncKey } from './offline-storage.service';
 import { ConnectionService } from './connection.service';
 import { ExpenseService } from './expense.service';
 import { environment } from 'src/environments/environment';
@@ -124,8 +127,8 @@ export class SyncService {
   private readonly pushSoon$ = new Subject<void>();
   private lastPendingCount = 0;
 
-  /** Key used to persist lastSyncTime in localStorage as fallback */
-  private readonly LAST_SYNC_KEY = 'sync_lastSyncTime';
+  /** Most rows of each type the server returns per page. */
+  private readonly PULL_PAGE_SIZE = 100;
 
   // ==================== INITIALIZATION ====================
 
@@ -241,8 +244,7 @@ export class SyncService {
           // Small delay to let connection stabilize
           setTimeout(() => {
             this.syncAll().subscribe({
-              next: (success) =>
-                debugLog('✅ Auto-sync completed:', success),
+              next: (success) => debugLog('✅ Auto-sync completed:', success),
               error: (err) => console.error('❌ Auto-sync failed:', err),
             });
           }, 1500);
@@ -303,6 +305,7 @@ export class SyncService {
       this.syncInProgress = false;
       return of(false);
     }
+    this.loadLastSyncTime();
     this.updateSyncMetadata({ isSyncing: true });
     this.updateSyncProgress({
       current: 0,
@@ -318,9 +321,7 @@ export class SyncService {
     // Step 1: Push local pending changes to server
     return this.pushLocalChanges().pipe(
       tap(() => {
-        if (this.syncOwnerId !== String(this.tokenService.getUserId() || '')) {
-          throw new Error('SYNC_OWNER_CHANGED');
-        }
+        this.assertSameOwner();
         this.updateSyncProgress({
           current: 33,
           percentage: 33,
@@ -332,6 +333,7 @@ export class SyncService {
         // Step 2: Pull latest data from server
         return this.pullDataFromServer().pipe(
           tap(() => {
+            this.assertSameOwner();
             this.updateSyncProgress({
               current: 66,
               percentage: 66,
@@ -346,28 +348,26 @@ export class SyncService {
             );
 
             // Step 3: Merge with local data
-            return this.mergeWithLocalData(pullResult.entities || []).pipe(
-              tap(() => {
+            return from(
+              this.releaseResolvedConflicts(pullResult.conflicts)
+            ).pipe(
+              switchMap(() =>
+                this.mergeWithLocalData(pullResult.entities || [])
+              ),
+              tap((merged) => {
+                if (!merged) throw new Error('SYNC_MERGE_FAILED');
                 this.updateSyncProgress({
-                  current: 90,
-                  percentage: 90,
-                  currentOperation: 'Merging data...',
+                  current: 100,
+                  percentage: 100,
+                  currentOperation: 'Sync completed',
+                  isComplete: true,
                 });
+                this.completeSync(pullResult.lastSyncTime);
               })
             );
           })
         );
       }),
-      tap(() => {
-        this.updateSyncProgress({
-          current: 100,
-          percentage: 100,
-          currentOperation: 'Sync completed',
-          isComplete: true,
-        });
-        this.completeSync();
-      }),
-      map(() => true),
       catchError((error) => {
         console.error('❌ Sync error:', error);
         this.updateSyncProgress({
@@ -390,6 +390,21 @@ export class SyncService {
 
   // ==================== PULL DATA FROM SERVER ====================
 
+  private assertSameOwner(): void {
+    if (this.syncOwnerId !== String(this.tokenService.getUserId() || ''))
+      throw new Error('SYNC_OWNER_CHANGED');
+  }
+
+  private async releaseResolvedConflicts(conflicts?: any[]): Promise<void> {
+    if (!conflicts) return;
+    this.updateSyncMetadata({ conflictCount: conflicts.length });
+    // The server lists 50 at most: with a full list a missing one may still be open.
+    if (conflicts.length < 50)
+      await this.offlineStorage.releaseResolvedConflicts(
+        conflicts.map((conflict) => conflict.conflictId)
+      );
+  }
+
   /**
    * 📥 Pull البيانات من السيرفر
    */
@@ -399,24 +414,34 @@ export class SyncService {
     debugLog('📥 Pulling data from server...');
     debugLog('📅 Last sync time:', lastSyncTime);
 
-    return this.apiService
-      .get<any>('/sync/pull', {
+    const page = (offset: number) =>
+      this.apiService.get<any>('/sync/pull', {
         lastSyncTime: lastSyncTime?.toISOString(),
-        limit: this.syncConfig.batchSize,
+        limit: this.PULL_PAGE_SIZE,
+        offset,
+      });
+
+    return page(0).pipe(
+      expand((response, index) =>
+        response?.hasMore ? page((index + 1) * this.PULL_PAGE_SIZE) : EMPTY
+      ),
+      // Keep the first page's time: what changed after it comes with the next pull.
+      reduce((all, response) => ({
+        ...all,
+        entities: [...(all.entities || []), ...(response.entities || [])],
+      })),
+      tap((response) => {
+        debugLog('✅ Pull response:', {
+          entitiesCount: response.entities?.length || 0,
+          conflicts: response.conflicts?.length || 0,
+          totalCount: response.totalCount,
+        });
+      }),
+      catchError((error) => {
+        console.error('❌ Pull error:', error);
+        return throwError(() => error);
       })
-      .pipe(
-        tap((response) => {
-          debugLog('✅ Pull response:', {
-            entitiesCount: response.entities?.length || 0,
-            conflicts: response.conflicts?.length || 0,
-            totalCount: response.totalCount,
-          });
-        }),
-        catchError((error) => {
-          console.error('❌ Pull error:', error);
-          return throwError(() => error);
-        })
-      );
+    );
   }
 
   // ==================== MERGE WITH LOCAL DATA ====================
@@ -430,9 +455,7 @@ export class SyncService {
       return of(true);
     }
 
-    debugLog(
-      `🔀 Merging ${serverEntities.length} entities with local data...`
-    );
+    debugLog(`🔀 Merging ${serverEntities.length} entities with local data...`);
 
     // Group entities by type
     const expenseEntities = serverEntities.filter(
@@ -467,10 +490,8 @@ export class SyncService {
     return from(
       Promise.all(mergeObservables.map((obs) => obs.toPromise()))
     ).pipe(
-      map(() => {
-        debugLog('✅ Merge completed');
-        return true;
-      }),
+      // mergeEntities reports a failed write as false; the sync time must not move then.
+      map((results) => results.every(Boolean)),
       catchError((error) => {
         console.error('❌ Merge error:', error);
         return throwError(() => error);
@@ -517,6 +538,7 @@ export class SyncService {
           _operationId: op.id,
           _operationType: op.type,
           _receiptId: op.receiptId,
+          _supersedesConflictId: op.supersedesConflictId,
         }));
         // CRITICAL: Sort entities so that categories come first.
         // This ensures the backend resolves offline category IDs and puts them in idMap
@@ -529,26 +551,27 @@ export class SyncService {
           return 0;
         });
 
-        const failureUpdates: Promise<unknown>[] = [];
+        const queueUpdates: (Promise<unknown> | void)[] = [];
 
         return this.apiService.post<any>('/sync/push', { entities }).pipe(
           switchMap((result) =>
-            from(Promise.all(batch.map((op) => {
-              const receipt = result?.receipts?.[op.id];
-              return receipt ? this.offlineStorage.persistSyncReceipt(op.id, receipt) : Promise.resolve();
-            }))).pipe(map(() => result))
+            from(
+              Promise.all(
+                batch.map((op) => {
+                  const receipt = result?.receipts?.[op.id];
+                  return receipt
+                    ? this.offlineStorage.persistSyncReceipt(op.id, receipt)
+                    : Promise.resolve();
+                })
+              )
+            ).pipe(map(() => result))
           ),
           switchMap((result) =>
             from(
               Promise.all(
                 result?.success
                   ? batch.map(async (op) => {
-                      if (
-                        this.syncOwnerId !==
-                        String(this.tokenService.getUserId() || '')
-                      ) {
-                        throw new Error('SYNC_OWNER_CHANGED');
-                      }
+                      this.assertSameOwner();
                       const serverId = result?.idMap?.[op.entityId];
                       if (serverId) {
                         const reconciled = await firstValueFrom(
@@ -590,11 +613,14 @@ export class SyncService {
                   const conflict = (result?.conflicts || []).find(
                     (item: any) => String(item._id) === String(op.entityId)
                   );
-                  this.offlineStorage.blockSyncOperation(
-                    op.id,
-                    String(conflict?.conflictId || conflict?.dedupeKey || '')
+                  queueUpdates.push(
+                    this.offlineStorage.blockSyncOperation(
+                      op.id,
+                      String(conflict?.conflictId || conflict?.dedupeKey || ''),
+                      op.entityId
+                    ),
+                    this.offlineStorage.markConflict(op.entityType, op.entityId)
                   );
-                  this.offlineStorage.markConflict(op.entityType, op.entityId);
                   return;
                 }
                 const mappedServerId = result?.idMap?.[op.entityId];
@@ -603,7 +629,7 @@ export class SyncService {
                   !mappedServerId &&
                   !failed.has(op.id)
                 ) {
-                  failureUpdates.push(
+                  queueUpdates.push(
                     this.offlineStorage.recordSyncFailure(
                       op.id,
                       'CREATE_CORRELATION_MISSING'
@@ -612,7 +638,7 @@ export class SyncService {
                   return;
                 }
                 if (failed.has(op.id)) {
-                  failureUpdates.push(
+                  queueUpdates.push(
                     this.offlineStorage.recordSyncFailure(
                       op.id,
                       failed.get(op.id) === 'PLAN_LIMIT_EXCEEDED'
@@ -622,25 +648,23 @@ export class SyncService {
                   );
                   return;
                 }
-                this.offlineStorage.removeFromSyncQueue(op.id);
                 const serverVersion =
                   op.type === 'CREATE'
                     ? 1
                     : (op.baseServerVersion ?? op.data?._serverVersion ?? 0) +
                       1;
-                if (mappedServerId) {
-                  this.offlineStorage.markSynced(
-                    op.entityType,
-                    mappedServerId,
-                    serverVersion
-                  );
-                } else {
-                  this.offlineStorage.markSynced(
-                    op.entityType,
-                    op.entityId,
-                    serverVersion
-                  );
-                }
+                queueUpdates.push(
+                  Promise.resolve(
+                    this.offlineStorage.removeFromSyncQueue(op.id)
+                  ).then(() =>
+                    this.offlineStorage.markSynced(
+                      op.entityType,
+                      mappedServerId || op.entityId,
+                      serverVersion,
+                      op.entityId
+                    )
+                  )
+                );
               });
             }
 
@@ -652,7 +676,7 @@ export class SyncService {
             }
           }),
           switchMap((result) =>
-            from(Promise.all(failureUpdates)).pipe(map(() => result))
+            from(Promise.all(queueUpdates)).pipe(map(() => result))
           ),
           switchMap((result) =>
             from(this.handlePlanLimitRejections(batch, result)).pipe(
@@ -697,15 +721,11 @@ export class SyncService {
     const refusedCategories = batch
       .filter((op) => op.entityType === 'category' && limited.has(op.id))
       .map((op) => op.entityId);
-    const cascaded =
-      await this.offlineStorage.failExpensesOfLimitedCategories(
-        refusedCategories
-      );
+    const cascaded = await this.offlineStorage.failExpensesOfLimitedCategories(
+      refusedCategories
+    );
     if (limited.size + cascaded > 0) {
-      void this.toastService.presentWarningToast(
-        'bottom',
-        'SYNC.LIMIT_NOTICE'
-      );
+      void this.toastService.presentWarningToast('bottom', 'SYNC.LIMIT_NOTICE');
     }
   }
 
@@ -714,8 +734,10 @@ export class SyncService {
   /**
    * ✅ إكمال المزامنة وحفظ الوقت بشكل دائم
    */
-  private completeSync(): void {
-    const now = new Date();
+  private completeSync(serverTime?: string): void {
+    // The server's clock, not this device's: a fast phone clock would skip changes
+    // that other devices make until the server catches up.
+    const now = new Date(serverTime || Date.now());
     this.updateSyncMetadata({
       lastSyncTime: now,
       isSyncing: false,
@@ -739,7 +761,7 @@ export class SyncService {
    */
   private persistLastSyncTime(time: Date): void {
     try {
-      localStorage.setItem(this.LAST_SYNC_KEY, time.toISOString());
+      localStorage.setItem(lastSyncKey(this.syncOwnerId), time.toISOString());
     } catch (e) {
       console.warn('Could not persist lastSyncTime', e);
     }
@@ -750,14 +772,14 @@ export class SyncService {
    */
   private loadLastSyncTime(): void {
     try {
-      const stored = localStorage.getItem(this.LAST_SYNC_KEY);
-      if (stored) {
-        const lastSyncTime = new Date(stored);
-        if (!isNaN(lastSyncTime.getTime())) {
-          this.updateSyncMetadata({ lastSyncTime });
-          debugLog('📂 Loaded lastSyncTime:', lastSyncTime);
-        }
-      }
+      const ownerUserId = this.tokenService.getUserId();
+      const stored =
+        ownerUserId && localStorage.getItem(lastSyncKey(ownerUserId));
+      const lastSyncTime = stored ? new Date(stored) : null;
+      this.updateSyncMetadata({
+        lastSyncTime:
+          lastSyncTime && !isNaN(lastSyncTime.getTime()) ? lastSyncTime : null,
+      });
     } catch (e) {
       console.warn('Could not load lastSyncTime', e);
     }
