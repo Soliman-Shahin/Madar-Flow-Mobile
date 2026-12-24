@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { CanActivateFn, CanLoad, CanMatchFn, Route, Router, UrlSegment, UrlTree, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
+import { Capacitor } from '@capacitor/core';
 import { AuthService } from 'src/app/modules/auth/services/auth.service';
 
 @Injectable({ providedIn: 'root' })
@@ -7,8 +8,21 @@ export class AuthGuardService implements CanLoad {
   private auth = inject(AuthService);
   private router = inject(Router);
 
-  canActivate(route?: ActivatedRouteSnapshot, state?: RouterStateSnapshot): boolean | UrlTree {
-    if (this.auth.isLoggedIn) {
+  /**
+   * Right after a start "not signed in" may only mean "not known yet". The browser keeps the access
+   * token in memory, so there it is known once the refresh cookie has been exchanged.
+   */
+  private async isSignedIn(): Promise<boolean> {
+    if (!this.auth.isLoggedIn) {
+      await (Capacitor.isNativePlatform()
+        ? this.auth.whenRestored()
+        : this.auth.initializeSession());
+    }
+    return this.auth.isLoggedIn;
+  }
+
+  async canActivate(route?: ActivatedRouteSnapshot, state?: RouterStateSnapshot): Promise<boolean | UrlTree> {
+    if (await this.isSignedIn()) {
       return true;
     }
     
@@ -22,8 +36,8 @@ export class AuthGuardService implements CanLoad {
   }
 
   // Prevent lazy modules from loading when unauthenticated
-  canLoad(route: Route, segments: UrlSegment[]): boolean | UrlTree {
-    if (this.auth.isLoggedIn) {
+  async canLoad(route: Route, segments: UrlSegment[]): Promise<boolean | UrlTree> {
+    if (await this.isSignedIn()) {
       return true;
     }
     
@@ -35,8 +49,8 @@ export class AuthGuardService implements CanLoad {
   }
 
   // Route matching guard for stand-alone route configurations
-  canMatch(route: Route, segments: UrlSegment[]): boolean | UrlTree {
-    if (this.auth.isLoggedIn) {
+  async canMatch(route: Route, segments: UrlSegment[]): Promise<boolean | UrlTree> {
+    if (await this.isSignedIn()) {
       return true;
     }
     

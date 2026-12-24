@@ -20,9 +20,9 @@ test('Arabic switches the app to RTL with no missing translations on the main sc
 
   await login(page);
   for (const path of ['/home', '/transactions/list', '/categories/list', '/settings']) {
-    await page.goto(path).catch(() => undefined);
+    await page.goto(path);
     await page.waitForTimeout(2500);
-    if (/\/auth\//.test(page.url())) await login(page); // a hard reload drops a non-remembered session
+    await expect(page).toHaveURL(new RegExp(path));
     await expectHealthyArabicScreen(page, path);
   }
 });

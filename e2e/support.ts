@@ -24,29 +24,20 @@ export async function submitLogin(page: Page, email: string, password: string): 
  */
 export async function login(page: Page, email: string = EMAIL): Promise<void> {
   requirePassword();
+  page.on('request', (r) => (authorization = r.headers()['authorization'] ?? authorization));
   await submitLogin(page, email, PASSWORD);
   await expect(page).not.toHaveURL(/\/auth\//, { timeout: 20_000 });
 }
 
 export const loginFresh = login;
 
-let cachedToken: string | undefined;
-
-/** Log in against the QA API once per worker and reuse the token for server-side checks. */
-export async function apiAuth(request: APIRequestContext) {
-  requirePassword();
-  if (!cachedToken) {
-    const res = await request.post(`${API}/user/login`, { data: { email: EMAIL, password: PASSWORD } });
-    expect(res.ok()).toBeTruthy();
-    cachedToken = (await res.json()).data.accessToken as string;
-  }
-  return { headers: { Authorization: `Bearer ${cachedToken}` } };
-}
+/** The signed-in page's own token: the free plan allows one device, so an API login would end the page's session. */
+let authorization = '';
 
 export const NO_CURRENCY_EMAIL = 'qa-user-nocurrency@madarflow.test';
 
 export async function apiGet<T = any>(request: APIRequestContext, path: string): Promise<T> {
-  const res = await request.get(`${API}${path}`, await apiAuth(request));
+  const res = await request.get(`${API}${path}`, { headers: { Authorization: authorization } });
   expect(res.ok()).toBeTruthy();
   return (await res.json()).data as T;
 }
