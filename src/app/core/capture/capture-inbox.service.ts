@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { DatabaseService } from '../services/database.service';
 import { TokenService } from 'src/app/modules/auth/services';
+import { separatePayments } from './capture-events';
 import { captureFingerprint } from './capture-fingerprint';
 import { CaptureItem, CaptureState, NewCapture } from './capture.types';
 
@@ -107,7 +108,7 @@ export class CaptureInboxService {
     const at = new Date(item.occurredAt).getTime();
     const rows = await this.db.captureInbox.where('ownerUserId').equals(owner).toArray();
     return rows.filter(
-      (r) => r.id !== item.id && r.currency === item.currency && r.amount === item.amount && r.type === item.type && Math.abs(new Date(r.occurredAt).getTime() - at) <= minutes * 60000
+      (r) => r.id !== item.id && r.currency === item.currency && r.amount === item.amount && r.type === item.type && Math.abs(new Date(r.occurredAt).getTime() - at) <= minutes * 60000 && !separatePayments(r, item)
     );
   }
 

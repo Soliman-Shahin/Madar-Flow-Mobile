@@ -124,6 +124,19 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
     for (const i of e.items) await this.inbox.resolve(i.id, 'dismissed');
   }
 
+  private acting = false;
+
+  /** The main button of a row. A second tap while the first is still working must not record the payment twice. */
+  async act(e: CaptureEvent): Promise<void> {
+    if (this.acting) return;
+    this.acting = true;
+    try {
+      await (e.kind === 'transfer' ? this.recordEvent(e) : e.kind === 'atm' ? this.recordWithdrawal(e.main) : this.acceptEvent(e));
+    } finally {
+      this.acting = false;
+    }
+  }
+
   async acceptEvent(e: CaptureEvent): Promise<void> {
     if (await this.accept(e.main)) {
       for (const i of e.items) {
@@ -408,5 +421,6 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
       captureRef: c.fingerprint,
     });
     await this.inbox.resolve(c.id, 'accepted');
+    await this.noteBalance({ ...c, accountId: from.id });
   }
 }

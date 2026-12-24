@@ -9,12 +9,14 @@ function hash(text: string): string {
   return (h >>> 0).toString(36);
 }
 
-/** Stable key for a detected payment: amount, direction, account/sender and time window. */
-export function captureFingerprint(c: Pick<NewCapture, 'amount' | 'currency' | 'type' | 'occurredAt' | 'accountId' | 'sender' | 'reference'>): string {
+/** Stable key for a detected payment: amount, direction, sender and time. Never the account: it is linked later, and the message must stay the same one. */
+export function captureFingerprint(c: Pick<NewCapture, 'amount' | 'currency' | 'type' | 'occurredAt' | 'sender' | 'reference' | 'last4' | 'balance'>): string {
   // a bank reference is unique to the payment: no time window needed, and two
   // real payments of the same amount are never mistaken for one
   if (c.reference) return hash(['ref', c.sender?.split(' ')[0]?.toLowerCase() ?? '', c.reference].join('|'));
+  const what = [c.type, c.currency.toUpperCase(), Math.round(c.amount * 100), (c.sender ?? '').toLowerCase().trim()];
+  // a bank's own message states the minute and the balance, so a second payment of the same amount is not the first one again
+  if (c.last4) return hash(['bank', ...what, c.occurredAt, c.balance ?? ''].join('|'));
   const bucket = Math.floor(new Date(c.occurredAt).getTime() / WINDOW_MS);
-  const who = c.accountId ?? (c.sender ?? '').toLowerCase().trim();
-  return hash([c.type, c.currency.toUpperCase(), Math.round(c.amount * 100), who, bucket].join('|'));
+  return hash([...what, bucket].join('|'));
 }

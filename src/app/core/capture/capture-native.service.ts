@@ -12,6 +12,8 @@ interface NativeItem {
   text: string;
   package?: string;
   label?: string;
+  /** When it reached the phone. */
+  at?: number;
 }
 interface CaptureBridgePlugin {
   drain(): Promise<{ items: NativeItem[] }>;
@@ -32,6 +34,7 @@ const Bridge = registerPlugin<CaptureBridgePlugin>('CaptureBridge');
 export const NativeBridge = Bridge;
 
 const APPS_KEY = 'madarflow_capture_apps';
+const OWNER_KEY = 'madarflow_capture_owner';
 
 export interface SeenApp {
   package: string;
@@ -51,6 +54,7 @@ export class CaptureNativeService {
   private readonly token = inject(TokenService);
   private readonly statusSubject = new BehaviorSubject<{ state: NotificationSetupState; apps: number }>({ state: this.supportedNow() ? 'off' : 'unsupported', apps: 0 });
   readonly setup$ = this.statusSubject.asObservable();
+  private readonly bridge = Bridge;
   private started = false;
   private draining = false;
 
@@ -78,15 +82,24 @@ export class CaptureNativeService {
   }
 
   async drain(): Promise<void> {
-    if (!this.supported || this.draining || !this.token.getUserId()) return;
+    const owner = String(this.token.getUserId() ?? '');
+    if (!this.supported || this.draining || !owner) return;
     this.draining = true;
     try {
-      const { items } = await Bridge.drain();
+      const { items } = await this.bridge.drain();
+      // what waited while someone else was the last one signed in is thrown away, never handed to this person
+      const last = localStorage.getItem(OWNER_KEY);
+      localStorage.setItem(OWNER_KEY, owner);
+      if (last && last !== owner) return;
       let added = 0;
       let auto = 0;
       let unknown = 0;
       for (const item of items ?? []) {
-        const r = await this.ingest.ingest(item.text, item.kind === 'share' ? 'share' : 'notification', item.kind === 'notification' ? item.package : undefined, item.label);
+        // the phone has already forgotten these: one that fails must not take the rest with it
+        const r = await this.ingest
+          .ingest(item.text, item.kind === 'share' ? 'share' : 'notification', item.kind === 'notification' ? item.package : undefined, item.label, item.at)
+          .catch(() => null);
+        if (!r) continue;
         if (r.status === 'added') added++;
         else if (r.status === 'auto') auto++;
         else if (r.status === 'unrecognised' && item.kind === 'share') unknown++;

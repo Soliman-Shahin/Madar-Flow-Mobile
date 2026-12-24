@@ -1,3 +1,5 @@
+import { VAULT_CURRENCIES } from '../vault/vault-meta';
+
 /** A payment found in free text from any bank, wallet or country. */
 export interface GenericPayment {
   amount: number;
@@ -6,7 +8,7 @@ export interface GenericPayment {
 }
 
 // Currency words and symbols mapped to ISO codes. Three-letter codes not listed
-// here are accepted too when they are written in capitals next to a number.
+// here are accepted too when the app knows them (never "POS 1234" or "REF 1234").
 const CURRENCY_WORDS: Record<string, string> = {
   'جم': 'EGP', 'ج.م': 'EGP', 'جنيه': 'EGP', 'جنية': 'EGP', 'EGP': 'EGP', 'LE': 'EGP', 'L.E': 'EGP', 'E£': 'EGP',
   'ر.س': 'SAR', 'ريال': 'SAR', 'SAR': 'SAR', 'SR': 'SAR',
@@ -30,8 +32,12 @@ const CREDIT = [
   'credited', 'received', 'deposit', 'deposited', 'refund', 'refunded', 'added to your', 'transferred to your', 'salary',
   'استلمت', 'تم استلام', 'استلام', 'إيداع', 'ايداع', 'تم إيداع', 'تم ايداع', 'استرداد', 'دائن', 'وصلك', 'تم تحويل إلى حسابك', 'إلى حسابك',
 ];
-const BALANCE_WORDS = /(?:balance|available|limit|رصيد|الرصيد|المتاح|الحد)\s*[:\-]?\s*$/i;
+const BALANCE_WORDS = /(?:bal(?:ance)?|available|limit|رصيد\S*|المتاح|الحد)(?:\s+(?:is|now|هو|الآن|الان|الحالي|المتاح))*\s*[:\-]?\s*$/i;
+/** Money that arrived by transfer: the words for a transfer alone say it left. */
+const TRANSFER_IN = /transferred to your|(?:تم تحويل|حولت?).*(?:إلى|الى) حسابك/;
 const NOT_PAYMENT = /\b(?:otp|one[- ]time|verification|code|password)\b|رمز|كود التحقق|كلمة المرور|عرض خاص|خصم\s*\d+\s*%|\d+\s*%\s*off/i;
+/** Nothing was paid: it was refused, taken back, or is only being asked for. */
+const NOT_DONE = /\b(?:declined|rejected|failed|unsuccessful|insufficient|reversed|unpaid|overdue|is due)\b|رفض|مرفوض|فشل|(?<!(?:إذا|اذا|لو|إن|ان) )لم [تي]تم|غير كاف|يرجى (?:دفع|سداد)/i;
 
 const ARABIC_DIGITS = /[٠-٩]/g;
 const normalise = (s: string) =>
@@ -55,7 +61,7 @@ function toNumber(raw: string): number {
 function currencyOf(word: string): string | null {
   const w = word.trim().toUpperCase();
   const lower = word.trim();
-  return CURRENCY_WORDS[w] ?? CURRENCY_WORDS[lower] ?? (/^[A-Z]{3}$/.test(w) && w === word.trim() ? w : null);
+  return CURRENCY_WORDS[w] ?? CURRENCY_WORDS[lower] ?? (VAULT_CURRENCIES.includes(lower) ? lower : null);
 }
 
 /**
@@ -66,7 +72,7 @@ function currencyOf(word: string): string | null {
  */
 export function parseGenericPayment(text: string): GenericPayment | null {
   const t = normalise(text);
-  if (!t || NOT_PAYMENT.test(t)) return null;
+  if (!t || NOT_PAYMENT.test(t) || NOT_DONE.test(t)) return null;
 
   const num = '(\\d{1,3}(?:[,.]\\d{3})+(?:[.,]\\d{1,2})?|\\d+(?:[.,]\\d{1,2})?)';
   const known = Object.keys(CURRENCY_WORDS)
@@ -75,7 +81,7 @@ export function parseGenericPayment(text: string): GenericPayment | null {
     .join('|');
   // a known word or symbol, or any three capital letters standing alone
   const cur = `((?<![A-Za-z])(?:${known}|[A-Z]{3})(?![A-Za-z])|[€£₹₺₦]|(?<![A-Za-z])(?:جم|جنيه|جنية|ريال|درهم|دولار|يورو))`;
-  const re = new RegExp(`(?:${cur}\\s*${num}(?![\\d.,]*\\d)|${num}\\s*${cur})`, 'g');
+  const re = new RegExp(`(?:${cur}\\s*${num}(?![\\d.,]*\\d)|${num}\\s*${cur}(?!\\s*\\d[\\d,]*\\.\\d{2}(?!\\d)))`, 'g'); // "card 5216 EGP 307.24": the figure after the currency is the money
 
   let found: GenericPayment | null = null;
   for (const m of t.matchAll(re)) {
@@ -92,8 +98,9 @@ export function parseGenericPayment(text: string): GenericPayment | null {
   if (!found) return null;
 
   const lower = t.toLowerCase();
-  const hasDebit = DEBIT.some((w) => lower.includes(w));
-  const hasCredit = CREDIT.some((w) => lower.includes(w));
+  const arrived = TRANSFER_IN.test(lower) && !/from your|من حسابك/.test(lower);
+  const hasDebit = !arrived && DEBIT.some((w) => lower.includes(w));
+  const hasCredit = arrived || CREDIT.some((w) => lower.includes(w));
   if (hasDebit === hasCredit) return null;
   found.type = hasCredit ? 'income' : 'outcome';
   return found;

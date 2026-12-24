@@ -55,14 +55,14 @@
             <div class="rv__actions">
               @switch (e.kind) {
                 @case ('transfer') {
-                  <ion-button size="small" (click)="recordEvent(e)">{{ 'CAPTURE.PAIR_ACTION' | translate }}</ion-button>
+                  <ion-button size="small" (click)="act(e)">{{ 'CAPTURE.PAIR_ACTION' | translate }}</ion-button>
                   <ion-button size="small" fill="clear" (click)="keepApart(e)">{{ 'CAPTURE.PAIR_NOT' | translate }}</ion-button>
                 }
                 @case ('atm') {
-                  <ion-button size="small" (click)="recordWithdrawal(e.main)">{{ 'CAPTURE.ATM_ACCEPT' | translate }}</ion-button>
+                  <ion-button size="small" (click)="act(e)">{{ 'CAPTURE.ATM_ACCEPT' | translate }}</ion-button>
                 }
                 @default {
-                  <ion-button size="small" (click)="acceptEvent(e)">{{ 'CAPTURE.ACCEPT' | translate }}</ion-button>
+                  <ion-button size="small" (click)="act(e)">{{ 'CAPTURE.ACCEPT' | translate }}</ion-button>
                 }
               }
               @if (e.main.last4 && !e.main.accountId && e.kind !== 'transfer') {

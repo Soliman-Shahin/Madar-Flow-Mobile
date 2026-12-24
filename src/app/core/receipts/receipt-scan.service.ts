@@ -59,7 +59,7 @@ export class ReceiptScanService {
       const thumb = await makeThumbnail(bitmap);
       const image = await makeThumbnail(bitmap, 1200, 0.7);
 
-      if (this.prefs.onlineAllowed && this.connection.isOnline()) {
+      if (this.prefs.onlineAllowed && this.connection.isOnline() && (await this.onlineReady())) {
         options.onStage?.('online');
         const online = await this.tryOnline(bitmap);
         if (online) return { extraction: online, thumb, image };
@@ -115,6 +115,15 @@ export class ReceiptScanService {
       return { extraction, thumb, image };
     } finally {
       bitmap.close?.();
+    }
+  }
+
+  /** Whether the server has a reader set up. Without one the picture must not leave the phone, and the person is not asked. */
+  async onlineReady(): Promise<boolean> {
+    try {
+      return (await firstValueFrom(this.api.get<{ available?: boolean }>('/receipts/usage'))).available === true;
+    } catch {
+      return false;
     }
   }
 

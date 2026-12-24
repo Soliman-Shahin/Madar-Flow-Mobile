@@ -25,6 +25,27 @@ describe('parseGenericPayment', () => {
     expect(parseGenericPayment('Your order was paid')).toBeNull();
     expect(parseGenericPayment('')).toBeNull();
   });
+  it('takes the money, not a card, terminal or balance figure next to it', () => {
+    const paid = (amount: number) => ({ amount, currency: 'EGP', type: 'outcome' as const });
+    expect(parseGenericPayment('Purchase at POS 1234 of EGP 50.00')).toEqual(paid(50));
+    expect(parseGenericPayment('Your card 5216 EGP 307.24 was debited')).toEqual(paid(307.24));
+    expect(parseGenericPayment('Your balance is EGP 900.00 after you paid EGP 50.00')).toEqual(paid(50));
+    expect(parseGenericPayment('رصيدك الحالي 500 جم بعد خصم 50 جم')).toEqual(paid(50));
+    expect(parseGenericPayment('تم خصم 50 جنيه 12/12/2026')).toEqual(paid(50));
+  });
+  it('ignores payments that did not happen or are only asked for', () => {
+    for (const text of ['Your purchase of EGP 500.00 at Noon was declined', 'Payment of EGP 90 failed', 'You have an unpaid bill of EGP 300', 'Your payment of EGP 300 is due on 5 Dec', 'تم رفض عملية شراء بمبلغ 500 جنيه', 'يرجى دفع فاتورة بمبلغ 300 جنيه'])
+      expect(parseGenericPayment(text)).withContext(text).toBeNull();
+  });
+  it('still reads a payment whose message ends with advice or a card bill', () => {
+    expect(parseGenericPayment('تم خصم 50 جنيه، إذا لم تتم العملية بواسطتك اتصل بنا')?.amount).toBe(50);
+    expect(parseGenericPayment('تم خصم 50 جنيه من بطاقتك، المبلغ المستحق 900 جنيه')?.amount).toBe(50);
+  });
+  it('reads a transfer into the account as money in, and one out of it as money out', () => {
+    expect(parseGenericPayment('EGP 500 was transferred to your account')?.type).toBe('income');
+    expect(parseGenericPayment('تم تحويل 500 جنيه إلى حسابك')?.type).toBe('income');
+    expect(parseGenericPayment('تم تحويل 500 جنيه من حسابك إلى أحمد')?.type).toBe('outcome');
+  });
   it('never returns an amount that is only a balance or limit', () => {
     expect(parseGenericPayment('Debit alert. Balance: EGP 500.00')).toBeNull();
   });
