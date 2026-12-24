@@ -32,6 +32,7 @@ export class TransferService {
   readonly transfers$ = this.subject.asObservable();
   private syncing = false;
   private syncAgain = false;
+  private pass: Promise<boolean> = Promise.resolve(false);
 
   private owner(): string | null {
     const id = this.token.getUserId();
@@ -78,21 +79,26 @@ export class TransferService {
     void this.sync();
   }
 
-  async sync(): Promise<void> {
-    const owner = this.owner();
-    if (!owner || !this.connection.isOnline()) return;
+  sync(): Promise<boolean> {
     if (this.syncing) {
       // a change made meanwhile may have missed this pass
       this.syncAgain = true;
-      return;
+      return this.pass;
     }
+    return (this.pass = this.runSync());
+  }
+
+  private async runSync(): Promise<boolean> {
+    const owner = this.owner();
+    if (!owner || !this.connection.isOnline()) return false;
+    let done = false;
     this.syncing = true;
     this.syncAgain = false;
     try {
       const pending = await this.db.transfers.where('[ownerUserId+synced]').equals([owner, 0]).toArray();
       for (const t of pending) {
         // the token now belongs to whoever is signed in: never send one person's rows as another
-        if (this.owner() !== owner) return;
+        if (this.owner() !== owner) return false;
         try {
           const id = encodeURIComponent(t.id);
           if (t.deleted) {
@@ -115,7 +121,7 @@ export class TransferService {
         }
       }
       const remote = await firstValueFrom(this.api.get<ServerTransfer[]>('/transfers'));
-      if (this.owner() !== owner) return;
+      if (this.owner() !== owner) return false;
       for (const r of remote ?? []) {
         const local = await this.db.transfers.get(r.clientId);
         if (local && (local.ownerUserId !== owner || local.updatedAt >= r.updatedAt)) continue;
@@ -125,16 +131,21 @@ export class TransferService {
         }
         await this.db.transfers.put(fromServer(r, owner));
       }
+      done = true;
     } catch {
       /* offline or server trouble: the phone copy is complete on its own */
     } finally {
       this.syncing = false;
       await this.load();
-      if (this.syncAgain) await this.sync();
+      if (this.syncAgain) done = await this.sync();
     }
+    return done;
   }
 
-  /** Puts backed-up transfers back on this phone and queues them for the account. Bad entries are skipped. */
+  /**
+   * Puts backed-up transfers back and queues them for the account. One that is here now stays as it
+   * is; bad entries are skipped. Runs inside the restore's transaction: the caller loads and syncs.
+   */
   async restoreFromBackup(list: unknown): Promise<void> {
     const owner = this.owner();
     if (!owner || !Array.isArray(list)) return;
@@ -145,7 +156,9 @@ export class TransferService {
       if (typeof t.amount !== 'number' || !(t.amount > 0) || !Number.isFinite(t.amount)) continue;
       if (!/^[A-Z]{3}$/.test(t.currency ?? '') || Number.isNaN(Date.parse(t.date ?? ''))) continue;
       const existing = await this.db.transfers.get(t.id);
-      if (existing && existing.ownerUserId !== owner) continue;
+      if (existing && (existing.ownerUserId !== owner || !existing.deleted)) continue;
+      // the same detected message, saved again under another id
+      if (t.captureRef && (await this.db.transfers.where('ownerUserId').equals(owner).filter((x) => x.captureRef === t.captureRef && !x.deleted).first())) continue;
       await this.db.transfers.put({
         id: t.id,
         ownerUserId: owner,
@@ -157,12 +170,10 @@ export class TransferService {
         note: typeof t.note === 'string' ? t.note.slice(0, 200) : undefined,
         source: t.source === 'atm' ? 'atm' : 'manual',
         captureRef: typeof t.captureRef === 'string' ? t.captureRef.slice(0, 64) : undefined,
-        updatedAt: new Date().toISOString(),
+        updatedAt: editTimeAfter(existing?.updatedAt),
         synced: 0,
       });
     }
-    await this.load();
-    void this.sync();
   }
 
   async clearOwner(ownerUserId: string): Promise<void> {

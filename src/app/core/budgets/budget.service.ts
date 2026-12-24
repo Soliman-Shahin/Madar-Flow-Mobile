@@ -36,6 +36,7 @@ export class BudgetService {
   readonly limits$ = this.subject.asObservable();
   private syncing = false;
   private syncAgain = false;
+  private pass: Promise<boolean> = Promise.resolve(false);
 
   private owner(): string | null {
     const id = this.token.getUserId();
@@ -96,21 +97,27 @@ export class BudgetService {
     void this.sync();
   }
 
-  async sync(): Promise<void> {
-    const owner = this.owner();
-    if (!owner || !this.connection.isOnline()) return;
+  sync(): Promise<boolean> {
     if (this.syncing) {
       // a change made meanwhile may have missed this pass
       this.syncAgain = true;
-      return;
+      return this.pass;
     }
+    return (this.pass = this.runSync());
+  }
+
+  private async runSync(): Promise<boolean> {
+    const owner = this.owner();
+    if (!owner || !this.connection.isOnline()) return false;
+    let done = false;
     this.syncing = true;
     this.syncAgain = false;
     try {
+      await this.followSyncedCategories(owner);
       const pending = await this.db.budgets.where('[ownerUserId+synced]').equals([owner, 0]).toArray();
       for (const b of pending) {
         // the token now belongs to whoever is signed in: never send one person's rows as another
-        if (this.owner() !== owner) return;
+        if (this.owner() !== owner) return false;
         try {
           const path = `/budgets/${encodeURIComponent(budgetIdFor(b.categoryId ?? null))}`;
           const saved = b.deleted
@@ -125,19 +132,21 @@ export class BudgetService {
         }
       }
       const remote = await firstValueFrom(this.api.get<ServerBudget[]>('/budgets'));
-      if (this.owner() !== owner) return;
+      if (this.owner() !== owner) return false;
       for (const r of remote ?? []) {
         const local = await this.db.budgets.get(localBudgetId(owner, r.clientId));
         if (local && local.updatedAt >= r.updatedAt) continue;
         await this.db.budgets.put(fromServer(r, owner));
       }
+      done = true;
     } catch {
       /* offline or server trouble: the phone copy is complete on its own */
     } finally {
       this.syncing = false;
       await this.load();
-      if (this.syncAgain) await this.sync();
+      if (this.syncAgain) done = await this.sync();
     }
+    return done;
   }
 
   /**
@@ -186,6 +195,37 @@ export class BudgetService {
       const id = localBudgetId(owner, budgetIdFor(categoryId));
       if (!(await this.db.budgets.get(id))) await this.db.budgets.put({ ...b, id, categoryId, synced: 0 });
       await this.db.budgets.put({ ...b, deleted: true, updatedAt: editTimeAfter(b.updatedAt), synced: 0 });
+    }
+  }
+
+  /**
+   * Puts backed-up limits back and queues them for the account. A limit that is set now stays.
+   * `categoryIds` says which category here stands for the one in the backup. Runs inside the
+   * restore's transaction: the caller loads and syncs.
+   */
+  async restoreFromBackup(limits: Partial<BudgetLimits> | undefined, categoryIds: Map<string, string>): Promise<void> {
+    const owner = this.owner();
+    if (!owner || !limits || typeof limits !== 'object') return;
+    const wanted: [string | null, unknown][] = [[null, limits.overall]];
+    for (const [id, amount] of Object.entries(limits.byCategory ?? {})) {
+      const here = categoryIds.get(id);
+      if (here) wanted.push([here, amount]);
+    }
+    for (const [categoryId, amount] of wanted) {
+      if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) continue;
+      const id = localBudgetId(owner, budgetIdFor(categoryId));
+      const existing = await this.db.budgets.get(id);
+      if (existing && !existing.deleted) continue;
+      await this.db.budgets.put({
+        id,
+        ownerUserId: owner,
+        scope: categoryId ? 'category' : 'overall',
+        categoryId: categoryId ?? undefined,
+        amount,
+        currency: this.currency(),
+        updatedAt: editTimeAfter(existing?.updatedAt),
+        synced: 0,
+      });
     }
   }
 

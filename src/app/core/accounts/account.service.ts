@@ -40,6 +40,7 @@ export class AccountService {
   readonly usage$ = this.usageSubject.asObservable();
   private syncing = false;
   private syncAgain = false;
+  private pass: Promise<boolean> = Promise.resolve(false);
 
   private owner(): string | null {
     const id = this.token.getUserId();
@@ -133,21 +134,26 @@ export class AccountService {
     return records + transfers;
   }
 
-  async sync(): Promise<void> {
-    const owner = this.owner();
-    if (!owner || !this.connection.isOnline()) return;
+  sync(): Promise<boolean> {
     if (this.syncing) {
       // an edit made meanwhile may have missed this pass
       this.syncAgain = true;
-      return;
+      return this.pass;
     }
+    return (this.pass = this.runSync());
+  }
+
+  private async runSync(): Promise<boolean> {
+    const owner = this.owner();
+    if (!owner || !this.connection.isOnline()) return false;
+    let done = false;
     this.syncing = true;
     this.syncAgain = false;
     try {
       const pending = await this.db.accounts.where('[ownerUserId+synced]').equals([owner, 0]).toArray();
       for (const a of pending) {
         // the token now belongs to whoever is signed in: never send one person's rows as another
-        if (this.owner() !== owner) return;
+        if (this.owner() !== owner) return false;
         try {
           if (a.deleted) {
             await firstValueFrom(this.api.delete(`/accounts/${encodeURIComponent(a.id)}`));
@@ -167,7 +173,7 @@ export class AccountService {
         }
       }
       const remote = await firstValueFrom(this.api.get<ServerAccount[]>('/accounts'));
-      if (this.owner() !== owner) return;
+      if (this.owner() !== owner) return false;
       for (const r of remote ?? []) {
         const local = await this.db.accounts.get(r.clientId);
         if (local && local.ownerUserId !== owner) continue;
@@ -176,13 +182,15 @@ export class AccountService {
       }
       await this.refreshUsage();
       await this.retryLimited(owner);
+      done = true;
     } catch {
       /* offline or server trouble: the phone copy is complete on its own */
     } finally {
       this.syncing = false;
       await this.load();
-      if (this.syncAgain) await this.sync();
+      if (this.syncAgain) done = await this.sync();
     }
+    return done;
   }
 
   private async keepServerCopy(r: ServerAccount, owner: string): Promise<void> {
@@ -220,7 +228,10 @@ export class AccountService {
     }
   }
 
-  /** Puts backed-up accounts back on this phone and queues them for the account. Bad entries are skipped. */
+  /**
+   * Puts backed-up accounts back and queues them for the account. One that is here now stays as it
+   * is; bad entries are skipped. Runs inside the restore's transaction: the caller loads and syncs.
+   */
   async restoreFromBackup(list: unknown): Promise<void> {
     const owner = this.owner();
     if (!owner || !Array.isArray(list)) return;
@@ -229,7 +240,7 @@ export class AccountService {
       if (typeof a?.id !== 'string' || !/^[A-Za-z0-9_-]{8,64}$/.test(a.id) || typeof a.name !== 'string' || !a.name.trim() || !/^[A-Z]{3}$/.test(a.currency ?? '')) continue;
       if (!['cash', 'bank', 'wallet', 'card', 'other'].includes(a.kind as string)) continue;
       const existing = await this.db.accounts.get(a.id);
-      if (existing && existing.ownerUserId !== owner) continue;
+      if (existing && (existing.ownerUserId !== owner || !existing.deleted)) continue;
       await this.db.accounts.put({
         id: a.id,
         ownerUserId: owner,
@@ -242,12 +253,10 @@ export class AccountService {
         reportedBalance: a.reportedBalance,
         matchHints: a.matchHints,
         isArchived: !!a.isArchived,
-        updatedAt: new Date().toISOString(),
+        updatedAt: editTimeAfter(existing?.updatedAt),
         synced: 0,
       });
     }
-    await this.load();
-    void this.sync();
   }
 
   async clearOwner(ownerUserId: string): Promise<void> {

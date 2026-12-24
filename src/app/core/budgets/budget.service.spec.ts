@@ -61,6 +61,9 @@ describe('BudgetService', () => {
     await db.budgets.clear();
   });
 
+  // a sync still running would answer in the next test
+  afterEach(flush);
+
   it('saves an overall limit and a category limit under ids that say what they are for', async () => {
     await service.set(null, 15000);
     await service.set('cat1', 2000.456);

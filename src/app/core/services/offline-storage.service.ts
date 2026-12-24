@@ -2,7 +2,6 @@ import { Injectable, inject, effect } from '@angular/core';
 import {
   SyncEntity,
   SyncStatus,
-  OfflineData,
   SyncOperation,
   SyncQueue,
 } from 'src/app/shared/models/sync.model';
@@ -15,6 +14,46 @@ import { environment } from 'src/environments/environment';
 /** Per account: a second account on this device must not skip its own older data. */
 export const lastSyncKey = (ownerUserId: unknown): string =>
   `sync_lastSyncTime_${ownerUserId}`;
+
+const RESTORED = 'offline_r_';
+
+/** The id a record had before any restore: the same record, however many times it came back. */
+const originOf = (row: any): string => {
+  const id = [row._clientId, row._id].map(String).find((v) => v.startsWith(RESTORED));
+  return id ? id.slice(RESTORED.length).replace(/_t\d+$/, '') : '';
+};
+
+const namesOf = (row: any): string[] =>
+  [row._id, row._clientId, originOf(row)].filter(Boolean).map(String);
+
+/** Finds the same record under any of the ids it has had. */
+class SameRecords {
+  private readonly names = new Map<string, any>();
+  constructor(rows: any[]) {
+    rows.forEach((row) => this.add(row));
+  }
+  add(row: any): void {
+    namesOf(row).forEach((name) => this.names.set(name, row));
+  }
+  find(row: any): any {
+    return namesOf(row).map((name) => this.names.get(name)).find(Boolean);
+  }
+  has(row: any): boolean {
+    return !!this.find(row);
+  }
+}
+
+const findSame = (rows: any[], row: any): any => new SameRecords(rows).find(row);
+
+/**
+ * The id of a restored record. It follows from the old one, so a second phone or a second restore
+ * makes the same record and not a copy; one deleted after an earlier restore gets a new one.
+ */
+const restoredId = (row: any, current: any[]): string => {
+  const id = RESTORED + (originOf(row) || row._clientId || row._id);
+  const taken = current.some((r) => r._id === id || r._clientId === id);
+  return taken ? `${id}_t${Date.now()}` : id;
+};
 
 @Injectable({
   providedIn: 'root',
@@ -198,24 +237,6 @@ export class OfflineStorageService {
     );
   }
 
-  getAllEntitiesForBackup<T extends SyncEntity>(
-    entityType: string
-  ): Observable<T[]> {
-    const ownerUserId = this.tokenService.getUserId();
-    if (!ownerUserId) return of([]);
-    if (entityType.toLowerCase() === 'user') {
-      const user = this.tokenService.getUser();
-      return of(user ? [user as unknown as T] : []);
-    }
-    return from(
-      this.db
-        .getTable(entityType)
-        .where('ownerUserId')
-        .equals(String(ownerUserId))
-        .toArray()
-    ).pipe(map((res) => res as T[]));
-  }
-
   replaceEntities<T extends SyncEntity>(
     entityType: string,
     entities: T[]
@@ -234,98 +255,131 @@ export class OfflineStorageService {
     );
   }
 
-  async hasUnsyncedChanges(): Promise<boolean> {
-    const ownerUserId = this.currentOwnerId();
-    const operations = await this.db.syncOperations
-      .where('ownerUserId')
-      .equals(ownerUserId)
-      .toArray();
-    return operations.some(
-      (operation) =>
-        operation.status === SyncStatus.PENDING ||
-        operation.status === SyncStatus.ERROR
-    );
-  }
-
-  replaceEntitiesAtomically(
+  /**
+   * Brings back the transactions and categories of a backup that are not here now. What is here
+   * stays as it is. They go to the account as new records: it either deleted the old ones or never
+   * had them, so a copy under the old id would live on this phone only.
+   *
+   * Returns the id here of every category in the backup. Call `loadSyncQueue` once it is committed.
+   */
+  async restoreMissing(
     expenses: any[],
     categories: any[]
-  ): Observable<boolean> {
+  ): Promise<Map<string, string>> {
     const ownerUserId = this.currentOwnerId();
-    return from(
-      this.db.transaction(
-        'rw',
-        this.db.expenses,
-        this.db.categories,
-        this.db.syncOperations,
-        async () => {
-          const [currentExpenses, currentCategories] = await Promise.all([
-            this.db.expenses.where('ownerUserId').equals(ownerUserId).toArray(),
-            this.db.categories
-              .where('ownerUserId')
-              .equals(ownerUserId)
-              .toArray(),
-          ]);
-          const logicalMatch = (current: any[], incoming: any) =>
-            current.find(
+    const categoryIds = new Map<string, string>();
+    await this.db.transaction(
+      'rw',
+      this.db.expenses,
+      this.db.categories,
+      this.db.syncOperations,
+      async () => {
+        const mine = (table: any): Promise<any[]> =>
+          table.where('ownerUserId').equals(ownerUserId).toArray();
+        const currentExpenses = await mine(this.db.expenses);
+        const currentCategories = await mine(this.db.categories);
+        const deletedCategories = currentCategories.filter((c) => c._isDeleted);
+        const liveCategories = currentCategories.filter((c) => !c._isDeleted);
+
+        const add = async (
+          type: 'category' | 'expense',
+          backedUp: any,
+          current: any[],
+          fields: any,
+          timestamp: Date
+        ) => {
+          const id = restoredId(backedUp, current);
+          const row = {
+            ...fields,
+            _id: id,
+            _clientId: id,
+            _version: 1,
+            ownerUserId,
+            _isDeleted: false,
+            _lastModified: new Date(),
+            _syncStatus: SyncStatus.PENDING,
+          };
+          await this.db.getTable(type).put(row);
+          await this.addToSyncQueueAsync('CREATE', type, row._id, row, timestamp);
+          return row;
+        };
+
+        // Categories are sent first, whatever the size of a batch.
+        const before = new Date(Date.now() - 1000);
+        const bringCategory = async (c: any): Promise<string> => {
+          let here =
+            findSame(liveCategories, c) ??
+            liveCategories.find(
               (row) =>
-                (incoming._id && row._id === incoming._id) ||
-                (incoming._clientId &&
-                  (row._id === incoming._clientId ||
-                    row._clientId === incoming._clientId))
+                row.title?.trim() === c.title.trim() &&
+                (row.type ?? 'outcome') === (c.type ?? 'outcome')
             );
-          const missing = (incoming: any, current: any[]) =>
-            !logicalMatch(current, incoming);
-          const restoredExpenses = expenses
-            .filter((entity) => missing(entity, currentExpenses))
-            .map((entity) => ({
-              ...entity,
-              ownerUserId,
-              _syncStatus: String(entity._id || '').startsWith('offline_')
-                ? SyncStatus.PENDING
-                : SyncStatus.SYNCED,
-            }));
-          const restoredCategories = categories
-            .filter((entity) => missing(entity, currentCategories))
-            .map((entity) => ({
-              ...entity,
-              ownerUserId,
-              _syncStatus: String(entity._id || '').startsWith('offline_')
-                ? SyncStatus.PENDING
-                : SyncStatus.SYNCED,
-            }));
-          await this.db.expenses
-            .where('ownerUserId')
-            .equals(ownerUserId)
-            .delete();
-          // Reinsert the complete current owner set plus only missing backup
-          // rows. Existing rows and durable tombstones always win.
-          await this.db.expenses.bulkPut([
-            ...currentExpenses,
-            ...restoredExpenses,
-          ]);
-          await this.db.categories.bulkPut([
-            ...currentCategories,
-            ...restoredCategories,
-          ]);
-          for (const entity of [...restoredCategories, ...restoredExpenses]) {
-            if (entity._syncStatus !== SyncStatus.PENDING) continue;
-            const entityType = restoredCategories.includes(entity)
-              ? 'category'
-              : 'expense';
-            await this.addToSyncQueueAsync(
-              'CREATE',
-              entityType,
-              entity._id,
-              entity
+          if (!here) {
+            here = await add(
+              'category',
+              c,
+              currentCategories,
+              {
+                title: c.title.trim(),
+                icon: c.icon || 'pricetag-outline',
+                color: c.color || '#64748b',
+                type: c.type === 'income' ? 'income' : 'outcome',
+                order: Number.isFinite(c.order) ? c.order : 0,
+                isActive: true,
+              },
+              before
             );
+            liveCategories.push(here);
           }
+          for (const id of [c._id, c._clientId])
+            if (id) categoryIds.set(String(id), String(here._id));
+          return String(here._id);
+        };
+
+        for (const c of categories) if (!c._isDeleted) await bringCategory(c);
+
+        const liveExpenses = new SameRecords(
+          currentExpenses.filter((e) => !e._isDeleted)
+        );
+        for (const e of expenses) {
+          if (e._isDeleted || liveExpenses.has(e)) continue;
+          const id = String(e.category?._id ?? e.category ?? '');
+          let category = categoryIds.get(id);
+          if (!category) {
+            // Its category was deleted: it comes back with it, because it is what says whether
+            // this was income or spending.
+            const known =
+              (e.category?.title && e.category) ||
+              categories.find((c) => c._id === id || c._clientId === id) ||
+              deletedCategories.find((c) => c._id === id || c._clientId === id);
+            if (known?.title) {
+              category = await bringCategory(known);
+              categoryIds.set(id, category);
+            } else {
+              category = liveCategories.find((c) => c.isDefault)?._id;
+            }
+          }
+          if (!category) throw new Error('RESTORE_CATEGORY_UNKNOWN');
+          const row = await add(
+            'expense',
+            e,
+            currentExpenses,
+            {
+              description: e.description,
+              amount: e.amount,
+              category,
+              date: e.date,
+              ...(e.accountId && { accountId: e.accountId }),
+              ...(e.source && { source: e.source }),
+              ...(e.captureRef && { captureRef: e.captureRef }),
+            },
+            new Date()
+          );
+          liveExpenses.add(row);
         }
-      )
-    ).pipe(
-      map(() => true),
-      catchError(() => of(false))
+      }
     );
+    return categoryIds;
   }
 
   mergeEntities<T extends SyncEntity>(
@@ -503,7 +557,8 @@ export class OfflineStorageService {
     type: 'CREATE' | 'UPDATE' | 'DELETE',
     entityType: string,
     entityId: string,
-    data: any
+    data: any,
+    timestamp = new Date()
   ): Promise<void> {
     const ownerUserId = this.currentOwnerId();
     // One waiting operation per item, always with a new id: the previous one may be on its
@@ -534,7 +589,7 @@ export class OfflineStorageService {
       entityType: entityType as any,
       entityId,
       data,
-      timestamp: new Date(),
+      timestamp,
       retryCount: limited ? last.retryCount : 0,
       maxRetries: 3,
       status: limited ? last.status : SyncStatus.PENDING,
@@ -973,7 +1028,7 @@ export class OfflineStorageService {
     );
   }
 
-  private async loadSyncQueue() {
+  async loadSyncQueue() {
     try {
       const ownerUserId = this.tokenService.getUserId();
       const ops = ownerUserId
@@ -990,60 +1045,6 @@ export class OfflineStorageService {
     } catch (error) {
       console.error('Error loading sync queue:', error);
     }
-  }
-
-  // ==================== BACKUP & RESTORE ====================
-
-  createBackup(): Observable<OfflineData> {
-    const ownerUserId = this.currentOwnerId();
-    return from(
-      Promise.all([
-        this.db.expenses.where('ownerUserId').equals(ownerUserId).toArray(),
-        this.db.categories.where('ownerUserId').equals(ownerUserId).toArray(),
-        this.db.users.where('_id').equals(ownerUserId).toArray(),
-      ])
-    ).pipe(
-      map(([expenses, categories, users]) => {
-        return {
-          expenses,
-          categories,
-          user: users[0] || null,
-          lastBackup: new Date(),
-          version: '1.0.0',
-        };
-      })
-    );
-  }
-
-  restoreBackup(backup: OfflineData): Observable<boolean> {
-    const ownerUserId = this.currentOwnerId();
-    const expenses = backup.expenses.map((e) => ({ ...e, ownerUserId }));
-    const categories = backup.categories.map((c) => ({ ...c, ownerUserId }));
-    return from(
-      this.db.transaction(
-        'rw',
-        this.db.expenses,
-        this.db.categories,
-        async () => {
-          await this.db.expenses
-            .where('ownerUserId')
-            .equals(ownerUserId)
-            .delete();
-          await this.db.categories
-            .where('ownerUserId')
-            .equals(ownerUserId)
-            .delete();
-          await this.db.expenses.bulkPut(expenses);
-          await this.db.categories.bulkPut(categories);
-        }
-      )
-    ).pipe(
-      map(() => true),
-      catchError((error) => {
-        console.error('Error restoring backup:', error);
-        return of(false);
-      })
-    );
   }
 
   // ==================== CLEANUP ====================

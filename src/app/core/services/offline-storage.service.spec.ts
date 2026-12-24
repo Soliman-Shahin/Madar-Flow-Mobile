@@ -120,7 +120,7 @@ describe('OfflineStorageService (real IndexedDB)', () => {
     await h.close();
   });
 
-  it('records failures, turns an operation into an error after its retries, and exposes unsynced work', async () => {
+  it('records failures, turns an operation into an error after its retries', async () => {
     const h = await harness();
     await firstValueFrom(h.service.saveEntity('expenses', expense('f1'), 'CREATE'));
     const [op] = await h.db.syncOperations.toArray();
@@ -132,7 +132,6 @@ describe('OfflineStorageService (real IndexedDB)', () => {
     const second = await h.service.recordSyncFailure(op.id);
     expect(second!.status).toBe(SyncStatus.ERROR);
     expect((await h.db.syncOperations.get(op.id)).error).toBe('SYNC_OPERATION_FAILED');
-    expect(await h.service.hasUnsyncedChanges()).toBeTrue();
     expect(await h.service.recordSyncFailure('missing')).toBeNull();
     await h.close();
   });

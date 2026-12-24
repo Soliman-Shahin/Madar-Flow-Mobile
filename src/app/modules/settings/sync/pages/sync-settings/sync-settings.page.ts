@@ -252,7 +252,7 @@ import { APP_ROUTES } from 'src/app/core/constants';
             lines="none"
             button="true"
             detail="true"
-            (click)="createBackup()"
+            routerLink="/settings/backup"
           >
             <div slot="start" class="icon-wrapper color-indigo">
               <ion-icon name="download-outline"></ion-icon>
@@ -478,49 +478,5 @@ export class SyncSettingsPage extends BaseComponent implements OnInit {
         },
       });
     }
-  }
-
-  async createBackup(): Promise<void> {
-    const loading = await this.loadingController.create({
-      message:
-        this.translateService.instant('SYNC.CREATING_BACKUP') ||
-        'Creating Backup...',
-      spinner: 'circles',
-    });
-    await loading.present();
-
-    this.offlineStorage.createBackup().subscribe({
-      next: (backup) => {
-        loading.dismiss();
-        if (backup) {
-          try {
-            const blob = new Blob([JSON.stringify(backup, null, 2)], {
-              type: 'application/json',
-            });
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `expenses_backup_${
-              new Date().toISOString().split('T')[0]
-            }.json`;
-            a.click();
-            window.URL.revokeObjectURL(url);
-
-            this.toastService.presentSuccessToast(
-              'bottom',
-              'SYNC.BACKUP_CREATED'
-            );
-          } catch {
-            this.toastService.presentErrorToast('bottom', 'SYNC.BACKUP_ERROR');
-          }
-        } else {
-          this.toastService.presentErrorToast('bottom', 'SYNC.BACKUP_FAILED');
-        }
-      },
-      error: () => {
-        loading.dismiss();
-        this.toastService.presentErrorToast('bottom', 'SYNC.BACKUP_ERROR');
-      },
-    });
   }
 }

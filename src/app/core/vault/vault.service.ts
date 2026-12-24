@@ -7,11 +7,20 @@ import { TokenService } from 'src/app/modules/auth/services';
 import { editTimeAfter } from '../accounts/edit-time';
 import { isPlanLimitError } from '../services/plan-limit-guard.service';
 import { GoldPriceOverride } from './vault-valuation';
-import { MarketPrices, VaultAsset } from './vault.types';
+import { AssetType, MarketPrices, VaultAsset } from './vault.types';
 
 const PRICES_KEY = 'madarflow_vault_prices';
 const OVERRIDE_KEY = 'madarflow_vault_gold_override';
 const PRICE_MAX_AGE_MS = 15 * 60 * 1000;
+
+/** What an item of each kind cannot be valued without. */
+const NEEDED_NUMBERS: Record<AssetType, string[]> = {
+  gold: ['grams', 'karat'],
+  currency: ['amount', 'rate'],
+  certificate: ['principal', 'annualRate', 'termMonths'],
+  investment: ['quantity', 'buyPrice'],
+  other: ['currentValue'],
+};
 
 interface ServerAsset {
   clientId: string;
@@ -55,6 +64,7 @@ export class VaultService {
 
   private syncing = false;
   private syncAgain = false;
+  private pass: Promise<boolean> = Promise.resolve(false);
 
   private owner(): string | null {
     const id = this.token.getUserId();
@@ -133,14 +143,19 @@ export class VaultService {
   // ---- account sync ----------------------------------------------------
 
   /** Pushes unsynced changes, then pulls what the account has. Safe to call often. */
-  async sync(): Promise<void> {
-    const owner = this.owner();
-    if (!owner || !this.connection.isOnline()) return;
+  sync(): Promise<boolean> {
     if (this.syncing) {
       // an edit made meanwhile may have missed this pass
       this.syncAgain = true;
-      return;
+      return this.pass;
     }
+    return (this.pass = this.runSync());
+  }
+
+  private async runSync(): Promise<boolean> {
+    const owner = this.owner();
+    if (!owner || !this.connection.isOnline()) return false;
+    let done = false;
     this.syncing = true;
     this.syncAgain = false;
     try {
@@ -150,7 +165,7 @@ export class VaultService {
         .toArray();
       for (const a of pending) {
         // the token now belongs to whoever is signed in: never send one person's rows as another
-        if (this.owner() !== owner) return;
+        if (this.owner() !== owner) return false;
         try {
           if (a.deleted) {
             await firstValueFrom(this.api.delete(`/vault/assets/${a.id}`));
@@ -174,7 +189,7 @@ export class VaultService {
         }
       }
       const remote = await firstValueFrom(this.api.get<ServerAsset[]>('/vault/assets'));
-      if (this.owner() !== owner) return;
+      if (this.owner() !== owner) return false;
       for (const r of remote ?? []) {
         const local = await this.db.assets.get(r.clientId);
         if (local && (local.ownerUserId !== owner || local.updatedAt >= r.updatedAt)) continue;
@@ -182,13 +197,15 @@ export class VaultService {
       }
       await this.refreshUsage();
       await this.retryLimited(owner);
+      done = true;
     } catch {
       /* offline or server trouble: the phone copy is complete on its own */
     } finally {
       this.syncing = false;
       await this.load();
-      if (this.syncAgain) await this.sync();
+      if (this.syncAgain) done = await this.sync();
     }
+    return done;
   }
 
   private async keepServerCopy(r: ServerAsset, owner: string): Promise<void> {
@@ -212,6 +229,40 @@ export class VaultService {
       this.usageSubject.next(await firstValueFrom(this.api.get<VaultUsage>('/vault/usage')));
     } catch {
       /* keep the last known value */
+    }
+  }
+
+  /**
+   * Puts backed-up items back and queues them for the account. One that is here now stays as it
+   * is; bad entries are skipped. Runs inside the restore's transaction: the caller loads and syncs.
+   */
+  async restoreFromBackup(list: unknown): Promise<void> {
+    const owner = this.owner();
+    if (!owner || !Array.isArray(list)) return;
+    for (const raw of list) {
+      const a = raw as Partial<VaultAsset>;
+      const numbers = NEEDED_NUMBERS[a?.type as AssetType];
+      const details = a?.details as unknown as Record<string, unknown> | undefined;
+      if (typeof a?.id !== 'string' || !/^[A-Za-z0-9_-]{8,64}$/.test(a.id) || typeof a.name !== 'string' || !a.name.trim()) continue;
+      if (!numbers || !details || !numbers.every((k) => Number.isFinite(details[k]))) continue;
+      if (Number.isNaN(Date.parse(a.purchasedAt ?? '')) || !(Number.isFinite(a.cost?.amount) && a.cost!.amount >= 0) || !/^[A-Z]{3}$/.test(a.cost!.currency ?? '')) continue;
+      const existing = await this.db.assets.get(a.id);
+      if (existing && (existing.ownerUserId !== owner || !existing.deleted)) continue;
+      await this.db.assets.put({
+        id: a.id,
+        ownerUserId: owner,
+        type: a.type as AssetType,
+        name: a.name.trim().slice(0, 80),
+        status: a.status === 'sold' ? 'sold' : 'held',
+        purchasedAt: a.purchasedAt as string,
+        cost: { amount: a.cost!.amount, currency: a.cost!.currency },
+        details: a.details as VaultAsset['details'],
+        note: typeof a.note === 'string' ? a.note.slice(0, 200) : undefined,
+        soldAt: Number.isNaN(Date.parse(a.soldAt ?? '')) ? undefined : a.soldAt,
+        saleAmount: Number.isFinite(a.saleAmount) ? a.saleAmount : undefined,
+        updatedAt: editTimeAfter(existing?.updatedAt),
+        synced: 0,
+      });
     }
   }
 
