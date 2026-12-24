@@ -23,7 +23,7 @@ non-production) is intentionally left on, and each test signs in through the UI.
 | Spec | Covers |
 |---|---|
 | `auth.spec.ts` | login form, protected-route redirect, wrong password, disabled empty submit, login + reload, request body not plaintext |
-| `currency.spec.ts` | account without a currency (`qa-user-nocurrency`) is asked after sign-in; Later skips, Save stores it on the server |
+| `currency.spec.ts` | account without a currency (`qa-user-nocurrency`) is asked after sign-in; Save stores it on the server |
 | `data.spec.ts` | server data shown in categories / transactions, search, account in settings |
 | `categories.spec.ts` | create category in the UI and verify it on the server, required title |
 | `transactions.spec.ts` | create transaction + server check, **offline create then sync with no duplicate**, required amount |

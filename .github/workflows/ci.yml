@@ -24,3 +24,43 @@ jobs:
         run: npx ng test --watch=false --browsers=ChromeHeadlessCI
       - name: Build
         run: npx ng build --configuration development
+
+  # Real app in Chrome against the backend's main branch, on an in-memory database with throwaway secrets.
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Soliman-Shahin/Madar-Flow-BE
+          path: backend
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+      - run: npm ci
+      - run: npm ci
+        working-directory: backend
+      - name: Browser tests (Playwright)
+        env:
+          QA_PORT: 3100
+          E2E_API_TARGET: http://localhost:3100
+        run: |
+          export QA_PASSWORD="$(openssl rand -hex 16)Aa1!"
+          export E2E_PASSWORD="$QA_PASSWORD"
+          node backend/scripts/qa-server.cjs > qa-server.log 2>&1 &
+          timeout 180 bash -c 'until curl -fs localhost:3100/health/ready > /dev/null; do sleep 2; done'
+          npm run e2e
+      - name: Backend log
+        if: failure()
+        run: tail -n 200 qa-server.log || true
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-test-results
+          path: e2e-results
+          retention-days: 7
