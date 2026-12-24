@@ -144,4 +144,20 @@ describe('ExpenseService offline-first routing', () => {
     await firstValueFrom(service.deleteExpense('server-id-1', 'client-id-1'));
     expect(calls.forgotten).toEqual([['server-id-1', 'client-id-1']]);
   });
+
+  it('reads every page when no filter is given', async () => {
+    const { service } = harness();
+    const all = Array.from({ length: 2300 }, (_, i) => ({ _id: `e${i}`, date: '2026-01-01', amount: 1 }));
+    service.expensesCache$ = null;
+    service.offlineStorage.getEntities = () => of([]);
+    service.offlineStorage.mergeEntities = () => of(true);
+    service.apiService.get = (_path: string, params: any) => {
+      const skip = Number(params.get('skip'));
+      const limit = Number(params.get('limit'));
+      return of({ data: all.slice(skip, skip + limit), total: all.length, hasMore: skip + limit < all.length });
+    };
+    const got = (await firstValueFrom(service.getExpenses())) as any[];
+    expect(new Set(got.map((e) => e._id)).size).toBe(2300);
+    expect(got.length).toBe(2300);
+  });
 });

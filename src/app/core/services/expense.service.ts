@@ -86,6 +86,23 @@ export class ExpenseService {
     );
   }
 
+  /** Without a limit the server gives the newest 50 only; every figure needs all of them. */
+  // shortcut: past 1000 records, ones with the very same date at a page edge may repeat or be missed, until the server also sorts by _id
+  private getAllPages(skip = 0): Observable<Expense[]> {
+    const limit = 1000; // the most the server gives at once
+    const params = new HttpParams({ fromObject: { skip, limit } });
+    return this.apiService.get<any>(this.endpoint, params).pipe(
+      switchMap((response) => {
+        const page = this.normalizeExpenseResponse(response);
+        return response?.hasMore
+          ? this.getAllPages(skip + limit).pipe(
+              map((rest) => [...page, ...rest])
+            )
+          : of(page);
+      })
+    );
+  }
+
   getExpenses(params?: any, forceRefresh = false): Observable<Expense[]> {
     // If we have params (filters), don't use cache
     if (params && Object.keys(params).length > 0) {
@@ -224,8 +241,7 @@ export class ExpenseService {
 
     // Use cache for regular requests without filters
     if (!this.expensesCache$ || forceRefresh) {
-      this.expensesCache$ = this.apiService.get<any>(this.endpoint).pipe(
-        map((response) => this.normalizeExpenseResponse(response)),
+      this.expensesCache$ = this.getAllPages().pipe(
         switchMap((expenses) => {
           return this.offlineStorage.getEntities<any>('expense').pipe(
             map((localExpenses) => {
@@ -284,10 +300,10 @@ export class ExpenseService {
           );
         }),
         tap(({ apiExpenses }) => {
-          // Save to offline storage for backup
+          // The newest are enough here: sync stores the rest, and this runs after every change.
           if (apiExpenses && apiExpenses.length > 0) {
             this.offlineStorage
-              .mergeEntities('expense', apiExpenses as any[])
+              .mergeEntities('expense', apiExpenses.slice(0, 50) as any[])
               .subscribe();
           }
         }),

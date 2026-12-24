@@ -47,3 +47,8 @@ export async function apiPost<T = any>(request: APIRequestContext, path: string,
   expect(res.ok(), await res.text()).toBeTruthy();
   return (await res.json()).data as T;
 }
+
+export async function apiDelete(request: APIRequestContext, path: string): Promise<void> {
+  const res = await request.delete(`${API}${path}`, { headers: { Authorization: authorization } });
+  expect(res.ok(), await res.text()).toBeTruthy();
+}
