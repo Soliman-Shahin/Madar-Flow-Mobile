@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, Input, OnInit, inject } from '@angu
 import { FormsModule } from '@angular/forms';
 import { IonicModule, ModalController } from '@ionic/angular';
 import { TranslateModule } from '@ngx-translate/core';
-import { Account } from 'src/app/core/accounts/account.types';
+import { Account, MAX_AMOUNT } from 'src/app/core/accounts/account.types';
 
 export interface TransferFormResult {
   fromAccountId: string;
@@ -78,7 +78,13 @@ export class TransferFormComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.from = this.accounts[0]?.id ?? '';
+    const known = (id?: string | null) => this.accounts.find((a) => a.id === id);
+    const to = known(this.prefill?.to);
+    const from = known(this.prefill?.from) ?? this.accounts.find((a) => a.id !== to?.id && (!to || a.currency === to.currency));
+    this.from = from?.id ?? '';
+    this.to = to?.id ?? '';
+    this.amount = this.prefill?.amount ?? '';
+    this.note = this.prefill?.note ?? '';
     this.fromChanged();
   }
 
@@ -95,6 +101,7 @@ export class TransferFormComponent implements OnInit {
     const amount = Number(this.amount);
     if (!src || !this.to) return void (this.error = 'TRANSFERS.ERROR_ACCOUNTS');
     if (!Number.isFinite(amount) || amount <= 0) return void (this.error = 'TRANSFERS.ERROR_AMOUNT');
+    if (amount > MAX_AMOUNT) return void (this.error = 'ACCOUNTS.ERROR_BALANCE');
     const result: TransferFormResult = {
       fromAccountId: this.from,
       toAccountId: this.to,

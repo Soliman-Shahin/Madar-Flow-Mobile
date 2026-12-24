@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { BehaviorSubject, Subscription, debounceTime, firstValueFrom, merge } from 'rxjs';
+import { BehaviorSubject, Subscription, debounceTime, distinctUntilChanged, firstValueFrom, map, merge } from 'rxjs';
 import { AccountService } from '../accounts/account.service';
 import { ExpenseService } from '../services/expense.service';
 import { DatabaseService } from '../services/database.service';
@@ -9,6 +9,7 @@ import { TokenService } from 'src/app/modules/auth/services';
 import { ProfileService } from 'src/app/modules/profile/services/profile.service';
 import { suggestCurrency } from 'src/app/shared/utils';
 import { OfflineStorageService } from '../services/offline-storage.service';
+import { SyncService } from '../services/sync.service';
 import { pickDefaultAccount } from './default-account';
 import { entriesFromRecords } from './money-entries';
 import { MoneyPicture, buildMoneyPicture } from './money-picture';
@@ -27,6 +28,7 @@ export class MoneyService {
   private readonly profile = inject(ProfileService);
   private readonly expenses = inject(ExpenseService);
   private readonly offline = inject(OfflineStorageService);
+  private readonly sync = inject(SyncService);
   private readonly subject = new BehaviorSubject<MoneyPicture | null>(null);
   readonly picture$ = this.subject.asObservable();
   private sub?: Subscription;
@@ -85,7 +87,22 @@ export class MoneyService {
     )
       .pipe(debounceTime(150))
       .subscribe(() => void this.refresh());
+    // Accounts, transfers and the vault follow every sync of the records (the first one runs at once),
+    // so a new phone, or a change made elsewhere, does not wait for the money screen to be opened.
+    this.sub.add(
+      this.sync.syncMetadata$
+        .pipe(
+          map((m) => m.lastSyncTime?.getTime()),
+          distinctUntilChanged()
+        )
+        .subscribe(() => void this.syncStores())
+    );
     void this.refresh();
+  }
+
+  private async syncStores(): Promise<void> {
+    await Promise.all([this.accounts.sync(), this.transfers.sync(), this.vault.sync()]);
+    await this.refresh();
   }
 
   stop(): void {

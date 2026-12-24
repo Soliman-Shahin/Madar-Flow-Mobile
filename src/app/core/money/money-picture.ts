@@ -1,6 +1,6 @@
 import { Account } from '../accounts/account.types';
 import { AccountFlow, monthFlowByAccount } from '../accounts/account-flow';
-import { BalanceEntry, BalanceTransfer, accountBalance } from '../accounts/account-balance';
+import { BalanceEntry, BalanceTransfer, accountBalance, roundMoney } from '../accounts/account-balance';
 import { GoldPriceOverride, totals } from '../vault/vault-valuation';
 import { MarketPrices, VaultAsset } from '../vault/vault.types';
 
@@ -67,8 +67,6 @@ export interface MoneyInput {
   now?: Date;
 }
 
-const round = (n: number) => Math.round(n * 100) / 100;
-
 export function buildMoneyPicture(i: MoneyInput): MoneyPicture {
   const now = i.now ?? new Date();
   const existing = i.accounts.filter((a) => !a.deleted);
@@ -81,7 +79,7 @@ export function buildMoneyPicture(i: MoneyInput): MoneyPicture {
   }));
 
   const inBase = accounts.filter((l) => l.account.currency === i.currency);
-  const sum = (ls: AccountLine[]) => round(ls.reduce((n, l) => n + l.balance, 0));
+  const sum = (ls: AccountLine[]) => roundMoney(ls.reduce((n, l) => n + l.balance, 0));
   const accountsTotal = sum(inBase);
 
   const others = new Map<string, number>();
@@ -94,7 +92,7 @@ export function buildMoneyPicture(i: MoneyInput): MoneyPicture {
   let assets: AssetsLine | null = null;
   if (held.length) {
     const t = totals(i.assets, i.currency, i.prices, i.override, now);
-    assets = { value: round(t.value), skipped: t.skipped, count: held.length };
+    assets = { value: roundMoney(t.value), skipped: t.skipped, count: held.length };
   }
 
   return {
@@ -104,9 +102,9 @@ export function buildMoneyPicture(i: MoneyInput): MoneyPicture {
     accountsTotal,
     cashTotal: sum(inBase.filter((l) => l.account.kind === 'cash')),
     bankTotal: sum(inBase.filter((l) => l.account.kind !== 'cash')),
-    otherCurrencies: [...others.entries()].map(([currency, total]) => ({ currency, total: round(total) })),
+    otherCurrencies: [...others.entries()].map(([currency, total]) => ({ currency, total: roundMoney(total) })),
     unlinked: i.unlinked,
     assets,
-    netWorth: assets ? round(accountsTotal + assets.value) : null,
+    netWorth: assets ? roundMoney(accountsTotal + assets.value) : null,
   };
 }

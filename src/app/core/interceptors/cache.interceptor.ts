@@ -19,6 +19,12 @@ const MAX_CACHE_SIZE = 50;
 const CACHE_TTL = 5 * 60 * 1000;
 let isCleanupScheduled = false;
 
+/**
+ * Lists the phone's own stores sync from. They are always read fresh: an old copy brought back a
+ * row that was just deleted, and hid changes made on another phone.
+ */
+const NEVER_CACHED = /\/(sync|accounts|transfers|budgets|vault\/(assets|usage)|receipts\/stored)(\/|\?|$)/;
+
 /** Invalidate cached GET responses affected by a mutation. */
 export function invalidateHttpCache(path: string): number {
   let removed = 0;
@@ -78,7 +84,7 @@ export const cacheInterceptor: HttpInterceptorFn = (
     isCleanupScheduled = true;
   }
 
-  if (req.method !== 'GET') {
+  if (req.method !== 'GET' || NEVER_CACHED.test(req.urlWithParams)) {
     return next(req);
   }
   const key = httpCacheKey(req);

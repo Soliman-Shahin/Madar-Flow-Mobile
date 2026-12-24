@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, Input, OnInit, inject, signal, comp
 import { FormsModule } from '@angular/forms';
 import { IonicModule, ModalController } from '@ionic/angular';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { Account, AccountKind } from 'src/app/core/accounts/account.types';
+import { Account, AccountKind, MAX_AMOUNT } from 'src/app/core/accounts/account.types';
 import { CurrencySheetComponent } from 'src/app/shared/components/prompt-sheets/currency-sheet.component';
 import { ledgerDetailSheet } from 'src/app/shared/ui/sheet/sheet-options';
 
@@ -61,7 +61,8 @@ export class AccountFormComponent implements OnInit {
 
   readonly hasDigits = computed(() => HAS_DIGITS.has(this.kind()));
   readonly digitsError = computed(() => (this.hasDigits() && this.parseDigits() === null ? 'ACCOUNTS.ERROR_LAST4' : ''));
-  readonly valid = computed(() => !!this.name().trim() && this.openingValue() !== null && !this.digitsError());
+  readonly balanceError = computed(() => (this.openingValue() === null ? 'ACCOUNTS.ERROR_BALANCE' : ''));
+  readonly valid = computed(() => !!this.name().trim() && !this.balanceError() && !this.digitsError());
 
   get isEdit(): boolean {
     return !!this.account;
@@ -110,10 +111,14 @@ export class AccountFormComponent implements OnInit {
 
   /** The opening balance as a number, or null when what was typed is not one (empty means zero). */
   private openingValue(): number | null {
-    const raw = digitsOnly(this.opening().trim()).replace(',', '.');
+    let raw = digitsOnly(String(this.opening())).replace(/[\s٬]/g, '').replace('٫', '.').replace('−', '-');
     if (raw === '') return 0;
+    // "1,000" is a thousand, as the app itself writes it; any other single comma is a decimal one
+    if (/^-?\d{1,3}(,\d{3})+(\.\d*)?$/.test(raw)) raw = raw.replace(/,/g, '');
+    else raw = raw.replace(',', '.');
+    if (!/^-?(\d+\.?\d*|\.\d+)$/.test(raw)) return null;
     const n = Number(raw);
-    return Number.isFinite(n) ? n : null;
+    return Math.abs(n) <= MAX_AMOUNT ? n : null;
   }
 
   /** The card digits as a list, or null when a group is not exactly four digits. */

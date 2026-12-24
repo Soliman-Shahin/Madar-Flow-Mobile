@@ -68,6 +68,18 @@ describe('cacheInterceptor', () => {
     expect(again()).toEqual({ total: 5 });
   });
 
+  it('always reads the lists the phone syncs from fresh', () => {
+    for (const path of ['sync/pull', 'sync/conflicts', 'accounts', 'accounts/usage', 'transfers', 'budgets', 'vault/assets', 'vault/usage', 'receipts/stored?since=1']) {
+      const url = `/api/v1/${path}`;
+      let last: unknown;
+      http.get(url).subscribe((r) => (last = r));
+      backend.expectOne(url).flush(['old']);
+      http.get(url).subscribe((r) => (last = r));
+      backend.expectOne(url).flush(['new']);
+      expect(last).withContext(path).toEqual(['new']);
+    }
+  });
+
   it('does not cache mutations', () => {
     http.post(URL, {}).subscribe();
     backend.expectOne(URL).flush({});
