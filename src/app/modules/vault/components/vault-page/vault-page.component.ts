@@ -155,7 +155,7 @@ export class VaultPageComponent implements OnInit, OnDestroy {
     this.rows = this.assets.map((asset) => ({
       asset,
       valuation: valuate(asset, base, this.prices, this.override),
-      subtitle: this.subtitleOf(asset),
+      subtitle: this.subtitleOf(asset) + (asset.limited ? ' · ' + this.translate.instant('ACCOUNTS.NOT_SYNCED') : ''),
     }));
     this.soldCount = this.rows.filter((r) => r.asset.status === 'sold').length;
     this.applyFilter();

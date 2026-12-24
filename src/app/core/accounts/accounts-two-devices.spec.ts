@@ -3,6 +3,7 @@ import { DatabaseService } from '../services/database.service';
 import { OfflineStorageService } from '../services/offline-storage.service';
 import { TransferService } from '../transfers/transfer.service';
 import { entriesFromRecords } from '../money/money-entries';
+import { VaultService } from '../vault/vault.service';
 import { AccountService } from './account.service';
 
 /** The accounts of one phone on a real IndexedDB, and a server that behaves like the real one. */
@@ -11,7 +12,7 @@ async function phone() {
   const db = new DatabaseService() as any;
   db.name = `MadarFlowDB-accounts-${owner}`;
   await db.open();
-  const rows: Record<string, Map<string, any>> = { accounts: new Map(), transfers: new Map() };
+  const rows: Record<string, Map<string, any>> = { accounts: new Map(), transfers: new Map(), 'vault/assets': new Map() };
   const server = {
     rows,
     puts: [] as string[],
@@ -24,11 +25,12 @@ async function phone() {
   };
   const api = {
     get: (path: string) => {
+      if (path === '/vault/usage') return of({ used: rows['vault/assets'].size, limit: server.limit });
       if (path === '/accounts/usage') return of({ used: rows['accounts'].size, limit: server.limit });
       return of([...rows[path.slice(1)].values()]);
     },
     put: (path: string, body: any) => {
-      const [, kind, id] = path.split('/');
+      const [, kind, id] = path.match(/^\/(.+)\/([^/]+)$/)!;
       server.puts.push(id);
       const old = rows[kind].get(id);
       if (!old && server.limit !== null && rows[kind].size >= server.limit)
@@ -37,7 +39,7 @@ async function phone() {
       return from(server.during().then(() => rows[kind].get(id) ?? old));
     },
     delete: (path: string) => {
-      const [, kind, id] = path.split('/');
+      const [, kind, id] = path.match(/^\/(.+)\/([^/]+)$/)!;
       const old = rows[kind].get(id);
       if (old) rows[kind].set(id, { ...old, isDeleted: true, updatedAt: new Date().toISOString() });
       return of({});
@@ -52,6 +54,7 @@ async function phone() {
       token: { getUserId: () => owner },
       syncing: false,
       syncAgain: false,
+      assetsSubject: new BehaviorSubject([]),
       accountsSubject: new BehaviorSubject([]),
       usageSubject: new BehaviorSubject(null),
       subject: new BehaviorSubject([]),
@@ -60,11 +63,12 @@ async function phone() {
   };
   const accounts: AccountService = make(AccountService);
   const transfers: TransferService = make(TransferService);
+  const vault: VaultService = make(VaultService);
   const row = (id: string) => db.accounts.get(id);
   const seed = (id: string, over = {}) =>
     db.accounts.put({ id, ownerUserId: owner, name: id, kind: 'bank', currency: 'EGP', openingBalance: 100, isArchived: false, updatedAt: '2026-01-01T00:00:00.000Z', synced: 1, ...over });
   return {
-    db, server, accounts, transfers, row, seed,
+    db, server, accounts, transfers, vault, row, seed,
     get owner() { return owner; },
     signInAs(id: string) { owner = id; },
     close: async () => { db.close(); await db.delete(); },
@@ -72,6 +76,66 @@ async function phone() {
 }
 
 const serverAccount = (over = {}) => ({ name: 'Bank', kind: 'bank', currency: 'EGP', openingBalance: 100, isArchived: false, updatedAt: '2026-02-01T00:00:00.000Z', ...over });
+
+const asset = (over = {}) => ({ id: 'asset-01', type: 'other' as const, name: 'Watch', status: 'held' as const, purchasedAt: '2026-01-01T00:00:00.000Z', cost: { amount: 80, currency: 'EGP' }, details: { currentValue: 90 }, ...over });
+
+describe('the vault on two phones', () => {
+  let p: Awaited<ReturnType<typeof phone>>;
+  beforeEach(async () => (p = await phone()));
+  afterEach(async () => p.close());
+  const mine = (over = {}) => p.db.assets.put({ ...asset(), ownerUserId: p.owner, updatedAt: '2026-01-01T00:00:00.000Z', synced: 1, ...over });
+  const theirs = (over = {}) => p.server.put('vault/assets', 'asset-01', { ...asset(), updatedAt: '2026-02-01T00:00:00.000Z', ...over });
+  const settle = () => new Promise((r) => setTimeout(r, 50));
+
+  it('sends an edit made while the previous one was on its way', async () => {
+    await mine({ synced: 0 });
+    let once = true;
+    p.server.during = async () => {
+      if (!once) return;
+      once = false;
+      await p.vault.save(asset({ name: 'Second' }));
+    };
+    await p.vault.sync();
+    expect(p.server.rows['vault/assets'].get('asset-01').name).toBe('Second');
+    expect(await p.db.assets.get('asset-01')).toEqual(jasmine.objectContaining({ name: 'Second', synced: 1 }));
+  });
+
+  it('drops an item that the other phone deleted before this one could send its older edit', async () => {
+    await mine({ synced: 0 });
+    theirs({ isDeleted: true });
+    await p.vault.sync();
+    expect(p.vault.assets).toEqual([]);
+  });
+
+  it('an edit from a phone with a slow clock still replaces what it was made on', async () => {
+    const ahead = new Date(Date.now() + 3_600_000).toISOString();
+    await mine({ updatedAt: ahead });
+    theirs({ updatedAt: ahead });
+    await p.vault.save(asset({ name: 'Mine' }));
+    await settle();
+    expect(p.server.rows['vault/assets'].get('asset-01').name).toBe('Mine');
+  });
+
+  it('sends an item the plan had refused once there is room for it', async () => {
+    p.server.limit = 0;
+    await p.vault.save(asset());
+    await settle();
+    expect((await p.db.assets.get('asset-01')).limited).toBeTrue();
+    p.server.limit = 3;
+    await p.vault.sync();
+    await p.vault.sync();
+    expect(p.server.rows['vault/assets'].has('asset-01')).toBeTrue();
+    expect((await p.db.assets.get('asset-01')).limited).toBeFalsy();
+  });
+
+  it('never sends one person’s items after another one signed in', async () => {
+    await mine({ synced: 0 });
+    await mine({ id: 'asset-02', synced: 0 });
+    p.server.during = async () => p.signInAs('someone-else');
+    await p.vault.sync();
+    expect(p.server.puts.length).toBe(1);
+  });
+});
 
 describe('accounts and transfers on two phones', () => {
   let p: Awaited<ReturnType<typeof phone>>;

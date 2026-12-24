@@ -1,6 +1,6 @@
-/** A monthly spending limit: for everything the person spends, or for one category. `id` is also the server's clientId. */
+/** A monthly spending limit: for everything the person spends, or for one category. */
 export interface Budget {
-  /** `b_overall` or `b_cat_<categoryId>`: the id says what it is for. */
+  /** `localBudgetId`. */
   id: string;
   ownerUserId: string;
   scope: 'overall' | 'category';
@@ -23,4 +23,8 @@ export interface BudgetLimits {
   byCategory: Record<string, number>;
 }
 
+/** `b_overall` or `b_cat_<categoryId>`: the id in the account says what the budget is for. */
 export const budgetIdFor = (categoryId: string | null): string => (categoryId ? `b_cat_${categoryId}` : OVERALL_BUDGET_ID);
+
+/** On the phone the person is part of the id: two people who share it both have a `b_overall`. */
+export const localBudgetId = (owner: string, id: string): string => `${owner}:${id}`;
