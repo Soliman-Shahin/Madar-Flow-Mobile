@@ -28,7 +28,7 @@ export class ShortcutCaptureService {
   private readonly t = inject(TranslateService);
   private readonly toast = inject(ToastController);
   private readonly plugin = inject(MADAR_CAPTURE);
-  private waiting: CaptureUrl[] = [];
+  private waiting: (CaptureUrl & { at?: string })[] = [];
   private started = false;
   private locked = false;
   private running = false;
@@ -76,7 +76,7 @@ export class ShortcutCaptureService {
     await this.tellOwner();
     if (!this.ready) return;
     const userId = String(this.token.getUserId() ?? '');
-    let items: { text?: string; sender?: string }[] = [];
+    let items: { text?: string; sender?: string; at?: string }[] = [];
     try {
       ({ items = [] } = await this.plugin.drain({ userId }));
     } catch {
@@ -84,7 +84,7 @@ export class ShortcutCaptureService {
     }
     for (const item of items.slice(0, MAX_FROM_ACTION)) {
       const m = cleanCapture(item?.text, item?.sender);
-      if (m) this.enqueue(m, MAX_FROM_ACTION);
+      if (m) this.enqueue({ ...m, at: item.at }, MAX_FROM_ACTION);
     }
     await this.runWaiting();
   }
@@ -98,7 +98,7 @@ export class ShortcutCaptureService {
   }
 
   /** Keeps a message to run, once, and no more than `max` of them at a time. */
-  private enqueue(m: CaptureUrl, max: number): void {
+  private enqueue(m: CaptureUrl & { at?: string }, max: number): void {
     if (this.waiting.length < max && !this.waiting.some((w) => w.text === m.text)) this.waiting.push(m);
   }
 
@@ -117,7 +117,7 @@ export class ShortcutCaptureService {
       let added = 0;
       let unknown = 0;
       for (const m of batch) {
-        const r = await this.ingest.ingest(m.text, 'shortcut', m.sender);
+        const r = await this.ingest.ingest(m.text, 'shortcut', m.sender, undefined, m.at);
         if (r.status === 'added') added++;
         else if (r.status === 'unrecognised') unknown++;
       }

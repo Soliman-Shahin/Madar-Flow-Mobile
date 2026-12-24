@@ -79,6 +79,7 @@ export class AppComponent extends BaseComponent implements OnInit {
   private readonly recurring = inject(RecurringService);
   private readonly money = inject(MoneyService);
   private readonly launchAction = inject(LaunchActionService);
+  private readonly captureNative = inject(CaptureNativeService);
   private readonly shortcutCapture = inject(ShortcutCaptureService);
 
   constructor(
@@ -97,7 +98,7 @@ export class AppComponent extends BaseComponent implements OnInit {
     super();
     this.translate.setDefaultLang('en');
     void inject(DeviceInfoService).init();
-    void inject(CaptureNativeService).init();
+    void this.captureNative.init();
     void this.launchAction.init();
     void this.shortcutCapture.init();
     // The branded splash (index.html) goes away when the saved session has been
@@ -131,6 +132,7 @@ export class AppComponent extends BaseComponent implements OnInit {
         // a widget tap that arrived before the sign-in finished opens the form now
         void this.launchAction.tryRun();
         void this.shortcutCapture.tryRun();
+        void this.captureNative.drain();
         // device-read receipts get re-read by the online reader when possible
         this.receiptUpgrade.start();
         // receipts (items and pictures) follow the account to any device

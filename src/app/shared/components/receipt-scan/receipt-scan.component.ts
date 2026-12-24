@@ -385,7 +385,6 @@ export class ReceiptScanComponent {
     const file = input.files?.[0];
     input.value = '';
     if (!file || this.busy) return;
-    await this.askConsentOnce();
     this.error = '';
     this.converted = null;
     this.convertError = false;
@@ -393,6 +392,7 @@ export class ReceiptScanComponent {
     this.progress = 0;
     this.cdr.markForCheck();
     try {
+      await this.askConsentOnce();
       const result = await this.scanner.scan(file, {
         onStage: (s) => {
           this.stage = s;
@@ -420,7 +420,7 @@ export class ReceiptScanComponent {
 
   /** Asked once, the first time a scan could use the online reader. */
   private async askConsentOnce(): Promise<void> {
-    if (this.prefs.onlineReading !== null || !this.connection.isOnline()) return;
+    if (this.prefs.onlineReading !== null || !this.connection.isOnline() || !(await this.scanner.onlineReady())) return;
     const t = (k: string) => this.translate.instant(k);
     const alert = await this.alerts.create({
       header: t('RECEIPT.CONSENT_TITLE'),

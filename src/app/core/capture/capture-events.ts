@@ -28,6 +28,9 @@ const WINDOW_MS = 10 * 60 * 1000;
 const cents = (n: number) => Math.round(n * 100);
 const at = (i: CaptureItem) => new Date(i.occurredAt).getTime();
 
+/** A bank sends one message per payment, so two from it about the same card and direction are two payments, however alike. */
+export const separatePayments = (a: CaptureItem, b: CaptureItem) => !!a.last4 && !!b.last4 && a.sender === b.sender && a.type === b.type;
+
 /** Messages from a bank carry the card digits; a generic app notification does not. */
 const strength = (i: CaptureItem) => (i.last4 ? 2 : i.kind ? 1 : 0);
 
@@ -50,7 +53,8 @@ export function groupCaptureEvents(items: CaptureItem[], split: Set<string> = ne
               g[0].kind !== 'atm' &&
               g[0].currency === item.currency &&
               cents(g[0].amount) === cents(item.amount) &&
-              g.some((m) => Math.abs(at(m) - at(item)) <= WINDOW_MS)
+              g.some((m) => Math.abs(at(m) - at(item)) <= WINDOW_MS) &&
+              !g.some((m) => separatePayments(m, item))
           );
     if (target) target.push(item);
     else groups.push([item]);

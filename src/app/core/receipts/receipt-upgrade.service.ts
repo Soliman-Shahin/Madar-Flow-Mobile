@@ -45,6 +45,7 @@ export class ReceiptUpgradeService {
     this.running = true;
     try {
       const pending = await this.store.pendingUpgrades(owner);
+      if (!pending.length || !(await this.scanner.onlineReady())) return;
       for (const receipt of pending) {
         if (!this.connection.isOnline()) break;
         await this.upgradeOne(receipt);
