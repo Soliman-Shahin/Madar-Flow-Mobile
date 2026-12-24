@@ -5,7 +5,8 @@ import { ConnectionService } from '../services/connection.service';
 import { DatabaseService } from '../services/database.service';
 import { TokenService } from 'src/app/modules/auth/services';
 import { ProfileService } from 'src/app/modules/profile/services/profile.service';
-import { Budget, BudgetLimits, OVERALL_BUDGET_ID, budgetIdFor } from './budget.types';
+import { editTimeAfter } from '../accounts/edit-time';
+import { Budget, BudgetLimits, OVERALL_BUDGET_ID, budgetIdFor, localBudgetId } from './budget.types';
 
 interface ServerBudget {
   clientId: string;
@@ -34,6 +35,7 @@ export class BudgetService {
   private readonly subject = new BehaviorSubject<BudgetLimits>(EMPTY);
   readonly limits$ = this.subject.asObservable();
   private syncing = false;
+  private syncAgain = false;
 
   private owner(): string | null {
     const id = this.token.getUserId();
@@ -57,6 +59,7 @@ export class BudgetService {
       return EMPTY;
     }
     await this.adoptOldLimits(owner);
+    await this.followSyncedCategories(owner);
     const rows = await this.db.budgets.where('ownerUserId').equals(owner).toArray();
     const limits: BudgetLimits = { overall: null, byCategory: {} };
     for (const b of rows) {
@@ -72,9 +75,9 @@ export class BudgetService {
   async set(categoryId: string | null, amount: number | null): Promise<void> {
     const owner = this.owner();
     if (!owner) return;
-    const id = budgetIdFor(categoryId);
+    const id = localBudgetId(owner, budgetIdFor(categoryId));
     const existing = await this.db.budgets.get(id);
-    const now = new Date().toISOString();
+    const now = editTimeAfter(existing?.updatedAt);
     if (amount && Number.isFinite(amount) && amount > 0) {
       await this.db.budgets.put({
         id,
@@ -86,7 +89,7 @@ export class BudgetService {
         updatedAt: now,
         synced: 0,
       });
-    } else if (existing && existing.ownerUserId === owner) {
+    } else if (existing) {
       await this.db.budgets.put({ ...existing, deleted: true, updatedAt: now, synced: 0 });
     }
     await this.load();
@@ -95,29 +98,37 @@ export class BudgetService {
 
   async sync(): Promise<void> {
     const owner = this.owner();
-    if (!owner || this.syncing || !this.connection.isOnline()) return;
+    if (!owner || !this.connection.isOnline()) return;
+    if (this.syncing) {
+      // a change made meanwhile may have missed this pass
+      this.syncAgain = true;
+      return;
+    }
     this.syncing = true;
+    this.syncAgain = false;
     try {
       const pending = await this.db.budgets.where('[ownerUserId+synced]').equals([owner, 0]).toArray();
       for (const b of pending) {
+        // the token now belongs to whoever is signed in: never send one person's rows as another
+        if (this.owner() !== owner) return;
         try {
-          const id = encodeURIComponent(b.id);
-          if (b.deleted) {
-            await firstValueFrom(this.api.delete(`/budgets/${id}`));
-            await this.db.budgets.put({ ...b, synced: 1 });
-          } else {
-            const saved = await firstValueFrom(this.api.put<ServerBudget>(`/budgets/${id}`, toServer(b)));
-            if (saved.updatedAt > b.updatedAt) await this.db.budgets.put(fromServer(saved, owner));
-            else await this.db.budgets.update(b.id, { synced: 1 });
-          }
+          const path = `/budgets/${encodeURIComponent(budgetIdFor(b.categoryId ?? null))}`;
+          const saved = b.deleted
+            ? await firstValueFrom(this.api.delete(path)).then(() => null)
+            : await firstValueFrom(this.api.put<ServerBudget>(path, toServer(b)));
+          const now = await this.db.budgets.get(b.id);
+          // changed again while this was on its way: that change is still waiting to be sent
+          if (now?.updatedAt !== b.updatedAt) this.syncAgain = true;
+          else await this.db.budgets.put(saved ? fromServer(saved, owner) : { ...b, synced: 1 });
         } catch {
           /* stays queued for the next attempt */
         }
       }
       const remote = await firstValueFrom(this.api.get<ServerBudget[]>('/budgets'));
+      if (this.owner() !== owner) return;
       for (const r of remote ?? []) {
-        const local = await this.db.budgets.get(r.clientId);
-        if (local && (local.ownerUserId !== owner || local.updatedAt >= r.updatedAt)) continue;
+        const local = await this.db.budgets.get(localBudgetId(owner, r.clientId));
+        if (local && local.updatedAt >= r.updatedAt) continue;
         await this.db.budgets.put(fromServer(r, owner));
       }
     } catch {
@@ -125,6 +136,7 @@ export class BudgetService {
     } finally {
       this.syncing = false;
       await this.load();
+      if (this.syncAgain) await this.sync();
     }
   }
 
@@ -143,16 +155,37 @@ export class BudgetService {
     if (!raw) return;
     try {
       const old = JSON.parse(raw) as Record<string, unknown>;
-      const now = new Date().toISOString();
+      // their time is not known: a limit already in the account is the newer one
+      const updatedAt = new Date(0).toISOString();
       for (const [categoryId, v] of Object.entries(old ?? {})) {
         if (typeof v !== 'number' || !(v > 0) || !/^[A-Za-z0-9_-]{1,64}$/.test(categoryId)) continue;
-        const id = budgetIdFor(categoryId);
+        const id = localBudgetId(owner, budgetIdFor(categoryId));
         if (await this.db.budgets.get(id)) continue;
-        await this.db.budgets.put({ id, ownerUserId: owner, scope: 'category', categoryId, amount: v, currency: this.currency(), updatedAt: now, synced: 0 });
+        await this.db.budgets.put({ id, ownerUserId: owner, scope: 'category', categoryId, amount: v, currency: this.currency(), updatedAt, synced: 0 });
       }
       localStorage.removeItem(key);
     } catch {
       /* unreadable: leave it */
+    }
+  }
+
+  /**
+   * A category made offline gets another id once it is in the account, and the screens then ask for
+   * its limit by that id: the limit moves along, or it would be gone.
+   */
+  private async followSyncedCategories(owner: string): Promise<void> {
+    const waiting = await this.db.budgets
+      .where('ownerUserId')
+      .equals(owner)
+      .filter((b) => !b.deleted && !!b.categoryId?.startsWith('offline_'))
+      .toArray();
+    for (const b of waiting) {
+      const category = await this.db.categories.where('[_clientId+ownerUserId]').equals([b.categoryId!, owner]).first();
+      const categoryId = String(category?._id ?? b.categoryId);
+      if (categoryId === b.categoryId) continue;
+      const id = localBudgetId(owner, budgetIdFor(categoryId));
+      if (!(await this.db.budgets.get(id))) await this.db.budgets.put({ ...b, id, categoryId, synced: 0 });
+      await this.db.budgets.put({ ...b, deleted: true, updatedAt: editTimeAfter(b.updatedAt), synced: 0 });
     }
   }
 
@@ -168,7 +201,7 @@ function toServer(b: Budget) {
 
 function fromServer(r: ServerBudget, owner: string): Budget {
   return {
-    id: r.clientId,
+    id: localBudgetId(owner, r.clientId),
     ownerUserId: owner,
     scope: r.scope,
     categoryId: r.categoryId ?? undefined,

@@ -58,6 +58,8 @@ export interface VaultAsset {
   /** ISO timestamp of the last edit; the newer copy wins on sync. */
   updatedAt: string;
   deleted?: boolean;
+  /** The plan had no room for it: it is only on this phone until there is. */
+  limited?: boolean;
   /** 1 once the server has this version. */
   synced: 0 | 1;
 }

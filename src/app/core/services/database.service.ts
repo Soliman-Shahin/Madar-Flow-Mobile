@@ -7,7 +7,7 @@ import { Account } from 'src/app/core/accounts/account.types';
 import { CaptureItem } from 'src/app/core/capture/capture.types';
 import { MerchantCategory } from 'src/app/core/capture/merchant-category.service';
 import { Transfer } from 'src/app/core/transfers/transfer.types';
-import { Budget } from 'src/app/core/budgets/budget.types';
+import { Budget, localBudgetId } from 'src/app/core/budgets/budget.types';
 
 @Injectable({
   providedIn: 'root',
@@ -78,6 +78,13 @@ export class DatabaseService extends Dexie {
     // Additive: monthly budgets, kept in the account.
     this.version(9).stores({
       budgets: 'id, ownerUserId, [ownerUserId+synced]',
+    });
+    // The person becomes part of a budget's id, so two people on one phone keep their own.
+    this.version(10).upgrade(async (tx) => {
+      const budgets = tx.table<Budget, string>('budgets');
+      const rows = await budgets.toArray();
+      await budgets.clear();
+      await budgets.bulkPut(rows.map((b) => ({ ...b, id: localBudgetId(b.ownerUserId, b.id) })));
     });
   }
 

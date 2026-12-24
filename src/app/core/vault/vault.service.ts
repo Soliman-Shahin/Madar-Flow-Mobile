@@ -4,6 +4,8 @@ import { ApiService } from '../services/api.service';
 import { ConnectionService } from '../services/connection.service';
 import { DatabaseService } from '../services/database.service';
 import { TokenService } from 'src/app/modules/auth/services';
+import { editTimeAfter } from '../accounts/edit-time';
+import { isPlanLimitError } from '../services/plan-limit-guard.service';
 import { GoldPriceOverride } from './vault-valuation';
 import { MarketPrices, VaultAsset } from './vault.types';
 
@@ -52,6 +54,7 @@ export class VaultService {
   readonly usage$ = this.usageSubject.asObservable();
 
   private syncing = false;
+  private syncAgain = false;
 
   private owner(): string | null {
     const id = this.token.getUserId();
@@ -99,11 +102,13 @@ export class VaultService {
   ): Promise<VaultAsset> {
     const owner = this.owner();
     if (!owner) throw new Error('Authenticated user is required');
+    const previous = input.id ? await this.db.assets.get(input.id) : undefined;
     const asset: VaultAsset = {
       ...input,
       id: input.id ?? newId(),
+      limited: undefined,
       ownerUserId: owner,
-      updatedAt: new Date().toISOString(),
+      updatedAt: editTimeAfter(previous?.updatedAt),
       synced: 0,
     };
     await this.db.assets.put(asset);
@@ -118,7 +123,7 @@ export class VaultService {
     await this.db.assets.put({
       ...a,
       deleted: true,
-      updatedAt: new Date().toISOString(),
+      updatedAt: editTimeAfter(a.updatedAt),
       synced: 0,
     });
     await this.load();
@@ -130,14 +135,22 @@ export class VaultService {
   /** Pushes unsynced changes, then pulls what the account has. Safe to call often. */
   async sync(): Promise<void> {
     const owner = this.owner();
-    if (!owner || this.syncing || !this.connection.isOnline()) return;
+    if (!owner || !this.connection.isOnline()) return;
+    if (this.syncing) {
+      // an edit made meanwhile may have missed this pass
+      this.syncAgain = true;
+      return;
+    }
     this.syncing = true;
+    this.syncAgain = false;
     try {
       const pending = await this.db.assets
         .where('[ownerUserId+synced]')
         .equals([owner, 0])
         .toArray();
       for (const a of pending) {
+        // the token now belongs to whoever is signed in: never send one person's rows as another
+        if (this.owner() !== owner) return;
         try {
           if (a.deleted) {
             await firstValueFrom(this.api.delete(`/vault/assets/${a.id}`));
@@ -146,39 +159,52 @@ export class VaultService {
             const saved = await firstValueFrom(
               this.api.put<ServerAsset>(`/vault/assets/${a.id}`, toServer(a))
             );
-            // the account may hold a newer copy of the same item
-            const fromServer = fromServerAsset(saved, owner);
-            if (fromServer.updatedAt > a.updatedAt) await this.db.assets.put(fromServer);
-            else await this.db.assets.update(a.id, { synced: 1 });
+            const now = await this.db.assets.get(a.id);
+            // edited again while this was on its way: that edit is still waiting to be sent
+            if (now?.updatedAt !== a.updatedAt) this.syncAgain = true;
+            else await this.keepServerCopy(saved, owner);
           }
         } catch (e) {
-          if (isPlanLimit(e)) {
+          if (isPlanLimitError(e) || (e as { status?: number })?.status === 403) {
             // the account's allowance was reached on another device: keep it
-            // on this phone, but stop retrying it
-            await this.db.assets.update(a.id, { synced: 1 });
+            // on this phone, and send it once there is room
+            await this.db.assets.update(a.id, { synced: 1, limited: true });
           }
           // other failures: leave it queued for the next attempt
         }
       }
       const remote = await firstValueFrom(this.api.get<ServerAsset[]>('/vault/assets'));
+      if (this.owner() !== owner) return;
       for (const r of remote ?? []) {
         const local = await this.db.assets.get(r.clientId);
-        if (local && local.ownerUserId !== owner) continue;
-        if (local && local.synced === 0 && local.updatedAt >= r.updatedAt) continue;
-        if (local && local.updatedAt >= r.updatedAt && local.synced === 1) continue;
-        if (r.isDeleted) {
-          if (local) await this.db.assets.delete(r.clientId);
-          continue;
-        }
-        await this.db.assets.put(fromServerAsset(r, owner));
+        if (local && (local.ownerUserId !== owner || local.updatedAt >= r.updatedAt)) continue;
+        await this.keepServerCopy(r, owner);
       }
       await this.refreshUsage();
+      await this.retryLimited(owner);
     } catch {
       /* offline or server trouble: the phone copy is complete on its own */
     } finally {
       this.syncing = false;
       await this.load();
+      if (this.syncAgain) await this.sync();
     }
+  }
+
+  private async keepServerCopy(r: ServerAsset, owner: string): Promise<void> {
+    if (r.isDeleted) await this.db.assets.delete(r.clientId);
+    else await this.db.assets.put(fromServerAsset(r, owner));
+  }
+
+  /** Items the plan had refused go out with the next sync once it has room for them. */
+  private async retryLimited(owner: string): Promise<void> {
+    const usage = this.usage;
+    if (!usage || (usage.limit !== null && usage.used >= usage.limit)) return;
+    await this.db.assets
+      .where('ownerUserId')
+      .equals(owner)
+      .filter((a) => !!a.limited && !a.deleted)
+      .modify({ limited: false, synced: 0 });
   }
 
   async refreshUsage(): Promise<void> {
@@ -256,15 +282,6 @@ function newId(): string {
   const c = globalThis.crypto;
   if (c?.randomUUID) return c.randomUUID();
   return `a${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
-}
-
-function isPlanLimit(e: unknown): boolean {
-  const x = e as { code?: string; error?: { code?: string }; message?: string };
-  return (
-    x?.code === 'PLAN_LIMIT_EXCEEDED' ||
-    x?.error?.code === 'PLAN_LIMIT_EXCEEDED' ||
-    /plan limit/i.test(x?.message ?? '')
-  );
 }
 
 function toServer(a: VaultAsset) {
