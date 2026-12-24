@@ -95,13 +95,13 @@ describe('OfflineStorageService (real IndexedDB)', () => {
 
   it('deleting is a soft delete that queues a DELETE operation', async () => {
     const h = await harness();
-    await firstValueFrom(h.service.saveEntity('expenses', expense('d1'), 'CREATE'));
+    await firstValueFrom(h.service.saveSyncedEntity('expenses', expense('d1', { _version: 1 })));
     expect(await firstValueFrom(h.service.deleteEntity('expenses', 'd1'))).toBeTrue();
     const row = await h.db.expenses.get('d1');
     expect(row._isDeleted).toBeTrue();
     expect(row._syncStatus).toBe(SyncStatus.PENDING);
     const types = (await h.db.syncOperations.toArray()).map((o: any) => o.type).sort();
-    expect(types).toEqual(['CREATE', 'DELETE']);
+    expect(types).toEqual(['DELETE']);
     await h.close();
   });
 

@@ -97,6 +97,34 @@ describe('ConflictResolutionPage presentation model', () => {
     expect(unknownFields).toEqual([]);
   });
 
+  it('tells the user that the other device deleted the item', () => {
+    const [field] = page.getConflictFields(
+      conflict({ amount: 1 }, { amount: 1, _isDeleted: true })
+    );
+    expect([field.local, field.current]).toEqual([
+      'SYNC.STATUS_ACTIVE',
+      'SYNC.STATUS_DELETED',
+    ]);
+  });
+
+  it('compares categories by id and shows their names, never the ids', () => {
+    page.categoryTitles = new Map([
+      ['c1', 'Food'],
+      ['c2', 'Taxi'],
+    ]);
+    const same = conflict({ category: { _id: 'c1' } }, { category: 'c1' });
+    const moved = conflict({ category: { _id: 'c1' } }, { category: 'c2' });
+    expect(page.getConflictFields(same)).toEqual([]);
+    expect(page.getConflictFields(moved)[0]).toEqual(
+      jasmine.objectContaining({ local: 'Food', current: 'Taxi' })
+    );
+    expect(
+      page.getConflictFields(
+        conflict({ category: 'gone' }, { category: 'c2' })
+      )[0].local
+    ).toBe('—');
+  });
+
   it('uses a safe missing-value placeholder and friendly identity', () => {
     const item = conflict(
       { description: '  Grocery run  ', amount: undefined },
