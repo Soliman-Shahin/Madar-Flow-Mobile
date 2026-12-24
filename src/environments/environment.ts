@@ -24,13 +24,6 @@ export const environment = {
       '353235771010-hrhbu0k5v93qbjqpuirdh4pcatb1sdvg.apps.googleusercontent.com',
   },
 
-  // Google Drive for Backup
-  // يمكنك استخدام نفس webClientId أو إنشاء Client ID منفصل
-  // إذا استخدمت نفسه، تأكد من إضافة scope: 'https://www.googleapis.com/auth/drive.file'
-  // Follow instructions in GOOGLE_DRIVE_SETUP.md
-  googleDriveClientId:
-    '353235771010-hrhbu0k5v93qbjqpuirdh4pcatb1sdvg.apps.googleusercontent.com',
-
   // Feature flags
   features: {
     expenses: {

@@ -75,15 +75,15 @@
   </dl>
 
   <!-- Features -->
-  @if (plan.features.length) {
+  @if (features.length) {
   <h4 class="mf-plan__label">{{ "SUBSCRIPTION.INCLUDED_FEATURES" | translate }}</h4>
   <ul class="mf-plan__features">
-    @for (feature of plan.features.slice(0, 6); track feature) {
+    @for (feature of features.slice(0, 6); track feature) {
     <li>{{ getFeatureTranslationKey(feature) | translate }}</li>
     }
-    @if (plan.features.length > 6) {
+    @if (features.length > 6) {
     <li class="mf-plan__more">
-      +{{ plan.features.length - 6 }} {{ "MORE" | translate }}
+      +{{ features.length - 6 }} {{ "MORE" | translate }}
     </li>
     }
   </ul>

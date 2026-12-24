@@ -30,7 +30,6 @@ const config: CapacitorConfig = {
       scopes: [
         'profile',
         'email',
-        'https://www.googleapis.com/auth/drive.file',
       ],
       serverClientId:
         '353235771010-hrhbu0k5v93qbjqpuirdh4pcatb1sdvg.apps.googleusercontent.com',

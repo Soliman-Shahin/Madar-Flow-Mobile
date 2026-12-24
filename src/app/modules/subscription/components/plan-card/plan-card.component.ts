@@ -29,6 +29,11 @@ export class PlanCardComponent {
   @Output() upgrade = new EventEmitter<Plan>();
   @Output() purchase = new EventEmitter<StorePackage>();
 
+  /** The server still lists Google Drive backup, which the app no longer has. */
+  get features(): Permission[] {
+    return this.plan.features.filter((f) => f !== Permission.BACKUP_GDRIVE);
+  }
+
   onPurchase(pkg: StorePackage) {
     this.purchase.emit(pkg);
   }
