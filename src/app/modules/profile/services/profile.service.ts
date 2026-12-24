@@ -186,8 +186,8 @@ export class ProfileService {
   }
 
   /**
-   * Update profile on backend; accepts partial but backend may require full document.
-   * We optimistically merge with current profile before sending.
+   * Update profile on backend. The cache gets the merged profile at once; only the changed fields
+   * are sent, because the server refuses the whole request for an untouched empty name.
    */
   updateProfile(partial: Partial<UserProfile>): Observable<UserProfile | null> {
     const current = this.getProfile();
@@ -217,11 +217,14 @@ export class ProfileService {
       }
     }
     const body = merged as UserProfile;
+    const changes = Object.fromEntries(
+      Object.keys(partial).map((key) => [key, merged[key]])
+    );
 
     // Optimistic update: immediately reflect changes in local cache/stream
     this.saveProfile(body);
 
-    return this.api.put<any>(this.PROFILE_ME_ENDPOINT, body).pipe(
+    return this.api.put<any>(this.PROFILE_ME_ENDPOINT, changes).pipe(
       map((res) => this.normalizeProfile(res)),
       tap((updated) => {
         if (updated) {

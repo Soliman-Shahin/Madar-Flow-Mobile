@@ -45,7 +45,7 @@ export class IncomeLinksService {
       const next = s.label === label ? accountId : current ?? old ?? null;
       return next ? { ...rest, accountId: next } : rest;
     });
-    await firstValueFrom(this.profile.updateProfile({ salary }));
+    if (!(await firstValueFrom(this.profile.updateProfile({ salary })))) return; // not saved: keep the phone copy
     // the old phone-only links are now in the profile
     const key = this.legacyKey();
     if (key) {

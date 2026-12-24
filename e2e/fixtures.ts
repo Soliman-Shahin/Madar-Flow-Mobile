@@ -14,8 +14,12 @@ export const test = base.extend({
       try {
         localStorage.setItem('madarflow_onboarding_status', JSON.stringify({ steps: [], currentStep: 0, isCompleted: true, isSkipped: false }));
         localStorage.setItem('madarflow_app_version', JSON.stringify(version));
+        // Consent question already answered: its sheet covers every screen (key from TelemetryService).
+        localStorage.setItem('madarflow_telemetry_consent', JSON.stringify('declined'));
       } catch { /* storage unavailable */ }
     }, ONBOARDING_VERSION);
+    // Dev builds open the live-updates socket on the staging host: tests must stay local.
+    await page.routeWebSocket(/railway\.app/, (ws) => ws.close());
     await use(page);
   },
 });
