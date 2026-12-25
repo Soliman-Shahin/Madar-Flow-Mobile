@@ -240,6 +240,13 @@ export class LoginComponent extends BaseComponent implements OnInit {
             );
             return;
           }
+          if (code === 'BIOMETRIC_AUTH_FAILED') {
+            void this.refreshBiometricSignInAvailability();
+            this.errorMessage.next(
+              this.translateService.instant('AUTH.BIOMETRIC_REVOKED')
+            );
+            return;
+          }
           let fallbackKey = 'AUTH.LOGIN_ERROR';
 
           if (error?.status === 401) {

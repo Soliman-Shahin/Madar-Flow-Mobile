@@ -1,7 +1,14 @@
 import { Injectable, inject } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
 import { NativeBiometric } from '@capgo/capacitor-native-biometric';
-import { Observable, from, switchMap, throwError, firstValueFrom } from 'rxjs';
+import {
+  Observable,
+  catchError,
+  from,
+  switchMap,
+  throwError,
+  firstValueFrom,
+} from 'rxjs';
 import { ApiService } from 'src/app/core/services/api.service';
 import { BiometricService } from 'src/app/core/services/biometric.service';
 import { AuthService } from './auth.service';
@@ -169,6 +176,17 @@ export class BiometricSignInService {
           enrollment.deviceId,
           enrollment.credential,
           enrollment.userId
+        )
+      ),
+      // The server no longer knows this fingerprint (two-factor was turned on,
+      // password reset): forget it here too, so it can be set up again.
+      catchError((error) =>
+        from(
+          (async (): Promise<never> => {
+            if (error?.error?.error?.code === 'BIOMETRIC_AUTH_FAILED')
+              await this.clearLocalEnrollment();
+            throw error;
+          })()
         )
       )
     );
