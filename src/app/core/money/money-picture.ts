@@ -3,6 +3,7 @@ import { AccountFlow, monthFlowByAccount } from '../accounts/account-flow';
 import { BalanceEntry, BalanceTransfer, accountBalance, roundMoney } from '../accounts/account-balance';
 import { GoldPriceOverride, totals } from '../vault/vault-valuation';
 import { MarketPrices, VaultAsset } from '../vault/vault.types';
+import { moneyDecimals } from 'src/app/shared/utils/currencies';
 
 /** One account with what it holds now and what moved through it this month. */
 export interface AccountLine {
@@ -92,7 +93,8 @@ export function buildMoneyPicture(i: MoneyInput): MoneyPicture {
   let assets: AssetsLine | null = null;
   if (held.length) {
     const t = totals(i.assets, i.currency, i.prices, i.override, now);
-    assets = { value: roundMoney(t.value), skipped: t.skipped, count: held.length };
+    // to the currency's own decimals: half a piastre left here is shown up in one place and down in another
+    assets = { value: roundMoney(t.value, moneyDecimals(i.currency)), skipped: t.skipped, count: held.length };
   }
 
   return {

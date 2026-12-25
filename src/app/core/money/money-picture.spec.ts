@@ -39,6 +39,13 @@ describe('buildMoneyPicture', () => {
     expect(p.accountsTotal).toBe(3800);
   });
 
+  it('keeps no more decimals of the assets than the currency shows', () => {
+    const p = buildMoneyPicture({ ...base, accounts: [acc('bank', 'bank', 100)], assets: [other('watch', 10.305)] });
+    expect([p.assets!.value, p.netWorth]).toEqual([10.31, 110.31]);
+    const kwd = buildMoneyPicture({ ...base, currency: 'KWD', accounts: [], assets: [other('watch', 10.305, { cost: { amount: 10.305, currency: 'KWD' } })] });
+    expect(kwd.assets!.value).toBe(10.305);
+  });
+
   it('keeps other currencies apart and never adds them in', () => {
     const p = buildMoneyPicture({ ...base, accounts: [acc('bank', 'bank', 1000), acc('usd', 'bank', 50, 'USD'), acc('usd2', 'cash', 25.5, 'USD')] });
     expect(p.accountsTotal).toBe(1000);
