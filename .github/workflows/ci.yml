@@ -21,7 +21,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Unit tests
-        run: npx ng test --watch=false --browsers=ChromeHeadlessCI
+        run: npx ng test --watch=false --browsers=ChromeHeadlessCI --code-coverage
       - name: Build
         run: npx ng build --configuration development
 

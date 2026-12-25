@@ -175,7 +175,7 @@ export class ExpenseFormComponent
     this.userCurrency = this.profileService.getProfile()?.currency || '';
     this.loadCategoryShortcuts();
     this.initForm();
-    if (!this.isEditMode) this.restoreDraft();
+    if (this.usesDraft) this.restoreDraft();
     // the widget's income button: start as an income (a draft that was an expense does not win over a tap)
     if (this.start === 'income' && !this.isEditMode && !this.prefill && this.typeSubject$.value !== 'income') {
       this.changeType('income');
@@ -184,6 +184,11 @@ export class ExpenseFormComponent
     if (!this.categoriesLoaded) {
       this.loadCategories();
     }
+  }
+
+  /** Only a transaction the person types: a captured payment has its own amount, and must not take or replace the draft. */
+  private get usesDraft(): boolean {
+    return !this.isEditMode && !this.prefill;
   }
 
   private restoreDraft(): void {
@@ -196,7 +201,7 @@ export class ExpenseFormComponent
   }
 
   private watchDraft(): void {
-    if (this.isEditMode) return;
+    if (!this.usesDraft) return;
     this.expenseForm.valueChanges
       .pipe(
         debounceTime(250),
@@ -442,7 +447,7 @@ export class ExpenseFormComponent
         next: (response) => {
           this.saved = true;
           void this.keepReceipt(response as Expense).catch(() => undefined);
-          if (!this.isEditMode) this.draftService.clear(this.ownerId);
+          if (this.usesDraft) this.draftService.clear(this.ownerId);
           this.recordRecentCategory(String(payloadData.category));
           const message = this.isEditMode
             ? this.translateService.instant('EXPENSE.UPDATE_SUCCESS')
@@ -576,7 +581,7 @@ export class ExpenseFormComponent
   hasFormChanges(): boolean {
     if (!this.isEditMode || !this.initialFormValue) return true;
     const current = this.expenseForm.getRawValue();
-    return ['type', 'amount', 'category', 'description', 'date'].some(
+    return ['type', 'amount', 'category', 'accountId', 'description', 'date'].some(
       (key) =>
         String(current[key] ?? '') !==
         String(this.initialFormValue?.[key] ?? '')

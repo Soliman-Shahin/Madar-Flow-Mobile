@@ -1,7 +1,7 @@
 import { TelemetryService } from 'src/app/core/services/telemetry.service';
 import { Injectable, inject } from '@angular/core';
 import { HttpParams } from '@angular/common/http';
-import { Observable, Subject, throwError, from, of } from 'rxjs';
+import { Observable, Subject, forkJoin, throwError, of } from 'rxjs';
 import { catchError, shareReplay, tap, switchMap, map } from 'rxjs/operators';
 import { ApiService } from './api.service';
 import { Expense } from 'src/app/shared/models/expense.model';
@@ -68,6 +68,27 @@ export class ExpenseService {
     this.expenseReconciledSubject.next();
   }
 
+  /** The records on this device, with the category itself where only its id was stored: without its type an income counts as spending. */
+  private localExpenses(): Observable<any[]> {
+    return forkJoin([
+      this.offlineStorage.getEntities<any>('expense'),
+      this.offlineStorage.getEntities<any>('category'),
+    ]).pipe(
+      map(([expenses, categories]) => {
+        const byId = new Map<string, any>();
+        for (const c of categories) {
+          byId.set(c._id, c);
+          if (c._clientId) byId.set(c._clientId, c);
+        }
+        return expenses.map((e) =>
+          typeof e.category === 'string' && byId.has(e.category)
+            ? { ...e, category: byId.get(e.category) }
+            : e
+        );
+      })
+    );
+  }
+
   /** Returns counts over the owner's full merged expense dataset, not a filtered page. */
   getCategoryUsageCounts(): Observable<Record<string, number>> {
     return this.getExpenses().pipe(
@@ -125,7 +146,7 @@ export class ExpenseService {
       return this.apiService.get<any>(this.endpoint, httpParams).pipe(
         map((response) => this.normalizeExpenseResponse(response)),
         switchMap((expenses) => {
-          return this.offlineStorage.getEntities<any>('expense').pipe(
+          return this.localExpenses().pipe(
             map((localExpenses) => {
               const pendingLocal = localExpenses.filter(
                 (e) => e._syncStatus === SyncStatus.PENDING
@@ -206,7 +227,7 @@ export class ExpenseService {
           if (!this.shouldFallbackOffline(error)) {
             return throwError(() => error);
           }
-          return this.offlineStorage.getEntities<any>('expense').pipe(
+          return this.localExpenses().pipe(
             map((localExpenses) => {
               let filtered = (localExpenses as Expense[]).filter(
                 (e: any) => !e._isDeleted
@@ -243,7 +264,7 @@ export class ExpenseService {
     if (!this.expensesCache$ || forceRefresh) {
       this.expensesCache$ = this.getAllPages().pipe(
         switchMap((expenses) => {
-          return this.offlineStorage.getEntities<any>('expense').pipe(
+          return this.localExpenses().pipe(
             map((localExpenses) => {
               const pendingLocal = localExpenses.filter(
                 (e) => e._syncStatus === SyncStatus.PENDING
@@ -313,8 +334,7 @@ export class ExpenseService {
             return throwError(() => error);
           }
           this.expensesCache$ = null; // clear cache so next online call refetches
-          return this.offlineStorage
-            .getEntities<any>('expense')
+          return this.localExpenses()
             .pipe(
               map((localExpenses) =>
                 (localExpenses as Expense[]).filter(
@@ -566,7 +586,7 @@ export class ExpenseService {
     startDate: Date,
     endDate: Date
   ): Observable<{ income: number; expenses: number }> {
-    return this.offlineStorage.getEntities<any>('expense').pipe(
+    return this.localExpenses().pipe(
       map((expenses) => {
         const filtered = expenses.filter((e: any) => {
           const d = new Date(e.date);
