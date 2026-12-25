@@ -74,16 +74,6 @@
     letter-spacing: 0;
     text-align: center;
   }
-  :host ion-select::part(icon) {
-    position: static;
-    inset: auto;
-    transform: none;
-    margin-inline-start: 8px;
-    flex-shrink: 0;
-  }
-  :host ion-select::part(container) {
-    padding: 0;
-  }
 
   :host {
     color: var(--ion-text-color);
