@@ -108,6 +108,16 @@ describe('HomePageComponent', () => {
     await settle();
     expect(modal.opened.length).toBe(count);
   });
+
+  it('says when the currency was not saved, and asks again', async () => {
+    const { c, modal, toast } = open();
+    profile.updateProfile.and.returnValue(of(null));
+    modal.answers = [{ role: 'save', data: 'SAR' }];
+    await (c as any).promptForCurrency({ currency: '' });
+    expect(toast.presentErrorToast).toHaveBeenCalledOnceWith('top', 'MOBILE.CURRENCY_NOT_SAVED');
+    await (c as any).promptForCurrency({ currency: '' });
+    expect(modal.opened.length).toBe(2);
+  });
 });
 
 describe('TransactionsComponent on the home screen', () => {

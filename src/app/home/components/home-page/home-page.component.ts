@@ -649,7 +649,11 @@ export class HomePageComponent
     await modal.present();
     const { data, role } = await modal.onDidDismiss<string | null>();
     if (role === 'save' && data) {
-      this.profileData.updateProfile({ currency: data }).subscribe();
+      this.profileData.updateProfile({ currency: data }).subscribe((saved) => {
+        if (saved) return;
+        HomePageComponent.currencyPromptShown = false; // still no currency: ask again
+        void this.toastService.presentErrorToast('top', this.translateService.instant('MOBILE.CURRENCY_NOT_SAVED'));
+      });
     }
   }
 

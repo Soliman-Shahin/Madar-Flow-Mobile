@@ -16,6 +16,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Router } from '@angular/router';
 import { Subscription, combineLatest } from 'rxjs';
 import { ProfileService } from 'src/app/modules/profile/services/profile.service';
+import { ToastService } from 'src/app/shared/services/toast.service';
 import { CurrencySheetComponent } from 'src/app/shared/components/prompt-sheets/currency-sheet.component';
 import { PlanLimitBannerComponent } from 'src/app/shared/components/plan-limit-banner/plan-limit-banner.component';
 import {
@@ -77,6 +78,7 @@ export class VaultPageComponent implements OnInit, OnDestroy {
   private readonly profile = inject(ProfileService);
   private readonly modals = inject(ModalController);
   private readonly alerts = inject(AlertController);
+  private readonly toasts = inject(ToastService);
   private readonly translate = inject(TranslateService);
   private readonly router = inject(Router);
   private readonly cdr = inject(ChangeDetectorRef);
@@ -309,7 +311,9 @@ export class VaultPageComponent implements OnInit, OnDestroy {
     await modal.present();
     const { data, role } = await modal.onDidDismiss<string | null>();
     if (role === 'save' && data) {
-      this.profile.updateProfile({ currency: data }).subscribe();
+      this.profile.updateProfile({ currency: data }).subscribe((saved) => {
+        if (!saved) void this.toasts.presentErrorToast('top', this.translate.instant('MOBILE.CURRENCY_NOT_SAVED'));
+      });
     }
   }
 
