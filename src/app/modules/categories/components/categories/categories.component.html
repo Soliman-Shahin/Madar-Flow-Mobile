@@ -14,14 +14,7 @@
         @if (vm.response) {
         <span class="sub-title"
           >{{ vm.response.total }}
-          {{
-            (vm.response.total === 1
-              ? "CATEGORIES.COUNT_ONE"
-              : vm.response.total === 2
-              ? "CATEGORIES.COUNT_TWO"
-              : "CATEGORIES.COUNT_OTHER"
-            ) | translate
-          }}</span
+          {{ countKey('CATEGORIES', vm.response.total) | translate }}</span
         >
         }
       </div>

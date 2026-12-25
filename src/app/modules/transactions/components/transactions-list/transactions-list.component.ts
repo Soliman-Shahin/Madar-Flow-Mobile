@@ -72,6 +72,7 @@ interface TransactionGroup {
   net: number;
   items: TransactionItem[];
 }
+import { countKey } from 'src/app/shared/utils/count-key.util';
 
 @Component({
   selector: 'app-transactions-list',
@@ -94,6 +95,7 @@ interface TransactionGroup {
   ],
 })
 export class TransactionsListComponent extends BaseComponent implements OnInit {
+  readonly countKey = countKey;
   readonly syncLabel = expenseSyncLabel;
   readonly syncAttention = expenseSyncAttention;
   // Signals for state management

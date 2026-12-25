@@ -33,6 +33,7 @@ import { AsyncPipe } from '@angular/common';
 import { PlanService } from '../../../../core/services/plan.service';
 import { PlanLimitBannerComponent } from '../../../../shared/components/plan-limit-banner/plan-limit-banner.component';
 import { ExpenseService } from 'src/app/core/services/expense.service';
+import { countKey } from 'src/app/shared/utils/count-key.util';
 
 @Component({
   selector: 'app-categories',
@@ -54,6 +55,7 @@ export class CategoriesComponent
   extends BaseListComponent<Category>
   implements OnInit
 {
+  readonly countKey = countKey;
   private actionSheetController = inject(ActionSheetController);
   private translate = inject(TranslateService);
   private planService = inject(PlanService);

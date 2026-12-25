@@ -150,3 +150,14 @@ app-home-page .dashboard .chart-container {
 ion-modal.main-modal:has(app-expense-form) {
   --height: min(620px, 100dvh);
 }
+
+// Dark mode: the chosen tab was darker than, or as dark as, its track. One rule for every segment.
+body.dark ion-segment {
+  --background: var(--mf-surface-sunken);
+  background: var(--mf-surface-sunken);
+}
+
+body.dark ion-segment ion-segment-button::part(indicator-background) {
+  background: #2c3852;
+  box-shadow: inset 0 0 0 1px #4a5a7d;
+}

@@ -69,9 +69,11 @@ export class BudgetsPageComponent implements OnInit, OnDestroy {
 
   /** The line under a name: how much of the limit is used, or that there is none. */
   describe(r: Row): string {
-    return r.limit
-      ? this.t.instant('BUDGET.USED', { limit: this.num(r.limit), left: this.num(Math.max(0, r.limit - r.spent)) })
-      : this.t.instant('BUDGET.NO_LIMIT');
+    if (!r.limit) return this.t.instant('BUDGET.NO_LIMIT');
+    const limit = this.num(r.limit);
+    return r.spent > r.limit
+      ? this.t.instant('BUDGET.OVER_BY', { limit, over: this.num(r.spent - r.limit) })
+      : this.t.instant('BUDGET.USED', { limit, left: this.num(r.limit - r.spent) });
   }
 
   private row(id: string | null, title: string, icon: string, color: string | null, spent: number, limit: number | null): Row {
