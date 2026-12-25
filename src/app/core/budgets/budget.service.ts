@@ -8,6 +8,7 @@ import { ProfileService } from 'src/app/modules/profile/services/profile.service
 import { editTimeAfter } from '../accounts/edit-time';
 import { Budget, BudgetLimits, OVERALL_BUDGET_ID, budgetIdFor, localBudgetId } from './budget.types';
 import { roundMoney } from '../accounts/account-balance';
+import { moneyDecimals } from 'src/app/shared/utils/currencies';
 
 interface ServerBudget {
   clientId: string;
@@ -86,7 +87,7 @@ export class BudgetService {
         ownerUserId: owner,
         scope: categoryId ? 'category' : 'overall',
         categoryId: categoryId ?? undefined,
-        amount: roundMoney(amount),
+        amount: roundMoney(amount, moneyDecimals(this.currency())),
         currency: this.currency(),
         updatedAt: now,
         synced: 0,

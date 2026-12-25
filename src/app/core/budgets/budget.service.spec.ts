@@ -67,7 +67,7 @@ describe('BudgetService', () => {
   it('saves an overall limit and a category limit under ids that say what they are for', async () => {
     await service.set(null, 15000);
     await service.set('cat1', 2000.456);
-    expect(service.limits).toEqual({ overall: 15000, byCategory: { cat1: 2000.456 } });
+    expect(service.limits).toEqual({ overall: 15000, byCategory: { cat1: 2000.46 } });
     expect((await db.budgets.get('u1:b_overall'))?.scope).toBe('overall');
     expect((await db.budgets.get('u1:b_cat_cat1'))?.categoryId).toBe('cat1');
   });

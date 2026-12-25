@@ -3,9 +3,9 @@ import { FormsModule } from '@angular/forms';
 import { IonicModule, ModalController } from '@ionic/angular';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Account, AccountKind, MAX_AMOUNT } from 'src/app/core/accounts/account.types';
+import { moneyDecimals } from 'src/app/shared/utils/currencies';
 import { CurrencySheetComponent } from 'src/app/shared/components/prompt-sheets/currency-sheet.component';
 import { ledgerDetailSheet } from 'src/app/shared/ui/sheet/sheet-options';
-import { moneyDecimals } from 'src/app/shared/utils/currencies';
 
 export type AccountFormResult =
   | { action: 'save'; name: string; kind: AccountKind; currency: string; openingBalance: number; last4: string[] }
