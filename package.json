@@ -10,7 +10,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "lint": "ng lint",
-    "resources": "capacitor-assets generate",
+    "resources": "npx @capacitor/assets generate",
     "sync": "cap sync",
     "sync:android": "cap sync android",
     "sync:ios": "cap sync ios",
@@ -73,24 +73,23 @@
     "zone.js": "~0.15.1"
   },
   "devDependencies": {
-    "@angular-devkit/build-angular": "^21.2.16",
+    "@angular-devkit/build-angular": "^21.2.34",
     "@angular-eslint/builder": "19.8.1",
     "@angular-eslint/eslint-plugin": "19.8.1",
     "@angular-eslint/eslint-plugin-template": "19.8.1",
     "@angular-eslint/schematics": "19.8.1",
     "@angular-eslint/template-parser": "19.8.1",
-    "@angular/cli": "^21.2.16",
+    "@angular/cli": "^21.2.34",
     "@angular/compiler-cli": "^21.2.25",
     "@angular/language-service": "^21.2.25",
-    "@capacitor/assets": "^3.0.5",
     "@capacitor/cli": "^8.4.1",
-    "@ionic/angular-toolkit": "^11.0.1",
+    "@ionic/angular-toolkit": "^13.0.0",
     "@playwright/test": "^1.64.1",
     "@types/crypto-js": "^4.2.2",
     "@types/jasmine": "~5.1.15",
-    "@typescript-eslint/eslint-plugin": "8.62.0",
-    "@typescript-eslint/parser": "8.62.0",
-    "@typescript-eslint/utils": "8.62.0",
+    "@typescript-eslint/eslint-plugin": "8.77.0",
+    "@typescript-eslint/parser": "8.77.0",
+    "@typescript-eslint/utils": "8.77.0",
     "axe-core": "4.14.1",
     "eslint": "8.57.1",
     "eslint-plugin-import": "^2.32.0",
@@ -121,6 +120,16 @@
     "websocket-driver": "^0.8.3",
     "@codetrix-studio/capacitor-google-auth": {
       "@capacitor/core": "$@capacitor/core"
-    }
+    },
+    "glob@^13.0.0": "^14.0.9",
+    "minimatch@^10.0.0": "^11.0.23",
+    "semver@^7.0.0": "^7.8.6",
+    "tar": "^8.2.1",
+    "terser": "^5.51.4",
+    "sockjs": {
+      "uuid": "^11.1.1"
+    },
+    "http-proxy-middleware@^3.0.0": "^3.0.11",
+    "qs": "^6.17.1"
   }
 }
