@@ -1,4 +1,4 @@
-<div class="chart-container" [attr.aria-label]="ariaLabel">
+<div class="chart-container" [attr.aria-label]="ariaLabel | translate">
   @if (title) {
     <h3 class="chart-title">{{ title | translate }}</h3>
   }
@@ -7,7 +7,7 @@
     <div
       class="chart-wrapper"
       role="img"
-      [attr.aria-label]="chartDescription"
+      [attr.aria-label]="chartDescription | translate"
       (mouseleave)="onMouseLeave()"
       (mousemove)="onMouseMove($event)"
       >
@@ -43,7 +43,7 @@
                   [style.height]="getBarHeight(item.value)"
                   [style.min-height]="item.value > 0 ? null : '0'"
                   [style.background]="getBarColor(item)"
-                  [attr.aria-label]="item.name + ': ' + item.value"
+                  [attr.aria-label]="(item.name | translate) + ': ' + item.value"
                   role="img"
                 ></div>
               </div>

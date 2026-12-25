@@ -109,14 +109,14 @@ export class ExpenseService {
 
   /** Without a limit the server gives the newest 50 only; every figure needs all of them. */
   // shortcut: past 1000 records, ones with the very same date at a page edge may repeat or be missed, until the server also sorts by _id
-  private getAllPages(skip = 0): Observable<Expense[]> {
+  private getAllPages(filters = new HttpParams(), skip = 0): Observable<Expense[]> {
     const limit = 1000; // the most the server gives at once
-    const params = new HttpParams({ fromObject: { skip, limit } });
+    const params = filters.appendAll({ skip, limit });
     return this.apiService.get<any>(this.endpoint, params).pipe(
       switchMap((response) => {
         const page = this.normalizeExpenseResponse(response);
         return response?.hasMore
-          ? this.getAllPages(skip + limit).pipe(
+          ? this.getAllPages(filters, skip + limit).pipe(
               map((rest) => [...page, ...rest])
             )
           : of(page);
@@ -143,8 +143,12 @@ export class ExpenseService {
         httpParams = httpParams.set('_t', Date.now().toString());
       }
 
-      return this.apiService.get<any>(this.endpoint, httpParams).pipe(
-        map((response) => this.normalizeExpenseResponse(response)),
+      const matching$ = httpParams.has('limit')
+        ? this.apiService
+            .get<any>(this.endpoint, httpParams)
+            .pipe(map((response) => this.normalizeExpenseResponse(response)))
+        : this.getAllPages(httpParams);
+      return matching$.pipe(
         switchMap((expenses) => {
           return this.localExpenses().pipe(
             map((localExpenses) => {
