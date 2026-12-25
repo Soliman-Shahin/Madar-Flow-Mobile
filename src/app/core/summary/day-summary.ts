@@ -1,4 +1,5 @@
 import { buildExportRows } from 'src/app/modules/settings/export/export-data.util';
+import { roundMoney } from 'src/app/core/accounts/account-balance';
 
 export interface DaySummary {
   /** Recorded transactions dated today, income and spending. */
@@ -32,9 +33,9 @@ export function buildDaySummary(
   const top = [...byCat.entries()].sort((a, b) => b[1] - a[1])[0];
   return {
     count: rows.length,
-    income: Math.round(income * 100) / 100,
-    expense: Math.round(expense * 100) / 100,
-    topCategory: top ? { name: top[0], total: Math.round(top[1] * 100) / 100 } : undefined,
+    income: roundMoney(income),
+    expense: roundMoney(expense),
+    topCategory: top ? { name: top[0], total: roundMoney(top[1]) } : undefined,
   };
 }
 

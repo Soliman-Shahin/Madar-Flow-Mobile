@@ -113,7 +113,7 @@
   } @else if (showReceiptItems() && receipt()?.items?.length) {
   <ul class="mf-detail__receipt-items">
     @for (item of receipt()!.items; track $index) {
-    <li><span dir="auto">{{ item.name }}</span><bdi class="mf-detail__receipt-amount">{{ item.amount | number : "1.2-2" }}</bdi></li>
+    <li><span dir="auto">{{ item.name }}</span><bdi class="mf-detail__receipt-amount">{{ item.amount | number : "1.2-3" }}</bdi></li>
     }
   </ul>
   } }

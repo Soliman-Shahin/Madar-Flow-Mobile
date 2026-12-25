@@ -7,6 +7,7 @@ import { TokenService } from 'src/app/modules/auth/services';
 import { ProfileService } from 'src/app/modules/profile/services/profile.service';
 import { editTimeAfter } from '../accounts/edit-time';
 import { Budget, BudgetLimits, OVERALL_BUDGET_ID, budgetIdFor, localBudgetId } from './budget.types';
+import { roundMoney } from '../accounts/account-balance';
 
 interface ServerBudget {
   clientId: string;
@@ -85,7 +86,7 @@ export class BudgetService {
         ownerUserId: owner,
         scope: categoryId ? 'category' : 'overall',
         categoryId: categoryId ?? undefined,
-        amount: Math.round(amount * 100) / 100,
+        amount: roundMoney(amount),
         currency: this.currency(),
         updatedAt: now,
         synced: 0,

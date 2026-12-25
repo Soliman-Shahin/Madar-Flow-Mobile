@@ -1,4 +1,5 @@
 import { merchantKey } from 'src/app/core/capture/merchant-key';
+import { roundMoney } from 'src/app/core/accounts/account-balance';
 
 export interface RecurringItem {
   /** The merchant key; what the person dismisses. */
@@ -103,7 +104,7 @@ export function detectRecurring(
     out.push({
       key,
       label: latest.label || key,
-      amount: Math.round(amount * 100) / 100,
+      amount: roundMoney(amount),
       last: noon(latest.at).toISOString(),
       next: next.toISOString(),
       count: rows.length,

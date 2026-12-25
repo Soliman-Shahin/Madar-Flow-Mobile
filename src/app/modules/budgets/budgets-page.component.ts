@@ -11,6 +11,7 @@ import { categoryTitle } from 'src/app/shared/pipes/category-title.pipe';
 import { LedgerRowComponent } from 'src/app/shared/ui/ledger-row/ledger-row.component';
 import { ledgerDetailSheet } from 'src/app/shared/ui/sheet/sheet-options';
 import { BudgetLimitSheetComponent } from './budget-limit-sheet.component';
+import { moneyDecimals } from 'src/app/shared/utils/currencies';
 
 interface Row {
   /** The category id, or null for the monthly total. */
@@ -59,7 +60,7 @@ export class BudgetsPageComponent implements OnInit, OnDestroy {
   }
 
   num(n: number): string {
-    return new Intl.NumberFormat(this.t.currentLang || undefined, { maximumFractionDigits: 2 }).format(n);
+    return new Intl.NumberFormat(this.t.currentLang || undefined, { maximumFractionDigits: moneyDecimals(this.currency) }).format(n);
   }
 
   pct(r: Row): number {

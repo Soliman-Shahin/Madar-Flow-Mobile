@@ -11,6 +11,7 @@ import { TokenService } from 'src/app/modules/auth/services';
 import { ProfileService } from 'src/app/modules/profile/services/profile.service';
 import { BudgetService } from './budget.service';
 import { BudgetLevel, budgetLevel, monthKey, monthSpentByCategory, totalOf, worsened } from './budget-status';
+import { moneyDecimals } from 'src/app/shared/utils/currencies';
 
 const CHANNEL_ID = 'madar_flow_budget_private';
 const ID_BASE = 92000;
@@ -108,7 +109,7 @@ export class BudgetAlertService {
         importance: 3,
         visibility: 0,
       });
-      const money = (n: number) => `${new Intl.NumberFormat(this.translate.currentLang || undefined, { maximumFractionDigits: 2 }).format(n)}${currency ? ' ' + currency : ''}`;
+      const money = (n: number) => `${new Intl.NumberFormat(this.translate.currentLang || undefined, { maximumFractionDigits: moneyDecimals(currency) }).format(n)}${currency ? ' ' + currency : ''}`;
       await LocalNotifications.schedule({
         notifications: due.map((d) => ({
           id: ID_BASE + (hash(d.id) % ID_SPAN),

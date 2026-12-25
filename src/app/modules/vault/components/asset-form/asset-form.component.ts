@@ -21,6 +21,8 @@ import {
   valuate,
 } from 'src/app/core/vault/vault-valuation';
 import { AssetType, GoldForm, GoldKarat, MarketPrices, VaultAsset } from 'src/app/core/vault/vault.types';
+import { moneyDecimals } from 'src/app/shared/utils/currencies';
+import { roundMoney } from 'src/app/core/accounts/account-balance';
 
 type Draft = Omit<VaultAsset, 'id' | 'ownerUserId' | 'updatedAt' | 'synced'> & { id?: string };
 
@@ -379,7 +381,7 @@ export class AssetFormComponent implements OnInit {
   /** Today's price of one gram of the chosen karat, in the base currency. */
   get todayGoldPrice(): number | null {
     const p24 = goldPerGram24(this.base, this.prices, this.goldOverride);
-    return p24 === null ? null : round2(priceForKarat(p24, this.karat));
+    return p24 === null ? null : roundMoney(priceForKarat(p24, this.karat), moneyDecimals(this.base));
   }
 
   get todayRate(): number | null {
@@ -426,7 +428,7 @@ export class AssetFormComponent implements OnInit {
         return {
           ...common,
           type: 'gold',
-          cost: { amount: round2(grams * ppg + making), currency: base },
+          cost: { amount: roundMoney(grams * ppg + making, moneyDecimals(base)), currency: base },
           details: {
             grams,
             karat: this.karat,
@@ -443,7 +445,7 @@ export class AssetFormComponent implements OnInit {
         return {
           ...common,
           type: 'currency',
-          cost: { amount: round2(amount * rate), currency: base },
+          cost: { amount: roundMoney(amount * rate, moneyDecimals(base)), currency: base },
           details: { code: this.code, amount, rate },
         };
       }
@@ -473,7 +475,7 @@ export class AssetFormComponent implements OnInit {
         return {
           ...common,
           type: 'investment',
-          cost: { amount: round2(qty * buy), currency: base },
+          cost: { amount: roundMoney(qty * buy, moneyDecimals(base)), currency: base },
           details: {
             symbol,
             quantity: qty,
@@ -576,7 +578,7 @@ export class AssetFormComponent implements OnInit {
           name: 'amount',
           type: 'number',
           min: 0,
-          value: this.preview?.value != null ? round2(this.preview.value) : undefined,
+          value: this.preview?.value != null ? roundMoney(this.preview.value, moneyDecimals(this.base)) : undefined,
         },
       ],
       buttons: [
@@ -614,5 +616,4 @@ export class AssetFormComponent implements OnInit {
   }
 }
 
-const round2 = (n: number) => Math.round(n * 100) / 100;
 const round4 = (n: number) => Math.round(n * 10000) / 10000;

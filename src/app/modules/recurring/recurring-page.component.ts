@@ -6,6 +6,7 @@ import { RecurringItem, daysUntil } from 'src/app/core/recurring/recurring-detec
 import { RecurringService } from 'src/app/core/recurring/recurring.service';
 import { ProfileService } from 'src/app/modules/profile/services/profile.service';
 import { LedgerRowComponent } from 'src/app/shared/ui/ledger-row/ledger-row.component';
+import { moneyDecimals } from 'src/app/shared/utils/currencies';
 
 /** Payments that come back every month, found from what the person recorded. */
 @Component({
@@ -44,7 +45,7 @@ export class RecurringPageComponent implements OnInit, OnDestroy {
   }
 
   num(n: number): string {
-    return new Intl.NumberFormat(this.t.currentLang || undefined, { maximumFractionDigits: 2 }).format(n);
+    return new Intl.NumberFormat(this.t.currentLang || undefined, { maximumFractionDigits: moneyDecimals(this.currency) }).format(n);
   }
 
   dueText(i: RecurringItem): string {

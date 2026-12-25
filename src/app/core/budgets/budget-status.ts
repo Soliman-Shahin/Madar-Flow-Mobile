@@ -1,3 +1,5 @@
+import { roundMoney } from '../accounts/account-balance';
+
 export type BudgetLevel = 'ok' | 'warn' | 'over';
 
 /** From here on the person is told they are close to the limit. */
@@ -31,7 +33,7 @@ interface RawExpense {
 
 /** Everything spent in the month, whatever the category. */
 export function totalOf(byCategory: Record<string, number>): number {
-  return Math.round(Object.values(byCategory).reduce((n, v) => n + v, 0) * 100) / 100;
+  return roundMoney(Object.values(byCategory).reduce((n, v) => n + v, 0));
 }
 
 /** `YYYY-MM` in local time. */
@@ -63,7 +65,7 @@ export function monthSpentByCategory(expenses: RawExpense[], categories: RawCate
     if (!cat || cat.type === 'income') continue;
     const id = String(cat._id ?? cat._clientId ?? '');
     if (!id) continue;
-    out[id] = Math.round(((out[id] ?? 0) + amount) * 100) / 100;
+    out[id] = roundMoney((out[id] ?? 0) + amount);
   }
   return out;
 }

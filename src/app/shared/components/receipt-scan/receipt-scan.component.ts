@@ -25,6 +25,8 @@ import {
   ScanResult,
   ScanStage,
 } from 'src/app/core/receipts/receipt-scan.service';
+import { moneyDecimals } from 'src/app/shared/utils/currencies';
+import { roundMoney } from 'src/app/core/accounts/account-balance';
 
 /**
  * The "scan a receipt" strip at the top of the new-transaction form.
@@ -366,7 +368,7 @@ export class ReceiptScanComponent {
         return;
       }
       this.converted = { from, to, rate: Math.round(rate * 10000) / 10000 };
-      this.convertedAmount.emit(Math.round(e.total * rate * 100) / 100);
+      this.convertedAmount.emit(roundMoney(e.total * rate, moneyDecimals(to)));
     } finally {
       this.converting = false;
       this.cdr.markForCheck();

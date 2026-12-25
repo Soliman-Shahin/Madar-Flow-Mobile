@@ -51,6 +51,8 @@ import {
   VaultAsset,
 } from 'src/app/core/vault/vault.types';
 import { AssetFormComponent } from '../asset-form/asset-form.component';
+import { moneyDecimals } from 'src/app/shared/utils/currencies';
+import { roundMoney } from 'src/app/core/accounts/account-balance';
 
 interface Row {
   asset: VaultAsset;
@@ -207,7 +209,7 @@ export class VaultPageComponent implements OnInit, OnDestroy {
       }
       case 'currency': {
         const d = a.details as CurrencyDetails;
-        return t('VAULT.SUB_CURRENCY', { amount: n(d.amount), code: d.code });
+        return t('VAULT.SUB_CURRENCY', { amount: n(d.amount, moneyDecimals(d.code)), code: d.code });
       }
       case 'certificate': {
         const d = a.details as CertificateDetails;
@@ -409,7 +411,7 @@ export class VaultPageComponent implements OnInit, OnDestroy {
     const market = goldPerGram24(this.base, this.prices, null);
     const marketK =
       market !== null
-        ? Math.round(((market * karat) / 24) * 100) / 100
+        ? roundMoney((market * karat) / 24, moneyDecimals(this.base))
         : undefined;
     const same =
       this.override?.karat === karat ? this.override.entered : undefined;

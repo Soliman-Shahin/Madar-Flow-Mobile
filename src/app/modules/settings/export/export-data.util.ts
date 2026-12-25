@@ -1,4 +1,5 @@
 import { localDateKey } from 'src/app/shared/utils/ledger-day.util';
+import { roundMoney } from 'src/app/core/accounts/account-balance';
 
 export type ExportPeriod =
   | 'this-month'
@@ -239,7 +240,7 @@ export function toCsv(rows: ExportRow[], labels: CsvLabels): string {
       csvCell(r.category),
       csvCell(r.description),
       // Numbers are written plain (no quotes) so spreadsheets keep them numeric.
-      r.amount.toFixed(2),
+      r.amount.toFixed(Number.isInteger(roundMoney(r.amount * 100)) ? 2 : 3),
       ...(labels.account ? [csvCell(r.account ?? '')] : []),
       ...(labels.source ? [csvCell(r.source ?? 'manual')] : []),
     ].join(',')

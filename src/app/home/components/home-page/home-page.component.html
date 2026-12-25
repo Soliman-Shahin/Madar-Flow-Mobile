@@ -398,7 +398,7 @@
           (maskedChange)="setAmountsMasked($event)"
         >
           <span>{{ (m.accounts.length === 1 ? 'ACCOUNTS.COUNT_ONE' : 'ACCOUNTS.COUNT_OTHER') | translate : { n: m.accounts.length } }}</span>
-          @if (m.assets; as a) {<span>{{ 'MONEY.FACT_ASSETS' | translate : { value: assetsText(a.value) } }}</span>}
+          @if (m.assets; as a) {<span>{{ 'MONEY.FACT_ASSETS' | translate : { value: assetsText(a.value, m.currency) } }}</span>}
         </app-balance-hero>
         <app-unlinked-bar class="mf-home-unlinked"></app-unlinked-bar>
         } @else {

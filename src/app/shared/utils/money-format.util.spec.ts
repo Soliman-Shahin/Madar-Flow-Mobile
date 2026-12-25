@@ -11,7 +11,7 @@ describe('money-format.util', () => {
   it('formats income with a plus sign and grouping', () => {
     expect(formatMoneyParts(1234567.891, 'income')).toEqual({
       sign: '+',
-      digits: '1,234,567.89',
+      digits: '1,234,567.891',
     });
   });
 

@@ -5,6 +5,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Account, AccountKind, MAX_AMOUNT } from 'src/app/core/accounts/account.types';
 import { CurrencySheetComponent } from 'src/app/shared/components/prompt-sheets/currency-sheet.component';
 import { ledgerDetailSheet } from 'src/app/shared/ui/sheet/sheet-options';
+import { moneyDecimals } from 'src/app/shared/utils/currencies';
 
 export type AccountFormResult =
   | { action: 'save'; name: string; kind: AccountKind; currency: string; openingBalance: number; last4: string[] }
@@ -141,7 +142,8 @@ export class AccountFormComponent implements OnInit {
   get balanceHint(): string {
     if (!this.isEdit) return this.t.instant('ACCOUNTS.FORM_BALANCE_NEW_HINT');
     const now = this.currentBalance;
-    const text = now === undefined ? '' : new Intl.NumberFormat(this.t.currentLang || undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(now);
+    const digits = moneyDecimals(this.currency());
+    const text = now === undefined ? '' : new Intl.NumberFormat(this.t.currentLang || undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(now);
     return this.t.instant('ACCOUNTS.FORM_BALANCE_EDIT_HINT', { now: text });
   }
 
