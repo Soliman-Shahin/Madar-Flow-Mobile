@@ -80,7 +80,7 @@ When using a physical device, set a backend address the device can reach. Device
 | Staging bundle | `npm run build` or `npm run build:staging` | `environment.staging.ts` |
 | Production bundle | `npm run build:prod` | `environment.prod.ts` |
 
-**The default build is staging.** Production builds run [assert-production-env.cjs](scripts/assert-production-env.cjs) first. The checked-in production API host is a placeholder and must be configured for the intended deployment before that build can pass.
+**The default build is staging.** No staging server exists yet, so set its host in `environment.staging.ts` before using that build. Production builds run [assert-production-env.cjs](scripts/assert-production-env.cjs) first. The checked-in production API host is a placeholder and must be configured for the intended deployment before that build can pass.
 
 Frontend environment values are included in the app bundle. Keep server credentials and service-account material on the backend.
 
