@@ -102,6 +102,7 @@ export class SubscriptionPage implements OnInit {
       });
     } finally {
       this.isLoading = false;
+      this.changeDetectorRef.markForCheck();
     }
   }
 
@@ -196,6 +197,7 @@ export class SubscriptionPage implements OnInit {
       });
     } finally {
       this.isChangingPlan = false;
+      this.changeDetectorRef.markForCheck();
     }
   }
 
@@ -237,6 +239,7 @@ export class SubscriptionPage implements OnInit {
       });
     } finally {
       this.isChangingPlan = false;
+      this.changeDetectorRef.markForCheck();
     }
   }
 
@@ -262,6 +265,7 @@ export class SubscriptionPage implements OnInit {
       });
     } finally {
       this.isChangingPlan = false;
+      this.changeDetectorRef.markForCheck();
     }
   }
 

@@ -71,8 +71,11 @@ describe('SubscriptionPage', () => {
       expect(said()).withContext(outcome).toBe(message);
     }
     plans.getMyPlan.and.rejectWith(new Error());
+    let drawn = true;
+    spyOn((c as any).changeDetectorRef, 'markForCheck').and.callFake(() => { drawn = c.isLoading; });
     void c.loadData();
     flushMicrotasks();
     expect([c.loadError, c.isLoading, said()]).toEqual([true, false, 'SUBSCRIPTION.LOAD_FAILED']);
+    expect(drawn).withContext('still loading on screen').toBeFalse();
   }));
 });
