@@ -173,13 +173,6 @@ ion-select.mf-bk__select {
   font-size: var(--mf-text-callout);
   font-weight: var(--mf-weight-medium);
   color: var(--mf-primary);
-
-  // the shared style lays the caret over the text
-  &::part(icon) {
-    position: static;
-    transform: none;
-    margin-inline-start: var(--mf-space-2);
-  }
 }
 
 .mf-bk__tags {

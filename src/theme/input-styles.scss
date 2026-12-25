@@ -130,19 +130,9 @@ ion-select {
   position: relative;
   z-index: 2;
   
-  // Fix dropdown arrow position for LTR
-&::part(icon) {
-    position: absolute;
-    inset-inline-end: var(--ew-space-5);
-    top: 50%;
-    transform: translateY(-50%);
-    margin: 0;
-  }
-  
-  // Ensure proper spacing for the arrow
-&::part(container) {
-    padding-inline-end: var(--ew-space-10);
-    padding-inline-start: 0;
+  &::part(icon) {
+    margin-inline-start: 8px;
+    flex-shrink: 0;
   }
 }
 

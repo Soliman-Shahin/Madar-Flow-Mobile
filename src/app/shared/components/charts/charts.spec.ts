@@ -60,7 +60,7 @@ describe('BarChartComponent', () => {
   it('draws one bar for each value', () => {
     const { c } = draw(BarChartComponent);
     expect(c.getBarHeight(300)).not.toBe(c.getBarHeight(100));
-    expect(c.getBarColor(0)).not.toBe(c.getBarColor(1));
+    expect(c.getBarColor(c.chartData[0])).not.toBe(c.getBarColor(c.chartData[1]));
     const clicked: any[] = [];
     c.dataPointClick?.subscribe((x: any) => clicked.push(x));
     c.barClick?.subscribe((x: any) => clicked.push(x));
@@ -68,5 +68,18 @@ describe('BarChartComponent', () => {
     expect(clicked).toEqual([data[1]]);
     c.onMouseLeave();
     expect(c.tooltipVisible).toBeFalse();
+  });
+
+  it('keeps each colour with its bar when right-to-left reverses them', () => {
+    const { c } = draw(BarChartComponent);
+    const colours = () => Object.fromEntries(c.chartData.map((x: any) => [x.name, c.getBarColor(x)]));
+    c.directionService = { currentDirection: 'ltr' };
+    c.ngOnChanges({ data: {} });
+    const ltr = colours();
+    c.directionService = { currentDirection: 'rtl' };
+    c.ngOnChanges({ data: {} });
+    expect(c.chartData[0].name).toBe('Rent');
+    expect(colours()).toEqual(ltr);
+    expect(ltr['Food']).toBe('var(--mf-income)');
   });
 });

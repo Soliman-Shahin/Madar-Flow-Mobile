@@ -168,9 +168,8 @@ export class BarChartComponent
     return `${Math.max(percentage, 3)}%`;
   }
 
-  getBarColor(index: number): string {
-    const own = this.data?.[index]?.color;
-    if (typeof own === 'string' && own) return own;
+  getBarColor(item: ChartData): string {
+    if (item.color) return item.color;
     // Income first (green), then spending in the identity blue — spending is
     // normal, not an error.
     const colors = [
@@ -181,18 +180,18 @@ export class BarChartComponent
       'var(--mf-cat-6)',
       'var(--mf-cat-8)',
     ];
-    return colors[index % colors.length];
+    // Place in the given data, not on screen: right-to-left draws the bars reversed.
+    return colors[this.data.indexOf(item) % colors.length];
   }
 
   onMouseEnter(
     event: MouseEvent | FocusEvent,
-    item: ChartData,
-    index: number
+    item: ChartData
   ): void {
     this.tooltipData = {
       label: item.name,
       value: item.value.toString(),
-      color: this.getBarColor(index),
+      color: this.getBarColor(item),
     };
     this.tooltipVisible = true;
     if (event instanceof MouseEvent) {
