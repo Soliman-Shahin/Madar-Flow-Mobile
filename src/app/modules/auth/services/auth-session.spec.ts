@@ -1,3 +1,4 @@
+import { TrustedDeviceService } from './trusted-device.service';
 import { Component } from '@angular/core';
 import {
   TestBed,
@@ -96,6 +97,7 @@ describe('AUTH.1 consumer sessions', () => {
       // errorInterceptor -> ToastService needs the translation service.
       imports: [TranslateModule.forRoot()],
       providers: [
+        { provide: TrustedDeviceService, useValue: { isSupported: () => false } },
         provideHttpClient(
           withInterceptors([errorInterceptor, authInterceptor])
         ),

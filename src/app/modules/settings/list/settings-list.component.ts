@@ -7,7 +7,7 @@ import { BiometricService } from 'src/app/core/services/biometric.service';
 import { TelemetryService } from 'src/app/core/services/telemetry.service';
 import { ReceiptPrefsService } from 'src/app/core/receipts/receipt-prefs.service';
 import { BiometricSignInService } from 'src/app/modules/auth/services/biometric-signin.service';
-import { IonicModule, IonSelect } from '@ionic/angular';
+import { AlertController, IonicModule, IonSelect } from '@ionic/angular';
 import { AuthService } from 'src/app/modules/auth/services/auth.service';
 import { User } from 'src/app/modules/auth/models';
 import { TranslateModule } from '@ngx-translate/core';
@@ -118,6 +118,7 @@ export class SettingsListComponent extends BaseComponent implements OnInit {
   private biometricSignInService = inject(BiometricSignInService);
   private pushNotificationService = inject(PushNotificationService);
   private profileService = inject(ProfileService);
+  private alertController = inject(AlertController);
 
   constructor() {
     super();
@@ -279,21 +280,8 @@ export class SettingsListComponent extends BaseComponent implements OnInit {
         event.target.checked = false;
         return;
       }
-      try {
-        await this.biometricSignInService.enroll(
-          'This device',
-          'android',
-          this.authService.getCurrentUserId() || undefined
-        );
-        this.biometricSignInEnabled = true;
-      } catch {
-        event.target.checked = false;
-        this.biometricSignInEnabled = false;
-        this.toastService.presentErrorToast(
-          'bottom',
-          this.translateService.instant('SETTINGS.BIOMETRIC_SIGNIN_FAILED')
-        );
-      }
+      this.biometricSignInEnabled = await this.enrollBiometricSignIn();
+      event.target.checked = this.biometricSignInEnabled;
     } else {
       try {
         await this.biometricSignInService.revoke();
@@ -309,6 +297,57 @@ export class SettingsListComponent extends BaseComponent implements OnInit {
       }
     }
     this.cdr.markForCheck();
+  }
+
+  /** An older session has to give the password before a fingerprint is saved. */
+  private async enrollBiometricSignIn(password?: string): Promise<boolean> {
+    try {
+      await this.biometricSignInService.enroll(
+        'This device',
+        'android',
+        this.authService.getCurrentUserId() || undefined,
+        password
+      );
+      return true;
+    } catch (error: any) {
+      const code = error?.error?.error?.code;
+      if (code === 'REAUTH_REQUIRED' || code === 'INVALID_PASSWORD') {
+        const typed = await this.askPassword(code === 'INVALID_PASSWORD');
+        return typed ? this.enrollBiometricSignIn(typed) : false;
+      }
+      this.toastService.presentErrorToast(
+        'bottom',
+        this.translateService.instant('SETTINGS.BIOMETRIC_SIGNIN_FAILED')
+      );
+      return false;
+    }
+  }
+
+  private async askPassword(wrong: boolean): Promise<string | undefined> {
+    const t = (key: string) => this.translateService.instant(key);
+    const alert = await this.alertController.create({
+      header: t('TWO_FACTOR.CONFIRM_IDENTITY'),
+      message: t(
+        wrong
+          ? 'TWO_FACTOR.WRONG_PASSWORD'
+          : 'TWO_FACTOR.PASSWORD_FOR_FINGERPRINT'
+      ),
+      inputs: [
+        {
+          name: 'password',
+          type: 'password',
+          placeholder: t('AUTH.PASSWORD'),
+          attributes: { autocomplete: 'current-password' },
+        },
+      ],
+      buttons: [
+        { text: t('COMMON.CANCEL'), role: 'cancel' },
+        { text: t('TWO_FACTOR.CONFIRM'), role: 'confirm' },
+      ],
+    });
+    await alert.present();
+    const { role, data } = await alert.onDidDismiss();
+    return role === 'confirm' ? data?.values?.password || undefined : undefined;
   }
 
   toggleReceiptsOnline(event: any): void {
