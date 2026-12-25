@@ -16,7 +16,7 @@ let nextHeroId = 0;
   imports: [IonicModule, TranslateModule, AmountComponent],
   templateUrl: './balance-hero.component.html',
   // the field, the label, the amount and the mask button are the month hero's own
-  styleUrls: ['../../../home/components/month-hero/month-hero.component.scss', './balance-hero.component.scss'],
+  styleUrls: ['./balance-hero.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BalanceHeroComponent {

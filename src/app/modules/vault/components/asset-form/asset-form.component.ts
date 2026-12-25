@@ -588,7 +588,8 @@ export class AssetFormComponent implements OnInit {
     });
     await alert.present();
     const { role, data } = await alert.onDidDismiss();
-    const n = Number(data?.values?.amount);
+    // an empty field is no amount, not a sale for nothing
+    const n = Number(data?.values?.amount || NaN);
     if (role === 'confirm' && Number.isFinite(n) && n >= 0) {
       this.status = 'sold';
       this.saleAmount = n;

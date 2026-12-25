@@ -67,18 +67,6 @@ describe('PermissionService', () => {
     expect(await bad).toBeFalse();
   });
 
-  it('reports every permission as missing when the lookup fails', async () => {
-    const req = [Permission.EXPENSE_EXPORT, Permission.ADMIN_USERS];
-    const p = service.getMissingPermissions(req);
-    http.expectOne((r) => r.url.endsWith('/scopes/missing')).error(new ProgressEvent('error'));
-    expect(await p).toEqual(req);
-    const q = service.getMissingPermissions(req);
-    http
-      .expectOne((r) => r.url.endsWith('/scopes/missing'))
-      .flush({ success: true, data: { missingPermissions: [Permission.ADMIN_USERS] } });
-    expect(await q).toEqual([Permission.ADMIN_USERS]);
-  });
-
   it('refresh reloads from the server', async () => {
     const p = service.refreshPermissions();
     http.expectOne((r) => r.url.endsWith('/scopes/me')).flush({ success: true, data: { permissions: [Permission.REPORT_ADVANCED] } });

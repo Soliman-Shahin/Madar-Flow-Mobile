@@ -32,7 +32,7 @@ module.exports = function (config) {
         { type: 'text-summary' }
       ],
       // A floor, checked in CI (--code-coverage): raise it when the figure grows, never lower it.
-      check: { global: { statements: 61, branches: 56, functions: 56, lines: 61 } }
+      check: { global: { statements: 75, branches: 65, functions: 72, lines: 76 } }
     },
     reporters: ['progress', 'kjhtml'],
     port: 9876,

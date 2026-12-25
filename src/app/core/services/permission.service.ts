@@ -27,13 +27,6 @@ interface CheckPermissionResponse {
   };
 }
 
-interface MissingPermissionsResponse {
-  success: boolean;
-  data: {
-    missingPermissions: Permission[];
-  };
-}
-
 @Injectable({
   providedIn: 'root',
 })
@@ -143,26 +136,6 @@ export class PermissionService {
     } catch (error) {
       console.error('Error checking permission:', error);
       return false;
-    }
-  }
-
-  /**
-   * Get missing permissions from a list of required permissions
-   */
-  async getMissingPermissions(
-    requiredPermissions: Permission[]
-  ): Promise<Permission[]> {
-    try {
-      const response = await firstValueFrom(
-        this.http.post<MissingPermissionsResponse>(
-          `${this.apiUrl}/scopes/missing`,
-          { requiredScopes: requiredPermissions }
-        )
-      );
-      return response.data.missingPermissions;
-    } catch (error) {
-      console.error('Error getting missing permissions:', error);
-      return requiredPermissions; // Return all as missing on error
     }
   }
 

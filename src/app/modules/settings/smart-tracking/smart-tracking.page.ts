@@ -62,6 +62,7 @@ export class SmartTrackingPage implements OnInit {
   async setSummary(on: boolean, hour: number): Promise<void> {
     if (this.busy) return;
     this.busy = true;
+    this.summaryOn = on; // follow the switch, so a refusal moves it back
     const ok = await this.summary.configure({ enabled: on, hour });
     this.busy = false;
     if (!ok) this.toast.presentErrorToast('bottom', this.t.instant('SUMMARY.PERMISSION_DENIED'));
@@ -74,6 +75,7 @@ export class SmartTrackingPage implements OnInit {
   }
 
   async setRemind(on: boolean): Promise<void> {
+    this.remindOn = on; // follow the switch, so a refusal moves it back
     const ok = await this.recurring.setReminders(on);
     this.remindOn = ok && on;
     if (!ok) this.toast.presentErrorToast('bottom', this.t.instant('SUMMARY.PERMISSION_DENIED'));

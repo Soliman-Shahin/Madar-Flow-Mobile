@@ -93,6 +93,7 @@ export class CaptureHomeCardComponent implements OnInit, OnDestroy {
   async addClear(): Promise<void> {
     const batch = this.clear;
     if (!batch.length || this.busy) return;
+    this.busy = true;
     const lines = batch
       .slice(0, 8)
       .map((b) => `${b.item.type === 'income' ? '+' : '−'}${b.item.amount} ${b.item.currency}  ${b.description}`)
@@ -109,9 +110,12 @@ export class CaptureHomeCardComponent implements OnInit, OnDestroy {
     });
     await alert.present();
     const { role } = await alert.onDidDismiss();
-    if (role !== 'confirm') return;
+    if (role !== 'confirm') {
+      this.busy = false;
+      this.cdr.markForCheck();
+      return;
+    }
 
-    this.busy = true;
     this.cdr.markForCheck();
     let failed = false;
     for (const b of batch) {
@@ -124,7 +128,7 @@ export class CaptureHomeCardComponent implements OnInit, OnDestroy {
             category: b.categoryId,
             date: b.item.occurredAt as unknown as Date,
             accountId: b.item.accountId ?? link ?? undefined,
-            source: b.item.origin === 'notification' ? 'notification' : 'manual',
+            source: b.item.origin === 'share' || b.item.origin === 'shortcut' ? 'manual' : b.item.origin,
             captureRef: b.item.fingerprint,
           } as never)
         );

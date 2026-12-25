@@ -579,9 +579,6 @@ export class ProfilePageComponent extends BaseComponent implements OnInit {
       );
       return;
     }
-    this.isLoadingSalary$.next(true);
-    this.setLoading(true);
-    this.errorMessage$.next(null);
     const detailsRaw = this.details.getRawValue() || [];
     // the account an income lands in is not edited here: keep it with the entry it belongs to
     const linked = new Map(
@@ -610,6 +607,9 @@ export class ProfilePageComponent extends BaseComponent implements OnInit {
       );
       return;
     }
+    this.isLoadingSalary$.next(true);
+    this.setLoading(true);
+    this.errorMessage$.next(null);
     const currency = this.salaryForm.get('currency')?.getRawValue();
     const payload: Partial<UserProfile> = {
       salary: salaryPayload,

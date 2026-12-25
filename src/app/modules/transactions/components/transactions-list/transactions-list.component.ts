@@ -22,7 +22,6 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   Subject,
   debounceTime,
-  distinctUntilChanged,
   finalize,
   takeUntil,
 } from 'rxjs';
@@ -160,7 +159,7 @@ export class TransactionsListComponent extends BaseComponent implements OnInit {
   ) {
     super();
     this.searchSubject
-      .pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed())
+      .pipe(debounceTime(300), takeUntilDestroyed())
       .subscribe((term) => {
         this.searchTerm.set(term);
         this.loadTransactions();
