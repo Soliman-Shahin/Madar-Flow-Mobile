@@ -158,6 +158,7 @@ body.dark ion-segment {
 }
 
 body.dark ion-segment ion-segment-button::part(indicator-background) {
-  background: #2c3852;
-  box-shadow: inset 0 0 0 1px #4a5a7d;
+  // the page headers' own segment rule is more specific than this one
+  background: #2c3852 !important;
+  box-shadow: inset 0 0 0 1px #4a5a7d !important;
 }
