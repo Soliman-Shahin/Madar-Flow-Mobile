@@ -53,7 +53,10 @@ export class AuthCallbackComponent implements OnInit {
         this.authService.exchangeGoogleCode(code).subscribe({
           next: () => {
             this.completed = true;
-            void this.router.navigateByUrl('/home', { replaceUrl: true });
+            const next = this.authService.twoFactorChallenge()
+              ? '/auth/login'
+              : '/home';
+            void this.router.navigateByUrl(next, { replaceUrl: true });
           },
           error: () => this.fail('auth_failed'),
         });

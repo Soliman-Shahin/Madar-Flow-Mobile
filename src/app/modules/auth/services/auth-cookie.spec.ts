@@ -85,6 +85,27 @@ describe('AUTH.1 browser cookie sessions', () => {
     expect(JSON.stringify(localStorage)).not.toContain('synthetic-password');
   }));
 
+  it('opens no session until the two-factor code is accepted', fakeAsync(() => {
+    auth.login(user.email, 'synthetic-password', true).subscribe();
+    requests.expectOne(api('/user/login')).flush({
+      success: true,
+      data: { twoFactorRequired: true, challengeToken: 'challenge-1' },
+    });
+    flushMicrotasks();
+    expect(auth.isLoggedIn).toBeFalse();
+    expect(auth.twoFactorChallenge()?.token).toBe('challenge-1');
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/auth/login');
+
+    auth.verifyTwoFactor('123456').subscribe();
+    const verify = requests.expectOne(api('/user/2fa/verify'));
+    // "Remember me" from the first step still applies.
+    expect(verify.request.headers.get('X-Auth-Persistence')).toBe('persistent');
+    verify.flush({ success: true, data: { user, accessToken: jwt(3600) } });
+    flushMicrotasks();
+    expect(auth.isLoggedIn).toBeTrue();
+    expect(auth.twoFactorChallenge()).toBeNull();
+  }));
+
   it('renews through a CSRF token and accepts a response without a refresh token', fakeAsync(() => {
     void tokens.saveSession(user, jwt(10), '', false);
     flushMicrotasks();

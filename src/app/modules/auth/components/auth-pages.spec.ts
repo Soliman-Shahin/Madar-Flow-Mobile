@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { Platform } from '@ionic/angular';
 import { NEVER, Subject, of, throwError } from 'rxjs';
 import { AuthService } from 'src/app/modules/auth/services';
@@ -6,7 +7,7 @@ import { bare, settle, stub } from 'src/testing/bare';
 import { LoginComponent } from './login/login.component';
 import { SignupComponent } from './signup/signup.component';
 
-const auth = () => ({ user$: of(null), isLoggedIn$: of(false), login: jasmine.createSpy().and.returnValue(of({})), loginWithGoogle: jasmine.createSpy().and.returnValue(of({})), signup: jasmine.createSpy().and.returnValue(of({})) });
+const auth = () => ({ twoFactorChallenge: signal(null), verifyTwoFactor: jasmine.createSpy().and.returnValue(of({})), user$: of(null), isLoggedIn$: of(false), login: jasmine.createSpy().and.returnValue(of({})), loginWithGoogle: jasmine.createSpy().and.returnValue(of({})), signup: jasmine.createSpy().and.returnValue(of({})) });
 
 describe('LoginComponent', () => {
   afterEach(() => localStorage.removeItem('savedEmail'));
