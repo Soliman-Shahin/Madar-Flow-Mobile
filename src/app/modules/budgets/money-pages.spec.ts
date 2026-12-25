@@ -33,6 +33,7 @@ describe('BudgetsPageComponent', () => {
     await settle();
     expect(c.rows.map((r) => [r.id, r.spent, r.limit])).toEqual([['food', 80, 100], ['fun', 500, null]]);
     expect([c.total.spent, c.pct(c.total), c.pct(c.rows[0]), c.rows[0].level !== 'ok', c.describe(c.rows[0]), c.describe(c.rows[1])]).toEqual([580, 58, 80, true, 'BUDGET.USED', 'BUDGET.NO_LIMIT']);
+    expect(c.describe({ ...c.rows[0], spent: 130 })).toBe('BUDGET.OVER_BY');
     await c.edit(c.rows[0]);
     expect(budgets.set).not.toHaveBeenCalled();
     modal.answers = [{ role: 'save', data: { amount: 200 } }, { role: 'save', data: { amount: null } }];

@@ -174,7 +174,8 @@ export class MoneyPageComponent implements OnInit, OnDestroy {
     // the kind is left out when it is the very name ("Cash" the cash account)
     const parts = kind.trim().toLowerCase() === a.name.trim().toLowerCase() ? [] : [kind];
     const last4 = a.matchHints?.last4?.[0];
-    if (last4) parts.push(`••${last4}`);
+    // isolated left-to-right, or an Arabic line shows the dots after the digits
+    if (last4) parts.push(`\u2066••${last4}\u2069`);
     if (a.limited) parts.push(this.t.instant('ACCOUNTS.NOT_SYNCED'));
     return parts.join(' · ');
   }

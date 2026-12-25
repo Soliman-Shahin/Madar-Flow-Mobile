@@ -10,14 +10,7 @@
         @if (transactions()) {
         <span class="sub-title"
           >{{ transactions().length }}
-          {{
-            (transactions().length === 1
-              ? "TRANSACTIONS.COUNT_ONE"
-              : transactions().length === 2
-              ? "TRANSACTIONS.COUNT_TWO"
-              : "TRANSACTIONS.COUNT_OTHER"
-            ) | translate
-          }}</span
+          {{ countKey('TRANSACTIONS', transactions().length) | translate }}</span
         >
         }
       </div>
