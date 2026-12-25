@@ -22,7 +22,6 @@ import { initSentry } from './app/core/monitoring/sentry';
 
 // Functional interceptors
 import { retryInterceptor } from './app/core/interceptors/retry.interceptor';
-import { encryptionAdvancedInterceptor } from './app/core/interceptors/encryption.interceptor';
 import { authInterceptor } from './app/modules/auth/helper/authInterceptor';
 import { cacheInterceptor } from './app/core/interceptors/cache.interceptor';
 import { errorInterceptor } from './app/core/interceptors/error.interceptor';
@@ -123,7 +122,6 @@ if (!(window as any).__appBootstrapped) {
       provideHttpClient(
         withInterceptors([
           retryInterceptor,
-          encryptionAdvancedInterceptor,
           errorInterceptor,
           authInterceptor,
           planLimitInterceptor,
