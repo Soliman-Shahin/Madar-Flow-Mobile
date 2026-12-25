@@ -59,6 +59,7 @@
     "CURRENCY_PROMPT_TITLE": "اختر عملتك",
     "CURRENCY_PROMPT_MESSAGE": "ستظهر المبالغ بهذه العملة. يمكنك تغييرها لاحقًا من ملفك الشخصي.",
     "CURRENCY_PROMPT_LATER": "لاحقًا",
+    "CURRENCY_NOT_SAVED": "لم يتم حفظ عملتك. تحقق من اتصالك وحاول مرة أخرى.",
     "AMOUNT_ERROR": "أدخل مبلغًا لا يقل عن 0.01.",
     "RECORD": "المعاملة",
     "EDIT": "تعديل المعاملة"

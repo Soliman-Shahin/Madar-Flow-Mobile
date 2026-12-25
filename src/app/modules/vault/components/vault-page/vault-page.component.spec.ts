@@ -61,6 +61,14 @@ describe('VaultPageComponent', () => {
     expect(modal.opened.length).toBe(1);
   });
 
+  it('says when the currency was not saved', async () => {
+    const { c, modal, toast } = open('');
+    profile.updateProfile.and.returnValue(of(null));
+    modal.answers = [{ role: 'save', data: 'KWD' }];
+    await c.chooseCurrency();
+    expect(toast.presentErrorToast).toHaveBeenCalledOnceWith('top', 'MOBILE.CURRENCY_NOT_SAVED');
+  });
+
   it('uses the price a person typed for their karat, then goes back to the market', async () => {
     const { c, alert } = open();
     const market = c.rows[0].valuation.value;
