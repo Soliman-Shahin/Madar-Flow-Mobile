@@ -27,7 +27,7 @@
       </div>
     </ion-title>
     <ion-buttons slot="end">
-      @if (vm.response && vm.response.total > 1) {
+      @if (vm.response && vm.response.total > 1 && !hasActiveFilters()) {
       @if (reorderMode) {
       <ion-button (click)="toggleReorder()">
         {{ "LEDGER.DONE" | translate }}
@@ -200,16 +200,5 @@
     ></ion-note
   >
   }
-  <ion-infinite-scroll
-    [disabled]="
-      vm.isLoading ||
-      !!vm.errorMessage ||
-      !vm.response ||
-      vm.response.data.length >= vm.response.total
-    "
-    (ionInfinite)="onIonInfinite($event)"
-  >
-    <ion-infinite-scroll-content> </ion-infinite-scroll-content>
-  </ion-infinite-scroll>
 </ion-content>
 }

@@ -145,14 +145,13 @@ export class AddCategoryComponent extends BaseComponent implements OnInit {
   }
 
   addCategory(): void {
-    if (this.loading.getValue()) return;
-    this.formSubmitted = true;
-    if (this.categoryForm.invalid) {
-      return;
-    }
+    // formSubmitted stays on until the page is left, so a second tap adds nothing
+    if (this.loading.getValue() || this.formSubmitted) return;
+    if (this.categoryForm.invalid) return;
     const title = String(this.categoryForm.get('title')?.value ?? '').trim();
     this.categoryForm.patchValue({ title }, { emitEvent: false });
     if (!title) return;
+    this.formSubmitted = true;
     this.loading.next(true);
     this.errorMessage.next('');
     this.categoryService

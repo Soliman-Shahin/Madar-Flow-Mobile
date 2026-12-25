@@ -9,7 +9,6 @@ import {
 } from '@angular/core';
 import {
   ActionSheetController,
-  InfiniteScrollCustomEvent,
   IonSearchbar,
   ItemReorderEventDetail,
   RefresherCustomEvent,
@@ -71,18 +70,14 @@ export class CategoriesComponent
     errorMessage: this.errorMessage.asObservable(),
   });
 
-  sizeOptions = {
-    pageSizeOptions: this.pageSizeOptions,
-    pageSize: this.pageSize,
-  };
-
   sortOptions = {
     sortBy: 'order',
   };
 
   readonly #defaultParams: CategoryParams = {
     skip: 0,
-    limit: this.pageSize,
+    // the whole list at once: the row order can only be saved for a list that is all here
+    limit: 1000,
     sort: this.sortOptions?.sortBy as string,
   };
 
@@ -94,7 +89,6 @@ export class CategoriesComponent
     return this.#paramsSub.getValue();
   }
 
-  isActionSheetOpen = false;
   selectedCategory: Category | null = null;
   searchQuery = '';
   activeType: 'all' | 'income' | 'outcome' = 'all';
@@ -189,43 +183,13 @@ export class CategoriesComponent
       )
       .subscribe((res: any) => {
         if (res) {
-          const currentResponse = this._responseSub.getValue();
-          const params = this.#paramsSub.getValue();
-          // If it's the first page (or a filter was applied), replace the data
-          if (params.skip === 0 || !currentResponse) {
-            this._responseSub.next(res);
-          } else {
-            // Otherwise, append the new data for infinite scroll
-            this._responseSub.next({
-              ...currentResponse, // Keep current response metadata (like total)
-              data: [...currentResponse.data, ...res.data], // Merge only the data arrays
-            });
-          }
+          this._responseSub.next(res);
         }
       });
   }
 
-  onIonInfinite(ev: InfiniteScrollCustomEvent) {
-    this.loadMoreCategories();
-    setTimeout(() => {
-      ev.target.complete();
-    }, 500);
-  }
-
-  loadMoreCategories() {
-    if (this.loading.getValue()) return; // Prevent multiple requests
-
-    const currentParams = this.#paramsSub.getValue();
-    const nextParams = {
-      ...currentParams,
-      skip: currentParams.skip + currentParams.limit,
-    };
-    this.#paramsSub.next(nextParams);
-  }
-
   doRefresh(ev: RefresherCustomEvent) {
-    // Reset pagination and filters to their default state
-    this.#paramsSub.next(this.#defaultParams);
+    this.#paramsSub.next({ ...this.#paramsSub.getValue() });
     setTimeout(() => ev.target.complete(), 600);
   }
 
@@ -264,8 +228,16 @@ export class CategoriesComponent
           order: index,
         })
       );
-      this.categoryService.updateOrder(reorderedCategories).subscribe();
       this._responseSub.next({ ...currentResponse });
+      this.categoryService.updateOrder(reorderedCategories).subscribe({
+        error: () => {
+          this.toastService.presentErrorToast(
+            'bottom',
+            this.translateService.instant('COMMON.ERRORS.DEFAULT')
+          );
+          this.#paramsSub.next({ ...this.#paramsSub.getValue() });
+        },
+      });
     }
     ev.detail.complete();
   }
@@ -347,6 +319,7 @@ export class CategoriesComponent
       .trim()
       .toLowerCase();
     this.searchQuery = query;
+    this.reorderMode = false;
     const currentParams = this.#paramsSub.getValue();
     this.#paramsSub.next({
       ...currentParams,
@@ -357,7 +330,8 @@ export class CategoriesComponent
 
   filterByType(event: any) {
     const type = event.detail.value;
-    this.activeType = type === 'all' ? 'all' : type;
+    this.activeType = type;
+    this.reorderMode = false;
     const currentParams = this.#paramsSub.getValue();
     this.#paramsSub.next({
       ...currentParams,
@@ -381,9 +355,5 @@ export class CategoriesComponent
     this.searchQuery = '';
     this.activeType = 'all';
     this.#paramsSub.next({ ...this.#defaultParams });
-  }
-
-  setOpen(isOpen: boolean) {
-    this.isActionSheetOpen = isOpen;
   }
 }

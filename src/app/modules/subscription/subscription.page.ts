@@ -110,6 +110,7 @@ export class SubscriptionPage implements OnInit {
 
     let message = '';
     switch (this.reason) {
+      case 'limit_reached':
       case 'limit_exceeded':
         message = 'SUBSCRIPTION.LIMIT_REACHED_MSG';
         break;

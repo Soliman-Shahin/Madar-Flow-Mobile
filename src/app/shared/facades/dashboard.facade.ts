@@ -313,80 +313,7 @@ export class DashboardFacade {
     month: number,
     year: number
   ): Observable<NamedValue[]> {
-    const startInclusive = new Date(year, month - 1, 1).getTime();
-    const endExclusive = new Date(year, month, 1).getTime();
-    return forkJoin({
-      categoriesResp: this.categories.getCategories({
-        skip: 0,
-        limit: 1000,
-        sort: 'name',
-      }),
-      expenses: this.expenses.getExpenses(),
-    }).pipe(
-      map(({ categoriesResp, expenses }) => {
-        const categoriesWrapped = categoriesResp as
-          | { data?: Category[] | { data?: Category[] }; total?: number }
-          | Category[];
-        const categories: Category[] = Array.isArray(categoriesWrapped)
-          ? categoriesWrapped
-          : (categoriesWrapped?.data as any)?.data ??
-            (categoriesWrapped?.data as Category[]) ??
-            [];
-        const byId = new Map<
-          string,
-          { name: string; type?: string; color?: string }
-        >();
-        categories.forEach((c) =>
-          byId.set(c._id, {
-            name: (c as any).title || c.title,
-            type: (c as any).type,
-            color: (c as any).color,
-          })
-        );
-
-        const expArr: Expense[] = unwrapList<Expense>(expenses);
-        const sums = new Map<string, number>();
-        const colors = new Map<string, string>();
-
-        expArr
-          .filter((e) => {
-            const rawDate = e?.date || e?.createdAt;
-            if (!rawDate) return false;
-            const t = new Date(rawDate).getTime();
-            return t >= startInclusive && t < endExclusive;
-          })
-          .forEach((e) => {
-            // Only aggregate expense (non-income) categories
-            let name = 'Uncategorized';
-            let catType: string | undefined;
-            let catColor: string | undefined;
-            if (e.category && typeof e.category === 'object') {
-              name =
-                (e.category as any).title || (e.category as any).title || name;
-              catType = (e.category as any).type;
-              catColor = (e.category as any).color;
-            } else if (typeof e.category === 'string') {
-              const meta = byId.get(e.category);
-              if (meta) {
-                name = meta.name;
-                catType = meta.type;
-                catColor = meta.color;
-              }
-            }
-            if (catColor && !colors.has(name)) colors.set(name, catColor);
-            const typeLower = (catType ?? '').toString().toLowerCase();
-            if (typeLower === 'income') return; // skip income lines
-
-            const amt = Number(e.amount);
-            if (!Number.isFinite(amt) || Number.isNaN(amt)) return;
-            sums.set(name, (sums.get(name) || 0) + amt);
-          });
-
-        return Array.from(sums.entries())
-          .map(([name, value]) => ({ name, value, color: colors.get(name) }))
-          .sort((a, b) => b.value - a.value);
-      })
-    );
+    return this.expenseByCategoryForRange(new Date(year, month - 1, 1), new Date(year, month, 1));
   }
 
   // Compute daily expense totals for a custom date range
@@ -397,10 +324,10 @@ export class DashboardFacade {
     const startInclusive = startDate.getTime();
     const endExclusive = endDate.getTime();
 
+    // by the calendar: a day is 23 or 25 hours long when the clocks change
+    const dayOf = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000;
     // Calculate number of days in the range
-    const daysDiff = Math.ceil(
-      (endExclusive - startInclusive) / (1000 * 60 * 60 * 24)
-    );
+    const daysDiff = dayOf(new Date(endExclusive - 1)) - dayOf(startDate) + 1;
 
     return this.expenses.getExpenses().pipe(
       map((resp) => {
@@ -425,13 +352,11 @@ export class DashboardFacade {
             const expenseDate = new Date(
               (e as any)?.date || (e as any)?.createdAt
             );
-            const dayIndex = Math.floor(
-              (expenseDate.getTime() - startInclusive) / (1000 * 60 * 60 * 24)
-            );
+            const dayIndex = dayOf(expenseDate) - dayOf(startDate);
             if (dayIndex >= 0 && dayIndex < daysDiff) daily[dayIndex] += amt;
           });
         return daily.map((v, i) => {
-          const date = new Date(startInclusive + i * 24 * 60 * 60 * 1000);
+          const date = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i);
           return { name: `${date.getDate()}/${date.getMonth() + 1}`, value: v };
         });
       })

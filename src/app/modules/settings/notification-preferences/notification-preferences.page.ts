@@ -62,6 +62,8 @@ export class NotificationPreferencesPage extends BaseComponent implements OnInit
           this.cdr.markForCheck();
         },
         error: () => {
+          // the saved value did not change, so the binding would leave the switch where the person put it
+          (event.target as HTMLIonToggleElement).checked = this.isEnabled(category.key, channel);
           this.busy.delete(key);
           this.toastService.presentErrorToast('bottom', this.translateService.instant('SETTINGS.NOTIFICATION_PREFERENCES_FAILED'));
           this.cdr.markForCheck();
