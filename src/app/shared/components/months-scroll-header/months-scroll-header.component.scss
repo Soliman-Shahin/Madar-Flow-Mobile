@@ -78,10 +78,13 @@
 }
 
 :host-context(app-home-page) .months-scroll-container {
-  padding-block: 8px;
+  padding-block: 4px 2px;
   .month-item {
     min-width: 48px;
     min-height: 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     margin-inline: 4px;
     padding: 6px 8px;
     border: 0;

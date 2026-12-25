@@ -39,15 +39,8 @@ app-home-page .dashboard {
   .dash-name {
     overflow-wrap: anywhere;
   }
-  .dash-greeting,
-  .dash-date-day {
+  .dash-greeting {
     color: var(--ew-wallet-muted);
-  }
-  .dash-header__date {
-    background: none;
-    border: 0;
-    backdrop-filter: none;
-    flex-shrink: 0;
   }
   .card-section {
     border: 0;

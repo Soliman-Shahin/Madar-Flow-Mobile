@@ -37,6 +37,7 @@ export class MonthsScrollHeaderComponent
   @ViewChild('monthsContainer') monthsContainer!: ElementRef;
 
   months: MonthYear[] = [];
+  readonly currentYear = new Date().getFullYear();
   private _didInitialForceCenter = false;
   private _initialForceTries = 0;
 

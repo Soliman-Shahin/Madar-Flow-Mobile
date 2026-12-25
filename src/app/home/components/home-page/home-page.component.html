@@ -153,14 +153,6 @@
           <h1 class="dash-name">{{ displayUsername }}</h1>
         </div>
       </div>
-      <div class="dash-header__date">
-        <span class="dash-date-day">
-          {{ currentDate | date : "EEE" : undefined : currentLang }}
-        </span>
-        <span class="dash-date-full">
-          {{ currentDate | date : "d MMM" : undefined : currentLang }}
-        </span>
-      </div>
     </div>
     <!-- ── Month Selector ── -->
     <app-months-scroll-header
