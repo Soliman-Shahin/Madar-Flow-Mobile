@@ -6,10 +6,11 @@ export const environment = {
   production: false,
   // Browser REST calls stay same-origin and are routed by proxy.conf.js.
   browserApiUrl: '/api/v1',
-  // Native Capacitor calls continue to use the absolute Backend URL.
-  nativeApiUrl: 'https://expenses-wallet.up.railway.app/v1',
+  // Native Capacitor calls use the absolute URL. On a device or emulator, forward the port:
+  // `adb reverse tcp:3000 tcp:3000`.
+  nativeApiUrl: 'http://localhost:3000/v1',
   // Non-REST connections (for example Socket.IO) use the absolute origin.
-  backendOrigin: 'https://expenses-wallet.up.railway.app',
+  backendOrigin: 'http://localhost:3000',
   /** @deprecated Use browserApiUrl, nativeApiUrl, or backendOrigin explicitly. */
   apiUrl: '/api/v1',
 

@@ -1,11 +1,12 @@
 export const environment = {
   production: true,
-  // Staging: current Railway service. Default for `npm run build`.
-  browserApiUrl: 'https://expenses-wallet.up.railway.app/v1',
-  nativeApiUrl: 'https://expenses-wallet.up.railway.app/v1',
-  backendOrigin: 'https://expenses-wallet.up.railway.app',
+  // No staging server exists. `.invalid` never resolves; set the real host here when there is one.
+  // This configuration is the default for `npm run build`.
+  browserApiUrl: 'https://staging.invalid/v1',
+  nativeApiUrl: 'https://staging.invalid/v1',
+  backendOrigin: 'https://staging.invalid',
   /** @deprecated Use browserApiUrl, nativeApiUrl, or backendOrigin explicitly. */
-  apiUrl: 'https://expenses-wallet.up.railway.app/v1',
+  apiUrl: 'https://staging.invalid/v1',
 
   // Google OAuth
   google: {
