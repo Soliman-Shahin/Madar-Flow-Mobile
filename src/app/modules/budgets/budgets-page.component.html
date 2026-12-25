@@ -23,7 +23,7 @@
               [category]="describe(total)"
               [icon]="'wallet-outline'"
               [amount]="total.spent"
-              kind="expense"
+              kind="neutral"
               [currency]="currency"
             />
             @if (total.limit) {
@@ -47,7 +47,7 @@
                   [color]="r.color"
                   [icon]="r.icon"
                   [amount]="r.spent"
-                  kind="expense"
+                  kind="neutral"
                   [currency]="currency"
                 />
                 @if (r.limit) {

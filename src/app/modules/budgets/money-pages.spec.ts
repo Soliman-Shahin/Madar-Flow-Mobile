@@ -1,3 +1,7 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { provideIonicAngular } from '@ionic/angular/standalone';
+import { TranslateModule } from '@ngx-translate/core';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { AccountService } from 'src/app/core/accounts/account.service';
 import { BudgetService } from 'src/app/core/budgets/budget.service';
@@ -36,6 +40,16 @@ describe('BudgetsPageComponent', () => {
     await c.edit(c.total);
     expect(budgets.set.calls.allArgs()).toEqual([['fun', 200], [null, null]]);
     c.ngOnDestroy();
+  });
+
+  it('shows what was spent without a minus sign', () => {
+    TestBed.configureTestingModule({ imports: [BudgetsPageComponent, TranslateModule.forRoot()], providers: [provideIonicAngular(), provideRouter([]), stub(DatabaseService, {}), stub(BudgetService, {}), profile] });
+    spyOn(BudgetsPageComponent.prototype, 'ngOnInit');
+    const f = TestBed.createComponent(BudgetsPageComponent);
+    const c = f.componentInstance;
+    Object.assign(c, { loaded: true, currency: 'EGP', total: { id: null, title: '', spent: 80, limit: 100, level: 'near' }, rows: [] });
+    f.detectChanges();
+    expect(f.nativeElement.querySelector('app-amount').textContent).not.toContain('\u2212');
   });
 
   it('accepts only a real limit', () => {
