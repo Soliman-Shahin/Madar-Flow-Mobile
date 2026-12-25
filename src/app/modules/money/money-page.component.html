@@ -6,9 +6,8 @@
       </div>
     </ion-title>
     <ion-buttons slot="end">
-      <ion-button (click)="add()" [attr.aria-label]="'ACCOUNTS.ADD' | translate">
-        <ion-icon slot="icon-only" name="add"></ion-icon>
-      </ion-button>
+      <!-- named, so it is not mistaken for the "+" below that adds a transaction -->
+      <ion-button (click)="add()">{{ 'ACCOUNTS.ADD' | translate }}</ion-button>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
