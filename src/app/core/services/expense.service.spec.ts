@@ -154,19 +154,25 @@ describe('ExpenseService offline-first routing', () => {
     expect(calls.forgotten).toEqual([['server-id-1', 'client-id-1']]);
   });
 
-  it('reads every page when no filter is given', async () => {
+  it('reads every page, with or without a filter, and only the newest when asked for a few', async () => {
     const { service } = harness();
+    const asked: any[] = [];
     const all = Array.from({ length: 2300 }, (_, i) => ({ _id: `e${i}`, date: '2026-01-01', amount: 1 }));
     service.expensesCache$ = null;
     service.offlineStorage.getEntities = () => of([]);
     service.offlineStorage.mergeEntities = () => of(true);
     service.apiService.get = (_path: string, params: any) => {
       const skip = Number(params.get('skip'));
-      const limit = Number(params.get('limit'));
+      const limit = Number(params.get('limit') ?? 50); // what the server does
+      asked.push([params.get('startDate'), skip]);
       return of({ data: all.slice(skip, skip + limit), total: all.length, hasMore: skip + limit < all.length });
     };
     const got = (await firstValueFrom(service.getExpenses())) as any[];
     expect(new Set(got.map((e) => e._id)).size).toBe(2300);
     expect(got.length).toBe(2300);
+    asked.length = 0;
+    expect((await firstValueFrom(service.getExpenses({ startDate: 'x' }, true)) as any[]).length).toBe(2300);
+    expect(asked).toEqual([['x', 0], ['x', 1000], ['x', 2000]]);
+    expect((await firstValueFrom(service.getExpenses({ limit: 5 }, true)) as any[]).length).toBe(5);
   });
 });

@@ -567,6 +567,7 @@ export class ExpenseFormComponent
       type: 'outcome',
       amount: null,
       category: '',
+      accountId: this.money.defaultAccountId(),
       description: '',
       date: new Date().toISOString(),
     });

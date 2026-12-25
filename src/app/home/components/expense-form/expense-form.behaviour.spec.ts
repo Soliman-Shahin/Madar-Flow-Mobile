@@ -171,7 +171,7 @@ describe('ExpenseFormComponent', () => {
       const third = open();
       third.discardDraft();
       expect(drafts().get(owner)).toBeNull();
-      expect(third.expenseForm.value.amount).toBeNull();
+      expect(third.expenseForm.value).toEqual(jasmine.objectContaining({ amount: null, accountId: 'bank' }));
       tick(300);
     }));
 

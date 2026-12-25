@@ -67,6 +67,21 @@ test('a transaction created offline is queued and synced when the connection ret
   expect(after.filter((e) => e.description === description)).toHaveLength(1);
 });
 
+test('the first tap on a category counts while the keyboard is open', async ({ page }) => {
+  await login(page);
+  await openTransactions(page);
+  await openCreateSheet(page);
+  const amount = page.locator('input[type="number"]:not(.cloned-input)'); // Ionic copies a focused input for a moment
+  await amount.fill('5');
+  // the phone's keyboard closes when the amount loses the focus, and the form moves back down
+  await amount.evaluate((input) =>
+    input.addEventListener('blur', () => ((input.closest('form') as HTMLElement).style.paddingTop = '120px'))
+  );
+  const food = page.getByRole('group', { name: 'Category' }).getByRole('button', { name: 'Food' });
+  await food.tap();
+  await expect(food).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('amount is required before a transaction can be created', async ({ page }) => {
   await login(page);
   await openTransactions(page);

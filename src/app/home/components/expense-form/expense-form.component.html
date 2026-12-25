@@ -57,7 +57,7 @@
     }
 
     <!-- Type -->
-    <div class="mf-form__type" role="group">
+    <div class="mf-form__type" role="group" (mousedown)="$event.preventDefault()">
       <button
         type="button"
         class="mf-form__type-btn"
@@ -107,12 +107,13 @@
       }
     </div>
 
-    <!-- One-tap categories -->
+    <!-- One-tap categories. mousedown must not take the focus: the closing keyboard moves the form and the tap is lost -->
     @if (quickCategories.length > 0) {
     <div
       class="mf-form__chips"
       role="group"
       [attr.aria-label]="'EXPENSE.CATEGORY' | translate"
+      (mousedown)="$event.preventDefault()"
     >
       @for (category of quickCategories; track category._id) {
       <button
