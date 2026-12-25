@@ -145,11 +145,7 @@ export class CategoriesComponent
   }
 
   usageLabelKey(count: number): string {
-    return count === 1
-      ? 'CATEGORIES.USAGE_ONE'
-      : count === 2
-      ? 'CATEGORIES.USAGE_TWO'
-      : 'CATEGORIES.USAGE_OTHER';
+    return countKey('CATEGORIES', count, 'USAGE');
   }
 
   private checkPlanLimits() {

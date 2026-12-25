@@ -44,7 +44,7 @@ describe('CategoriesComponent', () => {
     expect(shown(c).length).toBe(25);
     reconciled.next();
     expect([c.usageCount('c1'), c.usageCount('c2'), c.usageCount(undefined)]).toEqual([2, 0, 0]);
-    expect([1, 2, 3].map((n) => c.usageLabelKey(n))).toEqual(['CATEGORIES.USAGE_ONE', 'CATEGORIES.USAGE_TWO', 'CATEGORIES.USAGE_OTHER']);
+    expect([1, 2, 3, 31].map((n) => c.usageLabelKey(n))).toEqual(['CATEGORIES.USAGE_ONE', 'CATEGORIES.USAGE_TWO', 'CATEGORIES.USAGE_OTHER', 'CATEGORIES.USAGE_MANY']);
   });
 
   it('keeps the search and the type through a refresh, and clears both', fakeAsync(() => {

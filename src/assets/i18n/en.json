@@ -529,6 +529,7 @@
     "USAGE_ONE": "transaction",
     "USAGE_TWO": "transactions",
     "USAGE_OTHER": "transactions",
+    "USAGE_MANY": "transactions",
     "EMPTY_TITLE": "No categories yet",
     "EMPTY_MESSAGE": "Add categories to organize your expenses.",
     "INCOME": "Income",

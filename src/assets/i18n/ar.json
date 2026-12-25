@@ -500,6 +500,7 @@
     "USAGE_ONE": "معاملة واحدة",
     "USAGE_TWO": "معاملتان",
     "USAGE_OTHER": "معاملات",
+    "USAGE_MANY": "معاملة",
     "EMPTY_TITLE": "لا توجد فئات بعد",
     "EMPTY_MESSAGE": "أضف بعض الفئات لتنظيم مصروفاتك.",
     "INCOME": "الدخل",
