@@ -23,6 +23,7 @@ import { AuthService } from 'src/app/modules/auth/services/auth.service';
 import { SyncStatus } from 'src/app/shared/models/sync.model';
 import { merge, skip, startWith, switchMap, tap } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { typedAmount } from 'src/app/shared/utils/typed-amount';
 
 @Component({
   selector: 'app-expense-detail',
@@ -85,9 +86,9 @@ export class ExpenseDetailComponent implements OnInit {
     const items: ReceiptItem[] = this.draftItems()
       .map((d) => ({
         name: d.name.trim().slice(0, 60),
-        amount: Number(String(d.amount).replace(',', '.')),
+        amount: typedAmount(String(d.amount)) ?? 0,
       }))
-      .filter((d) => d.name && Number.isFinite(d.amount) && d.amount > 0);
+      .filter((d) => d.name && d.amount > 0);
     const next: StoredReceipt = { ...r, items, reviewed: true };
     try {
       await this.receiptStore.save(next);

@@ -5,6 +5,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Account, AccountKind, MAX_AMOUNT } from 'src/app/core/accounts/account.types';
 import { CurrencySheetComponent } from 'src/app/shared/components/prompt-sheets/currency-sheet.component';
 import { ledgerDetailSheet } from 'src/app/shared/ui/sheet/sheet-options';
+import { digitsOnly, typedAmount } from 'src/app/shared/utils/typed-amount';
 
 export type AccountFormResult =
   | { action: 'save'; name: string; kind: AccountKind; currency: string; openingBalance: number; last4: string[] }
@@ -25,7 +26,6 @@ const MARK: Record<AccountKind, { icon: string; color: string }> = {
 /** Kinds that bank messages can name by the last digits of a card or account. */
 const HAS_DIGITS = new Set<AccountKind>(['bank', 'card', 'wallet']);
 
-const digitsOnly = (s: string) => s.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660));
 
 /**
  * Add or edit one account, in the same sheet shape as the transaction form: what it is, how much
@@ -111,14 +111,9 @@ export class AccountFormComponent implements OnInit {
 
   /** The opening balance as a number, or null when what was typed is not one (empty means zero). */
   private openingValue(): number | null {
-    let raw = digitsOnly(String(this.opening())).replace(/[\s٬]/g, '').replace('٫', '.').replace('−', '-');
-    if (raw === '') return 0;
-    // "1,000" is a thousand, as the app itself writes it; any other single comma is a decimal one
-    if (/^-?\d{1,3}(,\d{3})+(\.\d*)?$/.test(raw)) raw = raw.replace(/,/g, '');
-    else raw = raw.replace(',', '.');
-    if (!/^-?(\d+\.?\d*|\.\d+)$/.test(raw)) return null;
-    const n = Number(raw);
-    return Math.abs(n) <= MAX_AMOUNT ? n : null;
+    const text = String(this.opening()).trim();
+    const n = text === '' ? 0 : typedAmount(text);
+    return n !== null && Math.abs(n) <= MAX_AMOUNT ? n : null;
   }
 
   /** The card digits as a list, or null when a group is not exactly four digits. */
