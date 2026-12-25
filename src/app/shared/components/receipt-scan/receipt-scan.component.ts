@@ -135,6 +135,10 @@ import { roundMoney } from 'src/app/core/accounts/account-balance';
       :host {
         display: block;
       }
+      /* nothing to show yet: the file inputs alone must not leave a gap in the form */
+      :host:not(:has(div, p)) {
+        display: none;
+      }
       .rs {
         margin: 0 var(--mf-gutter) var(--mf-space-3);
         font-family: var(--mf-font-sans);
