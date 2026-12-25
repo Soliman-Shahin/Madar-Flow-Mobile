@@ -8,6 +8,11 @@ export const routes: Routes = [
       import('./sessions/sessions.page').then((m) => m.SessionsPage),
   },
   {
+    path: 'security',
+    loadComponent: () =>
+      import('./security/security.page').then((m) => m.SecurityPage),
+  },
+  {
     path: '',
     redirectTo: APP_ROUTES.SETTINGS.LIST,
     pathMatch: 'full',

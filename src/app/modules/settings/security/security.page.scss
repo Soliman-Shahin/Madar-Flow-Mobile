@@ -1,0 +1,113 @@
+@use "src/theme/mobile-secondary" as secondary;
+@include secondary.settings;
+
+.mf-security {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mf-space-4);
+  padding-block: var(--mf-space-2)
+    calc(var(--mf-space-6) + var(--mf-tabbar-clearance));
+  font-family: var(--mf-font-sans);
+
+  ion-spinner {
+    align-self: center;
+  }
+}
+
+.mf-security__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mf-space-3);
+  padding: var(--mf-space-4);
+  border-radius: var(--mf-radius-lg);
+  background: var(--mf-surface);
+  color: var(--mf-ink);
+
+  p {
+    margin: 0;
+    font-size: var(--mf-text-callout);
+    line-height: var(--mf-leading-body);
+    color: var(--mf-ink-2);
+  }
+
+  label {
+    font-size: var(--mf-text-footnote);
+    font-weight: var(--mf-weight-semibold);
+  }
+
+  input {
+    min-height: 48px;
+    padding: 0 var(--mf-space-4);
+    border: 0;
+    border-radius: 14px;
+    background: var(--mf-surface-sunken);
+    color: var(--mf-ink);
+    font: inherit;
+  }
+
+  input:focus-visible {
+    outline: 2px solid var(--mf-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+.mf-security__card .mf-security__state {
+  display: flex;
+  align-items: center;
+  gap: var(--mf-space-2);
+  font-weight: var(--mf-weight-semibold);
+  color: var(--mf-ink);
+}
+
+.mf-security__card .mf-security__error,
+.mf-security__error {
+  color: var(--mf-danger);
+}
+
+.mf-security__btn {
+  min-height: 48px;
+  padding: 0 var(--mf-space-4);
+  border: 0;
+  border-radius: 14px;
+  background: var(--mf-surface-sunken);
+  color: var(--mf-ink);
+  font: inherit;
+  font-weight: var(--mf-weight-semibold);
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mf-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+.mf-security__btn--primary {
+  background: var(--mf-primary);
+  color: var(--ion-color-primary-contrast, #fff);
+}
+
+.mf-security__btn--danger {
+  background: var(--mf-danger-soft);
+  color: var(--mf-danger);
+}
+
+.mf-security__secret,
+.mf-security__codes {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.mf-security__codes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--mf-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

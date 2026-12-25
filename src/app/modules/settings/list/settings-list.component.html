@@ -205,6 +205,15 @@
     @if (currentUser) {
     <h2 class="section-label">{{ "SETTINGS.SECURITY" | translate }}</h2>
     <ion-list class="premium-list">
+      <ion-item button detail="true" routerLink="/settings/security">
+        <div slot="start" class="icon-wrapper color-green">
+          <ion-icon name="lock-closed-outline" aria-hidden="true"></ion-icon>
+        </div>
+        <ion-label>
+          <h3>{{ "TWO_FACTOR.TITLE" | translate }}</h3>
+          <p>{{ "TWO_FACTOR.SHORT" | translate }}</p>
+        </ion-label>
+      </ion-item>
       <ion-item button detail="true" lines="none" routerLink="/settings/sessions">
         <div slot="start" class="icon-wrapper color-blue">
           <ion-icon name="phone-portrait-outline" aria-hidden="true"></ion-icon>

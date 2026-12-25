@@ -17,6 +17,37 @@
       <p>{{ "AUTH.SIGN_IN_TO_CONTINUE" | translate }}</p>
     </header>
 
+    @if (challenge()) {
+    <form (ngSubmit)="submitCode()" class="mf-auth__form">
+      @if (vm.errorMessage) {
+      <p class="mf-auth__error" role="alert">
+        <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+        <span>{{ vm.errorMessage }}</span>
+      </p>
+      }
+      <app-ui-input
+        id="login-otp"
+        name="otp"
+        [(ngModel)]="otp"
+        type="text"
+        [label]="'TWO_FACTOR.CODE_OR_RECOVERY' | translate"
+        autocomplete="one-time-code"
+        startIcon="lock-closed-outline"
+      ></app-ui-input>
+      <p>{{ "TWO_FACTOR.LOGIN_HINT" | translate }}</p>
+      <ion-button type="submit" expand="block" class="mf-auth__primary" [disabled]="!otp.trim() || vm.isLoading">
+        @if (vm.isLoading) {
+        <ion-spinner name="crescent" aria-hidden="true"></ion-spinner>
+        <span class="visually-hidden">{{ "COMMON.LOADING" | translate }}</span>
+        } @else {
+        <span>{{ "TWO_FACTOR.VERIFY" | translate }}</span>
+        }
+      </ion-button>
+      <ion-button fill="clear" expand="block" (click)="cancelCode()">
+        {{ "COMMON.BACK" | translate }}
+      </ion-button>
+    </form>
+    } @else {
     <form [formGroup]="loginForm" (ngSubmit)="login()" class="mf-auth__form">
       @if (vm.errorMessage) {
       <p class="mf-auth__error" role="alert">
@@ -106,6 +137,7 @@
         "AUTH.SIGN_UP" | translate
       }}</a>
     </p>
+    }
   </div>
   }
 </ion-content>

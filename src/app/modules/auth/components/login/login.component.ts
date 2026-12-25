@@ -50,6 +50,8 @@ export class LoginComponent extends BaseComponent implements OnInit {
   hide = true;
   private readonly loading = new BehaviorSubject<boolean>(false);
   private readonly errorMessage = new BehaviorSubject<string>('');
+  otp = '';
+  readonly challenge = () => this.authService.twoFactorChallenge();
   biometricSignInAvailable = false;
   biometricSignInInProgress = false;
   private biometricLoaderShown = false;
@@ -113,6 +115,20 @@ export class LoginComponent extends BaseComponent implements OnInit {
         rememberMe: this.loginForm.get(this.formFields.rememberMe)?.value,
       });
     }
+  }
+
+  submitCode(): void {
+    const otp = this.otp.trim();
+    if (!otp) return;
+    this.otp = '';
+    this.handleAuth(this.authService.verifyTwoFactor(otp));
+  }
+
+  cancelCode(): void {
+    this.authService.twoFactorChallenge.set(null);
+    this.otp = '';
+    this.errorMessage.next('');
+    this.loginForm.get(this.formFields.password)?.reset('');
   }
 
   togglePasswordVisibility(): void {
@@ -196,6 +212,8 @@ export class LoginComponent extends BaseComponent implements OnInit {
       )
       .subscribe({
         next: (res) => {
+          // A code is still owed: not signed in yet.
+          if (this.challenge()) return;
           // If backend explicitly indicates failure, treat as error
           if (res && res.success === false) {
             const backendMessage: string | undefined = res?.error?.message;
@@ -214,6 +232,14 @@ export class LoginComponent extends BaseComponent implements OnInit {
         error: (error) => {
           const backendMessage: string | undefined =
             error?.error?.error?.message || error?.error?.message;
+          const code: string | undefined = error?.error?.error?.code;
+          if (code?.startsWith('TWO_FACTOR_')) {
+            if (code === 'TWO_FACTOR_CHALLENGE_EXPIRED') this.cancelCode();
+            this.errorMessage.next(
+              this.translateService.instant(`TWO_FACTOR.ERROR_${code.slice(11)}`)
+            );
+            return;
+          }
           let fallbackKey = 'AUTH.LOGIN_ERROR';
 
           if (error?.status === 401) {

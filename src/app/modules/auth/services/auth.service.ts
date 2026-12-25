@@ -45,6 +45,11 @@ export class AuthService {
   }>;
   private startup?: Promise<void>;
   private loggingOut = false;
+  /** Set once the password (or Google) is accepted and a code is still owed. */
+  readonly twoFactorChallenge = signal<{
+    token: string;
+    persistent: boolean;
+  } | null>(null);
   public user = this.tokenService.user;
   public user$ = toObservable(this.user);
   /**
@@ -148,6 +153,20 @@ export class AuthService {
       { email, password, ...consent },
       false
     );
+  }
+  /** The second step, for an account with two-factor sign-in. */
+  verifyTwoFactor(otp: string): Observable<AuthResponse> {
+    const challenge = this.twoFactorChallenge();
+    return this.authenticate(
+      '/user/2fa/verify',
+      { challengeToken: challenge?.token ?? '', otp },
+      challenge?.persistent ?? false
+    );
+  }
+  /** No session yet: the sign-in page asks for the code. */
+  private askForCode(token: string, persistent: boolean): void {
+    this.twoFactorChallenge.set({ token, persistent });
+    this.zone.run(() => void this.router.navigateByUrl('/auth/login'));
   }
   requestPasswordReset(email: string): Observable<any> {
     return this.apiService.post('/user/password/forgot', { email });
@@ -314,6 +333,10 @@ export class AuthService {
           (async () => {
             const response = this.unwrap(raw);
             const data = response?.data;
+            if (data?.twoFactorRequired && data.challengeToken) {
+              this.askForCode(data.challengeToken, persistent);
+              return response as AuthResponse;
+            }
             const accessToken = data?.tokens?.accessToken ?? data?.accessToken;
             const refreshToken =
               data?.tokens?.refreshToken ?? data?.refreshToken;
@@ -325,6 +348,7 @@ export class AuthService {
                 'Biometric enrollment belongs to another account'
               );
             this.loggingOut = false;
+            this.twoFactorChallenge.set(null);
             try {
               await this.tokenService.saveSession(
                 data.user,
@@ -527,6 +551,13 @@ export class AuthService {
           from(
             (async () => {
               const data = this.unwrap(raw)?.data;
+              if (data?.twoFactorRequired && data.challengeToken) {
+                this.twoFactorChallenge.set({
+                  token: data.challengeToken,
+                  persistent: true,
+                });
+                return;
+              }
               const accessToken = data?.tokens?.accessToken;
               const refreshToken = data?.tokens?.refreshToken;
               if (!data?.user || !accessToken)
