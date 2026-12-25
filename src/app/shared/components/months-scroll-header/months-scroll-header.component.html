@@ -21,9 +21,12 @@
     <div class="month-name">
       {{ getDate(month) | date : "MMM" : undefined : locale }}
     </div>
+    <!-- the year only where it says something: the strip stays one line -->
+    @if (month.year !== currentYear) {
     <div class="year">
       {{ getDate(month) | date : "yyyy" : undefined : locale }}
     </div>
+    }
   </div>
   }
 </div>

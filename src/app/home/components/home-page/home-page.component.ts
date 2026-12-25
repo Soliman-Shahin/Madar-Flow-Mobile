@@ -138,7 +138,6 @@ export class HomePageComponent
   @ViewChild('transactionsComponent')
   transactionsComponent?: TransactionsComponent;
   selectedMonth: MonthYear = this.getCurrentMonthYear();
-  currentDate: Date = new Date();
   // Keep simple fallbacks where needed
   percentageChange: number | null = null;
   selectedRange: DateRange = '1m';

@@ -233,13 +233,6 @@ ion-content {
   .dash-name {
     margin: 0;
   }
-
-  &__date {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 2px;
-  }
 }
 
 // ── Month Selector ────────────────────────────────────────────────
@@ -537,7 +530,7 @@ app-line-chart {
   display: flex;
   flex-direction: column;
   gap: var(--mf-space-3);
-  margin-block: var(--mf-space-3) var(--mf-space-2);
+  margin-block: var(--mf-space-2);
 }
 
 // first run: no account yet, so no balance to show; say what to do
@@ -640,8 +633,8 @@ app-line-chart {
   font-family: var(--mf-font-sans);
 
   .dash-header {
-    padding: calc(var(--ion-safe-area-top, 0px) + var(--mf-space-3))
-      var(--mf-gutter) var(--mf-space-1);
+    padding: calc(var(--ion-safe-area-top, 0px) + var(--mf-space-2))
+      var(--mf-gutter) 0;
     animation: none;
   }
 
@@ -718,37 +711,12 @@ app-line-chart {
     }
   }
 
-  .dash-header__date {
-    flex: 0 0 auto;
-    align-items: center;
-    padding: 6px 12px;
-    border-radius: var(--mf-radius-md);
-    background: var(--mf-surface);
-    border: 0;
-    backdrop-filter: none;
-    animation: none;
-
-    .dash-date-day {
-      font-size: var(--mf-text-caption);
-      font-weight: var(--mf-weight-medium);
-      letter-spacing: 0;
-      text-transform: none;
-      color: var(--mf-ink-3);
-    }
-
-    .dash-date-full {
-      font-size: var(--mf-text-footnote);
-      font-weight: var(--mf-weight-semibold);
-      color: var(--mf-ink-2);
-    }
-  }
-
   .month-selector {
     animation: none;
   }
 
   .tabs-row {
-    padding: var(--mf-space-2) var(--mf-gutter) 0;
+    padding: var(--mf-space-1) var(--mf-gutter) 0;
     margin-top: 0;
     animation: none;
   }
