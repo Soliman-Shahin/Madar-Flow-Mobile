@@ -580,6 +580,7 @@
     "CONTINUE_WITH_GOOGLE": "Continue with Google",
     "SIGN_IN_WITH_BIOMETRICS": "Sign in with biometrics",
     "BIOMETRIC_SIGNIN_PROCESSING": "Signing in securely…",
+    "BIOMETRIC_REVOKED": "Biometric sign-in was turned off for your security. Sign in another way, then enable it again in Settings.",
     "CONTINUE_WITH_FACEBOOK": "Continue with Facebook",
     "LOGIN_SUCCESS": "Successfully logged in",
     "INVALID_CREDENTIALS": "Invalid email or password",
