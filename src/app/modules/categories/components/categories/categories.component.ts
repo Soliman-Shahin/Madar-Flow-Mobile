@@ -219,9 +219,6 @@ export class CategoriesComponent
     if (currentResponse) {
       const movedItem = currentResponse.data.splice(ev.detail.from, 1)[0];
       currentResponse.data.splice(ev.detail.to, 0, movedItem);
-      // Use 'categoryId' instead of 'id' to avoid the HTTP encryption interceptor
-      // from double-encrypting the MongoDB ObjectId (interceptor encrypts fields
-      // named 'id' and '_id', causing a key mismatch error on the backend)
       const reorderedCategories = currentResponse.data.map(
         (category, index) => ({
           categoryId: category._id as string,
