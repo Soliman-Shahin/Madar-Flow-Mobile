@@ -1,4 +1,5 @@
 import { findSpokenAmount, isCurrencyToken, normalizeSpeech, splitPricePrefix } from './voice-numbers';
+import { roundMoney } from 'src/app/core/accounts/account-balance';
 
 export interface VoiceEntry {
   /** The amount, or null when none was heard. */
@@ -44,7 +45,7 @@ export function parseVoiceEntry(transcript: string): VoiceEntry {
   while (kept.length && FILLER.has(kept[kept.length - 1])) kept.pop();
   const description = kept.join(' ').slice(0, MAX_DESCRIPTION).trim();
 
-  return { amount: amount ? Math.round(amount.value * 100) / 100 : null, type: income ? 'income' : 'outcome', description };
+  return { amount: amount ? roundMoney(amount.value) : null, type: income ? 'income' : 'outcome', description };
 }
 
 /**

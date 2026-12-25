@@ -13,6 +13,7 @@ import { OfflineStorageService } from 'src/app/core/services/offline-storage.ser
 import { TokenService } from 'src/app/modules/auth/services';
 import { ProfileService } from 'src/app/modules/profile/services/profile.service';
 import { buildDaySummary, nextSummaryTime } from './day-summary';
+import { moneyDecimals } from 'src/app/shared/utils/currencies';
 
 export interface DailySummarySettings {
   enabled: boolean;
@@ -167,7 +168,7 @@ export class DailySummaryService {
     const s = buildDaySummary(expenses, categories, new Date(), this.translate.instant('EXPORT.UNCATEGORIZED'));
     const currency = this.profile.getProfile()?.currency ?? '';
     const money = (n: number) =>
-      `${new Intl.NumberFormat(this.translate.currentLang || undefined, { maximumFractionDigits: 2 }).format(n)}${currency ? ' ' + currency : ''}`;
+      `${new Intl.NumberFormat(this.translate.currentLang || undefined, { maximumFractionDigits: moneyDecimals(currency) }).format(n)}${currency ? ' ' + currency : ''}`;
     if (!s.count) return this.translate.instant('SUMMARY.NOTHING');
     if (!s.expense) return this.translate.instant('SUMMARY.INCOME_ONLY', { count: s.count, income: money(s.income) });
     const top = s.topCategory ? this.translate.instant('SUMMARY.TOP', { name: s.topCategory.name }) : '';

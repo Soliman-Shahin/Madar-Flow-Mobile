@@ -174,7 +174,7 @@ export class ConflictResolutionPage extends BaseComponent implements OnInit {
     if (value === null || value === undefined || value === '') return '—';
     if (key === 'amount' && typeof value === 'number') {
       return new Intl.NumberFormat(this.translateService.currentLang || 'en', {
-        maximumFractionDigits: 2,
+        maximumFractionDigits: 3,
       }).format(value);
     }
     if (key === 'date') return this.formatDate(value);

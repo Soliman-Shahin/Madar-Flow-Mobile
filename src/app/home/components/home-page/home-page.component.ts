@@ -63,6 +63,7 @@ import { QuickAddService } from 'src/app/shared/services/quick-add.service';
 import type { QuickAddStart } from 'src/app/core/launch/launch-action';
 import { MonthsScrollHeaderComponent } from 'src/app/shared/components/months-scroll-header/months-scroll-header.component';
 import { ExpenseService } from 'src/app/core/services/expense.service';
+import { moneyDecimals } from 'src/app/shared/utils/currencies';
 
 @Component({
   standalone: true,
@@ -201,8 +202,9 @@ export class HomePageComponent
   }
 
   /** The assets figure shown under the balance, in the app's number style. */
-  assetsText(value: number): string {
-    return new Intl.NumberFormat(this.translateService.currentLang || undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
+  assetsText(value: number, currency: string): string {
+    const digits = moneyDecimals(currency);
+    return new Intl.NumberFormat(this.translateService.currentLang || undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
   }
 
   setAmountsMasked(masked: boolean): void {

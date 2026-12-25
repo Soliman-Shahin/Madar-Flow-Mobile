@@ -1,3 +1,5 @@
+import { roundMoney } from 'src/app/core/accounts/account-balance';
+
 /**
  * Day grouping helpers for the Calm Personal Ledger lists.
  * Dates use the local calendar day, Western digits, and one format in both
@@ -71,7 +73,7 @@ export function groupByLedgerDay<T>(
   }
   for (const group of groups.values()) {
     // Avoid floating-point noise such as 0.30000000000000004.
-    group.net = Math.round(group.net * 100) / 100;
+    group.net = roundMoney(group.net);
   }
   return Array.from(groups.values());
 }

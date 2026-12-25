@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, Input, OnInit, inject, signal } fro
 import { IonicModule, ModalController } from '@ionic/angular';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Account } from 'src/app/core/accounts/account.types';
+import { moneyDecimals } from 'src/app/shared/utils/currencies';
 
 /**
  * Picks the account the records made before accounts existed belong to, and says plainly what
@@ -58,7 +59,7 @@ export class LinkOldSheetComponent implements OnInit {
   effect(): string {
     const a = this.accounts.find((x) => x.id === this.selected());
     if (!a) return '';
-    const net = new Intl.NumberFormat(this.t.currentLang || undefined, { maximumFractionDigits: 2, signDisplay: 'exceptZero' }).format(this.net);
+    const net = new Intl.NumberFormat(this.t.currentLang || undefined, { maximumFractionDigits: moneyDecimals(a.currency), signDisplay: 'exceptZero' }).format(this.net);
     return this.t.instant('ACCOUNTS.OLD_CONFIRM', { n: this.count, name: a.name, net, currency: a.currency });
   }
 

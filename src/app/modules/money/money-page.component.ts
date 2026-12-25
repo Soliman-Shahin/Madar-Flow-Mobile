@@ -25,6 +25,8 @@ import { LedgerRowComponent } from 'src/app/shared/ui/ledger-row/ledger-row.comp
 import { ledgerFormSheet } from 'src/app/shared/ui/sheet/sheet-options';
 import { suggestCurrency } from 'src/app/shared/utils';
 import { AccountFormComponent, AccountFormResult } from '../accounts/components/account-form/account-form.component';
+import { moneyDecimals } from 'src/app/shared/utils/currencies';
+import { roundMoney } from 'src/app/core/accounts/account-balance';
 
 /** The mark of each kind of account, in the project's own category palette. */
 const KIND: Record<AccountKind, { icon: string; color: string }> = {
@@ -152,8 +154,9 @@ export class MoneyPageComponent implements OnInit, OnDestroy {
     return a ? this.t.instant('MONEY.FACT_ASSETS', { value: this.num(a.value) }) : '';
   }
 
-  num(n: number): string {
-    return new Intl.NumberFormat(this.t.currentLang || undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+  num(n: number, currency = this.currency): string {
+    const digits = moneyDecimals(currency);
+    return new Intl.NumberFormat(this.t.currentLang || undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n);
   }
 
   abs(n: number): number {
@@ -196,7 +199,7 @@ export class MoneyPageComponent implements OnInit, OnDestroy {
 
   get transfersLine(): string {
     const last = this.transfers.transfers[0];
-    return last ? this.t.instant('MONEY.TRANSFERS_LAST', { amount: this.num(last.amount), currency: last.currency }) : this.t.instant('MONEY.TRANSFERS_NONE');
+    return last ? this.t.instant('MONEY.TRANSFERS_LAST', { amount: this.num(last.amount, last.currency), currency: last.currency }) : this.t.instant('MONEY.TRANSFERS_NONE');
   }
 
   get reviewLine(): string {
@@ -386,7 +389,7 @@ export class MoneyPageComponent implements OnInit, OnDestroy {
   async adjustOpening(g: BalanceGap): Promise<void> {
     const a = this.picture?.accounts.find((l) => l.account.id === g.accountId)?.account;
     if (!a) return;
-    await this.accountService.save({ ...a, openingBalance: Math.round((a.openingBalance + g.gap) * 100) / 100 });
+    await this.accountService.save({ ...a, openingBalance: roundMoney(a.openingBalance + g.gap) });
   }
 
   trackId = (_: number, l: { account: Account }) => l.account.id;

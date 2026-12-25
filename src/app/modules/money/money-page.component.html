@@ -31,7 +31,7 @@
           }
         }
         @for (o of picture.otherCurrencies; track o.currency) {
-          <span dir="ltr">{{ num(o.total) }} {{ o.currency }}</span>
+          <span dir="ltr">{{ num(o.total, o.currency) }} {{ o.currency }}</span>
         }
       </app-balance-hero>
 
@@ -43,7 +43,7 @@
         <section class="mp__card" role="group" [attr.aria-label]="'ACCOUNTS.GAP_TITLE' | translate: { name: nameOf(g.accountId) }">
           <h3 class="mp__card-title">{{ 'ACCOUNTS.GAP_TITLE' | translate: { name: nameOf(g.accountId) } }}</h3>
           <p class="mp__card-text">
-            {{ (g.gap < 0 ? 'ACCOUNTS.GAP_LESS' : 'ACCOUNTS.GAP_MORE') | translate: { bank: num(g.reported), app: num(g.expected), diff: num(abs(g.gap)), currency: currencyOf(g.accountId) } }}
+            {{ (g.gap < 0 ? 'ACCOUNTS.GAP_LESS' : 'ACCOUNTS.GAP_MORE') | translate: { bank: num(g.reported, currencyOf(g.accountId)), app: num(g.expected, currencyOf(g.accountId)), diff: num(abs(g.gap), currencyOf(g.accountId)), currency: currencyOf(g.accountId) } }}
           </p>
           @if (g.source === 'sms') {
             <p class="mp__card-text">{{ 'ACCOUNTS.GAP_FROM_SMS' | translate }}</p>

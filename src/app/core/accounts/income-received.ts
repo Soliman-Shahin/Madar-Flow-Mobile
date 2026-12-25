@@ -1,3 +1,5 @@
+import { roundMoney } from './account-balance';
+
 /** One income listed in the profile. */
 export interface ListedIncome {
   label?: string;
@@ -56,7 +58,7 @@ export function receivedThisMonth(records: RawRecord[], categories: RawCategory[
     const at = r.date ? new Date(r.date).getTime() : NaN;
     const key = normalizeIncomeLabel(r.description);
     if (r._isDeleted || type !== 'income' || !key || !(at >= from && at < to)) continue;
-    out.set(key, Math.round(((out.get(key) ?? 0) + (Number(r.amount) || 0)) * 100) / 100);
+    out.set(key, roundMoney((out.get(key) ?? 0) + (Number(r.amount) || 0)));
   }
   return out;
 }

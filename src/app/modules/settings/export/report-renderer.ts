@@ -1,5 +1,6 @@
 import { ExportRow, ExportSummary } from './export-data.util';
 import { PdfPage } from './pdf-writer';
+import { formatMoney } from 'src/app/shared/utils/money-format.util';
 
 export interface ReportLabels {
   brand: string;
@@ -55,12 +56,7 @@ const PRIMARY = '#3b5bdb';
 const SOFT = '#f2f4f7';
 const FONT = '"IBM Plex Sans Arabic", "IBM Plex Sans", system-ui, sans-serif';
 
-const num = new Intl.NumberFormat('en-US', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
-const money = (v: number, currency: string): string =>
-  `${v < 0 ? '−' : ''}${num.format(Math.abs(v))} ${currency}`;
+const money = (v: number, currency: string): string => formatMoney(v, { currency });
 
 type Align = 'start' | 'end';
 

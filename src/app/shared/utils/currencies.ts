@@ -3,6 +3,11 @@ export const SUPPORTED_CURRENCIES: readonly string[] = [
   'USD', 'EUR', 'GBP', 'SAR', 'AED', 'KWD', 'QAR', 'BHD', 'OMR', 'EGP', 'MAD', 'DZD', 'TND',
 ];
 
+const THREE_DECIMALS = new Set(['BHD', 'JOD', 'KWD', 'LYD', 'OMR', 'TND']);
+
+/** Digits after the point: three for the dinars and the Omani rial, two for the rest. */
+export const moneyDecimals = (currency?: string | null): number => (THREE_DECIMALS.has((currency ?? '').toUpperCase()) ? 3 : 2);
+
 const REGION_CURRENCY: Record<string, string> = {
   US: 'USD', GB: 'GBP', SA: 'SAR', AE: 'AED', KW: 'KWD', QA: 'QAR', BH: 'BHD',
   OM: 'OMR', EG: 'EGP', MA: 'MAD', DZ: 'DZD', TN: 'TND',

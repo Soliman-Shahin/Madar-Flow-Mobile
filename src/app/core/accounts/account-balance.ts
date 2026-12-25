@@ -20,8 +20,11 @@ export interface BalanceTransfer {
   date?: string;
 }
 
-/** Two decimals; `+ 0` turns -0 into 0, which would show as "-0.00". */
-export const roundMoney = (n: number): number => Math.round(n * 100) / 100 + 0;
+/**
+ * Clears floating-point noise. Three decimals by default, the most any currency uses; pass the
+ * currency's own for a converted or multiplied figure. `+ 0` turns -0 into 0 (it would show as "-0.00").
+ */
+export const roundMoney = (n: number, decimals = 3): number => Math.round(n * 10 ** decimals) / 10 ** decimals + 0;
 
 /** Opening balance plus income minus outcome for one account. */
 export function accountBalance(account: Pick<Account, 'id' | 'openingBalance'>, entries: BalanceEntry[], transfers: BalanceTransfer[] = []): number {

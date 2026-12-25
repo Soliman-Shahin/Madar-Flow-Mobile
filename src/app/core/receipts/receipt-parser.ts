@@ -3,6 +3,8 @@ import {
   ReceiptExtraction,
   ReceiptItem,
 } from './receipt.types';
+import { moneyDecimals } from 'src/app/shared/utils/currencies';
+import { roundMoney } from 'src/app/core/accounts/account-balance';
 
 /**
  * Turns the text of a receipt (from any reader) into fields. Pure and
@@ -208,7 +210,11 @@ const CURRENCIES: Array<[RegExp, string]> = [
   [/(?<![A-Za-z])EGP(?![A-Za-z])|\bL\.E\.?(?!\w)|ج\.\s?م|جنيه/i, 'EGP'],
   [/\bSAR\b|(?<![A-Za-z])SR[.\s]?\d|ر\.\s?س\.?|ريال\s*سعودي/i, 'SAR'],
   [/\bAED\b|د\.\s?إ|درهم/i, 'AED'],
-  [/\bKWD\b|د\.\s?ك|دينار\s*كويتي/i, 'KWD'],
+  [/\bKWD\b|\bK\.?D\b|د\.\s?ك|دينار\s*كويتي/i, 'KWD'],
+  [/\bBHD\b|د\.\s?ب|دينار\s*بحريني/i, 'BHD'],
+  [/\bOMR\b|ر\.\s?ع|ريال\s*عماني/i, 'OMR'],
+  [/\bJOD\b|دينار\s*أردني/i, 'JOD'],
+  [/\bTND\b|دينار\s*تونسي/i, 'TND'],
   [/\bQAR\b|ر\.\s?ق|ريال\s*قطري/i, 'QAR'],
   // Symbols only count beside an amount: a lone "$" is usually OCR noise.
   [/\bUSD\b|\$\s?\d+[.,]\d{2}|\d+[.,]\d{2}\s?\$/i, 'USD'],
@@ -650,12 +656,31 @@ function totalFromItems(
   return explained || (printed && discounts.length > 0 && !taxed) ? sum : total;
 }
 
+const THREE_DECIMAL_PRICE = /\d\.\d{3}(?![\d.,])/;
+
 export function parseReceipt(
   rawText: string,
   options: { now?: Date; source?: 'offline' | 'online' } = {}
 ): ReceiptExtraction {
   const now = options.now ?? new Date();
-  const text = fixOcrNumbers(normalizeDigits(rawText || ''));
+  const digits = normalizeDigits(rawText || '');
+  const code = findCurrency(digits);
+  // Dinars and the Omani rial print three decimals and the rules below read two (1.250 would pass for
+  // 1250): move the point one digit, read, then divide back.
+  if (moneyDecimals(code) === 3 && THREE_DECIMAL_PRICE.test(digits)) {
+    const moved = digits.replace(/(\d),(?=\d{3}\.\d{3}(?!\d))/g, '$1').replace(/(\d)\.(\d)(\d{2})(?![\d.,])/g, '$1$2.$3');
+    const r = parseReceipt(moved, options);
+    // a total that is not printed that way (a whole number, a sum) is not certain
+    const total = r.total !== undefined && !moved.includes(r.total.toFixed(2)) ? 'low' : r.confidence.total;
+    return {
+      ...r,
+      total: r.total === undefined ? undefined : roundMoney(r.total / 10),
+      items: r.items.map((i) => ({ ...i, amount: roundMoney(i.amount / 10) })),
+      confidence: { ...r.confidence, total: /[٠-٩۰-۹]/.test(rawText) && r.source === 'offline' ? 'low' : total },
+      rawText,
+    };
+  }
+  const text = fixOcrNumbers(digits);
   const lines = text
     .split(/\r?\n/)
     .map((l) => l.replace(/\s+/g, ' ').trim())

@@ -10,6 +10,7 @@ import { OfflineStorageService } from 'src/app/core/services/offline-storage.ser
 import { TokenService } from 'src/app/modules/auth/services';
 import { ProfileService } from 'src/app/modules/profile/services/profile.service';
 import { RecurringItem, daysUntil, detectRecurring } from './recurring-detect';
+import { moneyDecimals } from 'src/app/shared/utils/currencies';
 
 const CHANNEL_ID = 'madar_flow_recurring_private';
 const ID_BASE = 93000;
@@ -136,7 +137,7 @@ export class RecurringService {
         visibility: 0,
       });
       const currency = this.profile.getProfile()?.currency ?? '';
-      const money = (n: number) => `${new Intl.NumberFormat(this.translate.currentLang || undefined, { maximumFractionDigits: 2 }).format(n)}${currency ? ' ' + currency : ''}`;
+      const money = (n: number) => `${new Intl.NumberFormat(this.translate.currentLang || undefined, { maximumFractionDigits: moneyDecimals(currency) }).format(n)}${currency ? ' ' + currency : ''}`;
       const notifications = due.map(({ i, at }, n) => ({
         id: ID_BASE + (n % ID_SPAN),
         title: BRAND.productName,

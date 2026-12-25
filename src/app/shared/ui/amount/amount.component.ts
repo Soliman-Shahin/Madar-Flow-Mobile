@@ -45,7 +45,7 @@ export class AmountComponent {
   readonly maskedLabel = input('Hidden amount');
 
   readonly parts = computed(() =>
-    formatMoneyParts(this.value(), this.kind(), this.showSign())
+    formatMoneyParts(this.value(), this.kind(), this.showSign(), this.currency())
   );
 
   readonly hostClass = computed(
