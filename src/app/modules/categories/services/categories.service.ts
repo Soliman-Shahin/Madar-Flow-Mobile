@@ -231,8 +231,12 @@ export class CategoryService {
       return this._saveOffline('CREATE', categoryData);
     }
 
+    // Same id in the request and in the local copy: see createExpense.
+    const _clientId = this._generateOfflineId();
+    const record = { ...categoryData, _clientId };
+
     return this.apiService
-      .post<Category>('/categories/create', categoryData)
+      .post<Category>('/categories/create', record)
       .pipe(
         tap((category) => {
           this.offlineStorage
@@ -241,7 +245,7 @@ export class CategoryService {
         }),
         catchError((error) => {
           return this.shouldQueueOffline(error)
-            ? this._saveOffline('CREATE', categoryData)
+            ? this._saveOffline('CREATE', { ...record, _id: _clientId })
             : throwError(() => error);
         })
       );

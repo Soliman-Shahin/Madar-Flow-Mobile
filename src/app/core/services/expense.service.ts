@@ -394,7 +394,12 @@ export class ExpenseService {
       return this._saveOffline('CREATE', expense);
     }
 
-    return this.apiService.post<Expense>(`${this.endpoint}`, expense).pipe(
+    // The server may save the record and its answer still get lost. The same id
+    // in the request and in the local copy lets sync see one record, not two.
+    const _clientId = (expense as any)._clientId || this._generateOfflineId();
+    const record = { ...expense, _clientId };
+
+    return this.apiService.post<Expense>(`${this.endpoint}`, record).pipe(
       tap((createdExpense) => {
         this.expensesCache$ = null;
         this.totalsCache.clear();
@@ -410,7 +415,7 @@ export class ExpenseService {
       }),
       catchError((error) => {
         return this.shouldFallbackOffline(error)
-          ? this._saveOffline('CREATE', expense)
+          ? this._saveOffline('CREATE', { ...record, _id: _clientId })
           : throwError(() => error);
       })
     );
