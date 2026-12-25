@@ -84,6 +84,15 @@ describe('ExpenseService offline-first routing', () => {
     expect(calls.savedOffline.map((c) => c.type)).toEqual(['CREATE']);
   });
 
+  it('keeps the id it sent, so a lost answer does not make a second record', async () => {
+    const { service, calls } = harness();
+    service.nextResponse = throwError(() => ({ status: 0 }));
+    await firstValueFrom(service.createExpense({ description: 'a', amount: 1 }));
+    const sent = calls.post[0]._clientId;
+    expect(sent).toMatch(/^offline_/);
+    expect(calls.savedOffline[0].data).toEqual(jasmine.objectContaining({ _id: sent, _clientId: sent }));
+  });
+
   it('surfaces a server error instead of hiding it in the offline queue', async () => {
     const { service, calls } = harness();
     service.nextResponse = throwError(() => ({ status: 400, error: { message: 'bad' } }));
