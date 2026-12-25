@@ -4,6 +4,7 @@ import {
   HttpErrorResponse,
 } from '@angular/common/http';
 import { Injectable, inject, NgZone, signal } from '@angular/core';
+import { TrustedDeviceService } from './trusted-device.service';
 import { DeviceInfoService } from '../../../core/services/device-info.service';
 import { Capacitor } from '@capacitor/core';
 import { Router } from '@angular/router';
@@ -38,6 +39,7 @@ export class AuthService {
   private profileService = inject(ProfileService);
   private encryptionService = inject(EncryptionService);
   private apiService = inject(ApiService);
+  private trustedDevice = inject(TrustedDeviceService);
   private httpBackend = inject(HttpBackend);
   private refreshInFlight?: Observable<{
     accessToken: string;
@@ -128,7 +130,14 @@ export class AuthService {
     password: string,
     persistent = false
   ): Observable<AuthResponse> {
-    return this.authenticate('/user/login', { email, password }, persistent);
+    const send = (trustedDevice?: string) =>
+      this.authenticate(
+        '/user/login',
+        { email, password, ...(trustedDevice ? { trustedDevice } : {}) },
+        persistent
+      );
+    if (!this.trustedDevice.isSupported()) return send();
+    return from(this.trustedDevice.read(email)).pipe(switchMap(send));
   }
   loginWithBiometric(
     deviceId: string,
@@ -155,11 +164,18 @@ export class AuthService {
     );
   }
   /** The second step, for an account with two-factor sign-in. */
-  verifyTwoFactor(otp: string): Observable<AuthResponse> {
+  verifyTwoFactor(
+    otp: string,
+    rememberDevice = false
+  ): Observable<AuthResponse> {
     const challenge = this.twoFactorChallenge();
     return this.authenticate(
       '/user/2fa/verify',
-      { challengeToken: challenge?.token ?? '', otp },
+      {
+        challengeToken: challenge?.token ?? '',
+        otp,
+        ...(rememberDevice ? { rememberDevice } : {}),
+      },
       challenge?.persistent ?? false
     );
   }
@@ -221,9 +237,16 @@ export class AuthService {
               throw new Error('Failed to obtain Google idToken');
             }
 
+            const trustedDevice = this.trustedDevice.isSupported()
+              ? await this.trustedDevice.read()
+              : undefined;
             await this.authenticate(
               `/user/auth/google/native`,
-              { idToken, ...(consent || {}) },
+              {
+                idToken,
+                ...(consent || {}),
+                ...(trustedDevice ? { trustedDevice } : {}),
+              },
               true
             ).toPromise();
             return;
@@ -349,6 +372,8 @@ export class AuthService {
               );
             this.loggingOut = false;
             this.twoFactorChallenge.set(null);
+            if (data.trustToken)
+              await this.trustedDevice.save(data.user.email, data.trustToken);
             try {
               await this.tokenService.saveSession(
                 data.user,

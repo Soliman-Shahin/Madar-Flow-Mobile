@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import {
   Component,
   ChangeDetectionStrategy,
@@ -51,6 +52,10 @@ export class LoginComponent extends BaseComponent implements OnInit {
   private readonly loading = new BehaviorSubject<boolean>(false);
   private readonly errorMessage = new BehaviorSubject<string>('');
   otp = '';
+  useRecoveryCode = false;
+  rememberDevice = false;
+  /** A browser is never remembered, so it is not offered there. */
+  readonly canRememberDevice = Capacitor.isNativePlatform();
   readonly challenge = () => this.authService.twoFactorChallenge();
   biometricSignInAvailable = false;
   biometricSignInInProgress = false;
@@ -119,14 +124,29 @@ export class LoginComponent extends BaseComponent implements OnInit {
 
   submitCode(): void {
     const otp = this.otp.trim();
-    if (!otp) return;
+    if (!otp || this.loading.value) return;
     this.otp = '';
-    this.handleAuth(this.authService.verifyTwoFactor(otp));
+    this.handleAuth(
+      this.authService.verifyTwoFactor(otp, this.rememberDevice)
+    );
+  }
+
+  /** Six digits are a whole authenticator code: no button press needed. */
+  onCode(value: string): void {
+    this.otp = value;
+    if (!this.useRecoveryCode && /^\d{6}$/.test(value)) this.submitCode();
+  }
+
+  toggleRecoveryCode(): void {
+    this.useRecoveryCode = !this.useRecoveryCode;
+    this.otp = '';
+    this.errorMessage.next('');
   }
 
   cancelCode(): void {
     this.authService.twoFactorChallenge.set(null);
     this.otp = '';
+    this.useRecoveryCode = false;
     this.errorMessage.next('');
     this.loginForm.get(this.formFields.password)?.reset('');
   }

@@ -25,16 +25,34 @@
         <span>{{ vm.errorMessage }}</span>
       </p>
       }
-      <app-ui-input
+      <p id="login-otp-hint" class="mf-otp__hint">
+        {{ (useRecoveryCode ? "TWO_FACTOR.RECOVERY_HINT" : "TWO_FACTOR.LOGIN_HINT") | translate }}
+      </p>
+      <label class="mf-otp__label" for="login-otp">
+        {{ (useRecoveryCode ? "TWO_FACTOR.RECOVERY_CODE" : "TWO_FACTOR.CODE") | translate }}
+      </label>
+      <input
         id="login-otp"
         name="otp"
-        [(ngModel)]="otp"
-        type="text"
-        [label]="'TWO_FACTOR.CODE_OR_RECOVERY' | translate"
+        class="mf-otp"
+        dir="ltr"
+        [class.mf-otp--recovery]="useRecoveryCode"
+        [ngModel]="otp"
+        (ngModelChange)="onCode($event)"
+        [attr.inputmode]="useRecoveryCode ? 'text' : 'numeric'"
+        [attr.maxlength]="useRecoveryCode ? 11 : 6"
+        [placeholder]="useRecoveryCode ? 'xxxxx-xxxxx' : '000000'"
         autocomplete="one-time-code"
-        startIcon="lock-closed-outline"
-      ></app-ui-input>
-      <p>{{ "TWO_FACTOR.LOGIN_HINT" | translate }}</p>
+        autocapitalize="off"
+        spellcheck="false"
+        aria-describedby="login-otp-hint"
+      />
+      @if (canRememberDevice) {
+      <label class="mf-otp__remember">
+        <input type="checkbox" name="rememberDevice" [(ngModel)]="rememberDevice" />
+        <span>{{ "TWO_FACTOR.REMEMBER" | translate }}</span>
+      </label>
+      }
       <ion-button type="submit" expand="block" class="mf-auth__primary" [disabled]="!otp.trim() || vm.isLoading">
         @if (vm.isLoading) {
         <ion-spinner name="crescent" aria-hidden="true"></ion-spinner>
@@ -42,6 +60,9 @@
         } @else {
         <span>{{ "TWO_FACTOR.VERIFY" | translate }}</span>
         }
+      </ion-button>
+      <ion-button fill="clear" expand="block" (click)="toggleRecoveryCode()">
+        {{ (useRecoveryCode ? "TWO_FACTOR.USE_APP_CODE" : "TWO_FACTOR.USE_RECOVERY") | translate }}
       </ion-button>
       <ion-button fill="clear" expand="block" (click)="cancelCode()">
         {{ "COMMON.BACK" | translate }}

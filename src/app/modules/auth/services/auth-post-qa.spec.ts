@@ -1,3 +1,4 @@
+import { TrustedDeviceService } from './trusted-device.service';
 import { TranslateModule } from '@ngx-translate/core';
 import { Component, inject } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
@@ -115,6 +116,7 @@ describe('AUTH.1 post-QA regressions', () => {
     TestBed.configureTestingModule({
       imports: [TranslateModule.forRoot()],
       providers: [
+        { provide: TrustedDeviceService, useValue: { isSupported: () => false } },
         provideRouter([
           { path: 'home', component: LoginDestinationComponent },
           { path: 'auth/login', component: LoginDestinationComponent },

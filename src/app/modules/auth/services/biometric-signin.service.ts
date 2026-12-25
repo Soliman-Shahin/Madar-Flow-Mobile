@@ -90,7 +90,8 @@ export class BiometricSignInService {
   async enroll(
     label: string,
     platform: 'android' | 'ios',
-    userId?: string
+    userId?: string,
+    password?: string
   ): Promise<void> {
     try {
       if (!(await this.isAvailable())) throw new Error('unavailable');
@@ -112,12 +113,20 @@ export class BiometricSignInService {
     let credential: string;
     try {
       const response: any = await firstValueFrom(
-        this.api.post('/user/biometric/enroll', { deviceId, label, platform })
+        this.api.post('/user/biometric/enroll', {
+          deviceId,
+          label,
+          platform,
+          ...(password ? { password } : {}),
+        })
       );
       credential = response?.credential;
       if (typeof credential !== 'string' || !credential)
         throw new Error('invalid_response');
-    } catch {
+    } catch (error: any) {
+      // The caller can answer this one: ask for the password and try again.
+      const code = error?.error?.error?.code;
+      if (code === 'REAUTH_REQUIRED' || code === 'INVALID_PASSWORD') throw error;
       throw new Error('Biometric sign-in enrollment failed');
     }
     try {

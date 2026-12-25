@@ -16,67 +16,162 @@
     <button type="button" class="mf-security__btn" (click)="load()">{{ "COMMON.RETRY" | translate }}</button>
     } @else if (!status) {
     <ion-spinner name="crescent" [attr.aria-label]="'COMMON.LOADING' | translate"></ion-spinner>
-    } @else {
-    <div class="mf-security__card">
-      <p class="mf-security__state">
-        <ion-icon [name]="status.enabled ? 'checkmark-circle' : 'alert-circle-outline'" aria-hidden="true"></ion-icon>
-        {{ (status.enabled ? "TWO_FACTOR.ON" : "TWO_FACTOR.OFF") | translate }}
-      </p>
-      @if (errorKey) {
-      <p class="mf-security__error" role="alert">{{ errorKey | translate }}</p>
-      }
-
-      @if (recoveryCodes.length) {
+    } @else if (recoveryCodes.length) {
+    <section class="mf-security__card" aria-labelledby="codes-title">
+      <h2 id="codes-title">{{ "TWO_FACTOR.CODES_TITLE" | translate }}</h2>
       <p>{{ "TWO_FACTOR.CODES_HINT" | translate }}</p>
       <ul class="mf-security__codes" dir="ltr">
         @for (code of recoveryCodes; track code) {
         <li>{{ code }}</li>
         }
       </ul>
-      <button type="button" class="mf-security__btn" (click)="copy(recoveryCodes.join('\n'))">
-        {{ (copied ? "TWO_FACTOR.COPIED" : "TWO_FACTOR.COPY") | translate }}
+      <div class="mf-security__row">
+        <button type="button" class="mf-security__btn" (click)="copy(recoveryCodes.join('\n'))">
+          <ion-icon name="copy-outline" aria-hidden="true"></ion-icon>
+          {{ (copied ? "TWO_FACTOR.COPIED" : "TWO_FACTOR.COPY") | translate }}
+        </button>
+        <button type="button" class="mf-security__btn" (click)="saveCodes()">
+          <ion-icon name="download-outline" aria-hidden="true"></ion-icon>
+          {{ "TWO_FACTOR.SAVE_FILE" | translate }}
+        </button>
+      </div>
+      <label class="mf-security__check">
+        <input type="checkbox" [(ngModel)]="codesSaved" />
+        <span>{{ "TWO_FACTOR.SAVED_CODES" | translate }}</span>
+      </label>
+      <button type="button" class="mf-security__btn mf-security__btn--primary" [disabled]="!codesSaved" (click)="finishCodes()">
+        {{ "TWO_FACTOR.DONE" | translate }}
       </button>
-      <button type="button" class="mf-security__btn mf-security__btn--primary" (click)="recoveryCodes = []">
-        {{ "TWO_FACTOR.SAVED_CODES" | translate }}
+    </section>
+    } @else if (setupData) {
+    <section class="mf-security__card" aria-labelledby="step-title">
+      <div class="mf-security__progress" aria-hidden="true">
+        @for (n of [1, 2, 3]; track n) {
+        <span [class.is-done]="n <= setupStep"></span>
+        }
+      </div>
+      <p class="mf-security__step">{{ "TWO_FACTOR.STEP" | translate: { current: setupStep, total: 3 } }}</p>
+      @if (errorKey) {
+      <p class="mf-security__error" role="alert">{{ errorKey | translate }}</p>
+      }
+      @switch (setupStep) { @case (1) {
+      <h2 id="step-title">{{ "TWO_FACTOR.STEP_APP_TITLE" | translate }}</h2>
+      <p>{{ "TWO_FACTOR.STEP_APP_BODY" | translate }}</p>
+      <ul class="mf-security__apps" dir="ltr">
+        <li>Google Authenticator</li>
+        <li>Microsoft Authenticator</li>
+      </ul>
+      <button type="button" class="mf-security__btn mf-security__btn--primary" (click)="goTo(2)">
+        {{ "TWO_FACTOR.HAVE_APP" | translate }}
       </button>
-      } @else if (status.enabled) {
-      <p>{{ "TWO_FACTOR.CODES_LEFT" | translate: { count: status.recoveryCodesLeft } }}</p>
-      <label for="manage-otp">{{ "TWO_FACTOR.CODE_OR_RECOVERY" | translate }}</label>
-      <input id="manage-otp" [(ngModel)]="otp" autocomplete="one-time-code" dir="ltr" maxlength="16" />
-      <button type="button" class="mf-security__btn" [disabled]="busy || !otp.trim()" (click)="regenerate()">
-        {{ "TWO_FACTOR.NEW_CODES" | translate }}
-      </button>
-      @if (!status.required) {
-      <button type="button" class="mf-security__btn mf-security__btn--danger" [disabled]="busy || !otp.trim()" (click)="disable()">
-        {{ "TWO_FACTOR.TURN_OFF" | translate }}
-      </button>
-      } } @else if (!status.available) {
-      <p>{{ "TWO_FACTOR.UNAVAILABLE" | translate }}</p>
-      } @else if (setupData) {
+      <button type="button" class="mf-security__link" (click)="cancelSetup()">{{ "COMMON.CANCEL" | translate }}</button>
+      } @case (2) {
+      <h2 id="step-title">{{ "TWO_FACTOR.STEP_KEY_TITLE" | translate }}</h2>
+      <p>{{ "TWO_FACTOR.STEP_KEY_BODY" | translate }}</p>
       <button type="button" class="mf-security__btn mf-security__btn--primary" (click)="openAuthenticator()">
+        <ion-icon name="open-outline" aria-hidden="true"></ion-icon>
         {{ "TWO_FACTOR.OPEN_APP" | translate }}
       </button>
       <p>{{ "TWO_FACTOR.MANUAL" | translate }}</p>
       <bdi class="mf-security__secret" dir="ltr">{{ setupData.secret }}</bdi>
       <button type="button" class="mf-security__btn" (click)="copy(setupData.secret)">
+        <ion-icon name="copy-outline" aria-hidden="true"></ion-icon>
         {{ (copied ? "TWO_FACTOR.COPIED" : "TWO_FACTOR.COPY") | translate }}
       </button>
+      <button type="button" class="mf-security__btn" (click)="goTo(3)">{{ "TWO_FACTOR.NEXT" | translate }}</button>
+      <button type="button" class="mf-security__link" (click)="goTo(1)">{{ "COMMON.BACK" | translate }}</button>
+      } @case (3) {
+      <h2 id="step-title">{{ "TWO_FACTOR.STEP_CODE_TITLE" | translate }}</h2>
+      <p>{{ "TWO_FACTOR.LOGIN_HINT" | translate }}</p>
       <label for="setup-otp">{{ "TWO_FACTOR.CODE" | translate }}</label>
-      <input id="setup-otp" [(ngModel)]="otp" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="6" />
+      <input id="setup-otp" class="mf-security__otp" [ngModel]="otp" (ngModelChange)="onSetupCode($event)" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="6" placeholder="000000" />
       <button type="button" class="mf-security__btn mf-security__btn--primary" [disabled]="busy || otp.trim().length !== 6" (click)="enable()">
         {{ "TWO_FACTOR.CONFIRM" | translate }}
       </button>
-      } @else {
-      <p>{{ "TWO_FACTOR.INTRO" | translate }}</p>
-      @if (status.passwordRequired) {
-      <label for="setup-password">{{ "AUTH.PASSWORD" | translate }}</label>
-      <input id="setup-password" type="password" [(ngModel)]="password" autocomplete="current-password" />
+      <button type="button" class="mf-security__link" (click)="goTo(2)">{{ "COMMON.BACK" | translate }}</button>
+      } }
+    </section>
+    } @else {
+    <section class="mf-security__card">
+      <div class="mf-security__hero">
+        <span class="mf-security__badge" [class.is-on]="status.enabled" aria-hidden="true">
+          <ion-icon [name]="status.enabled ? 'shield-checkmark' : 'shield-outline'"></ion-icon>
+        </span>
+        <h2>{{ (status.enabled ? "TWO_FACTOR.ON" : "TWO_FACTOR.OFF") | translate }}</h2>
+        <p>{{ (status.enabled ? "TWO_FACTOR.ON_BODY" : "TWO_FACTOR.INTRO") | translate }}</p>
+      </div>
+      @if (errorKey && !action) {
+      <p class="mf-security__error" role="alert">{{ errorKey | translate }}</p>
       }
-      <button type="button" class="mf-security__btn mf-security__btn--primary" [disabled]="busy || (status.passwordRequired && !password)" (click)="begin()">
-        {{ "TWO_FACTOR.TURN_ON" | translate }}
+      @if (!status.enabled && !status.available) {
+      <p>{{ "TWO_FACTOR.UNAVAILABLE" | translate }}</p>
+      } @else if (!status.enabled) {
+      <form class="mf-security__form" (ngSubmit)="begin()">
+        @if (status.passwordRequired) {
+        <label for="setup-password">{{ "AUTH.PASSWORD" | translate }}</label>
+        <input id="setup-password" name="password" type="password" [(ngModel)]="password" autocomplete="current-password" />
+        }
+        <button type="submit" class="mf-security__btn mf-security__btn--primary" [disabled]="busy || (status.passwordRequired && !password)">
+          {{ "TWO_FACTOR.TURN_ON" | translate }}
+        </button>
+      </form>
+      }
+    </section>
+
+    @if (restoreFingerprint) {
+    <section class="mf-security__card" aria-labelledby="finger-title">
+      <h2 id="finger-title">{{ "TWO_FACTOR.FINGERPRINT_TITLE" | translate }}</h2>
+      <p>{{ "TWO_FACTOR.FINGERPRINT_BODY" | translate }}</p>
+      <button type="button" class="mf-security__btn mf-security__btn--primary" [disabled]="busy" (click)="enableFingerprint()">
+        <ion-icon name="finger-print-outline" aria-hidden="true"></ion-icon>
+        {{ "TWO_FACTOR.FINGERPRINT_ENABLE" | translate }}
       </button>
-      }
-    </div>
+      <button type="button" class="mf-security__link" (click)="dismissFingerprint()">{{ "TWO_FACTOR.NOT_NOW" | translate }}</button>
+    </section>
     }
+
+    @if (status.enabled) { @if (action) {
+    <form class="mf-security__card" (ngSubmit)="confirm()" aria-labelledby="confirm-title">
+      <h2 id="confirm-title">{{ (action === "off" ? "TWO_FACTOR.TURN_OFF" : "TWO_FACTOR.NEW_CODES") | translate }}</h2>
+      <p>{{ (action === "off" ? "TWO_FACTOR.OFF_WARNING" : "TWO_FACTOR.NEW_CODES_WARNING") | translate }}</p>
+      @if (errorKey) {
+      <p class="mf-security__error" role="alert">{{ errorKey | translate }}</p>
+      }
+      @if (status.passwordRequired) {
+      <label for="manage-password">{{ "AUTH.PASSWORD" | translate }}</label>
+      <input id="manage-password" name="password" type="password" [(ngModel)]="password" autocomplete="current-password" />
+      }
+      <label for="manage-otp">{{ "TWO_FACTOR.CODE_OR_RECOVERY" | translate }}</label>
+      <input id="manage-otp" name="otp" [(ngModel)]="otp" autocomplete="one-time-code" dir="ltr" maxlength="11" />
+      <button type="submit" class="mf-security__btn" [class.mf-security__btn--danger]="action === 'off'" [class.mf-security__btn--primary]="action === 'codes'" [disabled]="busy || !otp.trim() || (status.passwordRequired && !password)">
+        {{ "TWO_FACTOR.CONFIRM" | translate }}
+      </button>
+      <button type="button" class="mf-security__link" (click)="ask(null)">{{ "COMMON.CANCEL" | translate }}</button>
+    </form>
+    } @else {
+    <section class="mf-security__card" aria-labelledby="recovery-title">
+      <h2 id="recovery-title">{{ "TWO_FACTOR.CODES_TITLE" | translate }}</h2>
+      <p [class.mf-security__error]="status.recoveryCodesLeft < 3">{{ "TWO_FACTOR.CODES_LEFT" | translate: { count: status.recoveryCodesLeft } }}</p>
+      <button type="button" class="mf-security__btn" (click)="ask('codes')">{{ "TWO_FACTOR.NEW_CODES" | translate }}</button>
+    </section>
+
+    @if (status.trustedDevices?.length) {
+    <section class="mf-security__card" aria-labelledby="devices-title">
+      <h2 id="devices-title">{{ "TWO_FACTOR.DEVICES_TITLE" | translate }}</h2>
+      <ul class="mf-security__devices">
+        @for (device of status.trustedDevices; track $index) {
+        <li>
+          <bdi>{{ device.label || ("TWO_FACTOR.PHONE" | translate) }}</bdi>
+          <span>{{ "TWO_FACTOR.UNTIL" | translate }} {{ device.expiresAt | date: "d/M/yyyy" }}</span>
+        </li>
+        }
+      </ul>
+      <button type="button" class="mf-security__btn" [disabled]="busy" (click)="forgetDevices()">{{ "TWO_FACTOR.FORGET_DEVICES" | translate }}</button>
+    </section>
+    }
+
+    @if (!status.required) {
+    <button type="button" class="mf-security__link mf-security__link--danger" (click)="ask('off')">{{ "TWO_FACTOR.TURN_OFF" | translate }}</button>
+    } } } }
   </div>
 </ion-content>
