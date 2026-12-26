@@ -16,12 +16,6 @@ const config: CapacitorConfig = {
       overlaysWebView: true,
       style: 'DARK',
     },
-    LiveUpdates: {
-      appId: '1e7b36fa',
-      channel: 'Production',
-      autoUpdateMethod: 'background',
-      maxVersions: 2,
-    },
     SplashScreen: {
       launchAutoHide: true,
       launchShowDuration: 1500,

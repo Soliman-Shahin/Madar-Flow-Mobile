@@ -11,6 +11,8 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(DriveAccessPlugin.class);
         registerPlugin(CaptureBridgePlugin.class);
         super.onCreate(savedInstanceState);
+        // The recent-apps list shows a blank card, not the balances (screenshots still work).
+        if (android.os.Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(false);
         if (savedInstanceState == null) {
             takeSharedText(getIntent());
             takeQuickAdd(getIntent());
