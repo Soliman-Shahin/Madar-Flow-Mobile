@@ -9,7 +9,7 @@ import { AppSettingsService, isOlderVersion } from './app-settings.service';
  * store, so it is the version of this web build. The dashboard's "latest
  * version" is only used to say an update exists, never as the installed one.
  */
-export const WEB_APP_VERSION = '2.0.0'; // keep equal to package.json (checked by a test)
+export const WEB_APP_VERSION = '1.0.0'; // keep equal to package.json (checked by a test)
 
 @Injectable({ providedIn: 'root' })
 export class AppVersionService {
