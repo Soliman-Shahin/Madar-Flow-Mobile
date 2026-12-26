@@ -343,7 +343,10 @@
     "NOTES": "Notes",
     "DETAILS": "Expense details",
     "DESCRIPTION": "Description",
-    "DESCRIPTION_PLACEHOLDER": "Enter description",
+    "DESCRIPTION_PLACEHOLDER": "Optional",
+    "MODE_TYPE": "Type",
+    "MODE_SPEAK": "Speak",
+    "MODE_SCAN": "Scan",
     "DATE_PLACEHOLDER": "Select date",
     "EXPENSE": "Expense",
     "CONFIRM_DELETE": "Delete this expense? This action cannot be undone.",
@@ -368,8 +371,7 @@
     "DELETE_ERROR_TOAST": "Error deleting transaction. Please try again.",
     "DESCRIPTION_REQUIRED": "Required",
     "HINT_AMOUNT": "Enter the amount to continue",
-    "HINT_CATEGORY": "Choose a category to continue",
-    "HINT_DESCRIPTION": "Add a short description to continue"
+    "HINT_CATEGORY": "Choose a category to continue"
   },
   "SETTINGS": {
     "GENERAL": "General settings",
@@ -1338,7 +1340,6 @@
     "SETTING_DESC": "Sends a reduced copy of the photo to our reader for better accuracy. Off: receipts are read on your device only.",
     "OPEN": "View receipt full screen",
     "FIT": "Fit to screen",
-    "SCAN_SHORT": "Scan",
     "TAKE_PHOTO": "Take a photo",
     "CONVERT": "Convert to {{app}}",
     "CONVERTED": "Converted from {{from}} to {{to}} at today's market rate (1 {{from}} = {{rate}} {{to}}).",

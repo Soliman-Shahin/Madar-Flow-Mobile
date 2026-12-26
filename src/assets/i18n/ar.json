@@ -314,7 +314,10 @@
     "NOTES": "ملاحظات",
     "DETAILS": "تفاصيل المصروف",
     "DESCRIPTION": "الوصف",
-    "DESCRIPTION_PLACEHOLDER": "أدخل الوصف",
+    "DESCRIPTION_PLACEHOLDER": "اختياري",
+    "MODE_TYPE": "اكتب",
+    "MODE_SPEAK": "تحدّث",
+    "MODE_SCAN": "صوّر",
     "DATE_PLACEHOLDER": "اختر التاريخ",
     "EXPENSE": "المصروف",
     "CONFIRM_DELETE": "هل أنت متأكد من حذف هذا المصروف؟",
@@ -339,8 +342,7 @@
     "DELETE_ERROR_TOAST": "خطأ في حذف المعاملة. يرجى المحاولة مرة أخرى.",
     "DESCRIPTION_REQUIRED": "مطلوب",
     "HINT_AMOUNT": "أدخل المبلغ للمتابعة",
-    "HINT_CATEGORY": "اختر فئة للمتابعة",
-    "HINT_DESCRIPTION": "أضف وصفًا قصيرًا للمتابعة"
+    "HINT_CATEGORY": "اختر فئة للمتابعة"
   },
   "SETTINGS": {
     "GENERAL": "الإعدادات العامة",
@@ -1339,7 +1341,6 @@
     "SETTING_DESC": "يرسل نسخة مصغّرة من الصورة إلى قارئنا لدقة أعلى. عند الإيقاف تُقرأ الفواتير على جهازك فقط.",
     "OPEN": "عرض الفاتورة بملء الشاشة",
     "FIT": "ملاءمة الشاشة",
-    "SCAN_SHORT": "مسح",
     "TAKE_PHOTO": "التقاط صورة",
     "CONVERT": "حوّل إلى {{app}}",
     "CONVERTED": "تم التحويل من {{from}} إلى {{to}} بسعر السوق اليوم (1 {{from}} = {{rate}} {{to}}).",
