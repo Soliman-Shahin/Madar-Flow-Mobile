@@ -13,6 +13,8 @@ import { SyncIndicatorState } from 'src/app/shared/models/sync.model';
   templateUrl: './sync-indicator.component.html',
   styleUrls: ['./sync-indicator.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // the pill appears and changes by itself: a screen reader should say it
+  host: { 'aria-live': 'polite' },
 })
 export class SyncIndicatorComponent {
   private readonly router = inject(Router);

@@ -194,7 +194,7 @@ export class MonthsScrollHeaderComponent
 
       container.scrollBy({
         left: this.centerDelta(container, child),
-        behavior: 'smooth',
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
       });
 
       // Single lightweight update; avoid repeated retries to prevent fighting the user
