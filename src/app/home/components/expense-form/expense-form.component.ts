@@ -1,4 +1,4 @@
-import { CategoryTitlePipe } from 'src/app/shared/pipes/category-title.pipe';
+import { CategoryTitlePipe, categoryTitle } from 'src/app/shared/pipes/category-title.pipe';
 import { expenseSyncLabel } from 'src/app/shared/utils/expense-presentation';
 import {
   AfterViewInit,
@@ -110,7 +110,6 @@ export class ExpenseFormComponent
     if (f.get('category')?.invalid || !f.get('category')?.value) {
       return 'EXPENSE.HINT_CATEGORY';
     }
-    if (f.get('description')?.invalid) return 'EXPENSE.HINT_DESCRIPTION';
     return '';
   }
   @Input() expense?: Expense;
@@ -282,11 +281,7 @@ export class ExpenseFormComponent
       ],
       description: [
         this.expense?.description ?? this.prefill?.description,
-        [
-          Validators.required,
-          Validators.pattern(/\S/),
-          Validators.maxLength(500),
-        ],
+        Validators.maxLength(500),
       ],
       date: [
         this.expense?.date || this.prefill?.date || new Date().toISOString(),
@@ -426,7 +421,8 @@ export class ExpenseFormComponent
     const payload: Partial<Expense> = {
       ...payloadData,
       amount,
-      description: String(payloadData.description ?? '').trim(),
+      // the server needs a description; left empty, the category names the record
+      description: String(payloadData.description ?? '').trim() || this.getSelectedCategoryText(),
       date: this.localCalendarIso(new Date(payloadData.date)),
       ...(this.prefill && !this.isEditMode ? { source: this.prefill.source, captureRef: this.prefill.captureRef } : {}),
     };
@@ -748,7 +744,9 @@ export class ExpenseFormComponent
     const id = this.expenseForm.get('category')?.value;
     if (!id) return this.translateService.instant('EXPENSE.CATEGORY');
     const category = this.allCategories.find((c) => c._id === id);
-    return category?.title || this.translateService.instant('EXPENSE.CATEGORY');
+    return category?.title
+      ? categoryTitle(category.title, this.translateService)
+      : this.translateService.instant('EXPENSE.CATEGORY');
   }
 
   getSelectedCategoryIcon(): string {

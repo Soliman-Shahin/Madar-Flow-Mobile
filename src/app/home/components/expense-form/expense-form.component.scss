@@ -505,56 +505,42 @@ ion-button.mf-form__submit {
 // ===================================================================
 
 // The microphone and "Scan" sit where the header was empty, opposite Cancel.
-.mf-form__head-actions {
-  justify-self: end;
-  display: inline-flex;
-  align-items: center;
-  margin-inline-end: calc(var(--mf-space-2) * -1);
+// Three ways in, equal weight: type, speak, or photograph a receipt.
+.mf-form__modes {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: var(--mf-space-2);
 }
 
-.mf-form__mic {
-  display: inline-grid;
-  place-items: center;
-  min-width: var(--mf-touch-target);
-  min-height: var(--mf-touch-target);
-  border: 0;
-  background: transparent;
-  color: var(--mf-primary);
-  cursor: pointer;
-
-  ion-icon {
-    font-size: 22px;
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--mf-focus-ring);
-    outline-offset: 2px;
-  }
-}
-
-.mf-form__scan {
-  justify-self: end;
-  display: inline-flex;
+.mf-form__mode {
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 6px;
-  min-height: var(--mf-touch-target);
-  padding-inline: var(--mf-space-2);
+  justify-content: center;
+  gap: var(--mf-space-1);
+  min-height: 64px;
+  padding: var(--mf-space-2);
   border: 0;
-  background: transparent;
+  border-radius: var(--mf-radius-md);
+  background: color-mix(in srgb, var(--mf-primary) 12%, transparent);
   font: inherit;
-  font-size: var(--mf-text-body);
+  font-size: var(--mf-text-footnote);
   font-weight: var(--mf-weight-semibold);
   color: var(--mf-primary);
   cursor: pointer;
 
   ion-icon {
-    font-size: 20px;
+    font-size: 24px;
+  }
+
+  &:active {
+    background: color-mix(in srgb, var(--mf-primary) 22%, transparent);
   }
 
   &:focus-visible {
     outline: 2px solid var(--mf-focus-ring);
     outline-offset: 2px;
-    border-radius: var(--mf-radius-sm);
   }
 }
 

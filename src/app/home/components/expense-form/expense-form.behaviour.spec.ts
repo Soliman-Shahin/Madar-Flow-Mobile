@@ -97,7 +97,7 @@ describe('ExpenseFormComponent', () => {
     fill(c, { amount: '12,5' });
     expect(c.submitHint).toBe('EXPENSE.HINT_CATEGORY');
     c.selectCategory('food');
-    expect(c.submitHint).toBe('EXPENSE.HINT_DESCRIPTION');
+    expect(c.submitHint).toBe('');
     fill(c, { description: '  Lunch ' });
     // a second tap while the first is on its way
     expenses.createExpense.and.callFake((e: any) => {
@@ -111,6 +111,14 @@ describe('ExpenseFormComponent', () => {
     expect('type' in sent).toBeFalse();
     expect(dismiss.calls.mostRecent().args[1]).toBe('confirm');
     expect(c.recentCategories.map((x) => x._id)).toEqual(['food']);
+  });
+
+  it('names a transaction after its category when the description is left empty', () => {
+    const c = open();
+    fill(c, { amount: 5, description: '   ' });
+    c.selectCategory('food');
+    c.onSubmit();
+    expect(expenses.createExpense.calls.first().args[0].description).toBe(food.title);
   });
 
   it('saves an edit that only moves the transaction to another account', () => {

@@ -20,34 +20,27 @@
             | translate
         }}
       </h1>
-      @if (!isEditMode) {
-      <div class="mf-form__head-actions">
-        @if (voiceSupported) {
-        <button
-          type="button"
-          class="mf-form__mic"
-          (click)="startVoice()"
-          [attr.aria-label]="'VOICE.BUTTON' | translate"
-        >
-          <ion-icon name="mic-outline" aria-hidden="true"></ion-icon>
-        </button>
-        }
-        <button
-          type="button"
-          class="mf-form__scan"
-          (click)="scanner?.openPicker()"
-          [attr.aria-label]="'RECEIPT.SCAN' | translate"
-        >
-          <ion-icon name="scan-outline" aria-hidden="true"></ion-icon>
-          <span>{{ "RECEIPT.SCAN_SHORT" | translate }}</span>
-        </button>
-      </div>
-      } @else {
       <span class="mf-form__head-spacer" aria-hidden="true"></span>
-      }
     </header>
 
     @if (!isEditMode) {
+    <!-- How to enter it: the person picks; nothing opens on its own -->
+    <div class="mf-form__modes" (mousedown)="$event.preventDefault()">
+      <button type="button" class="mf-form__mode" (click)="amountInput.setFocus()">
+        <ion-icon name="create-outline" aria-hidden="true"></ion-icon>
+        <span>{{ "EXPENSE.MODE_TYPE" | translate }}</span>
+      </button>
+      @if (voiceSupported) {
+      <button type="button" class="mf-form__mode" (click)="startVoice()">
+        <ion-icon name="mic-outline" aria-hidden="true"></ion-icon>
+        <span>{{ "EXPENSE.MODE_SPEAK" | translate }}</span>
+      </button>
+      }
+      <button type="button" class="mf-form__mode" (click)="scanner?.openPicker()">
+        <ion-icon name="camera-outline" aria-hidden="true"></ion-icon>
+        <span>{{ "EXPENSE.MODE_SCAN" | translate }}</span>
+      </button>
+    </div>
     <app-receipt-scan
       [currency]="userCurrency"
       (scanned)="onReceiptScanned($event)"
@@ -82,6 +75,7 @@
     <div class="mf-form__amount" [class.mf-form__amount--income]="isIncomeType">
       <div class="mf-form__amount-row" dir="ltr">
         <ion-input
+          #amountInput
           type="number"
           inputmode="decimal"
           enterkeyhint="next"
@@ -194,7 +188,6 @@
           formControlName="description"
           labelPlacement="stacked"
           [label]="'EXPENSE.DESCRIPTION' | translate"
-          [errorText]="'VALIDATION.REQUIRED' | translate"
           enterkeyhint="done"
           [placeholder]="'EXPENSE.DESCRIPTION_PLACEHOLDER' | translate"
           class="mf-form__input"
