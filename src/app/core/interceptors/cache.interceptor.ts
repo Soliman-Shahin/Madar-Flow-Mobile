@@ -6,7 +6,7 @@ import {
   HttpResponse,
 } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { tap } from 'rxjs/operators';
+import { finalize, tap } from 'rxjs/operators';
 import { debugLog } from 'src/app/shared/utils/debug-log.util';
 
 interface CacheEntry {
@@ -84,7 +84,13 @@ export const cacheInterceptor: HttpInterceptorFn = (
     isCleanupScheduled = true;
   }
 
-  if (req.method !== 'GET' || NEVER_CACHED.test(req.urlWithParams)) {
+  // A change makes any cached read stale: the old profile photo came back from here. Cleared again
+  // when the change ends, for a read that ran beside it.
+  if (req.method !== 'GET') {
+    cache.clear();
+    return next(req).pipe(finalize(() => cache.clear()));
+  }
+  if (NEVER_CACHED.test(req.urlWithParams)) {
     return next(req);
   }
   const key = httpCacheKey(req);
