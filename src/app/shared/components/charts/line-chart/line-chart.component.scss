@@ -115,10 +115,10 @@
   fill: var(--ew-text-color-secondary);
   font-size: var(--ew-font-sm);
   font-weight: var(--ew-font-weight-medium);
-  text-anchor: middle;
 }
 
 .value-label {
+  text-anchor: middle;
   fill: var(--ew-text-color-primary);
   font-weight: var(--ew-font-weight-bold);
   transition: opacity var(--ew-transition-duration-fast) ease-in-out;

@@ -602,7 +602,17 @@ export class ExpenseFormComponent
   selectCategory(id: string) {
     this.expenseForm.get('category')?.setValue(id);
     this.expenseForm.get('category')?.markAsDirty();
+    this.renameWithCategory();
     this.closeCategoryPopover();
+  }
+
+  /** A saved transaction that only carries its category's name takes the name of the new category. */
+  private renameWithCategory(): void {
+    if (!this.isEditMode) return;
+    const first = this.allCategories.find((c) => c._id === this.initialFormValue?.['category'])?.title;
+    const description = this.expenseForm.get('description');
+    const named = first && [first, categoryTitle(first, this.translateService)].includes(String(this.initialFormValue?.['description']));
+    if (named && description?.pristine) description.setValue(this.getSelectedCategoryText());
   }
 
   isFavoriteCategory(id: string): boolean {
