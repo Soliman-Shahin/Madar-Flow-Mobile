@@ -21,6 +21,7 @@ import { GlobalErrorHandler } from './app/core/services/global-error-handler.ser
 import { initSentry } from './app/core/monitoring/sentry';
 
 // Functional interceptors
+import { localizeErrorInterceptor } from './app/core/interceptors/localize-error.interceptor';
 import { retryInterceptor } from './app/core/interceptors/retry.interceptor';
 import { authInterceptor } from './app/modules/auth/helper/authInterceptor';
 import { cacheInterceptor } from './app/core/interceptors/cache.interceptor';
@@ -127,6 +128,7 @@ if (!(window as any).__appBootstrapped) {
           planLimitInterceptor,
           permissionErrorInterceptor,
           cacheInterceptor,
+          localizeErrorInterceptor,
         ])
       ),
       {
