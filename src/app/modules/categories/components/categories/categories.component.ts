@@ -34,6 +34,7 @@ import { PlanService } from '../../../../core/services/plan.service';
 import { PlanLimitBannerComponent } from '../../../../shared/components/plan-limit-banner/plan-limit-banner.component';
 import { ExpenseService } from 'src/app/core/services/expense.service';
 import { countKey } from 'src/app/shared/utils/count-key.util';
+import { SearchLabelDirective } from '../../../../shared/directives/search-label.directive';
 
 @Component({
   selector: 'app-categories',
@@ -42,6 +43,7 @@ import { countKey } from 'src/app/shared/utils/count-key.util';
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [
+    SearchLabelDirective,
     IonicModule,
     SkeletonBlockComponent,
     AsyncPipe,
