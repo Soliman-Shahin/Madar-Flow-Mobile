@@ -33,6 +33,14 @@
                 <data android:scheme="madarflow" android:host="auth" android:path="/reset-password" />
             </intent-filter>
 
+            <!-- The https link in the reset e-mail opens the app directly (Android App Links) -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="flow-api.orbit-madar.com" android:path="/account/reset-password" />
+            </intent-filter>
+
             <!-- Add this for Google Sign In -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
