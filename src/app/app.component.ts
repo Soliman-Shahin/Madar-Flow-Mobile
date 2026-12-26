@@ -34,6 +34,7 @@ import { LaunchActionService } from './core/launch/launch-action.service';
 import { RecurringService } from './core/recurring/recurring.service';
 import { BudgetAlertService } from './core/budgets/budget-alert.service';
 import { ConnectionService } from './core/services/connection.service';
+import { passwordResetToken } from './core/launch/reset-link';
 import { DeviceLockService } from './core/services/device-lock.service';
 import { NotificationService } from './core/services/notification.service';
 import { NotificationPreferenceService } from './core/services/notification-preference.service';
@@ -230,29 +231,16 @@ export class AppComponent extends BaseComponent implements OnInit {
       void this.checkBiometric();
     });
 
-    // Handle OAuth and the narrowly-scoped password-reset deep link.
+    // The narrowly-scoped password-reset deep link.
     const handleNativeUrl = (event: { url: string }) => {
-      try {
-        const url = event?.url || '';
-        const parsed = new URL(url);
-        if (parsed.protocol === 'madarflow:' && parsed.hostname === 'auth') {
-          const token =
-            parsed.pathname === '/reset-password'
-              ? parsed.searchParams.get('token')
-              : null;
-          if (token) {
-            this.zone.run(
-              () =>
-                void this.router.navigate(['/auth/reset-password'], {
-                  queryParams: { token },
-                })
-            );
-          }
-          return;
-        }
-      } catch (err) {
-        this.handleError('Failed to parse deep link.', err, true);
-      }
+      const token = passwordResetToken(event?.url || '');
+      if (!token) return;
+      this.zone.run(
+        () =>
+          void this.router.navigate(['/auth/reset-password'], {
+            queryParams: { token },
+          })
+      );
     };
     App.addListener('appUrlOpen', handleNativeUrl);
     void App.getLaunchUrl().then((event) => {
