@@ -138,6 +138,9 @@ export class LineChartComponent
     this.padding = isMobile
       ? { top: 36, right: 40, bottom: 64, left: 52 }
       : { top: 50, right: 80, bottom: 80, left: 80 };
+    const isRtl = this.document.documentElement.dir === 'rtl';
+    // the value labels sit on the right in Arabic, so the wide side goes there
+    if (isRtl) this.padding = { ...this.padding, left: this.padding.right, right: this.padding.left };
     this.chartHeight = this.chartWidth * 0.6; // Make height responsive to width
     if (this.chartData.length === 0) {
       this.linePath = '';
@@ -189,7 +192,8 @@ export class LineChartComponent
       this.areaPath = '';
       return;
     }
-    this.linePath = this.createSmoothedLine(this.dataPoints);
+    // straight segments: a smoothed curve dips below zero between a spike and an empty day
+    this.linePath = 'M ' + this.dataPoints.map((p) => `${p.x},${p.y}`).join(' L ');
     this.areaPath = `${this.linePath} L ${
       this.dataPoints[this.dataPoints.length - 1].x
     },${this.chartHeight - this.padding.bottom} L ${this.dataPoints[0].x},${
@@ -235,7 +239,8 @@ export class LineChartComponent
       const labelX = isRtl
         ? this.chartWidth - this.padding.right + 15
         : this.padding.left - 15;
-      const anchor = isRtl ? 'start' : 'end';
+      // in a right-to-left SVG "end" is the left edge of the text, so it holds for both
+      const anchor = 'end';
 
       this.yAxisLabels.push({
         y,
@@ -324,10 +329,10 @@ export class LineChartComponent
     const rounded = Math.round(value);
     if (rounded === 0) return '0';
     if (value >= 1000000) {
-      return `${(rounded / 1000000).toFixed(1)}M`;
+      return `${+(rounded / 1000000).toFixed(1)}M`;
     }
     if (value >= 1000) {
-      return `${(rounded / 1000).toFixed(1)}k`;
+      return `${+(rounded / 1000).toFixed(1)}k`;
     }
     return rounded.toLocaleString();
   }
@@ -348,48 +353,5 @@ export class LineChartComponent
         : 10;
     const step = niceMultiplier * magnitude;
     return Math.ceil(maxValue / step) * step;
-  }
-
-  private createSmoothedLine(points: { x: number; y: number }[]): string {
-    const line = (pointA: any, pointB: any) => {
-      const lengthX = pointB.x - pointA.x;
-      const lengthY = pointB.y - pointA.y;
-      return {
-        length: Math.sqrt(lengthX ** 2 + lengthY ** 2),
-        angle: Math.atan2(lengthY, lengthX),
-      };
-    };
-
-    const controlPoint = (
-      current: any,
-      previous: any,
-      next: any,
-      reverse?: boolean
-    ) => {
-      const p = previous || current;
-      const n = next || current;
-      const smoothing = 0.2;
-      const o = line(p, n);
-      const angle = o.angle + (reverse ? Math.PI : 0);
-      const length = o.length * smoothing;
-      return [
-        current.x + Math.cos(angle) * length,
-        current.y + Math.sin(angle) * length,
-      ];
-    };
-
-    const bezierCommand = (point: any, i: number, a: any[]) => {
-      const [cpsX, cpsY] = controlPoint(a[i - 1], a[i - 2], point);
-      const [cpeX, cpeY] = controlPoint(point, a[i - 1], a[i + 1], true);
-      return `C ${cpsX},${cpsY} ${cpeX},${cpeY} ${point.x},${point.y}`;
-    };
-
-    return points.reduce(
-      (acc, point, i, a) =>
-        i === 0
-          ? `M ${point.x},${point.y}`
-          : `${acc} ${bezierCommand(point, i, a)}`,
-      ''
-    );
   }
 }

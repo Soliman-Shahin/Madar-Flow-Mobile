@@ -311,7 +311,9 @@ export class PieChartComponent
 
   getColor(index: number): string {
     const own = this.chartData[index]?.['color'];
-    if (typeof own === 'string' && own) return own;
+    // two categories may share a colour: only the first keeps it, the others take one from the palette
+    const taken = this.chartData.slice(0, index).some((d) => d['color'] === own);
+    if (typeof own === 'string' && own && !taken) return own;
     return this.colors[index % this.colors.length];
   }
 

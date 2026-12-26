@@ -316,6 +316,14 @@ export class DashboardFacade {
     return this.expenseByCategoryForRange(new Date(year, month - 1, 1), new Date(year, month, 1));
   }
 
+  /** Days that have not come yet are not zero spending, so the trend stops at today. */
+  private upToToday(daily: number[], start: Date): number[] {
+    const day = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000;
+    let length = daily.length;
+    while (length > Math.max(1, day(new Date()) - day(start) + 1) && !daily[length - 1]) length--;
+    return daily.slice(0, length);
+  }
+
   // Compute daily expense totals for a custom date range
   monthlyExpensesForRange(
     startDate: Date,
@@ -355,7 +363,7 @@ export class DashboardFacade {
             const dayIndex = dayOf(expenseDate) - dayOf(startDate);
             if (dayIndex >= 0 && dayIndex < daysDiff) daily[dayIndex] += amt;
           });
-        return daily.map((v, i) => {
+        return this.upToToday(daily, startDate).map((v, i) => {
           const date = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i);
           return { name: `${date.getDate()}/${date.getMonth() + 1}`, value: v };
         });
@@ -398,7 +406,7 @@ export class DashboardFacade {
             const idx = d - 1;
             if (idx >= 0 && idx < daysInMonth) daily[idx] += amt;
           });
-        return daily.map((v, i) => ({ name: String(i + 1), value: v }));
+        return this.upToToday(daily, new Date(year, month - 1, 1)).map((v, i) => ({ name: String(i + 1), value: v }));
       })
     );
   }

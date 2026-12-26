@@ -56,6 +56,14 @@ describe('PieChartComponent', () => {
   });
 });
 
+describe('PieChartComponent colours', () => {
+  it('tells apart two categories that share one', () => {
+    const { c } = draw(PieChartComponent, [{ name: 'A', value: 1, color: '#123456' }, { name: 'B', value: 1, color: '#123456' }]);
+    expect(c.getColor(0)).toBe('#123456');
+    expect(c.getColor(1)).not.toBe('#123456');
+  });
+});
+
 describe('BarChartComponent', () => {
   it('draws one bar for each value', () => {
     const { c } = draw(BarChartComponent);

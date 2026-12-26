@@ -41,6 +41,15 @@ describe('DashboardFacade', () => {
     expect(month.filter((d) => d.value)).toEqual([{ name: '1', value: 10 }, { name: '31', value: 12 }]);
   });
 
+  it('stops the trend at today instead of showing days to come as zero', async () => {
+    jasmine.clock().mockDate(new Date(2026, 8, 10, 12));
+    try {
+      expect((await firstValueFrom(facade.monthlyExpensesForMonth(9, 2026))).length).toBe(10);
+    } finally {
+      jasmine.clock().uninstall();
+    }
+  });
+
   it('groups spending by category and leaves income out', async () => {
     expect(await firstValueFrom(facade.expenseByCategoryForMonth(10, 2026))).toEqual([{ name: 'Food', value: 15, color: '#1' }, { name: 'Uncategorized', value: 7, color: undefined }]);
   });
