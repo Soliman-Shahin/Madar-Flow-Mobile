@@ -238,9 +238,6 @@
             {{ "NO_DATA" | translate }}
           </div>
           } @if (vm.chartSummaries.incomeExpense; as summary) {
-          <p class="chart-summary">
-            {{ "HOME.CHART_SUMMARY_INCOME_EXPENSES" | translate : summary }}
-          </p>
           <span id="chart-income-expenses-description" class="visually-hidden">
             {{ "HOME.CHART_DESCRIPTION_INCOME_EXPENSES" | translate : summary }}
           </span>
