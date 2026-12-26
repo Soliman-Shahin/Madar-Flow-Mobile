@@ -11,6 +11,15 @@ if (keystorePropsPath && file(keystorePropsPath).exists()) {
     hasReleaseSigning = ['storeFile', 'storePassword', 'keyAlias', 'keyPassword'].every { keystoreProps[it] }
 }
 
+// The version the user sees comes from package.json (change it only to release).
+def appVersionName = new groovy.json.JsonSlurper().parse(file('../../package.json')).version
+// The number Android and Play compare: one per commit, so every merge is higher than the last.
+def git = { String... args -> providers.exec { commandLine(['git', *args]) }.standardOutput.asText.get().trim() }
+if (git('rev-parse', '--is-shallow-repository') == 'true') {
+    throw new GradleException('versionCode is the git commit count; a shallow clone would lower it. Run: git fetch --unshallow')
+}
+def appVersionCode = git('rev-list', '--count', 'HEAD').toInteger()
+
 android {
     packagingOptions {
         resources {
@@ -23,8 +32,8 @@ android {
         applicationId "com.orbitmadar.madarflow"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 5
-        versionName "1.0"
+        versionCode appVersionCode
+        versionName appVersionName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
