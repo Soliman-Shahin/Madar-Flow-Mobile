@@ -49,20 +49,21 @@ export class AccountFormComponent implements OnInit {
   private readonly t = inject(TranslateService);
   @Input() account?: Account;
   @Input() defaultCurrency = 'EGP';
-  /** What the account holds now (editing only), so the person sees how the starting point relates. */
+  /** What the account holds now (editing only): the number the person sees and corrects. */
   @Input() currentBalance?: number;
 
   readonly kinds = ACCOUNT_KINDS;
   readonly kind = signal<AccountKind>('bank');
   readonly name = signal('');
   readonly currency = signal('EGP');
-  readonly opening = signal('');
+  /** Every kind but a credit card: what the account holds today. The starting point is worked out from it on save. */
+  readonly holds = signal('');
   /** Credit card only: what is left to spend and the card's limit. The debt between them is what gets saved. */
   readonly available = signal('');
   readonly limit = signal('');
   readonly isCard = computed(() => this.kind() === 'card');
   /** The big field: a card asks what is still available, every other kind what it holds. */
-  readonly amount = computed(() => (this.isCard() ? this.available() : this.opening()));
+  readonly amount = computed(() => (this.isCard() ? this.available() : this.holds()));
   /** Only the last 4 digits of a card or account number, never the whole number. */
   readonly last4Text = signal('');
   private nameTouched = false;
@@ -71,7 +72,7 @@ export class AccountFormComponent implements OnInit {
   readonly digitsError = computed(() => (this.hasDigits() && this.parseDigits() === null ? 'ACCOUNTS.ERROR_LAST4' : ''));
   readonly balanceError = computed(() => {
     if (this.isCard()) return this.cardError();
-    return this.openingValue() === null ? 'ACCOUNTS.ERROR_BALANCE' : '';
+    return this.holdsValue() === null ? 'ACCOUNTS.ERROR_BALANCE' : '';
   });
   readonly valid = computed(() => !!this.name().trim() && !this.balanceError() && !this.digitsError());
 
@@ -88,7 +89,7 @@ export class AccountFormComponent implements OnInit {
       this.kind.set(this.account.kind);
       this.name.set(this.account.name);
       this.currency.set(this.account.currency);
-      this.opening.set(String(this.account.openingBalance));
+      this.holds.set(String(this.currentBalance ?? this.account.openingBalance));
       this.last4Text.set((this.account.matchHints?.last4 ?? []).join(' '));
       this.nameTouched = true;
     } else {
@@ -120,15 +121,15 @@ export class AccountFormComponent implements OnInit {
     this.name.set(value ?? '');
   }
 
-  /** The opening balance as a number, or null when what was typed is not one (empty means zero). */
-  private openingValue(): number | null {
-    const text = String(this.opening()).trim();
+  /** What the account holds, as a number, or null when what was typed is not one (empty means zero). */
+  private holdsValue(): number | null {
+    const text = String(this.holds()).trim();
     const n = text === '' ? 0 : typedAmount(text);
     return n !== null && Math.abs(n) <= MAX_AMOUNT ? n : null;
   }
 
   setAmount(value: string | null | undefined): void {
-    (this.isCard() ? this.available : this.opening).set(value ?? '');
+    (this.isCard() ? this.available : this.holds).set(value ?? '');
   }
 
   private typed(text: string): number | null {
@@ -155,16 +156,17 @@ export class AccountFormComponent implements OnInit {
   }
 
   /**
-   * The opening balance to save. For a card the account must hold minus the debt today, so records
-   * already on it are taken out of the starting point; both fields empty leaves it as it was.
+   * The opening balance to save. What was typed is what the account must hold today (for a credit
+   * card, minus the debt), so records already on it are taken out of the starting point. Both card
+   * fields empty leaves it as it was.
    */
   private savedOpening(): number {
-    if (!this.isCard()) return this.openingValue() as number;
-    const owed = this.owed();
     const before = this.account?.openingBalance ?? 0;
-    if (owed === null) return before;
+    const owed = this.owed();
+    if (this.isCard() && owed === null) return before;
+    const today = this.isCard() ? -(owed as number) : (this.holdsValue() as number);
     const records = this.account ? (this.currentBalance ?? before) - before : 0;
-    return roundMoney(-owed - records);
+    return roundMoney(today - records);
   }
 
   /** The card digits as a list, or null when a group is not exactly four digits. */
@@ -182,7 +184,7 @@ export class AccountFormComponent implements OnInit {
 
   get balanceLabel(): string {
     if (this.isCard()) return this.t.instant('ACCOUNTS.FORM_CARD_AVAILABLE');
-    return this.t.instant(this.isEdit ? 'ACCOUNTS.FORM_BALANCE_EDIT' : 'ACCOUNTS.FORM_BALANCE_NEW');
+    return this.t.instant('ACCOUNTS.FORM_BALANCE_NEW');
   }
 
   get balanceHint(): string {

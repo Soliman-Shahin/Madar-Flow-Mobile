@@ -1515,8 +1515,7 @@
     "ERROR_CARD_OVER": "The available amount is more than the limit. Check the two numbers.",
     "FORM_BALANCE_NEW": "What is in it now",
     "FORM_BALANCE_NEW_HINT": "Type the real amount today. Everything you record from here on is counted on top of it.",
-    "FORM_BALANCE_EDIT": "Balance before the first record",
-    "FORM_BALANCE_EDIT_HINT": "The starting point of this account. Today it holds {{now}}, worked out from this number and your records. Changing it changes the whole balance.",
+    "FORM_BALANCE_EDIT_HINT": "The app adds up to {{now}}. If the real amount is different, type it here. Your records stay as they are.",
     "CURRENCY_CHANGE": "Change currency",
     "ARCHIVE_HINT": "Hidden from choices when you add a record. Its balance and history stay."
   },

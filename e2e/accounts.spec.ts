@@ -159,3 +159,32 @@ test('a credit card counts as a debt: when added, when spent on, when paid, and 
   await expect(account(page, 'Card Bank')).toContainText('−500.00');
   await expect(page.locator('app-money-page .mf-hero__amount')).toContainText('−1,100.00');
 });
+
+test('a bank account with records holds exactly the balance typed when it is corrected', async ({ page, request }) => {
+  await login(page);
+  await openMoney(page);
+  const form = page.locator('app-account-form');
+  const balance = page.locator('#af-balance input:not(.cloned-input)');
+  const save = form.getByRole('button', { name: 'Save', exact: true });
+  await addAccount(page, 'Bank', 'Debit card', '3,000');
+  let id: string | undefined;
+  await expect
+    .poll(async () => (id = (await apiGet<{ clientId: string; name: string }[]>(request, '/accounts')).find((a) => a.name === 'Debit card')?.clientId))
+    .toBeTruthy();
+  const shop = await apiPost<{ _id: string }>(request, '/categories/create', { title: `Debit ${Date.now()}`, icon: 'card', color: '#c2410c', type: 'outcome' });
+  await apiPost(request, '/expenses', { description: 'On the debit card', amount: 200.5, category: shop._id, accountId: id, date: new Date().toISOString() });
+  await openMoney(page);
+  await expect(account(page, 'Debit card')).toContainText('2,799.50', { timeout: 30_000 });
+
+  // The form shows today's balance, and saving it untouched changes nothing.
+  await account(page, 'Debit card').click();
+  await expect(balance).toHaveValue('2799.5');
+  await save.click();
+  await expect(form).toHaveCount(0);
+  await expect(account(page, 'Debit card')).toContainText('2,799.50');
+
+  await account(page, 'Debit card').click();
+  await balance.fill('2,500');
+  await save.click();
+  await expect(account(page, 'Debit card')).toContainText('2,500.00');
+});
