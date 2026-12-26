@@ -1362,6 +1362,8 @@
     "PAIR_NOT": "Keep separate",
     "NONE_WAITING": "Nothing waiting",
     "EV_TRANSFER": "Transfer {{amount}} {{currency}} from {{from}} to {{to}}",
+    "EV_CARD_PAYMENT": "Credit card payment",
+    "NOT_TRANSFER": "Not a transfer",
     "EV_INCOME": "Money received from {{from}}",
     "EV_PAYMENT": "Payment through {{from}}",
     "EV_ATM": "Cash withdrawal from {{from}}",

@@ -42,6 +42,15 @@ describe('groupCaptureEvents', () => {
     const events = groupCaptureEvents([item({ kind: 'atm' }), item({ type: 'income' })]);
     expect(events.map((e) => e.kind).sort()).toEqual(['atm', 'income']);
   });
+  it('takes one message about paying a credit card for a transfer, unless the person says it is not', () => {
+    const paid = item({ type: 'income', kind: 'card_payment' });
+    const [e] = groupCaptureEvents([paid]);
+    expect([e.kind, e.main.id, e.in?.id, e.out]).toEqual(['transfer', paid.id, paid.id, undefined]);
+    expect(groupCaptureEvents([paid], new Set([e.id]))[0].kind).toBe('income');
+    // with the bank's own message about the same money it is still one transfer
+    const both = groupCaptureEvents([paid, item({ type: 'outcome', last4: '0244' })]);
+    expect([both.length, both[0].kind, !!both[0].out]).toEqual([1, 'transfer', true]);
+  });
   it('lets the person keep a group apart', () => {
     const out = item({ type: 'outcome' });
     const inn = item({ type: 'income', occurredAt: '2026-12-13T18:26:30Z' });

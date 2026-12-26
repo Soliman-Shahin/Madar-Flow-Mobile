@@ -105,6 +105,20 @@ describe('CaptureInboxPageComponent', () => {
     expect(inbox.resolve).toHaveBeenCalledWith('o', 'dismissed');
   });
 
+  it('records paying a credit card as a transfer to the card', async () => {
+    const card = { id: 'visa', name: 'Visa', kind: 'card', currency: 'EGP' };
+    const message = item('p', { type: 'income', kind: 'card_payment', accountId: null, title: undefined });
+    const { c, modal } = await open([message], [bank, cash, card]);
+    expect([c.events[0].kind, c.headline(c.events[0])]).toEqual(['transfer', 'CAPTURE.EV_CARD_PAYMENT']);
+    modal.answers = [{ role: 'confirm', data: { fromAccountId: 'bank', toAccountId: 'visa', amount: 50, currency: 'EGP' } }];
+    await c.act(c.events[0]);
+    expect(modal.opened[0].componentProps.prefill).toEqual(jasmine.objectContaining({ to: 'visa', amount: 50 }));
+    expect(transfers.create).toHaveBeenCalledOnceWith(jasmine.objectContaining({ toAccountId: 'visa', captureRef: 'fp-p' }));
+    expect(accepted()).toEqual(['p']);
+    c.keepApart(c.events[0]);
+    expect(c.events[0].kind).toBe('income');
+  });
+
   it('says a transfer needs two accounts instead of guessing', async () => {
     const { c, alert, modal } = await open([item('o'), item('i', { type: 'income', sender: 'Other' })], [bank]);
     await c.act(c.events[0]);

@@ -56,7 +56,7 @@
               @switch (e.kind) {
                 @case ('transfer') {
                   <ion-button size="small" (click)="act(e)">{{ 'CAPTURE.PAIR_ACTION' | translate }}</ion-button>
-                  <ion-button size="small" fill="clear" (click)="keepApart(e)">{{ 'CAPTURE.PAIR_NOT' | translate }}</ion-button>
+                  <ion-button size="small" fill="clear" (click)="keepApart(e)">{{ (e.items.length > 1 ? 'CAPTURE.PAIR_NOT' : 'CAPTURE.NOT_TRANSFER') | translate }}</ion-button>
                 }
                 @case ('atm') {
                   <ion-button size="small" (click)="act(e)">{{ 'CAPTURE.ATM_ACCEPT' | translate }}</ion-button>
