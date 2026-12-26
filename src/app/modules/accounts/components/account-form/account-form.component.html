@@ -37,8 +37,8 @@
           [style.width.ch]="amountWidthCh"
           name="opening"
           placeholder="0.00"
-          [ngModel]="opening()"
-          (ngModelChange)="opening.set($event ?? '')"
+          [ngModel]="amount()"
+          (ngModelChange)="setAmount($event)"
           [attr.aria-describedby]="'af-balance-hint'"
         ></ion-input>
         @if (isEdit) {
@@ -57,6 +57,22 @@
     </div>
 
     <ion-list class="mf-form__group" lines="none">
+      @if (isCard()) {
+        <ion-item class="mf-form__field">
+          <ion-input
+            [label]="'ACCOUNTS.FORM_CARD_LIMIT' | translate"
+            labelPlacement="stacked"
+            name="limit"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            placeholder="0.00"
+            class="mf-form__input"
+            [ngModel]="limit()"
+            (ngModelChange)="limit.set($event ?? '')"
+          ></ion-input>
+        </ion-item>
+      }
       <ion-item class="mf-form__field">
         <ion-input
           [label]="'ACCOUNTS.NAME' | translate"

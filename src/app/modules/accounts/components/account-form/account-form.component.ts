@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { IonicModule, ModalController } from '@ionic/angular';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Account, AccountKind, MAX_AMOUNT } from 'src/app/core/accounts/account.types';
+import { roundMoney } from 'src/app/core/accounts/account-balance';
 import { moneyDecimals } from 'src/app/shared/utils/currencies';
 import { CurrencySheetComponent } from 'src/app/shared/components/prompt-sheets/currency-sheet.component';
 import { ledgerDetailSheet } from 'src/app/shared/ui/sheet/sheet-options';
@@ -56,13 +57,22 @@ export class AccountFormComponent implements OnInit {
   readonly name = signal('');
   readonly currency = signal('EGP');
   readonly opening = signal('');
+  /** Credit card only: what is left to spend and the card's limit. The debt between them is what gets saved. */
+  readonly available = signal('');
+  readonly limit = signal('');
+  readonly isCard = computed(() => this.kind() === 'card');
+  /** The big field: a card asks what is still available, every other kind what it holds. */
+  readonly amount = computed(() => (this.isCard() ? this.available() : this.opening()));
   /** Only the last 4 digits of a card or account number, never the whole number. */
   readonly last4Text = signal('');
   private nameTouched = false;
 
   readonly hasDigits = computed(() => HAS_DIGITS.has(this.kind()));
   readonly digitsError = computed(() => (this.hasDigits() && this.parseDigits() === null ? 'ACCOUNTS.ERROR_LAST4' : ''));
-  readonly balanceError = computed(() => (this.openingValue() === null ? 'ACCOUNTS.ERROR_BALANCE' : ''));
+  readonly balanceError = computed(() => {
+    if (this.isCard()) return this.cardError();
+    return this.openingValue() === null ? 'ACCOUNTS.ERROR_BALANCE' : '';
+  });
   readonly valid = computed(() => !!this.name().trim() && !this.balanceError() && !this.digitsError());
 
   get isEdit(): boolean {
@@ -117,6 +127,46 @@ export class AccountFormComponent implements OnInit {
     return n !== null && Math.abs(n) <= MAX_AMOUNT ? n : null;
   }
 
+  setAmount(value: string | null | undefined): void {
+    (this.isCard() ? this.available : this.opening).set(value ?? '');
+  }
+
+  private typed(text: string): number | null {
+    const n = typedAmount(String(text).trim());
+    return n !== null && n >= 0 && n <= MAX_AMOUNT ? n : null;
+  }
+
+  private cardError(): string {
+    const a = String(this.available()).trim();
+    const l = String(this.limit()).trim();
+    if (!a && !l) return '';
+    if (!a || !l) return 'ACCOUNTS.ERROR_CARD_BOTH';
+    const available = this.typed(a);
+    const limit = this.typed(l);
+    if (available === null || limit === null) return 'ACCOUNTS.ERROR_BALANCE';
+    // more available than the limit is almost always the two fields swapped, which would invent money
+    return available > limit ? 'ACCOUNTS.ERROR_CARD_OVER' : '';
+  }
+
+  /** What is owed on the card as typed, or null until both fields are filled and make sense. */
+  private owed(): number | null {
+    if (!String(this.limit()).trim() || this.cardError()) return null;
+    return roundMoney((this.typed(this.limit()) as number) - (this.typed(this.available()) as number));
+  }
+
+  /**
+   * The opening balance to save. For a card the account must hold minus the debt today, so records
+   * already on it are taken out of the starting point; both fields empty leaves it as it was.
+   */
+  private savedOpening(): number {
+    if (!this.isCard()) return this.openingValue() as number;
+    const owed = this.owed();
+    const before = this.account?.openingBalance ?? 0;
+    if (owed === null) return before;
+    const records = this.account ? (this.currentBalance ?? before) - before : 0;
+    return roundMoney(-owed - records);
+  }
+
   /** The card digits as a list, or null when a group is not exactly four digits. */
   private parseDigits(): string[] | null {
     const parts = digitsOnly(this.last4Text()).split(/[\s,;،]+/).filter(Boolean);
@@ -126,20 +176,30 @@ export class AccountFormComponent implements OnInit {
 
   /** The big number grows with what is typed, as the transaction form's amount does. */
   get amountWidthCh(): number {
-    const len = this.opening().length ? this.opening().length + 0.5 : 4;
+    const len = this.amount().length ? this.amount().length + 0.5 : 4;
     return Math.min(12, Math.max(4, len));
   }
 
   get balanceLabel(): string {
+    if (this.isCard()) return this.t.instant('ACCOUNTS.FORM_CARD_AVAILABLE');
     return this.t.instant(this.isEdit ? 'ACCOUNTS.FORM_BALANCE_EDIT' : 'ACCOUNTS.FORM_BALANCE_NEW');
   }
 
   get balanceHint(): string {
+    if (this.isCard()) {
+      const owed = this.owed();
+      if (owed !== null) return this.t.instant('ACCOUNTS.FORM_CARD_OWED', { amount: this.money(owed) });
+      if (this.isEdit) return this.t.instant('ACCOUNTS.FORM_CARD_EDIT_HINT', { now: this.money(this.currentBalance) });
+      return this.t.instant('ACCOUNTS.FORM_CARD_HINT');
+    }
     if (!this.isEdit) return this.t.instant('ACCOUNTS.FORM_BALANCE_NEW_HINT');
-    const now = this.currentBalance;
+    return this.t.instant('ACCOUNTS.FORM_BALANCE_EDIT_HINT', { now: this.money(this.currentBalance) });
+  }
+
+  private money(value: number | undefined): string {
+    if (value === undefined) return '';
     const digits = moneyDecimals(this.currency());
-    const text = now === undefined ? '' : new Intl.NumberFormat(this.t.currentLang || undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(now);
-    return this.t.instant('ACCOUNTS.FORM_BALANCE_EDIT_HINT', { now: text });
+    return new Intl.NumberFormat(this.t.currentLang || undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
   }
 
   async pickCurrency(): Promise<void> {
@@ -169,7 +229,7 @@ export class AccountFormComponent implements OnInit {
 
   save(): void {
     if (!this.valid()) return;
-    const openingBalance = this.openingValue() as number;
+    const openingBalance = this.savedOpening();
     const last4 = this.hasDigits() ? this.parseDigits() ?? [] : [];
     void this.modalCtrl.dismiss(
       { action: 'save', name: this.name().trim(), kind: this.kind(), currency: this.currency(), openingBalance, last4 } satisfies AccountFormResult,

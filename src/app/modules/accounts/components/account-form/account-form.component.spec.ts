@@ -101,4 +101,47 @@ describe('AccountFormComponent', () => {
     c.remove();
     expect(dismissed.map((d) => (d.data as any).action)).toEqual(['archive', 'delete']);
   });
+
+  describe('credit card', () => {
+    const saved = () => (dismissed[0].data as { openingBalance: number }).openingBalance;
+
+    it('saves the limit minus the available amount as a debt', () => {
+      const c = make();
+      c.pickKind('card');
+      c.setAmount('57665.10');
+      c.limit.set('60000');
+      c.save();
+      expect(saved()).toBe(-2334.9);
+    });
+
+    it('needs both numbers, and refuses more available than the limit', () => {
+      const c = make();
+      c.pickKind('card');
+      c.setAmount('5000');
+      expect(c.valid()).toBeFalse();
+      c.limit.set('4000');
+      expect(c.valid()).toBeFalse();
+      c.limit.set('6000');
+      expect(c.valid()).toBeTrue();
+    });
+
+    it('corrects an existing account so today it holds minus the debt, records included', () => {
+      // entered as a bank account holding the available amount, with 100 spent since
+      const c = make({ id: 'a', name: 'CIB', kind: 'bank', currency: 'EGP', openingBalance: 57765.1 } as Account);
+      c.currentBalance = 57665.1;
+      c.pickKind('card');
+      c.setAmount('57665.10');
+      c.limit.set('60000');
+      c.save();
+      // -2334.90 today = opening - 100
+      expect(saved()).toBe(-2234.9);
+    });
+
+    it('leaves the balance alone when the two fields are not touched', () => {
+      const c = make({ id: 'a', name: 'Visa', kind: 'card', currency: 'EGP', openingBalance: -500 } as Account);
+      c.currentBalance = -700;
+      c.save();
+      expect(saved()).toBe(-500);
+    });
+  });
 });

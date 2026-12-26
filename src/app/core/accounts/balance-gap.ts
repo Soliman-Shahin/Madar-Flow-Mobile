@@ -35,7 +35,8 @@ export function balanceGap(
   transfers: (BalanceTransfer & { date?: string })[] = []
 ): BalanceGap | null {
   const r = account.reportedBalance;
-  if (!r || account.deleted) return null;
+  // a card's message quotes what is still available, not the debt the account holds
+  if (!r || account.deleted || account.kind === 'card') return null;
   const at = time(r.at);
   if (at === null) return null;
   const upTo = <T extends { date?: string | number | Date }>(rows: T[]) =>
