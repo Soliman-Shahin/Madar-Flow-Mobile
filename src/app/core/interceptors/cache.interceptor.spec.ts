@@ -80,6 +80,16 @@ describe('cacheInterceptor', () => {
     }
   });
 
+  it('reads fresh after a change, so an old answer is not written back', () => {
+    get('token-A', { avatarUrl: 'old' });
+    http.post('/api/v1/user/me/avatar', {}).subscribe();
+    const during = get('token-A', { avatarUrl: 'old' });
+    expect(during()).toEqual({ avatarUrl: 'old' });
+    backend.expectOne('/api/v1/user/me/avatar').flush({});
+    const after = get('token-A', { avatarUrl: 'new' });
+    expect(after()).toEqual({ avatarUrl: 'new' });
+  });
+
   it('does not cache mutations', () => {
     http.post(URL, {}).subscribe();
     backend.expectOne(URL).flush({});
