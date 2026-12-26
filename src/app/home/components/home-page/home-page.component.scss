@@ -632,6 +632,17 @@ app-line-chart {
 .dashboard.mf-dash {
   font-family: var(--mf-font-sans);
 
+  // the page has no toolbar: this strip stays under the clock so scrolled rows do not run into it
+  &::before {
+    content: '';
+    position: sticky;
+    top: 0;
+    z-index: 20; // above .month-selector
+    flex: 0 0 var(--ion-safe-area-top, 0px);
+    margin-bottom: calc(-1 * var(--ion-safe-area-top, 0px));
+    background: var(--background, var(--ion-background-color));
+  }
+
   .dash-header {
     padding: calc(var(--ion-safe-area-top, 0px) + var(--mf-space-2))
       var(--mf-gutter) 0;

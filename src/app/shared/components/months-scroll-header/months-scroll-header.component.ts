@@ -66,8 +66,13 @@ export class MonthsScrollHeaderComponent
     // A language switch flips the strip's direction while the page may be
     // hidden (zero width); re-center once it has a size again.
     if (typeof ResizeObserver !== 'undefined' && this.monthsContainer) {
-      this.resizeObserver = new ResizeObserver(() => this.recenterIfPending());
-      this.resizeObserver.observe(this.monthsContainer.nativeElement);
+      this.resizeObserver = new ResizeObserver(() => {
+        // fonts and the phone's text size can widen the months after the first scroll
+        if (!this.userScrolled) this.recenterPending = true;
+        this.recenterIfPending();
+      });
+      const container = this.monthsContainer.nativeElement as HTMLElement;
+      for (const el of [container, ...Array.from(container.children)]) this.resizeObserver.observe(el);
     }
   }
 
@@ -77,6 +82,7 @@ export class MonthsScrollHeaderComponent
   }
 
   private recenterPending = false;
+  private userScrolled = false;
   private resizeObserver?: ResizeObserver;
 
   private recenterIfPending(): void {
@@ -280,6 +286,7 @@ export class MonthsScrollHeaderComponent
   private isAutoScrolling = false;
 
   onPointerDown(): void {
+    this.userScrolled = true;
     this.isUserInteracting = true;
     this.clearAutoTimers();
   }
@@ -296,6 +303,7 @@ export class MonthsScrollHeaderComponent
   }
 
   onUserWheel(): void {
+    this.userScrolled = true;
     this.isUserInteracting = true;
     this.clearAutoTimers();
     if (this.wheelEndTimer) {
