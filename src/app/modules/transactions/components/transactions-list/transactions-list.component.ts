@@ -73,6 +73,7 @@ interface TransactionGroup {
   items: TransactionItem[];
 }
 import { countKey } from 'src/app/shared/utils/count-key.util';
+import { SearchLabelDirective } from '../../../../shared/directives/search-label.directive';
 
 @Component({
   selector: 'app-transactions-list',
@@ -82,6 +83,7 @@ import { countKey } from 'src/app/shared/utils/count-key.util';
   providers: [ComponentStateService],
   standalone: true,
   imports: [
+    SearchLabelDirective,
     IonicModule,
     FormsModule,
     SkeletonBlockComponent,

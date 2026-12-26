@@ -262,6 +262,8 @@
     "INVALID": "This value is not valid"
   },
   "COMMON": {
+    "PREV_MONTH": "Previous month",
+    "NEXT_MONTH": "Next month",
     "RETRY": "Retry",
     "VIEW_ALL": "View all",
     "VIEW_DETAILS": "View details",
@@ -1634,6 +1636,12 @@
     "VALUED_GLOBAL": "Gold is valued at the international price."
   },
   "HTTP_ERRORS": {
+    "LOCKED_ATTEMPTS": "Too many failed sign-in attempts. Attempts left before the account is locked: {{n}}.",
+    "LOCKED": "The account is locked for a while after failed sign-in attempts. Try again in {{n}} minutes.",
+    "RATE_LIMIT_MINUTES": "Too many requests. Try again in {{n}} minutes.",
+    "RATE_LIMIT": "Too many requests. Please try again later.",
+    "VALIDATION": "Please check what you entered.",
+    "UNEXPECTED": "Something went wrong. Please try again.",
     "BAD_REQUEST": "Invalid request. Please check your input.",
     "NOT_FOUND": "This item was not found.",
     "SESSION_EXPIRED": "Your session has ended. Please sign in again.",

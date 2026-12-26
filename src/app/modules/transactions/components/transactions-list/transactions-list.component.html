@@ -20,6 +20,7 @@
         (click)="toggleFilters()"
         [class.is-active]="showFilters() || hasActiveFilters()"
         [attr.aria-label]="'TRANSACTIONS.TOGGLE_FILTERS' | translate"
+        [attr.aria-expanded]="showFilters()"
       >
         <ion-icon
           [name]="showFilters() ? 'close-outline' : 'filter-outline'"
@@ -386,7 +387,7 @@
       <div class="custom-calendar">
         <!-- Calendar Header -->
         <div class="calendar-header">
-          <ion-button fill="clear" (click)="prevMonth()">
+          <ion-button fill="clear" (click)="prevMonth()" [attr.aria-label]="'COMMON.PREV_MONTH' | translate">
             <ion-icon name="chevron-back-outline"></ion-icon>
           </ion-button>
           <div class="current-month">
@@ -394,7 +395,7 @@
               currentCalendarDate | date : "MMMM yyyy" : undefined : currentLang
             }}
           </div>
-          <ion-button fill="clear" (click)="nextMonth()">
+          <ion-button fill="clear" (click)="nextMonth()" [attr.aria-label]="'COMMON.NEXT_MONTH' | translate">
             <ion-icon name="chevron-forward-outline"></ion-icon>
           </ion-button>
         </div>
@@ -416,17 +417,20 @@
           @for (week of calendarWeeks; track week) {
           <div class="calendar-row">
             @for (day of week; track day) {
-            <div
+            <button
+              type="button"
               class="calendar-day"
               [class.not-current-month]="!isCurrentMonthDay(day)"
               [class.is-today]="isToday(day)"
               [class.selected-start]="isDateSelectedStart(day)"
               [class.selected-end]="isDateSelectedEnd(day)"
               [class.in-range]="isDateInRange(day)"
+              [attr.aria-label]="day | date : 'fullDate' : undefined : currentLang"
+              [attr.aria-pressed]="isDateSelectedStart(day) || isDateSelectedEnd(day)"
               (click)="selectDate(day)"
             >
               <span>{{ day.getDate() | number : "1.0-0" : currentLang }}</span>
-            </div>
+            </button>
             }
           </div>
           }

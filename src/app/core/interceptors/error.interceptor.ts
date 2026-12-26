@@ -18,28 +18,27 @@ import { TokenService } from '../../modules/auth/services/token.service';
 const TOAST_DEDUPE_MS = 5000;
 let lastToast = { message: '', at: 0 };
 
-function handleAccountLocked(error: HttpErrorResponse): string {
-  const lockoutMinutes = error.error?.lockoutMinutes || 15;
-  const attemptsRemaining = error.error?.attemptsRemaining;
-  if (attemptsRemaining !== undefined) {
-    return `Too many failed login attempts. ${attemptsRemaining} attempts remaining before account lockout.`;
+type Say = (key: string, fallback: string, params?: object) => string;
+
+function handleAccountLocked(error: HttpErrorResponse, t: Say): string {
+  const n = error.error?.attemptsRemaining;
+  if (n !== undefined) {
+    return t('HTTP_ERRORS.LOCKED_ATTEMPTS', `Too many failed sign-in attempts. Attempts left before the account is locked: ${n}.`, { n });
   }
-  return `Account temporarily locked due to multiple failed login attempts. Please try again in ${lockoutMinutes} minutes.`;
+  const minutes = error.error?.lockoutMinutes || 15;
+  return t('HTTP_ERRORS.LOCKED', `The account is locked for a while. Try again in ${minutes} minutes.`, { n: minutes });
 }
 
-function handleRateLimit(error: HttpErrorResponse): string {
-  const retryAfter = error.headers?.get('Retry-After');
-  if (retryAfter) {
-    const seconds = parseInt(retryAfter, 10);
-    const minutes = Math.ceil(seconds / 60);
-    return `Too many requests. Please try again in ${minutes} minute${
-      minutes > 1 ? 's' : ''
-    }.`;
+function handleRateLimit(error: HttpErrorResponse, t: Say): string {
+  const seconds = parseInt(error.headers?.get('Retry-After') ?? '', 10);
+  if (seconds > 0) {
+    const n = Math.ceil(seconds / 60);
+    return t('HTTP_ERRORS.RATE_LIMIT_MINUTES', `Too many requests. Try again in ${n} minutes.`, { n });
   }
-  return `Too many requests. Please slow down and try again later.`;
+  return t('HTTP_ERRORS.RATE_LIMIT', 'Too many requests. Please try again later.');
 }
 
-function extractValidationErrors(error: HttpErrorResponse): string {
+function extractValidationErrors(error: HttpErrorResponse, t: Say): string {
   const errors = error.error?.errors || error.error?.details;
   if (Array.isArray(errors)) {
     return errors.map((e: any) => e.message || e).join(', ');
@@ -47,7 +46,7 @@ function extractValidationErrors(error: HttpErrorResponse): string {
   if (typeof errors === 'object' && errors !== null) {
     return Object.values(errors).flat().join(', ');
   }
-  return error.error?.message || 'Validation failed. Please check your input.';
+  return error.error?.message || t('HTTP_ERRORS.VALIDATION', 'Please check what you entered.');
 }
 
 async function handleError(
@@ -57,15 +56,15 @@ async function handleError(
   translate: TranslateService,
   sessionEnded: boolean
 ): Promise<void> {
-  const t = (key: string, fallback: string) => {
-    const v = translate.instant(key);
+  const t: Say = (key, fallback, params) => {
+    const v = translate.instant(key, params);
     return v && v !== key ? v : fallback;
   };
   // Online receipt reading is an optional extra: when it fails the app reads
   // the receipt on the device instead, so the person must not see an error.
   if (request.url.includes('/receipts/extract')) return;
 
-  let errorMessage = 'An unexpected error occurred';
+  let errorMessage = t('HTTP_ERRORS.UNEXPECTED', 'Something went wrong. Please try again.');
   let shouldShowToast = true;
 
   switch (error.status) {
@@ -95,13 +94,13 @@ async function handleError(
         error.error?.message || t('HTTP_ERRORS.NOT_FOUND', 'This item was not found.');
       break;
     case 422:
-      errorMessage = extractValidationErrors(error);
+      errorMessage = extractValidationErrors(error, t);
       break;
     case 423:
-      errorMessage = handleAccountLocked(error);
+      errorMessage = handleAccountLocked(error, t);
       break;
     case 429:
-      errorMessage = handleRateLimit(error);
+      errorMessage = handleRateLimit(error, t);
       break;
     case 500:
     case 502:
