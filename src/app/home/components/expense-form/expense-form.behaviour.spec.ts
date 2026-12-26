@@ -121,6 +121,16 @@ describe('ExpenseFormComponent', () => {
     expect(expenses.createExpense.calls.first().args[0].description).toBe(food.title);
   });
 
+  it('renames a transaction that only had its category name when the category changes', () => {
+    const edit = (description: string) => {
+      const c = open({ expense: { _id: 'e1', amount: 5, category: food, description, date: '2026-05-01T09:00:00.000Z', accountId: 'bank' } as any });
+      c.selectCategory('shop');
+      return c.expenseForm.get('description')?.value;
+    };
+    expect(edit(food.title)).toBe(shop.title);
+    expect(edit('Tea')).toBe('Tea');
+  });
+
   it('saves an edit that only moves the transaction to another account', () => {
     const c = open({ expense: { _id: 'e1', amount: 5, category: food, description: 'Tea', date: '2026-05-01T09:00:00.000Z', accountId: 'bank' } as any });
     expect(c.hasFormChanges()).toBeFalse();
