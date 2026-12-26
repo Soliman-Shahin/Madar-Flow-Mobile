@@ -14,7 +14,7 @@ export interface CaptureEvent {
   occurredAt: string;
   /** Every message that is part of this event, earliest first. All are kept as evidence. */
   items: CaptureItem[];
-  /** The message that says money left, for a transfer. */
+  /** The message that says money left, for a transfer. Paying a credit card may come with only one of the two. */
   out?: CaptureItem;
   /** The message that says money arrived, for a transfer. */
   in?: CaptureItem;
@@ -39,7 +39,8 @@ const strength = (i: CaptureItem) => (i.last4 ? 2 : i.kind ? 1 : 0);
  * they have the same amount and currency and fall within 10 minutes of one
  * another. A group with money out and money in is a transfer; otherwise it is
  * a payment or a deposit. Cash withdrawals are never merged. `split` lists
- * event ids the person asked to keep apart: those come back as single messages.
+ * event ids the person asked to keep apart: those come back as single messages,
+ * and a credit card payment among them as plain money in or out.
  */
 export function groupCaptureEvents(items: CaptureItem[], split: Set<string> = new Set()): CaptureEvent[] {
   const sorted = [...items].sort((a, b) => at(a) - at(b));
@@ -61,8 +62,8 @@ export function groupCaptureEvents(items: CaptureItem[], split: Set<string> = ne
   }
   const events: CaptureEvent[] = [];
   for (const g of groups) {
-    if (g.length > 1 && split.has(g[0].id)) {
-      for (const single of g) events.push(single_event(single));
+    if (split.has(g[0].id)) {
+      for (const single of g) events.push(toEvent([single], true));
       continue;
     }
     events.push(toEvent(g));
@@ -70,21 +71,17 @@ export function groupCaptureEvents(items: CaptureItem[], split: Set<string> = ne
   return events;
 }
 
-function single_event(item: CaptureItem): CaptureEvent {
-  return toEvent([item]);
-}
-
-function toEvent(g: CaptureItem[]): CaptureEvent {
+function toEvent(g: CaptureItem[], apart = false): CaptureEvent {
   const first = g[0];
   const outs = g.filter((i) => i.type === 'outcome');
   const ins = g.filter((i) => i.type === 'income');
-  const best = (list: CaptureItem[]) => [...list].sort((a, b) => strength(b) - strength(a) || at(a) - at(b))[0];
+  const best = (list: CaptureItem[]): CaptureItem | undefined => [...list].sort((a, b) => strength(b) - strength(a) || at(a) - at(b))[0];
   const base = { id: first.id, amount: first.amount, currency: first.currency, occurredAt: first.occurredAt, items: g };
   if (first.kind === 'atm') return { ...base, kind: 'atm', main: first };
-  if (outs.length && ins.length) {
+  if ((outs.length && ins.length) || (!apart && g.some((i) => i.kind === 'card_payment'))) {
     const out = best(outs);
     const inn = best(ins);
-    return { ...base, kind: 'transfer', out, in: inn, main: out };
+    return { ...base, kind: 'transfer', out, in: inn, main: (out ?? inn)! };
   }
-  return { ...base, kind: ins.length ? 'income' : 'outcome', main: best(g) };
+  return { ...base, kind: ins.length ? 'income' : 'outcome', main: best(g)! };
 }

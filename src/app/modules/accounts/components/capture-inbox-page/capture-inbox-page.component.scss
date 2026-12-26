@@ -21,8 +21,9 @@
 
 // What the item is based on: small, quiet, under the row, lined up with its text.
 .rv__evidence {
-  margin: calc(-1 * var(--mf-space-2)) var(--mf-space-4) var(--mf-space-1)
-    calc(36px + var(--mf-space-4) + var(--mf-space-3));
+  // no pull up under the row: its background would cut the text
+  margin-block: 0 var(--mf-space-1);
+  margin-inline: calc(36px + var(--mf-space-4) + var(--mf-space-3)) var(--mf-space-4);
   font-size: var(--mf-text-footnote);
   line-height: var(--mf-leading-snug);
   color: var(--mf-ink-3);

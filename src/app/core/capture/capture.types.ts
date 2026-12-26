@@ -20,8 +20,8 @@ export interface CaptureItem {
   reference?: string;
   /** Last 4 digits of the card or account the message named. */
   last4?: string;
-  /** purchase, transfer, or atm (cash taken out, which is a move to cash and not spending). */
-  kind?: 'purchase' | 'transfer' | 'atm';
+  /** purchase, transfer, atm (cash taken out, which is a move to cash and not spending), or card_payment (paying off a credit card). */
+  kind?: 'purchase' | 'transfer' | 'atm' | 'card_payment';
   /** Balance the bank quoted after this payment, when the message had one. */
   balance?: number;
   /** Sender or app the message came from. */

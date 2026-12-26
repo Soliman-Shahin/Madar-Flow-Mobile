@@ -5,6 +5,8 @@ export interface GenericPayment {
   amount: number;
   currency: string;
   type: 'income' | 'outcome';
+  /** Paying off a credit card: money between the person's own accounts, neither income nor spending. */
+  cardPayment?: true;
 }
 
 // Currency words and symbols mapped to ISO codes. Three-letter codes not listed
@@ -38,6 +40,20 @@ const TRANSFER_IN = /transferred to your|(?:تم تحويل|حولت?).*(?:إل�
 const NOT_PAYMENT = /\b(?:otp|one[- ]time|verification|code|password)\b|رمز|كود التحقق|كلمة المرور|عرض خاص|خصم\s*\d+\s*%|\d+\s*%\s*off/i;
 /** Nothing was paid: it was refused, taken back, or is only being asked for. */
 const NOT_DONE = /\b(?:declined|rejected|failed|unsuccessful|insufficient|reversed|unpaid|overdue|is due)\b|رفض|مرفوض|فشل|(?<!(?:إذا|اذا|لو|إن|ان) )لم [تي]تم|غير كاف|يرجى (?:دفع|سداد)/i;
+
+/** Money put on a credit card, or taken from an account for it. Buying something with the card is not this. */
+const CARD_PAYMENT = new RegExp(
+  [
+    'credit card payment',
+    'credit card\\b.{0,30}\\bpayment\\b.{0,40}\\breceived',
+    '\\b(?:received|credited|deposited|payment|paid)\\b.{0,40}\\b(?:to|towards?|into)\\s+(?:your\\s+|the\\s+)?credit card',
+    '\\bpayment\\b.{0,30}\\breceived\\b.{0,20}\\bon (?:your|the) credit card',
+    '(?:سداد|سددت)(?:\\s+|.{0,40}(?:\\sل|مديونية\\s+|مستحقات\\s+))(?:ال)?بطاق\\S*\\s+(?:ال)?[اإ]ئتمان',
+    '(?:إيداع|ايداع|استلام|إضافة|اضافة).{0,40}\\s(?:على\\s+|في\\s+|إلى\\s+|الى\\s+|ل)(?:ال)?بطاق\\S*\\s+(?:ال)?[اإ]ئتمان',
+  ].join('|')
+);
+/** Money back from a shop, a purchase, or a statement that only asks for a payment. */
+const NOT_CARD_PAYMENT = /refund|cash ?back|purchase|\b(?:due|minimum|statement)\b|استرداد|كاش ?باك|شراء|مشتريات|كشف حساب|الحد الأدنى|مستحق السداد/;
 
 const ARABIC_DIGITS = /[٠-٩]/g;
 const normalise = (s: string) =>
@@ -98,6 +114,9 @@ export function parseGenericPayment(text: string): GenericPayment | null {
   if (!found) return null;
 
   const lower = t.toLowerCase();
+  if (CARD_PAYMENT.test(lower) && !NOT_CARD_PAYMENT.test(lower)) {
+    return { ...found, type: /debited|deducted|from your|خصم|من حساب/.test(lower) ? 'outcome' : 'income', cardPayment: true };
+  }
   const arrived = TRANSFER_IN.test(lower) && !/from your|من حسابك/.test(lower);
   const hasDebit = !arrived && DEBIT.some((w) => lower.includes(w));
   const hasCredit = arrived || CREDIT.some((w) => lower.includes(w));

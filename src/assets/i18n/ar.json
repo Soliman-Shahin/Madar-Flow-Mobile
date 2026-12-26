@@ -1363,6 +1363,8 @@
     "PAIR_NOT": "إبقاء منفصلين",
     "NONE_WAITING": "لا شيء بانتظار المراجعة",
     "EV_TRANSFER": "تحويل {{amount}} {{currency}} من {{from}} إلى {{to}}",
+    "EV_CARD_PAYMENT": "سداد بطاقة ائتمان",
+    "NOT_TRANSFER": "ليس تحويلًا",
     "EV_INCOME": "أموال مستلمة من {{from}}",
     "EV_PAYMENT": "دفعة عبر {{from}}",
     "EV_ATM": "سحب نقدي من {{from}}",

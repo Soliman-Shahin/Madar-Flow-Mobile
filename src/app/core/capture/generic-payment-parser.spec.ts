@@ -46,6 +46,35 @@ describe('parseGenericPayment', () => {
     expect(parseGenericPayment('تم تحويل 500 جنيه إلى حسابك')?.type).toBe('income');
     expect(parseGenericPayment('تم تحويل 500 جنيه من حسابك إلى أحمد')?.type).toBe('outcome');
   });
+  it('reads paying off a credit card as that, not as income or spending', () => {
+    for (const [text, type] of [
+      ['Payment of EGP 500.00 received on your credit card ending 1234', 'income'],
+      ['Thank you for your payment of EGP 500 to your credit card **1234', 'income'],
+      ['EGP 500.00 was credited to your credit card ending with 1234', 'income'],
+      ['Your credit card #1234 payment of EGP 500.00 has been received. Available limit EGP 9,500.00', 'income'],
+      ['EGP 500 received towards your credit card ending 1234', 'income'],
+      ['Your account was debited EGP 500 for credit card payment', 'outcome'],
+      ['تم سداد مبلغ 500 جنيه لبطاقتك الائتمانية المنتهية بـ 1234', 'income'],
+      ['تم استلام سداد بمبلغ 500 جم على بطاقتك الائتمانية المنتهية بـ **1234', 'income'],
+      ['تم إيداع مبلغ 500 جم في بطاقتك الائتمانية المنتهية بـ 1234', 'income'],
+      ['تم خصم 500 جم من حسابك لسداد بطاقة الائتمان', 'outcome'],
+    ] as const)
+      expect(parseGenericPayment(text)).withContext(text).toEqual({ amount: 500, currency: 'EGP', type, cardPayment: true });
+  });
+  it('does not take buying with a credit card, a refund or a statement for paying the card', () => {
+    for (const text of [
+      'Your credit card was charged EGP 500 at Noon',
+      'You paid EGP 500 to Noon with your credit card',
+      'Purchase of EGP 500 on your credit card ending 1234',
+      'EGP 500 refund credited to your credit card',
+      'Your credit card statement is ready, minimum payment EGP 500',
+      'تم سداد فاتورة فودافون بمبلغ 500 جم ببطاقتك الائتمانية',
+      'تم دفع 500 جم من بطاقتك الائتمانية لدى نون',
+      'تم خصم 500 جم من بطاقتك الائتمانية عند نون',
+      'تم استرداد مبلغ 500 جم على بطاقتك الائتمانية من نون',
+    ])
+      expect(parseGenericPayment(text)?.cardPayment).withContext(text).toBeUndefined();
+  });
   it('never returns an amount that is only a balance or limit', () => {
     expect(parseGenericPayment('Debit alert. Balance: EGP 500.00')).toBeNull();
   });

@@ -46,6 +46,8 @@ async function problems(page: Page, path: string, rtl: boolean): Promise<string[
   const violations = await page.evaluate(
     async (off) => {
       const rules = Object.fromEntries(off.map((id) => [id, { enabled: false }]));
+      // a message caught while it fades in or out reads as low contrast: put it at the end of its fade first
+      for (const toast of Array.from(document.querySelectorAll('ion-toast'))) toast.shadowRoot?.getAnimations().forEach((x) => x.finish());
       const run = await (window as any).axe.run(document, { resultTypes: ['violations'], rules });
       return run.violations
         .filter((v: any) => v.impact === 'serious' || v.impact === 'critical')

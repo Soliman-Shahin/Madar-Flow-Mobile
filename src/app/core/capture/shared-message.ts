@@ -17,7 +17,7 @@ export function parseSharedText(text: string, senderHint?: string, fromNotificat
   // no bank-specific rule fits: read the amount, currency and direction from the words
   const generic = parseGenericPayment(text);
   if (generic) {
-    return { sender: (senderHint ?? 'APP').toUpperCase(), kind: 'purchase', generic: true, type: generic.type, amount: generic.amount, currency: generic.currency, occurredAt: new Date().toISOString() };
+    return { sender: (senderHint ?? 'APP').toUpperCase(), kind: generic.cardPayment ? 'card_payment' : 'purchase', generic: true, type: generic.type, amount: generic.amount, currency: generic.currency, occurredAt: new Date().toISOString() };
   }
   return null;
 }

@@ -80,11 +80,12 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
   /** What happened, in plain words. */
   headline(e: CaptureEvent): string {
     if (e.kind === 'transfer') {
+      if (!e.out || !e.in) return this.t.instant('CAPTURE.EV_CARD_PAYMENT');
       return this.t.instant('CAPTURE.EV_TRANSFER', {
         amount: e.amount,
         currency: e.currency,
-        from: this.accountName(e.out!) ?? this.sourceOf(e.out!),
-        to: this.accountName(e.in!) ?? this.sourceOf(e.in!),
+        from: this.accountName(e.out) ?? this.sourceOf(e.out),
+        to: this.accountName(e.in) ?? this.sourceOf(e.in),
       });
     }
     if (e.kind === 'atm') return this.t.instant('CAPTURE.EV_ATM', { from: this.accountName(e.main) ?? this.sourceOf(e.main) });
@@ -155,8 +156,6 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
    * message about it is then used up, so nothing is counted twice.
    */
   async recordEvent(e: CaptureEvent): Promise<void> {
-    const out = e.out!;
-    const inn = e.in!;
     const list = this.accounts.accounts.length ? this.accounts.accounts : await this.accounts.load();
     const active = list.filter((a) => !a.deleted && !a.isArchived && a.currency === e.currency);
     if (active.length < 2) {
@@ -168,18 +167,21 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
       await alert.present();
       return;
     }
+    // a message about paying a credit card names no account: with one card there is nothing to ask
+    const cards = e.items.some((i) => i.kind === 'card_payment') ? active.filter((a) => a.kind === 'card') : [];
+    const to = e.in?.accountId ?? (cards.length === 1 ? cards[0].id : undefined);
     const sheet = await this.modal.create({
       component: TransferFormComponent,
       ...ledgerFormSheet(),
       componentProps: {
         accounts: active,
-        prefill: { from: out.accountId, to: inn.accountId, amount: e.amount, title: 'CAPTURE.PAIR_ACTION' },
+        prefill: { from: e.out?.accountId, to, amount: e.amount, title: 'CAPTURE.PAIR_ACTION' },
       },
     });
     await sheet.present();
     const { data, role } = await sheet.onDidDismiss<TransferFormResult>();
     if (role !== 'confirm' || !data) return;
-    await this.transfers.create({ ...data, date: out.occurredAt, source: 'manual', captureRef: out.fingerprint });
+    await this.transfers.create({ ...data, date: e.main.occurredAt, source: 'manual', captureRef: e.main.fingerprint });
     for (const i of e.items) {
       await this.inbox.resolve(i.id, 'accepted');
       await this.noteBalance(i);

@@ -8,7 +8,7 @@ export interface ParsedPayment {
   currency: string;
   type: 'income' | 'outcome';
   /** 'atm' = cash taken out of the bank, which is a move to cash rather than spending. */
-  kind: 'purchase' | 'transfer' | 'atm';
+  kind: 'purchase' | 'transfer' | 'atm' | 'card_payment';
   occurredAt: string;
   /** Last digits of the account or card the message names. */
   last4?: string;
