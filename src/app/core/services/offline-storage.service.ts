@@ -863,7 +863,10 @@ export class OfflineStorageService {
     };
     const inMonth = unique(expenses as any[]).filter((e: any) => {
       if (e._isDeleted) return false;
-      const time = new Date(e.date).getTime();
+      // The server counts when it recorded the row, not the transaction date.
+      // A row it has not seen yet will be recorded now.
+      if (String(e._id).startsWith('offline_')) return true;
+      const time = new Date(e.createdAt ?? e.date).getTime();
       return Number.isFinite(time) && time >= start && time < end;
     });
     // Same rule as the server: captured items have their own allowance.
