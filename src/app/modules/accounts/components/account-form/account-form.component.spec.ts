@@ -7,7 +7,7 @@ import { AccountFormComponent } from './account-form.component';
 describe('AccountFormComponent', () => {
   let dismissed: { data: unknown; role?: string }[];
 
-  function make(account?: Account): AccountFormComponent {
+  function make(account?: Account, currentBalance?: number): AccountFormComponent {
     dismissed = [];
     TestBed.configureTestingModule({
       imports: [AccountFormComponent, TranslateModule.forRoot()],
@@ -17,6 +17,7 @@ describe('AccountFormComponent', () => {
     TestBed.overrideComponent(AccountFormComponent, { set: { template: '', imports: [], templateUrl: undefined, styleUrls: [], styles: [] } });
     const f = TestBed.createComponent(AccountFormComponent);
     f.componentInstance.account = account;
+    f.componentInstance.currentBalance = currentBalance;
     f.componentInstance.defaultCurrency = 'EGP';
     f.componentInstance.ngOnInit();
     return f.componentInstance;
@@ -38,16 +39,16 @@ describe('AccountFormComponent', () => {
     c.onName('   ');
     expect(c.valid()).toBeFalse();
     c.onName('CIB');
-    c.opening.set('12abc');
+    c.holds.set('12abc');
     expect(c.valid()).toBeFalse();
-    c.opening.set('');
+    c.holds.set('');
     expect(c.valid()).toBeTrue();
   });
 
   it('reads Arabic digits and a decimal comma in the balance', () => {
     const c = make();
     c.onName('CIB');
-    c.opening.set('١٢٣٤,٥');
+    c.holds.set('١٢٣٤,٥');
     c.save();
     expect((dismissed[0].data as any).openingBalance).toBe(1234.5);
     expect(dismissed[0].role).toBe('confirm');
@@ -62,7 +63,7 @@ describe('AccountFormComponent', () => {
     ];
     for (const [typed, expected] of read) {
       dismissed.length = 0;
-      c.opening.set(typed);
+      c.holds.set(typed);
       expect(c.valid()).withContext(typed).toBe(expected !== null);
       c.save();
       expect((dismissed[0]?.data as any)?.openingBalance ?? null).withContext(typed).toBe(expected);
@@ -96,10 +97,40 @@ describe('AccountFormComponent', () => {
     const c = make(acc);
     expect(c.isEdit).toBeTrue();
     expect(c.currency()).toBe('USD');
-    expect(c.opening()).toBe('50');
+    expect(c.holds()).toBe('50');
     c.toggleArchive();
     c.remove();
     expect(dismissed.map((d) => (d.data as any).action)).toEqual(['archive', 'delete']);
+  });
+
+  describe('a bank account or debit card with records on it', () => {
+    // started at 1000, 300 spent since
+    const debit = { id: 'a', name: 'Debit', kind: 'bank', currency: 'EGP', openingBalance: 1000 } as Account;
+    const saved = () => (dismissed[0].data as { openingBalance: number }).openingBalance;
+
+    it('shows what it holds today, and saves nothing new when that is not touched', () => {
+      const c = make(debit, 700);
+      expect(c.amount()).toBe('700');
+      c.onName('CIB debit');
+      c.save();
+      expect(saved()).toBe(1000);
+    });
+
+    it('holds exactly the number typed, records included', () => {
+      const c = make(debit, 700);
+      c.setAmount('650.25');
+      c.save();
+      // 650.25 today = opening - 300
+      expect(saved()).toBe(950.25);
+    });
+
+    it('keeps its money when a debit card saved as a credit card is moved to Bank', () => {
+      const c = make({ ...debit, kind: 'card' }, 700);
+      c.pickKind('bank');
+      expect(c.amount()).toBe('700');
+      c.save();
+      expect(saved()).toBe(1000);
+    });
   });
 
   describe('credit card', () => {

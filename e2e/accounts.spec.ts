@@ -150,6 +150,14 @@ test('a credit card counts as a debt: when added, when spent on, when paid, and 
   await expect(account(page, 'Visa 2')).toContainText('−600.00');
   await total(page, '1,699.50');
 
+  // Correcting a bank account or debit card with records on it: it shows today's balance, and then holds what is typed.
+  await account(page, 'Card Bank').click();
+  await expect(balance).toHaveValue('2299.5');
+  await balance.fill('2,250');
+  await save('Save').click();
+  await expect(account(page, 'Card Bank')).toContainText('2,250.00');
+  await total(page, '1,650.00');
+
   // A card once kept as a bank account with its available amount: 2,299.50 here, 500 of it owed.
   await account(page, 'Card Bank').click();
   await page.getByRole('radio', { name: 'Credit card' }).click();
