@@ -88,5 +88,6 @@
 
 // This page already has its own side margin, so the empty card is only centred inside it.
 .mf-empty--page {
+  width: 100%;
   margin-inline: auto;
 }

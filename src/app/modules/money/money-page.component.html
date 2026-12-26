@@ -22,7 +22,7 @@
       </div>
     } @else if (picture) {
       <app-balance-hero [label]="heroLabel" [amount]="heroAmount" [currency]="currency">
-        <span>{{ accountsFact() }}</span>
+        @if (picture.accounts.length) {<span>{{ accountsFact() }}</span>}
         @if (hasAssets) {
           <span>{{ assetsFact() }}</span>
           @if (picture.assets?.skipped; as n) {

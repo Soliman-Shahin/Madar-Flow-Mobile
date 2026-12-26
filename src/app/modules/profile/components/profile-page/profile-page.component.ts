@@ -451,7 +451,8 @@ export class ProfilePageComponent extends BaseComponent implements OnInit {
   /** First letter of the name, shown when there is no photo. */
   get avatarInitial(): string {
     const name = String(this.personalForm?.get('username')?.value ?? '').trim();
-    return name ? Array.from(name)[0].toUpperCase() : '?';
+    // no name yet: the same stand-in the home greeting uses
+    return Array.from(name || String(this.translate.instant('USER.DEFAULT_NAME')))[0].toUpperCase();
   }
 
   /** Profile items still empty, in the order the completion score counts them. */
