@@ -4,7 +4,8 @@
   padding: var(--ew-space-3) 0;
   scrollbar-width: none; /* Firefox */
   -ms-overflow-style: none; /* IE and Edge */
-  justify-content: center;
+  // "safe": plain centring pushes the oldest months past the start, where no scroll reaches them
+  justify-content: safe center;
 
   &::-webkit-scrollbar {
     display: none; /* Chrome, Safari, and Opera */
@@ -79,6 +80,7 @@
 
 :host-context(app-home-page) .months-scroll-container {
   padding-block: 4px 2px;
+  padding-inline: 12px; // the chosen month does not touch the screen edge
   .month-item {
     min-width: 48px;
     min-height: 48px;
