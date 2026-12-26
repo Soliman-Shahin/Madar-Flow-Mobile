@@ -17,7 +17,7 @@
   border: 1px solid
     color-mix(in srgb, var(--ion-color-warning) 34%, transparent);
   border-radius: 999px;
-  background: var(--ion-background-color, #fff);
+  background: var(--mf-surface);
   color: var(--ion-color-warning-shade);
   box-shadow: 0 5px 18px rgba(15, 23, 42, 0.16);
   font: 600 12px/1 var(--ion-font-family, Inter, sans-serif);
@@ -34,7 +34,8 @@
   border-color: color-mix(in srgb, var(--ion-color-danger) 34%, transparent);
 }
 .sync-indicator.offline {
-  color: var(--ion-color-medium-shade);
+  color: var(--mf-ink);
+  border-color: var(--mf-warning);
 }
 .spin {
   animation: sync-spin 1s linear infinite;

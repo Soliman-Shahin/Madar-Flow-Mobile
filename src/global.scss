@@ -190,3 +190,10 @@ ion-popover.expense-date-popover {
   text-align: start;
   unicode-bidi: plaintext;
 }
+
+// The floating sync pill must not hide the last row: give every page room to scroll past it.
+ion-app:has(.sync-indicator) ion-content::part(scroll)::after {
+  content: "";
+  display: block;
+  height: 56px;
+}
