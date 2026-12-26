@@ -1635,6 +1635,18 @@
     "VALUED_GLOBAL": "Gold is valued at the international price."
   },
   "HTTP_ERRORS": {
+    "CODE": {
+      "INVALID_CREDENTIALS": "Wrong e-mail or password.",
+      "EMAIL_USED": "This e-mail is already used.",
+      "PLAN_LIMIT_EXCEEDED": "You reached your plan limit.",
+      "PLAN_FEATURE_UNAVAILABLE": "Your plan does not include this.",
+      "PLAN_EXPIRED": "Your plan has ended.",
+      "PERMISSION_DENIED": "You do not have permission for this.",
+      "ACCOUNT_LOCKED": "The account is locked for a while. Try again later.",
+      "RATE_LIMIT_EXCEEDED": "Too many requests. Please try again later.",
+      "INVALID_PASSWORD": "Wrong password.",
+      "PASSWORD_RESET_INVALID": "This reset link is not valid any more. Ask for a new one."
+    },
     "LOCKED_ATTEMPTS": "Too many failed sign-in attempts. Attempts left before the account is locked: {{n}}.",
     "LOCKED": "The account is locked for a while after failed sign-in attempts. Try again in {{n}} minutes.",
     "RATE_LIMIT_MINUTES": "Too many requests. Try again in {{n}} minutes.",

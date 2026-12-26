@@ -109,7 +109,7 @@ async function handleError(
       errorMessage = t('HTTP_ERRORS.SERVER', 'Server error. Please try again later.');
       break;
     default:
-      errorMessage = error.error?.message || error.message || errorMessage;
+      errorMessage = error.error?.message || errorMessage;
   }
 
   // Hide toasts for background processes and polling
