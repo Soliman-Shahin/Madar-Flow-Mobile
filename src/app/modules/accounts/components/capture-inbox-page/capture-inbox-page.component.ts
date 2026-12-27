@@ -21,6 +21,7 @@ import { AutoRecordService } from 'src/app/core/capture/auto-record.service';
 import { CaptureInboxService } from 'src/app/core/capture/capture-inbox.service';
 import { CaptureItem } from 'src/app/core/capture/capture.types';
 import { CaptureEvent, groupCaptureEvents } from 'src/app/core/capture/capture-events';
+import { matchAccount } from 'src/app/core/capture/shared-message';
 import { originKey, sourceName } from 'src/app/core/capture/capture-labels';
 import { TransferFormComponent, TransferFormResult } from '../transfer-form/transfer-form.component';
 import { ExpenseFormComponent } from 'src/app/home/components/expense-form/expense-form.component';
@@ -200,7 +201,15 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
   }
 
   accountName(c: CaptureItem): string | null {
-    return c.accountId ? this.accountNames.get(c.accountId) ?? null : null;
+    const id = this.accountOf(c);
+    return id ? this.accountNames.get(id) ?? null : null;
+  }
+
+  /** The item's account; for a payment in another currency, the account in the person's own currency its card belongs to. */
+  accountOf(c: CaptureItem): string | null {
+    if (c.accountId) return c.accountId;
+    if (!this.profileCurrency || c.currency === this.profileCurrency) return null;
+    return matchAccount(this.accounts.accounts, { sender: c.sender ?? '', last4: c.last4, currency: this.profileCurrency })?.id ?? null;
   }
 
   private readonly inbox = inject(CaptureInboxService);
@@ -251,13 +260,15 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
     const income = this.incomeOf(c);
     const merchant = income?.label ?? c.title;
     const suggested = await this.merchants.suggest(merchant);
-    const accountId = c.accountId ?? (income ? this.incomeLinks.accountFor(income.label) : null);
+    const accountId = this.accountOf(c) ?? (income ? this.incomeLinks.accountFor(income.label) : null);
     const modal = await this.modal.create({
       component: ExpenseFormComponent,
       ...ledgerFormSheet(),
       componentProps: {
         prefill: {
           amount: c.amount,
+          // an account of its own currency takes the figure as it is
+          currency: c.accountId ? undefined : c.currency,
           description: income?.label ?? c.title,
           date: c.occurredAt,
           accountId: accountId ?? null,

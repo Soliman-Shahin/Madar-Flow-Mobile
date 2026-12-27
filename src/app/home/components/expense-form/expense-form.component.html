@@ -89,6 +89,11 @@
           userCurrency || ("MOBILE.CURRENCY_UNAVAILABLE" | translate)
         }}</bdi>
       </div>
+      @if (foreign) {
+      <p class="mf-form__check" role="status">
+        {{ foreignKey | translate : foreignText }}
+      </p>
+      }
       @if (checkAmount) {
       <p class="mf-form__check" role="note">
         {{ "RECEIPT.CHECK_AMOUNT" | translate }}

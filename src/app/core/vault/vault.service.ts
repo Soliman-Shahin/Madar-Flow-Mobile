@@ -297,6 +297,17 @@ export class VaultService {
     return cached;
   }
 
+  /** Prices with the exchange rates of a day (YYYY-MM-DD); today's, without `ratesDate`, when that day is not to be had. */
+  async pricesOn(day: string): Promise<MarketPrices | null> {
+    try {
+      const prices = this.connection.isOnline() && (await firstValueFrom(this.api.get<MarketPrices>('/vault/prices', { date: day })));
+      if (prices && prices.usdPer) return prices;
+    } catch {
+      /* today's will do */
+    }
+    return this.refreshPrices();
+  }
+
   private readCachedPrices(): MarketPrices | null {
     try {
       const raw = localStorage.getItem(PRICES_KEY);

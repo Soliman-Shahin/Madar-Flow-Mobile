@@ -84,7 +84,10 @@ export class CaptureHomeCardComponent implements OnInit, OnDestroy {
     this.waiting = events;
     this.events = new Map(events.map((e) => [e.main.id, e]));
     // transfers and cash withdrawals need their accounts, so they are never added in one go
-    const single = events.filter((e) => e.kind === 'income' || e.kind === 'outcome').map((e) => e.main);
+    // and so does a payment in another currency, whose amount has to be converted and looked at
+    const single = events
+      .filter((e) => (e.kind === 'income' || e.kind === 'outcome') && (!!e.main.accountId || !this.currency || e.currency === this.currency))
+      .map((e) => e.main);
     this.clear = await pickClearCaptures(single, (c) => this.nameOf(c), (name) => this.merchants.suggest(name));
     this.cdr.markForCheck();
   }

@@ -371,6 +371,10 @@
     "DELETE_ERROR_TOAST": "Error deleting transaction. Please try again.",
     "DESCRIPTION_REQUIRED": "Required",
     "HINT_AMOUNT": "Enter the amount to continue",
+    "FOREIGN_WAIT": "You paid {{amount}} {{currency}}. Working it out in your currency…",
+    "FOREIGN_CONVERTED": "You paid {{amount}} {{currency}}, converted at today's market rate (1 {{currency}} = {{rate}} {{own}}). Your bank may charge more: change the amount if it differs.",
+    "FOREIGN_CONVERTED_ON": "You paid {{amount}} {{currency}}, converted at the market rate on {{day}} (1 {{currency}} = {{rate}} {{own}}). Your bank may charge more: change the amount if it differs.",
+    "FOREIGN_TYPE": "You paid {{amount}} {{currency}}, and the exchange rate is not available. Type what the bank took in {{own}}.",
     "HINT_CATEGORY": "Choose a category to continue"
   },
   "SETTINGS": {

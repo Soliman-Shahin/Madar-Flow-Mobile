@@ -7,6 +7,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 import { AccountService } from 'src/app/core/accounts/account.service';
 import { MoneyService } from 'src/app/core/money/money.service';
+import { VaultService } from 'src/app/core/vault/vault.service';
 import { ReceiptStoreService } from 'src/app/core/receipts/receipt-store.service';
 import { ReceiptUpgradeService } from 'src/app/core/receipts/receipt-upgrade.service';
 import { ErrorHandlerService } from 'src/app/core/services/error-handler.service';
@@ -37,6 +38,8 @@ describe('ExpenseFormComponent', () => {
   let receipts: { save: jasmine.Spy };
   let upgrade: { run: jasmine.Spy };
   let confirmDelete: jasmine.Spy;
+  let prices: { usdPer: Record<string, number>; ratesDate?: string } | null;
+  let askedDay: string;
 
   function open(inputs: Partial<ExpenseFormComponent> = {}) {
     const f = TestBed.createComponent(ExpenseFormComponent);
@@ -49,6 +52,7 @@ describe('ExpenseFormComponent', () => {
 
   beforeEach(() => {
     localStorage.clear();
+    prices = { usdPer: { USD: 1, EGP: 50 } };
     expenses = {
       createExpense: jasmine.createSpy().and.callFake((e: any) => of({ _id: 'new', ...e })),
       updateExpense: jasmine.createSpy().and.callFake((_id: string, e: any) => of({ _id, ...e })),
@@ -81,6 +85,7 @@ describe('ExpenseFormComponent', () => {
         stub(CategoryService, { getCategories: () => of({ data: [food, shop, pay] }) }),
         stub(AccountService, { load: async () => [] }),
         stub(MoneyService, { defaultAccountId: () => 'bank' }),
+        stub(VaultService, { pricesOn: async (day: string) => ((askedDay = day), prices) }),
         stub(ProfileService, { getProfile: () => ({ currency: 'EGP' }) }),
         stub(ReceiptStoreService, receipts),
         stub(ReceiptUpgradeService, upgrade),
@@ -112,6 +117,34 @@ describe('ExpenseFormComponent', () => {
     expect(dismiss.calls.mostRecent().args[1]).toBe('confirm');
     expect(c.recentCategories.map((x) => x._id)).toEqual(['food']);
   });
+
+  it('never takes a payment in another currency for the same figure in the own one', fakeAsync(() => {
+    const prefill = (over: object = {}) => ({ amount: 22.8, currency: 'USD', date: '2026-12-27T11:11:00Z', accountId: 'visa', type: 'outcome', source: 'sms', captureRef: 'fp', ...over } as any);
+    const amount = (c: ExpenseFormComponent) => c.expenseForm.get('amount')?.value;
+    const c = open({ prefill: prefill() });
+    expect([amount(c), c.foreignKey]).toEqual([null, 'EXPENSE.FOREIGN_WAIT']);
+    tick();
+    expect([amount(c), c.foreignKey]).toEqual([1140, 'EXPENSE.FOREIGN_CONVERTED']);
+    expect(askedDay).toBe('2026-12-27');
+    // the rate of the day it was paid, when there is one
+    prices = { usdPer: { USD: 1, EGP: 47 }, ratesDate: '2026-12-10' };
+    const past = open({ prefill: prefill({ date: '2026-12-10T11:11:00Z' }) });
+    tick();
+    expect([askedDay, amount(past), past.foreignKey]).toEqual(['2026-12-10', 1071.6, 'EXPENSE.FOREIGN_CONVERTED_ON']);
+    // what the person typed meanwhile stays
+    const typed = open({ prefill: prefill() });
+    typed.expenseForm.get('amount')?.setValue(1200);
+    typed.expenseForm.get('amount')?.markAsDirty();
+    tick();
+    expect(amount(typed)).toBe(1200);
+    // no rate: the person types it
+    prices = null;
+    const none = open({ prefill: prefill() });
+    tick();
+    expect([amount(none), none.foreignKey]).toEqual([null, 'EXPENSE.FOREIGN_TYPE']);
+    const same = open({ prefill: prefill({ currency: 'EGP' }) });
+    expect([amount(same), same.foreign]).toEqual([22.8, null]);
+  }));
 
   it('names a transaction after its category when the description is left empty', () => {
     const c = open();

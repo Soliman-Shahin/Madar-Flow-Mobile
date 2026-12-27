@@ -65,7 +65,7 @@
                   <ion-button size="small" (click)="act(e)">{{ 'CAPTURE.ACCEPT' | translate }}</ion-button>
                 }
               }
-              @if (e.main.last4 && !e.main.accountId && e.kind !== 'transfer') {
+              @if (e.main.last4 && !accountOf(e.main) && e.kind !== 'transfer') {
                 <ion-button size="small" fill="clear" (click)="linkAccount(e.main)">{{ 'CAPTURE.LINK' | translate: { last4: e.main.last4 } }}</ion-button>
               }
               <ion-button size="small" fill="clear" (click)="dismissEvent(e)">{{ 'CAPTURE.DISMISS' | translate }}</ion-button>
