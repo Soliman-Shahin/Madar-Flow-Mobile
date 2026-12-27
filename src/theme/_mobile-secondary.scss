@@ -26,9 +26,9 @@
 @mixin dark-palette {
   --ion-background-color-rgb: 5, 10, 19;
   --ion-text-color-rgb: 238, 246, 251;
-  --ion-color-primary-rgb: 79, 216, 240;
-  --ion-color-primary-shade: #3fbfd6;
-  --ion-color-primary-tint: #6fdff3;
+  --ion-color-primary-rgb: 110, 163, 255;
+  --ion-color-primary-shade: #5a8ae0;
+  --ion-color-primary-tint: #82b1ff;
 }
 @mixin page {
   :host {
