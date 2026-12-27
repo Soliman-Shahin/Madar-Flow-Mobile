@@ -12,8 +12,11 @@ test('figures count every transaction, not only the newest 50', async ({ page, r
 
   await page.goto('/home');
   await page.locator('ion-segment-button[value="charts"]').click();
-  await expect(page.locator('ion-content').getByText(new RegExp(`${title} is the highest spending category at .*60,000\\.00`)).first()).toBeAttached({ timeout: 20_000 });
+  const top = page.locator('app-category-breakdown li').first();
+  await expect(top).toContainText(title, { timeout: 20_000 });
+  await expect(top).toContainText('60,000.00');
 
+  await page.locator('app-date-range-selector').getByText('6 months').click();
   await expect(page.getByRole('img', { name: 'Comparison of total income and expenses for the selected period' })).toBeAttached();
   await expect(page.locator('app-home-page [aria-label^="HOME."]')).toHaveCount(0);
 
