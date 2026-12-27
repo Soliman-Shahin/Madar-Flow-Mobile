@@ -1,5 +1,7 @@
+import { TestBed } from '@angular/core/testing';
+import { TranslateModule } from '@ngx-translate/core';
 import { categoryRows } from '../category-breakdown/category-breakdown.component';
-import { monthGap, runningTotals } from './month-compare.component';
+import { MonthCompareComponent, monthGap, runningTotals } from './month-compare.component';
 
 describe('month against month', () => {
   const previous = runningTotals([10, 0, 30, 100]);
@@ -12,6 +14,27 @@ describe('month against month', () => {
   it('says nothing when the month before had no spending', () => {
     expect(monthGap([5], [0, 0], true)).toBeNull();
     expect(monthGap([], previous, true)).toBeNull();
+  });
+
+  it('reads a day by keyboard and lets go of it when the month changes', () => {
+    TestBed.configureTestingModule({ imports: [MonthCompareComponent, TranslateModule.forRoot()] });
+    const f = TestBed.createComponent(MonthCompareComponent);
+    const show = (current: number[], label: string) => {
+      f.componentRef.setInput('current', current);
+      f.componentRef.setInput('currentLabel', label);
+      f.detectChanges();
+    };
+    const press = (key: string) => f.componentInstance.step(new KeyboardEvent('keydown', { key }));
+    const back = document.documentElement.dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
+    show([1, 2, 3], 'December');
+    press(back);
+    expect(f.componentInstance.picked()).toBe(2);
+    press(back);
+    expect(f.componentInstance.picked()).toBe(1);
+    show([1, 2, 3], 'December'); // the parent remakes the array on every change detection
+    expect(f.componentInstance.picked()).toBe(1);
+    show([4], 'November');
+    expect(f.componentInstance.picked()).toBeNull();
   });
 
   it('ranks categories with their share and movement', () => {
