@@ -79,7 +79,11 @@ export class PlanService {
         revision === this.accountRevision &&
         userId === this.tokenService.getUserId()
       ) {
-        this.rememberLimits(userId, response.data?.context?.limits);
+        this.rememberLimits(
+          userId,
+          response.data?.context?.limits,
+          response.data?.context?.permissions
+        );
         this.currentPlanSubject.next(response.data);
       }
       return response.data;
@@ -162,13 +166,15 @@ export class PlanService {
 
   private rememberLimits(
     userId: string | null | undefined,
-    limits: Partial<PlanLimits> | undefined
+    limits: Partial<PlanLimits> | undefined,
+    permissions: Permission[] = []
   ): void {
     const key = this.limitsKey(userId);
     if (!key || !limits) return;
     const next = {
       maxCategories: limits.maxCategories ?? null,
       maxTransactionsPerMonth: limits.maxTransactionsPerMonth ?? null,
+      permissions,
     };
     const previous = this.readStoredLimits(userId);
     try {
@@ -192,6 +198,7 @@ export class PlanService {
   ): {
     maxCategories: number | null;
     maxTransactionsPerMonth: number | null;
+    permissions?: Permission[];
   } | null {
     const key = this.limitsKey(userId);
     if (!key) return null;
@@ -201,6 +208,14 @@ export class PlanService {
     } catch {
       return null;
     }
+  }
+
+  /** The live plan, or until it loads what the server last said (for work done on this device). */
+  hasKnownPermission(permission: Permission): boolean {
+    if (this.currentPlanSubject.value) return this.hasPermission(permission);
+    return !!this.readStoredLimits(
+      this.tokenService.getUserId()
+    )?.permissions?.includes(permission);
   }
 
   /**

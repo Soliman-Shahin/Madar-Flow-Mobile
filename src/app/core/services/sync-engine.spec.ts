@@ -79,8 +79,13 @@ describe('SyncService engine', () => {
     connection.next(online);
     tick(2000);
     syncAll.calls.reset();
+    localStorage.setItem('sync_lastSyncTime_me', '2026-01-02T03:04:05.000Z');
     user.set({ _id: 'me' });
     TestBed.tick();
+    let last: Date | null | undefined;
+    service.syncMetadata$.subscribe((m) => (last = m.lastSyncTime)).unsubscribe();
+    expect(last?.toISOString()).toBe('2026-01-02T03:04:05.000Z'); // shown offline too
+    localStorage.removeItem('sync_lastSyncTime_me');
     user.set({ _id: 'me', name: 'renamed' });
     TestBed.tick();
     tick(3000);

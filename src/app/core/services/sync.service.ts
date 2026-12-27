@@ -142,7 +142,10 @@ export class SyncService {
         distinctUntilChanged(),
         filter(Boolean)
       )
-      .subscribe(() => this.pushSoon$.next());
+      .subscribe(() => {
+        this.loadLastSyncTime(); // unknown at startup, before the session is restored
+        this.pushSoon$.next();
+      });
     this.loadLastSyncTime();
     this.initializeNetworkMonitoring();
     this.initializeAutoSync();

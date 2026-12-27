@@ -153,7 +153,7 @@ export class DataExportPage {
     this.planService.currentPlan$
       .pipe(takeUntilDestroyed(inject(DestroyRef)))
       .subscribe(() => {
-        this.allowed = this.planService.hasPermission(
+        this.allowed = this.planService.hasKnownPermission(
           Permission.EXPENSE_EXPORT
         );
         this.cdr.markForCheck();
@@ -166,7 +166,9 @@ export class DataExportPage {
     } catch {
       /* keep the cached decision when offline */
     }
-    this.allowed = this.planService.hasPermission(Permission.EXPENSE_EXPORT);
+    this.allowed = this.planService.hasKnownPermission(
+      Permission.EXPENSE_EXPORT
+    );
     this.cdr.markForCheck();
   }
 

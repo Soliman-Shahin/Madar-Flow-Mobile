@@ -68,6 +68,20 @@ describe('PlanService', () => {
     expect(service.getLimitReachedMessage('categories')).toBe('Limit reached.');
   });
 
+  it('remembers what the plan allows for the next offline start, for that account only', async () => {
+    localStorage.removeItem('mf_plan_limits_u1');
+    expect(service.hasKnownPermission(Permission.EXPENSE_EXPORT)).toBeFalse();
+    await loadPlan();
+    service.clearPlanCache(); // as after a restart
+    expect(service.hasKnownPermission(Permission.EXPENSE_EXPORT)).toBeTrue();
+    expect(service.hasKnownPermission(Permission.ADMIN_USERS)).toBeFalse();
+    userId = 'u2';
+    expect(service.hasKnownPermission(Permission.EXPENSE_EXPORT)).toBeFalse();
+    userId = 'u1';
+    await loadPlan(myPlan({ context: { permissions: [] } }));
+    expect(service.hasKnownPermission(Permission.EXPENSE_EXPORT)).toBeFalse();
+  });
+
   it('evaluates permissions and limits against usage', async () => {
     await loadPlan();
     expect(service.hasPermission(Permission.EXPENSE_EXPORT)).toBeTrue();

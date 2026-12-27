@@ -239,6 +239,7 @@ describe('PlanService known limits', () => {
     expect(s.getKnownLimits()).toEqual({
       maxCategories: 5,
       maxTransactionsPerMonth: 50,
+      permissions: [],
     });
   });
 
