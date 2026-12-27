@@ -29,7 +29,7 @@ let auto: any;
 
 function services(list: any[], held: any[] = [bank, cash]) {
   inbox = {
-    pending$: new BehaviorSubject(list), load: async () => undefined, resolve: jasmine.createSpy('resolve').and.resolveTo(),
+    pending$: new BehaviorSubject(list), load: async () => undefined, takenByBank: async () => 1200, resolve: jasmine.createSpy('resolve').and.resolveTo(),
     recentAuto: jasmine.createSpy('recentAuto').and.resolveTo([]), linkLast4: jasmine.createSpy('linkLast4').and.resolveTo(),
   };
   accounts = {
@@ -94,7 +94,7 @@ describe('CaptureInboxPageComponent', () => {
     const { c, modal } = await open([item('a', usd)], [bank, visa]);
     expect(c.detail(c.events[0])).toBe('Visa');
     await c.act(c.events[0]);
-    expect(modal.opened[0].componentProps.prefill).toEqual(jasmine.objectContaining({ amount: 22.8, currency: 'USD', accountId: 'visa' }));
+    expect(modal.opened[0].componentProps.prefill).toEqual(jasmine.objectContaining({ amount: 22.8, currency: 'USD', accountId: 'visa', taken: 1200 }));
     // same digits in the own currency still wait to be linked, and an unknown card names no account
     expect([c.accountOf(item('b', { ...usd, currency: 'EGP' })), c.accountOf(item('d', { ...usd, last4: '1111' }))]).toEqual([null, null]);
   });
