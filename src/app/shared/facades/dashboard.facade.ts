@@ -17,6 +17,17 @@ import { ExpenseService } from 'src/app/core/services/expense.service';
 import { CategoryService } from 'src/app/modules/categories/services/categories.service';
 import { Category, Expense } from 'src/app/shared/models';
 
+/**
+ * Where the month before `monthStart` stops for a fair comparison: after today's day number while
+ * `monthStart` is the running month, at `monthStart` itself once it is over.
+ */
+export function sameDaysEnd(previousStart: Date, monthStart: Date, now = new Date()): Date {
+  const running = now.getFullYear() === monthStart.getFullYear() && now.getMonth() === monthStart.getMonth();
+  if (!running) return monthStart;
+  const end = new Date(previousStart.getFullYear(), previousStart.getMonth(), now.getDate() + 1);
+  return end < monthStart ? end : monthStart;
+}
+
 @Injectable({ providedIn: 'root' })
 export class DashboardFacade {
   private readonly charts = inject(ChartDataService);
@@ -125,6 +136,8 @@ export class DashboardFacade {
     const currentStart = new Date(year, month - 1, 1, 0, 0, 0, 0);
     const nextMonthStart = new Date(year, month, 1, 0, 0, 0, 0);
     const previousStart = new Date(year, month - 2, 1, 0, 0, 0, 0);
+    // a month still running is compared with the same days of the one before, not with all of it
+    const previousEnd = sameDaysEnd(previousStart, currentStart);
 
     return this.expenses.getExpenses().pipe(
       map((expenses) => {
@@ -147,7 +160,7 @@ export class DashboardFacade {
           const amount = Number(expense.amount);
           if (!Number.isFinite(amount)) continue;
           if (date >= currentStart && date < nextMonthStart) current += amount;
-          else if (date >= previousStart && date < currentStart)
+          else if (date >= previousStart && date < previousEnd)
             previous += amount;
         }
         if (current === 0 && previous === 0) {

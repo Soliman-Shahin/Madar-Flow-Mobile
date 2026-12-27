@@ -70,3 +70,25 @@
   line-height: var(--mf-leading-snug);
   color: var(--mf-ink-3);
 }
+
+// inside the balance field: its ink, its track, no card of its own
+:host(.on-hero) {
+  inline-size: 100%;
+  color: var(--mf-hero-ink);
+  --mf-ink: var(--mf-hero-ink);
+  --mf-ink-2: var(--mf-hero-ink-2);
+  --mf-ink-3: var(--mf-hero-ink-2);
+  --mf-surface-sunken: var(--mf-hero-track);
+  --mf-primary: var(--mf-hero-ink);
+
+  .mc {
+    padding: var(--mf-space-3) 0 0;
+    border-block-start: 1px solid var(--mf-hero-track);
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .mc__pace--over .mc__fill {
+    background: #ffb4b8;
+  }
+}

@@ -91,3 +91,33 @@
   width: 100%;
   margin-inline: auto;
 }
+
+// what the net figure is made of, inside the balance field
+.mp__parts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mf-space-2);
+  inline-size: 100%;
+  margin: var(--mf-space-2) 0 0;
+  padding-block-start: var(--mf-space-3);
+  border-block-start: 1px solid var(--mf-hero-track);
+  font-size: var(--mf-text-footnote);
+
+  div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--mf-space-1) var(--mf-space-3);
+  }
+
+  dt {
+    color: var(--mf-hero-ink-2);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: var(--mf-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    color: var(--mf-hero-ink);
+  }
+}

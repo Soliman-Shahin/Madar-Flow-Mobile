@@ -207,6 +207,18 @@
           }}</ion-button>
         </div>
         } @else {
+        @if (selectedRange === '1m') { @if (vm.lastMonth; as last) {
+        <app-month-compare
+          class="chart-accessible-block"
+          [current]="dailyValues(vm.monthlyExpenses)"
+          [previous]="last.daily"
+          [running]="last.running"
+          [currentLabel]="monthName(0)"
+          [previousLabel]="monthName(-1)"
+          [currency]="vm.currency"
+          [lang]="currentLang"
+        />
+        } } @else {
         <div
           id="chart-income-expenses-region"
           class="chart-accessible-block"
@@ -234,37 +246,6 @@
           } @if (vm.chartSummaries.incomeExpense; as summary) {
           <span id="chart-income-expenses-description" class="visually-hidden">
             {{ "HOME.CHART_DESCRIPTION_INCOME_EXPENSES" | translate : summary }}
-          </span>
-          }
-        </div>
-        <div
-          id="chart-category-region"
-          class="chart-accessible-block"
-          role="region"
-          [attr.aria-describedby]="
-            vm.chartSummaries.category ? 'chart-category-description' : null
-          "
-          (click)="$event.stopPropagation()"
-        >
-          @if (vm.expenseByCategory.length > 0) { @if (pieChartComponent |
-          async; as PieChartComponent) {
-          <ng-container
-            *ngComponentOutlet="PieChartComponent; injector: pieChartInjector"
-          ></ng-container>
-          } @else {
-          <div class="charts-empty-state" role="status">
-            {{ "NO_DATA" | translate }}
-          </div>
-          } } @else {
-          <div class="charts-empty-state" role="status">
-            {{ "NO_DATA" | translate }}
-          </div>
-          } @if (vm.chartSummaries.category; as summary) {
-          <p class="chart-summary">
-            {{ "HOME.CHART_SUMMARY_CATEGORY" | translate : summary }}
-          </p>
-          <span id="chart-category-description" class="visually-hidden">
-            {{ "HOME.CHART_DESCRIPTION_CATEGORY" | translate : summary }}
           </span>
           }
         </div>
@@ -299,70 +280,14 @@
           </span>
           }
         </div>
-        <div
-          id="chart-salary-region"
+        }
+        <app-category-breakdown
           class="chart-accessible-block"
-          role="region"
-          [attr.aria-describedby]="
-            vm.chartSummaries.salary ? 'chart-salary-description' : null
-          "
-          (click)="$event.stopPropagation()"
-        >
-          @if (vm.totalSalary > 0) {
-          <div class="salary-chart-container">
-            @if (pieChartComponent | async; as PieChartComponent) {
-            <ng-container
-              *ngComponentOutlet="
-                PieChartComponent;
-                injector: salaryBreakdownPieChartInjector
-              "
-            ></ng-container>
-            } @else {
-            <app-skeleton-block variant="chart"></app-skeleton-block>
-            }
-            <div class="salary-list ion-padding-top">
-              @for (item of vm.salaryBreakdown; track trackByIndex($index)) {
-              <div
-                class="salary-item"
-                [attr.aria-label]="item.name + ': ' + formatAmount(item.value)"
-              >
-                <div class="item-details">
-                  <ion-icon
-                    name="briefcase-outline"
-                    class="item-icon"
-                  ></ion-icon>
-                  <div class="item-info">
-                    <span class="salary-source">{{ item.name }}</span>
-                    <span class="salary-amount">{{
-                      formatAmount(item.value)
-                    }}</span>
-                  </div>
-                </div>
-                <div class="item-progress">
-                  <span class="progress-pct">{{
-                    item.percentage | percent : "1.0-0"
-                  }}</span>
-                  <div class="progress-track">
-                    <div
-                      class="progress-fill"
-                      [style.width]="item.percentage | percent"
-                    ></div>
-                  </div>
-                </div>
-              </div>
-              }
-            </div>
-            @if (vm.chartSummaries.salary; as summary) {
-            <p class="chart-summary">
-              {{ "HOME.CHART_SUMMARY_SALARY" | translate : summary }}
-            </p>
-            <span id="chart-salary-description" class="visually-hidden">
-              {{ "HOME.CHART_DESCRIPTION_SALARY" | translate : summary }}
-            </span>
-            }
-          </div>
-          }
-        </div>
+          [current]="vm.expenseByCategory"
+          [previous]="selectedRange === '1m' ? vm.lastMonth?.categories ?? null : null"
+          [currency]="vm.currency"
+          [lang]="currentLang"
+        />
         } }
       </section>
     </div>
@@ -380,8 +305,17 @@
           [masked]="amountsMasked"
           (maskedChange)="setAmountsMasked($event)"
         >
-          <span>{{ (m.accounts.length === 1 ? 'ACCOUNTS.COUNT_ONE' : 'ACCOUNTS.COUNT_OTHER') | translate : { n: m.accounts.length } }}</span>
-          @if (m.assets; as a) {<span>{{ 'MONEY.FACT_ASSETS' | translate : { value: assetsText(a.value, m.currency) } }}</span>}
+          @if (vm.totals; as totals) {<app-month-card
+            hero-extra
+            [onHero]="true"
+            [daysLeft]="daysLeft"
+            [income]="totals.income"
+            [expenses]="totals.expenses"
+            [currency]="vm.currency"
+            [comparison]="vm.expenseComparison"
+            [monthLabel]="selectedMonthLabel"
+            [masked]="amountsMasked"
+          />}
         </app-balance-hero>
         <app-unlinked-bar class="mf-home-unlinked"></app-unlinked-bar>
         } @else {
@@ -396,8 +330,9 @@
         } } @else {
         <app-skeleton-block variant="card-md"></app-skeleton-block>
         }
-        @if (vm.totals; as totals) {<app-month-card
+        @if (vm.totals; as totals) {@if ((money.picture$ | async)?.accounts?.length === 0) {<app-month-card
           class="mf-home-month"
+          [daysLeft]="daysLeft"
           [income]="totals.income"
           [expenses]="totals.expenses"
           [currency]="vm.currency"
@@ -405,7 +340,7 @@
           [monthLabel]="selectedMonthLabel"
           [masked]="amountsMasked"
         ></app-month-card
-        >} @else {
+        >}} @else {
         <div class="widget-error" role="status">
           <ion-icon name="cloud-offline-outline"></ion-icon
           ><span>{{ "HOME.WIDGET_UNAVAILABLE" | translate }}</span

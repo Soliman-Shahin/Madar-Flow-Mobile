@@ -136,7 +136,7 @@ export class MoneyPageComponent implements OnInit, OnDestroy {
 
   /** The line of facts under the hero. */
   get heroLabel(): string {
-    return this.t.instant(this.hasAssets ? 'MONEY.NET_WORTH' : 'MONEY.ACCOUNTS_TOTAL');
+    return this.t.instant(this.parts.length ? 'MONEY.NET_WORTH' : 'MONEY.ACCOUNTS_TOTAL');
   }
 
   get heroAmount(): number {
@@ -149,9 +149,20 @@ export class MoneyPageComponent implements OnInit, OnDestroy {
     return this.t.instant(n === 1 ? 'ACCOUNTS.COUNT_ONE' : 'ACCOUNTS.COUNT_OTHER', { n });
   }
 
-  assetsFact(): string {
-    const a = this.picture?.assets;
-    return a ? this.t.instant('MONEY.FACT_ASSETS', { value: this.num(a.value) }) : '';
+  /** What the big number is made of; empty when it is the accounts alone. */
+  get parts(): { label: string; value: number }[] {
+    const p = this.picture;
+    if (!p) return [];
+    const debt = roundMoney(
+      p.accounts
+        .filter((l) => l.account.currency === p.currency && l.account.kind === 'card' && l.balance < 0)
+        .reduce((n, l) => n + l.balance, 0)
+    );
+    if (!p.assets && !debt) return [];
+    const parts = [{ label: 'MONEY.PART_ACCOUNTS', value: roundMoney(p.accountsTotal - debt) }];
+    if (p.assets) parts.push({ label: 'MONEY.PART_ASSETS', value: p.assets.value });
+    if (debt) parts.push({ label: 'MONEY.PART_DEBTS', value: debt });
+    return parts;
   }
 
   num(n: number, currency = this.currency): string {

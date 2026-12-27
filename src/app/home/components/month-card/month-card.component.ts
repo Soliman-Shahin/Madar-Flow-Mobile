@@ -15,6 +15,7 @@ import { ExpenseComparison } from 'src/app/shared/models/expense-comparison.mode
   templateUrl: './month-card.component.html',
   styleUrls: ['./month-card.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.on-hero]': 'onHero()' },
 })
 export class MonthCardComponent {
   readonly income = input<number | null | undefined>(0);
@@ -23,6 +24,10 @@ export class MonthCardComponent {
   readonly monthLabel = input<string>('');
   readonly comparison = input<ExpenseComparison | null>(null);
   readonly masked = input(false);
+  /** Sits inside the balance field instead of on a card of its own. */
+  readonly onHero = input(false);
+  /** Days after today in the running month; null for any other month. */
+  readonly daysLeft = input<number | null>(null);
 
   readonly hasIncome = computed(() => (this.income() ?? 0) > 0);
   readonly share = computed(() => (this.hasIncome() ? ((this.expenses() ?? 0) / (this.income() as number)) * 100 : null));

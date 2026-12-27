@@ -57,13 +57,15 @@ import { RecurringHomeCardComponent } from '../recurring-home-card/recurring-hom
 import { BalanceHeroComponent } from 'src/app/shared/ui/balance-hero/balance-hero.component';
 import { MoneyService } from 'src/app/core/money/money.service';
 import { MonthCardComponent } from '../month-card/month-card.component';
+import { sameDaysEnd } from 'src/app/shared/facades/dashboard.facade';
+import { MonthCompareComponent } from 'src/app/shared/components/charts/month-compare/month-compare.component';
+import { CategoryBreakdownComponent } from 'src/app/shared/components/charts/category-breakdown/category-breakdown.component';
 import { UnlinkedBarComponent } from '../unlinked-bar/unlinked-bar.component';
 import { AmountComponent } from 'src/app/shared/ui/amount/amount.component';
 import { QuickAddService } from 'src/app/shared/services/quick-add.service';
 import type { QuickAddStart } from 'src/app/core/launch/launch-action';
 import { MonthsScrollHeaderComponent } from 'src/app/shared/components/months-scroll-header/months-scroll-header.component';
 import { ExpenseService } from 'src/app/core/services/expense.service';
-import { moneyDecimals } from 'src/app/shared/utils/currencies';
 
 @Component({
   standalone: true,
@@ -82,6 +84,8 @@ import { moneyDecimals } from 'src/app/shared/utils/currencies';
     SkeletonBlockComponent,
     BalanceHeroComponent,
     MonthCardComponent,
+    MonthCompareComponent,
+    CategoryBreakdownComponent,
     UnlinkedBarComponent,
     AmountComponent,
     MonthsScrollHeaderComponent,
@@ -111,11 +115,6 @@ export class HomePageComponent
       'src/app/shared/components/charts/bar-chart/bar-chart.component'
     ).then((m) => m.BarChartComponent)
   );
-  pieChartComponent: Observable<any> = defer(() =>
-    import(
-      'src/app/shared/components/charts/pie-chart/pie-chart.component'
-    ).then((m) => m.PieChartComponent)
-  );
   lineChartComponent: Observable<any> = defer(() =>
     import(
       'src/app/shared/components/charts/line-chart/line-chart.component'
@@ -125,9 +124,7 @@ export class HomePageComponent
   private _injector = inject(Injector);
 
   barChartInjector!: Injector;
-  pieChartInjector!: Injector;
   lineChartInjector!: Injector;
-  salaryBreakdownPieChartInjector!: Injector;
 
   latestVm: any;
   hasRenderedHomeContent = false;
@@ -200,10 +197,10 @@ export class HomePageComponent
     );
   }
 
-  /** The assets figure shown under the balance, in the app's number style. */
-  assetsText(value: number, currency: string): string {
-    const digits = moneyDecimals(currency);
-    return new Intl.NumberFormat(this.translateService.currentLang || undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
+  get daysLeft(): number | null {
+    if (!this.isSelectedMonthCurrent) return null;
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate();
   }
 
   setAmountsMasked(masked: boolean): void {
@@ -397,7 +394,7 @@ export class HomePageComponent
     }),
     // Starter categories are stored in English; show them in the app language.
     map((rows) =>
-      (rows as Array<{ name: string }>).map((row) => ({
+      (rows as Array<{ name: string; value: number; color?: string }>).map((row) => ({
         ...row,
         name: categoryTitle(row.name, this.translateService),
       }))
@@ -426,6 +423,42 @@ export class HomePageComponent
     catchError(() => of([])),
     startWith([])
   );
+  /** The month before the one shown, for the one-month view: by day, and by category to the same day. */
+  private readonly lastMonth$ = combineLatest([
+    this.chartsMonthSelection$,
+    this.dashboardProfile$,
+  ]).pipe(
+    switchMap(([m, profile]) => {
+      if (!profile) return of(null);
+      const start = new Date(m.year, m.month - 1, 1);
+      const before = new Date(m.year, m.month - 2, 1);
+      const until = sameDaysEnd(before, start);
+      return forkJoin({
+        daily: this.dashboard.monthlyExpensesForRange(before, start),
+        categories: this.dashboard.expenseByCategoryForRange(before, until),
+      }).pipe(
+        map(({ daily, categories }) => ({
+          daily: this.dailyValues(daily),
+          categories: categories.map((c) => ({ ...c, name: categoryTitle(c.name, this.translateService) })),
+          running: until < start,
+        }))
+      );
+    }),
+    catchError(() => of(null)),
+    startWith(null)
+  );
+
+  dailyValues(rows: Array<{ value: number }> | null | undefined): number[] {
+    return (rows ?? []).map((r) => r.value);
+  }
+
+  /** The name of the month shown, or of one `offset` months away. */
+  monthName(offset: number): string {
+    return new Intl.DateTimeFormat(this.currentLang || 'en', { month: 'long' }).format(
+      new Date(this.selectedMonth.year, this.selectedMonth.month - 1 + offset, 1)
+    );
+  }
+
   // Derive income vs expenses for Charts tab from totalsByCharts$
   private readonly incomeVsExpenseByMonth$ = combineLatest([
     this.totalsByCharts$,
@@ -456,29 +489,14 @@ export class HomePageComponent
     incomeVsExpense: this.incomeVsExpenseByMonth$,
     expenseByCategory: this.expenseByCategoryByMonth$,
     monthlyExpenses: this.monthlyExpensesByMonth$,
+    lastMonth: this.lastMonth$,
   }).pipe(
     map((data) => {
-      const salaryDetails = Array.isArray(data.profile?.salary)
-        ? data.profile.salary
-        : [];
-      const totalSalary = salaryDetails.reduce(
-        (sum, item) => sum + (Number(item?.amount) || 0),
-        0
-      );
-      const salaryBreakdown = salaryDetails.map((item) => ({
-        name: item.label,
-        value: item.amount,
-        percentage: totalSalary > 0 ? (item.amount || 0) / totalSalary : 0,
-      }));
-
       return {
         ...data,
-        salaryDetails,
-        totalSalary,
-        salaryBreakdown,
         currency: data.profile?.currency || '',
         chartSummaries: this.buildChartSummaries(
-          { ...data, salaryBreakdown },
+          data,
           data.profile?.currency || ''
         ),
       };
@@ -513,22 +531,6 @@ export class HomePageComponent
       incomeExpense.find((item) => item.name === 'HOME.INCOME')?.value ?? 0;
     const expenses =
       incomeExpense.find((item) => item.name === 'HOME.EXPENSES')?.value ?? 0;
-    const categoryData = (data.expenseByCategory || []) as Array<{
-      name: string;
-      value: number;
-    }>;
-    const categoryTotal = categoryData.reduce(
-      (sum, item) => sum + Number(item.value || 0),
-      0
-    );
-    const topCategory = categoryData.reduce<{
-      name: string;
-      value: number;
-    } | null>(
-      (top, item) =>
-        top === null || Number(item.value) > top.value ? item : top,
-      null
-    );
     const trendData = (data.monthlyExpenses || []) as Array<{
       name: string;
       value: number;
@@ -559,33 +561,9 @@ export class HomePageComponent
         : lastPoint.value < firstPoint.value
         ? 'decrease'
         : 'same';
-    const salaryData = (data.salaryBreakdown || []) as Array<{
-      name: string;
-      value: number;
-    }>;
-    const salaryTotal = salaryData.reduce(
-      (sum, item) => sum + Number(item.value || 0),
-      0
-    );
-    const topSalary = salaryData.reduce<{ name: string; value: number } | null>(
-      (top, item) =>
-        top === null || Number(item.value) > top.value ? item : top,
-      null
-    );
     return {
       incomeExpense: incomeExpense.length
         ? { income: format(income), expenses: format(expenses) }
-        : null,
-      category: topCategory
-        ? {
-            total: format(categoryTotal),
-            topName: topCategory.name,
-            topAmount: format(topCategory.value),
-            topShare:
-              categoryTotal > 0
-                ? String(Math.round((topCategory.value / categoryTotal) * 100))
-                : '0',
-          }
         : null,
       trend:
         highestPoint && lowestPoint
@@ -597,17 +575,6 @@ export class HomePageComponent
               lowestValue: format(lowestPoint.value),
             }
           : null,
-      salary: topSalary
-        ? {
-            total: format(salaryTotal),
-            topName: topSalary.name,
-            topAmount: format(topSalary.value),
-            topShare:
-              salaryTotal > 0
-                ? String(Math.round((topSalary.value / salaryTotal) * 100))
-                : '0',
-          }
-        : null,
     };
   }
 

@@ -22,15 +22,19 @@
       </div>
     } @else if (picture) {
       <app-balance-hero [label]="heroLabel" [amount]="heroAmount" [currency]="currency">
-        @if (picture.accounts.length) {<span>{{ accountsFact() }}</span>}
-        @if (hasAssets) {
-          <span>{{ assetsFact() }}</span>
-          @if (picture.assets?.skipped; as n) {
-            <span>{{ 'MONEY.FACT_UNPRICED' | translate: { n: n } }}</span>
-          }
+        @if (picture.accounts.length && !parts.length) {<span>{{ accountsFact() }}</span>}
+        @if (picture.assets?.skipped; as n) {
+          <span>{{ 'MONEY.FACT_UNPRICED' | translate: { n: n } }}</span>
         }
         @for (o of picture.otherCurrencies; track o.currency) {
           <span dir="ltr">{{ num(o.total, o.currency) }} {{ o.currency }}</span>
+        }
+        @if (parts.length) {
+          <dl class="mp__parts" hero-extra>
+            @for (part of parts; track part.label) {
+              <div><dt>{{ part.label | translate }}</dt><dd dir="ltr">{{ num(part.value).replace('-', '−') }}</dd></div>
+            }
+          </dl>
         }
       </app-balance-hero>
 

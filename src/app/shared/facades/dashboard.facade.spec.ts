@@ -4,7 +4,7 @@ import { ExpenseService } from 'src/app/core/services/expense.service';
 import { CategoryService } from 'src/app/modules/categories/services';
 import { ProfileService } from 'src/app/modules/profile/services/profile.service';
 import { ChartDataService } from 'src/app/shared/services/chart-data.service';
-import { DashboardFacade } from './dashboard.facade';
+import { DashboardFacade, sameDaysEnd } from './dashboard.facade';
 
 describe('DashboardFacade', () => {
   let list: any[];
@@ -68,6 +68,15 @@ describe('DashboardFacade', () => {
     expect([income.count, income.sum]).toEqual([1, 100]);
     const profile = { salary: [{ label: 'Salary', amount: 90 }, { label: 'Rent', amount: 20 }] };
     expect(facade.withProfileIncome({ income: 100, expenses: 10, balance: 90 }, profile, income.labels)).toEqual({ income: 120, expenses: 10, balance: 110 });
+  });
+
+  it('compares a running month with the same days of the one before', () => {
+    const end = (now: Date, month = 11) => sameDaysEnd(new Date(2026, month - 1, 1), new Date(2026, month, 1), now);
+    expect(end(new Date(2026, 11, 10))).toEqual(new Date(2026, 10, 11));
+    // a month that is over is compared whole
+    expect(end(new Date(2027, 0, 5))).toEqual(new Date(2026, 11, 1));
+    // the 31st of March has no 31st of February
+    expect(end(new Date(2026, 2, 31), 2)).toEqual(new Date(2026, 2, 1));
   });
 
   it('compares the month with the one before', async () => {

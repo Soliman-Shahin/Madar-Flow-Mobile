@@ -41,10 +41,8 @@ describe('HomePageComponent', () => {
     const { c } = open();
     expect(c.latestVm.totals).toEqual({ income: 1000, expenses: 300, balance: 700 });
     const s = c.latestVm.chartSummaries;
-    expect([s.category.topName, s.category.topShare, s.trend.kind, s.trend.highestName, s.trend.lowestName, s.salary.topShare]).toEqual(['Food', '67', 'increase', 'May', 'Apr', '90']);
-    expect(c.latestVm.salaryBreakdown[0].percentage).toBe(0.9);
+    expect([s.trend.kind, s.trend.highestName, s.trend.lowestName]).toEqual(['increase', 'May', 'Apr']);
     expect([c.hasRenderedHomeContent, c.sessionRestored, c.isSelectedMonthCurrent, c.displayUsername]).toEqual([true, true, true, 'Sara']);
-    expect(c.assetsText(5, 'KWD')).toBe('5.000');
   });
 
   it('asks for the month and the range that were picked', () => {

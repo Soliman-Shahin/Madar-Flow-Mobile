@@ -283,96 +283,17 @@ ion-content {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
   }
 
-  // Salary breakdown
-  .salary-chart-container {
-    .salary-list {
-      .salary-item {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: var(--ew-space-3) 1rem;
-        border-bottom: 1px solid rgba(var(--ion-color-primary-rgb), 0.06);
-
-        &:last-child {
-          border-bottom: none;
-        }
-
-        .item-details {
-          display: flex;
-          align-items: center;
-          flex: 1;
-
-          .item-icon {
-            font-size: 20px;
-            color: var(--ion-color-primary);
-            margin-inline-end: 12px;
-          }
-
-          .item-info {
-            display: flex;
-            flex-direction: column;
-
-            .salary-source {
-              font-weight: 600;
-              font-size: 13px;
-              color: var(--ion-text-color);
-            }
-
-            .salary-amount {
-              font-size: 12px;
-              color: var(--ew-color-gray-500);
-            }
-          }
-        }
-
-        .item-progress {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          width: 100px;
-
-          .progress-pct {
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--ion-color-primary);
-            min-width: 36px;
-            text-align: end;
-          }
-
-          .progress-track {
-            flex: 1;
-            height: 5px;
-            background: rgba(var(--ion-color-primary-rgb), 0.1);
-            border-radius: 99px;
-
-            .progress-fill {
-              height: 100%;
-              background: linear-gradient(
-                to right,
-                var(--ion-color-primary),
-                var(--ion-color-secondary)
-              );
-              border-radius: 99px;
-              transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-            }
-          }
-        }
-      }
-    }
-  }
 }
 
 .charts-card {
   padding: var(--ew-space-4);
 
   app-bar-chart,
-  app-pie-chart,
   app-line-chart {
     margin-block: var(--ew-space-4);
     padding-block: var(--ew-space-2);
 
     & + app-bar-chart,
-    & + app-pie-chart,
     & + app-line-chart {
       border-top: 1px solid rgba(var(--ion-text-color-rgb), 0.08);
       padding-top: var(--ew-space-5);
@@ -406,7 +327,6 @@ ion-content {
 
 // Charts
 app-bar-chart,
-app-pie-chart,
 app-line-chart {
   display: block;
   margin: var(--ew-space-6) 0;
