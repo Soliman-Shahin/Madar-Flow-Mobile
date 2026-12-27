@@ -79,6 +79,7 @@ test('accounts and transfers: every balance is right after every step, on both d
 
   await account(page, 'E2E Box').click();
   await page.locator('app-account-form').getByText('Delete', { exact: true }).click();
+  await page.locator('ion-alert').getByRole('button', { name: 'Delete' }).click();
   await expect(account(page, 'E2E Box')).toHaveCount(0);
   await total(page, '1,300.00');
   await expect
