@@ -173,7 +173,7 @@ export class LoginComponent extends BaseComponent implements OnInit {
         validators: [
           Validators.required,
           Validators.minLength(6),
-          Validators.maxLength(50),
+          Validators.maxLength(128),
         ],
         updateOn: 'change',
       }),

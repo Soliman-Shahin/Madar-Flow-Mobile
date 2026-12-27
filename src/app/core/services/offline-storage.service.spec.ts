@@ -1,3 +1,4 @@
+import { SyncOperation } from 'src/app/shared/models/sync.model';
 import { BehaviorSubject, firstValueFrom } from 'rxjs';
 import { DatabaseService } from './database.service';
 import { OfflineStorageService } from './offline-storage.service';
@@ -102,6 +103,15 @@ describe('OfflineStorageService (real IndexedDB)', () => {
     expect(row._syncStatus).toBe(SyncStatus.PENDING);
     const types = (await h.db.syncOperations.toArray()).map((o: any) => o.type).sort();
     expect(types).toEqual(['DELETE']);
+    await h.close();
+  });
+
+  it('counts a failed or conflicting operation as unsent', async () => {
+    const h = await harness('userA');
+    const op = (id: string, status: string, ownerUserId = 'userA') => ({ id, status, ownerUserId });
+    (h.service as any).syncQueueSubject.next({ operations: [op('1', 'pending'), op('2', 'error'), op('3', 'conflict'), op('4', 'synced'), op('5', 'error', 'userB')] });
+    const unsent = (await firstValueFrom(h.service.getUnsentOperations())) as SyncOperation[];
+    expect(unsent.map((o) => o.id)).toEqual(['1', '2', '3']);
     await h.close();
   });
 

@@ -19,6 +19,7 @@ import { finalize } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import { BiometricSignInService } from '../services/biometric-signin.service';
 import { BRAND } from 'src/app/config/brand.config';
+import { passwordStrength } from 'src/app/shared/utils/password-strength';
 
 const same = (control: AbstractControl): ValidationErrors | null =>
   control.get('password')?.value === control.get('confirm')?.value
@@ -47,6 +48,12 @@ const same = (control: AbstractControl): ValidationErrors | null =>
       <p class="mf-auth__notice" role="status">
         <ion-icon name="mail-unread-outline" aria-hidden="true"></ion-icon>
         <span>{{ 'AUTH.RECOVERY_GENERIC' | translate }}</span>
+      </p>
+      }
+      @if (offline()) {
+      <p class="mf-auth__error" role="alert">
+        <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+        <span>{{ 'AUTH.NETWORK_ERROR' | translate }}</span>
       </p>
       }
       <form [formGroup]="form" (ngSubmit)="submit()" class="mf-auth__form">
@@ -109,17 +116,22 @@ export class ForgotPasswordComponent {
   // the spinner never went away and the "link sent" notice never appeared (found on a device).
   private loadingState = signal(false);
   private sentState = signal(false);
+  private offlineState = signal(false);
   readonly loading = this.loadingState.asReadonly();
   readonly sent = this.sentState.asReadonly();
+  readonly offline = this.offlineState.asReadonly();
   submit() {
     if (this.form.invalid) return;
     this.loadingState.set(true);
+    this.offlineState.set(false);
     this.auth
       .requestPasswordReset(this.form.value.email!)
       .pipe(finalize(() => this.loadingState.set(false)))
       .subscribe({
         next: () => this.sentState.set(true),
-        error: () => this.sentState.set(true),
+        // the same notice for every answer, so it never tells who has an account; no connection is not an answer
+        error: (e: { status?: number }) =>
+          (e?.status === 0 ? this.offlineState : this.sentState).set(true),
       });
   }
 }
@@ -175,6 +187,7 @@ export class ForgotPasswordComponent {
             [placeholder]="'AUTH.NEW_PASSWORD' | translate"
           ></ion-input>
         </ion-item>
+        <p class="mf-auth__label">{{ 'AUTH.PASSWORD_RULES' | translate }}</p>
         <label class="mf-auth__label" for="reset-confirm">{{
           'AUTH.CONFIRM_PASSWORD' | translate
         }}</label>
@@ -192,6 +205,12 @@ export class ForgotPasswordComponent {
             [placeholder]="'AUTH.CONFIRM_PASSWORD' | translate"
           ></ion-input>
         </ion-item>
+        @if (offline()) {
+        <p class="mf-auth__error" role="alert">
+          <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+          <span>{{ 'AUTH.NETWORK_ERROR' | translate }}</span>
+        </p>
+        }
         @if (form.hasError('mismatch')) {
         <p class="mf-auth__error" role="alert">
           <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
@@ -240,6 +259,8 @@ export class ResetPasswordComponent {
   private loadingState = signal(false);
   private doneState = signal(false);
   private errorState = signal(false);
+  private offlineState = signal(false);
+  readonly offline = this.offlineState.asReadonly();
   readonly loading = this.loadingState.asReadonly();
   readonly done = this.doneState.asReadonly();
   readonly error = this.errorState.asReadonly();
@@ -247,7 +268,9 @@ export class ResetPasswordComponent {
     {
       password: new FormControl('', [
         Validators.required,
-        Validators.minLength(6),
+        Validators.minLength(8),
+        Validators.maxLength(128),
+        passwordStrength,
       ]),
       confirm: new FormControl('', Validators.required),
     },
@@ -256,6 +279,7 @@ export class ResetPasswordComponent {
   submit() {
     if (!this.token || this.form.invalid) return;
     this.loadingState.set(true);
+    this.offlineState.set(false);
     this.auth
       .resetPassword(this.token, this.form.value.password!)
       .pipe(finalize(() => this.loadingState.set(false)))
@@ -265,7 +289,8 @@ export class ResetPasswordComponent {
           this.doneState.set(true);
           void this.router.navigateByUrl('/auth/login');
         },
-        error: () => this.errorState.set(true),
+        error: (e: { status?: number }) =>
+          (e?.status === 0 ? this.offlineState : this.errorState).set(true),
       });
   }
 }
