@@ -1,16 +1,5 @@
-<section class="mf-hero" [attr.aria-labelledby]="labelId">
-  <!-- the logo's orbit, out of a corner: lines around a point outside it, one sphere riding one -->
-  <svg class="mf-hero__orbit" viewBox="0 0 360 240" preserveAspectRatio="xMinYMin slice" aria-hidden="true">
-    <g transform="rotate(-18)">
-      <ellipse rx="87.5" ry="56" opacity=".34" />
-      <ellipse rx="140" ry="89.6" opacity=".285" />
-      <ellipse rx="195" ry="124.8" opacity=".23" />
-      <ellipse rx="252.5" ry="161.6" opacity=".175" />
-      <ellipse rx="312.5" ry="200" opacity=".12" />
-    </g>
-    <circle class="halo" cx="132" cy="47" r="13" />
-    <circle class="sphere" cx="132" cy="47" r="6" />
-  </svg>
+<section class="mf-hero mf-orbit-card" [attr.aria-labelledby]="labelId">
+  <app-orbit-lines />
   <div class="mf-hero__top">
     <h2 [id]="labelId" class="mf-hero__label">{{ label() }}</h2>
     @if (maskable()) {

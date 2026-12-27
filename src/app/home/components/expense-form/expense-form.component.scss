@@ -51,15 +51,15 @@ ion-content.mf-form {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 2px;
-  padding: 3px;
-  border-radius: var(--mf-radius-md);
-  background: var(--mf-surface-sunken);
+  padding: 4px;
+  border-radius: var(--mf-radius-pill);
+  background: var(--mf-seg-track);
 }
 
 .mf-form__type-btn {
   min-height: 40px;
   border: 0;
-  border-radius: calc(var(--mf-radius-md) - 3px);
+  border-radius: var(--mf-radius-pill);
   background: transparent;
   font: inherit;
   font-size: var(--mf-text-callout);
@@ -69,19 +69,31 @@ ion-content.mf-form {
   transition: background-color var(--mf-dur-quick) var(--mf-ease-standard);
 
   &.mf-form__type-btn--on {
-    background: var(--mf-surface);
+    background: var(--mf-seg-on);
     color: var(--mf-ink);
-    box-shadow: 0 1px 2px rgb(16 24 40 / 0.08);
   }
 }
 
-// --- Amount -------------------------------------------------------------
+// --- Amount: in the orbit card, with the two other ways in ----------------
 .mf-form__amount {
+  position: relative;
+  isolation: isolate;
   display: flex;
+  flex: none;
   flex-direction: column;
   align-items: center;
   gap: var(--mf-space-1);
-  padding-block: var(--mf-space-1);
+  padding: var(--mf-space-4);
+  overflow: hidden;
+  border: 1px solid var(--mf-hero-edge);
+  border-radius: 28px;
+  background: var(--mf-hero-bg);
+  color: var(--mf-hero-ink);
+}
+
+.mf-form__amount-label {
+  font-size: var(--mf-text-footnote);
+  color: var(--mf-hero-ink-2);
 }
 
 .mf-form__amount-row {
@@ -93,33 +105,36 @@ ion-content.mf-form {
 }
 
 ion-input.mf-form__amount-input {
-  --color: var(--mf-ink);
-  --placeholder-color: var(--mf-ink-3);
-  --placeholder-opacity: 0.6;
+  --color: var(--mf-hero-ink);
+  --placeholder-color: var(--mf-hero-ink-2);
+  --placeholder-opacity: 0.7;
   --padding-start: 0;
   --padding-end: 0;
+  --highlight-height: 0;
   flex: 0 1 auto;
   width: auto;
   min-width: 0;
   max-width: 12ch;
   min-height: 0;
+  caret-color: var(--mf-hero-orbit);
   font-family: var(--mf-font-sans);
-  font-size: clamp(2.25rem, 12vw, 3rem);
-  font-weight: var(--mf-weight-semibold);
+  font-size: clamp(2.5rem, 14vw, 3.5rem);
+  font-weight: var(--mf-weight-bold);
   font-variant-numeric: tabular-nums lining-nums;
   letter-spacing: -0.01em;
   text-align: center;
 }
 
 .mf-form__amount--income ion-input.mf-form__amount-input {
-  --color: var(--mf-income);
+  --color: var(--mf-hero-good);
 }
 
 .mf-form__currency {
   flex: 0 0 auto;
-  font-size: var(--mf-text-callout);
+  font-size: var(--mf-text-headline);
   font-weight: var(--mf-weight-medium);
-  color: var(--mf-ink-3);
+  letter-spacing: 0.02em;
+  color: var(--mf-hero-ink-2);
 }
 
 .mf-form__error {
@@ -132,66 +147,64 @@ ion-input.mf-form__amount-input {
   padding: 0 var(--mf-space-4) var(--mf-space-2);
 }
 
-// --- Category chips -----------------------------------------------------
-.mf-form__chips {
+// --- Category tiles -----------------------------------------------------
+.mf-form__cats-head {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mf-space-3);
+  margin-block: calc(var(--mf-space-2) * -1);
+  font-size: var(--mf-text-footnote);
+  color: var(--mf-ink-2);
+}
+
+.mf-form__all {
+  min-height: var(--mf-touch-target);
+  padding-inline: var(--mf-space-2);
+  margin-inline-end: calc(var(--mf-space-2) * -1);
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-weight: var(--mf-weight-semibold);
+  color: var(--mf-primary);
+  cursor: pointer;
+}
+
+.mf-form__tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--mf-space-2);
 }
 
-.mf-chip {
-  --mf-chip-color: var(--mf-chip-cat, var(--mf-cat-8));
-  display: inline-flex;
+.mf-tile {
+  --mf-tile-color: var(--mf-tile-cat, var(--mf-cat-8));
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: var(--mf-space-2);
-  max-width: 100%;
-  min-height: 40px;
-  padding: 4px var(--mf-space-3) 4px 4px;
-  border: 1px solid var(--mf-separator);
-  border-radius: var(--mf-radius-pill);
+  gap: var(--mf-space-1);
+  min-width: 0;
+  padding: 10px 4px;
+  border: 1.5px solid transparent;
+  border-radius: 18px;
   background: var(--mf-surface);
   font: inherit;
-  font-size: var(--mf-text-footnote);
-  font-weight: var(--mf-weight-medium);
+  font-size: var(--mf-text-caption);
   color: var(--mf-ink);
   cursor: pointer;
-  transition: border-color var(--mf-dur-quick) var(--mf-ease-standard),
-    background-color var(--mf-dur-quick) var(--mf-ease-standard);
-
-  &.mf-chip--on {
-    border-color: var(--mf-primary);
-    background: var(--mf-primary-soft);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--mf-focus-ring);
-    outline-offset: 2px;
-  }
-}
-
-:host-context([dir="rtl"]) .mf-chip {
-  padding: 4px 4px 4px var(--mf-space-3);
-}
-
-.mf-chip__mark {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: color-mix(
-    in srgb,
-    var(--mf-chip-color) var(--mf-cat-soft-mix),
-    var(--mf-surface)
-  );
-  color: color-mix(in srgb, var(--mf-chip-color) 78%, var(--mf-ink));
 
   ion-icon {
-    font-size: 16px;
+    font-size: 24px;
+    color: color-mix(in srgb, var(--mf-tile-color) 80%, var(--mf-ink));
+  }
+
+  &.mf-tile--on {
+    border-color: var(--mf-tile-color);
+    background: color-mix(in srgb, var(--mf-tile-color) 16%, var(--mf-surface));
   }
 }
 
-.mf-chip__text {
+.mf-tile__text {
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -364,6 +377,8 @@ ion-button.mf-form__submit {
 }
 
 .mf-form__cancel:focus-visible,
+.mf-form__all:focus-visible,
+.mf-tile:focus-visible,
 .mf-form__type-btn:focus-visible,
 .mf-form__delete:focus-visible,
 .mf-form__discard:focus-visible {
@@ -484,8 +499,7 @@ ion-button.mf-form__submit {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mf-form__type-btn,
-  .mf-chip {
+  .mf-form__type-btn {
     transition: none;
   }
 }
@@ -498,68 +512,66 @@ ion-button.mf-form__submit {
   color: var(--mf-warning);
 }
 
+.mf-form__amount .mf-form__check {
+  color: var(--mf-hero-ink);
+}
+
+.mf-form__amount .mf-form__error {
+  color: var(--mf-hero-ink);
+  font-weight: var(--mf-weight-semibold);
+}
+
 // ===================================================================
 //  Form polish (app-screen rules): the amount leads, one quiet scan
 //  action in the header, no icon boxes repeated down the list, and a
 //  plain reason whenever Create is not available.
 // ===================================================================
 
-// Three ways in, equal weight: type, speak, or photograph a receipt.
+// The other ways in: two round buttons under the figure.
 .mf-form__modes {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  gap: var(--mf-space-2);
+  display: flex;
+  justify-content: center;
+  gap: var(--mf-space-6);
+  margin-block-start: var(--mf-space-1);
 }
 
 .mf-form__mode {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: var(--mf-space-1);
-  min-height: 64px;
-  padding: var(--mf-space-2);
+  min-width: 72px;
+  padding: 0;
   border: 0;
-  border-radius: var(--mf-radius-md);
-  background: color-mix(in srgb, var(--mf-primary) 12%, transparent);
+  background: transparent;
   font: inherit;
-  font-size: var(--mf-text-footnote);
-  font-weight: var(--mf-weight-semibold);
-  color: var(--mf-primary);
+  font-size: var(--mf-text-caption);
+  color: var(--mf-hero-ink-2);
   cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--mf-hero-orbit);
+    outline-offset: 4px;
+  }
+}
+
+.mf-form__mode-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 50%;
+  background: var(--mf-hero-tile);
+  color: var(--mf-hero-orbit);
 
   ion-icon {
     font-size: 24px;
   }
-
-  &:active {
-    background: color-mix(in srgb, var(--mf-primary) 22%, transparent);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--mf-focus-ring);
-    outline-offset: 2px;
-  }
 }
 
-// Plain fields carry no icon box; only the category keeps its own mark,
-// because that colour and glyph are the category itself.
-// (all of them: the category's colour and glyph now sit inline in its value,
-// so every row's text starts on the same left edge)
-.mf-form__mark {
-  display: none;
-}
-
-.mf-form__value--category {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--mf-space-2);
-}
-
-.mf-form__value-icon {
-  flex: none;
-  font-size: 20px;
+.mf-form__mode:active .mf-form__mode-icon {
+  transform: scale(0.95);
 }
 
 // The Description label matches the other rows' small grey caption.
@@ -573,17 +585,7 @@ ion-item.mf-form__field {
   --padding-start: var(--mf-space-4);
 }
 
-// The currency belongs to the figure: small, grey, right after it.
-.mf-form__amount-row {
-  align-items: baseline;
-}
-
-.mf-form__currency {
-  font-size: var(--mf-text-headline);
-  letter-spacing: 0.02em;
-}
-
-// Why Create is not available yet.
+// Why Save is not available yet.
 .mf-form__hint {
   margin: 0;
   padding: var(--mf-space-2) var(--mf-gutter) 0;
@@ -604,4 +606,25 @@ ion-button.mf-form__submit.button-disabled {
 :host ::ng-deep ion-input.mf-form__input .label-text-wrapper {
   transform: none;
   max-width: 100%;
+}
+
+ion-select.mf-form__input {
+  --placeholder-color: var(--mf-ink-3);
+  --placeholder-opacity: 1;
+  width: 100%;
+  font-size: var(--mf-text-body);
+}
+
+ion-select.mf-form__input::part(label) {
+  font-size: var(--mf-text-footnote);
+  color: var(--mf-ink-3);
+  transform: none;
+}
+
+// the one gradient action on the screen
+ion-button.mf-form__submit:not(.button-disabled) {
+  --background: linear-gradient(135deg, var(--mf-accent-from), var(--mf-accent-to));
+  --background-activated: var(--mf-accent-to);
+  --color: var(--mf-accent-ink);
+  --border-radius: 18px;
 }

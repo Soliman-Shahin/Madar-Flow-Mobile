@@ -11,19 +11,19 @@ async function openTransactions(page: Page) {
 /** Open the create sheet from the tab bar (no navigation, so it also works offline). */
 async function openCreateSheet(page: Page) {
   await page.getByRole('button', { name: 'Add transaction' }).click();
-  await expect(page.getByRole('heading', { name: 'Create Transaction' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'New transaction' })).toBeVisible();
   // Ionic slots the sheet content outside the dialog element, so query the page, not the dialog.
   return page;
 }
 
 async function fillAndCreate(page: Page, description: string, amount: string) {
   const dialog = await openCreateSheet(page);
-  await expect(dialog.getByRole('button', { name: 'Create', exact: true })).toBeDisabled();
+  await expect(dialog.getByRole('button', { name: 'Save expense', exact: true })).toBeDisabled();
   await dialog.locator('input[type="number"]').fill(amount);
   await dialog.getByRole('group', { name: 'Category' }).getByRole('button', { name: 'Food' }).click();
   await dialog.getByRole('textbox', { name: 'Description' }).fill(description);
-  await expect(dialog.getByRole('button', { name: 'Create', exact: true })).toBeEnabled();
-  await dialog.getByRole('button', { name: 'Create', exact: true }).click();
+  await expect(dialog.getByRole('button', { name: 'Save expense', exact: true })).toBeEnabled();
+  await dialog.getByRole('button', { name: 'Save expense', exact: true }).click();
 }
 
 test('adding a transaction shows it immediately and stores it on the server', async ({ page, request }) => {
@@ -47,7 +47,7 @@ test('a transaction created offline is queued and synced when the connection ret
   // would otherwise also block its JS chunks (a packaged/PWA build has them locally).
   await openCreateSheet(page);
   await page.getByRole('button', { name: 'Cancel' }).click();
-  await expect(page.getByRole('heading', { name: 'Create Transaction' })).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'New transaction' })).toBeHidden();
 
   await context.setOffline(true);
   await fillAndCreate(page, description, '7');
@@ -88,5 +88,5 @@ test('amount is required before a transaction can be created', async ({ page }) 
   const dialog = await openCreateSheet(page);
   await dialog.getByRole('group', { name: 'Category' }).getByRole('button', { name: 'Food' }).click();
   await dialog.getByRole('textbox', { name: 'Description' }).fill('no amount');
-  await expect(dialog.getByRole('button', { name: 'Create', exact: true })).toBeDisabled();
+  await expect(dialog.getByRole('button', { name: 'Save expense', exact: true })).toBeDisabled();
 });

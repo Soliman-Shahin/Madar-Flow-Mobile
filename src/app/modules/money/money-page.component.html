@@ -21,20 +21,28 @@
         <span class="mp__bone mp__bone--row"></span>
       </div>
     } @else if (picture) {
-      <app-balance-hero [label]="heroLabel" [amount]="heroAmount" [currency]="currency">
+      <app-balance-hero [label]="heroLabel" [amount]="heroAmount" [currency]="currency" [maskable]="true" [masked]="masked" (maskedChange)="setMasked($event)">
         @if (picture.accounts.length && !parts.length) {<span>{{ accountsFact() }}</span>}
         @if (picture.assets?.skipped; as n) {
           <span>{{ 'MONEY.FACT_UNPRICED' | translate: { n: n } }}</span>
         }
         @for (o of picture.otherCurrencies; track o.currency) {
-          <span dir="ltr">{{ num(o.total, o.currency) }} {{ o.currency }}</span>
+          <span dir="ltr">{{ shown(o.total, o.currency) }} {{ o.currency }}</span>
         }
         @if (parts.length) {
-          <dl class="mp__parts" hero-extra>
-            @for (part of parts; track part.label) {
-              <div><dt>{{ part.label | translate }}</dt><dd dir="ltr">{{ num(part.value).replace('-', '−') }}</dd></div>
-            }
-          </dl>
+          <div class="mp__made" hero-extra>
+            <!-- hidden figures: the bar is one flat line, so it gives no proportions away -->
+            <div class="mp__bar" [class.mp__bar--hidden]="masked" aria-hidden="true">
+              @if (!masked) {
+                @for (b of bar; track b.label) {<span [attr.data-part]="b.label" [style.flex-grow]="b.size"></span>}
+              }
+            </div>
+            <dl class="mp__parts">
+              @for (part of parts; track part.label) {
+                <div [attr.data-part]="part.label"><dt>{{ part.label | translate }}</dt><dd dir="ltr">{{ shown(part.value).replace('-', '−') }}</dd></div>
+              }
+            </dl>
+          </div>
         }
       </app-balance-hero>
 
@@ -46,7 +54,7 @@
         <section class="mp__card" role="group" [attr.aria-label]="'ACCOUNTS.GAP_TITLE' | translate: { name: nameOf(g.accountId) }">
           <h3 class="mp__card-title">{{ 'ACCOUNTS.GAP_TITLE' | translate: { name: nameOf(g.accountId) } }}</h3>
           <p class="mp__card-text">
-            {{ (g.gap < 0 ? 'ACCOUNTS.GAP_LESS' : 'ACCOUNTS.GAP_MORE') | translate: { bank: num(g.reported, currencyOf(g.accountId)), app: num(g.expected, currencyOf(g.accountId)), diff: num(abs(g.gap), currencyOf(g.accountId)), currency: currencyOf(g.accountId) } }}
+            {{ (g.gap < 0 ? 'ACCOUNTS.GAP_LESS' : 'ACCOUNTS.GAP_MORE') | translate: { bank: shown(g.reported, currencyOf(g.accountId)), app: shown(g.expected, currencyOf(g.accountId)), diff: shown(abs(g.gap), currencyOf(g.accountId)), currency: currencyOf(g.accountId) } }}
           </p>
           @if (g.source === 'sms') {
             <p class="mp__card-text">{{ 'ACCOUNTS.GAP_FROM_SMS' | translate }}</p>
@@ -61,26 +69,52 @@
 
       <h2 class="mp__h">{{ 'MONEY.SEC_ACCOUNTS' | translate }}</h2>
       @if (picture.accounts.length) {
-        <ion-list class="mf-ledger__group" lines="none">
-          @for (l of picture.accounts; track l.account.id) {
-            <ion-item class="mf-ledger__item" lines="none" button [detail]="false" (click)="edit(l.account)">
-              <app-ledger-row
-                [title]="l.account.name"
-                [category]="accountMeta(l)"
-                [icon]="mark(l.account.kind).icon"
-                [color]="mark(l.account.kind).color"
-                [amount]="l.balance"
-                kind="neutral"
-                [currency]="l.account.currency"
-              />
-            </ion-item>
+        <!-- bank cards, swiped sideways; the one at the start is described below -->
+        <ul class="mp__cards" (scroll)="onCardsScroll($event)">
+          @for (l of picture.accounts; track l.account.id; let i = $index) {
+            <li>
+              <button type="button" class="mp__bank" [attr.data-kind]="l.account.kind" (click)="edit(l.account)" (focus)="selected = i">
+                <span class="mp__bank-top">
+                  <span class="mp__bank-name" dir="auto">{{ l.account.name }}</span>
+                  <span class="mp__bank-icon" aria-hidden="true"><ion-icon [name]="mark(l.account.kind).icon"></ion-icon></span>
+                </span>
+                <span class="mp__bank-meta">{{ accountMeta(l) }}</span>
+                <app-amount size="lg" kind="neutral" [value]="l.balance" [currency]="l.account.currency" [masked]="masked" [maskedLabel]="'LEDGER.HIDDEN_AMOUNT' | translate" />
+              </button>
+            </li>
           }
           @if (!hasCash) {
-            <ion-item class="mf-ledger__item" lines="none" button [detail]="false" (click)="addCash()">
-              <app-ledger-row [title]="'ACCOUNTS.CASH_TIP_ACTION' | translate" [category]="'ACCOUNTS.CASH_TIP_BODY' | translate" icon="add-circle-outline" color="var(--mf-cat-2)" [chevron]="true" />
-            </ion-item>
+            <li>
+              <button type="button" class="mp__bank mp__bank--add" (click)="addCash()">
+                <ion-icon name="add-circle-outline" aria-hidden="true"></ion-icon>
+                <span class="mp__bank-name">{{ 'ACCOUNTS.CASH_TIP_ACTION' | translate }}</span>
+                <span class="mp__bank-meta">{{ 'ACCOUNTS.CASH_TIP_BODY' | translate }}</span>
+              </button>
+            </li>
           }
-        </ion-list>
+          <li class="mp__cards-end" aria-hidden="true"></li>
+        </ul>
+        @if (picture.accounts.length > 1) {
+          <div class="mp__dots" aria-hidden="true">
+            @for (l of picture.accounts; track l.account.id; let i = $index) {<span [class.on]="i === selected"></span>}
+          </div>
+        }
+        @if (current; as c) {
+          <section class="mp__last" aria-live="polite">
+            <div class="mp__last-head">
+              <h3>{{ 'MONEY.LAST_MOVEMENT' | translate }}</h3>
+              <a routerLink="/transactions/list" [queryParams]="{ account: c.account.id }">{{ 'MONEY.STATEMENT' | translate }}<span class="visually-hidden"> {{ c.account.name }}</span></a>
+            </div>
+            @if (movement; as m) {
+              <p class="mp__last-row">
+                <span><span dir="auto">{{ m.title }}</span><small>{{ m.day }}</small></span>
+                <app-amount size="md" [kind]="m.amount > 0 ? 'income' : 'expense'" [value]="abs(m.amount)" [currency]="c.account.currency" [masked]="masked" [maskedLabel]="'LEDGER.HIDDEN_AMOUNT' | translate" />
+              </p>
+            } @else {
+              <p class="mp__last-row mp__last-row--none">{{ 'MONEY.NO_MOVEMENT' | translate }}</p>
+            }
+          </section>
+        }
       } @else {
         <div class="mf-empty mf-empty--page" role="status">
           <ion-icon class="mf-empty__icon" name="wallet-outline" aria-hidden="true"></ion-icon>
@@ -99,6 +133,7 @@
             @for (a of archived; track a.id) {
               <ion-item class="mf-ledger__item" lines="none" button [detail]="false" (click)="edit(a)">
                 <app-ledger-row
+                  [masked]="masked"
                   [title]="a.name"
                   [category]="'ACCOUNTS.ARCHIVED' | translate"
                   [icon]="mark(a.kind).icon"
@@ -118,7 +153,7 @@
         <ion-list class="mf-ledger__group" lines="none">
           @for (i of incomes; track i.label) {
             <ion-item class="mf-ledger__item" lines="none" button [detail]="false" (click)="chooseIncomeAccount(i.label)">
-              <app-ledger-row [title]="i.label" [category]="incomeMeta(i)" icon="arrow-down-circle-outline" color="var(--mf-cat-2)" [amount]="i.amount" kind="income" [currency]="currency" />
+              <app-ledger-row [masked]="masked" [title]="i.label" [category]="incomeMeta(i)" icon="arrow-down-circle-outline" color="var(--mf-cat-2)" [amount]="i.amount" kind="income" [currency]="currency" />
             </ion-item>
           }
         </ion-list>
@@ -128,7 +163,7 @@
       <ion-list class="mf-ledger__group" lines="none">
         <ion-item class="mf-ledger__item" lines="none" button [detail]="false" routerLink="/vault">
           @if (picture.assets; as a) {
-            <app-ledger-row [title]="'SIDEBAR.VAULT' | translate" [category]="'MONEY.ASSETS_N' | translate: { n: a.count }" icon="diamond-outline" color="var(--mf-cat-4)" [amount]="a.value" kind="neutral" [currency]="currency" />
+            <app-ledger-row [masked]="masked" [title]="'SIDEBAR.VAULT' | translate" [category]="'MONEY.ASSETS_N' | translate: { n: a.count }" icon="diamond-outline" color="var(--mf-cat-4)" [amount]="a.value" kind="neutral" [currency]="currency" />
           } @else {
             <app-ledger-row [title]="'MONEY.ASSETS_EMPTY' | translate" [category]="'MONEY.ASSETS_EMPTY_HINT' | translate" icon="diamond-outline" color="var(--mf-cat-4)" [chevron]="true" />
           }

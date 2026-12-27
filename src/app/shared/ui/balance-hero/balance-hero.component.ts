@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { IonicModule } from '@ionic/angular';
 import { TranslateModule } from '@ngx-translate/core';
 import { AmountComponent } from '../amount/amount.component';
+import { OrbitLinesComponent } from '../orbit-lines/orbit-lines.component';
 
 /**
  * The one big number of a screen: a label, the amount, and whatever quiet facts the screen
@@ -13,7 +14,7 @@ let nextHeroId = 0;
 @Component({
   selector: 'app-balance-hero',
   standalone: true,
-  imports: [IonicModule, TranslateModule, AmountComponent],
+  imports: [OrbitLinesComponent, IonicModule, TranslateModule, AmountComponent],
   templateUrl: './balance-hero.component.html',
   // the field, the label, the amount and the mask button are the month hero's own
   styleUrls: ['./balance-hero.component.scss'],

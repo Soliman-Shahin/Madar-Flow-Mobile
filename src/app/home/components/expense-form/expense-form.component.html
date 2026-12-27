@@ -23,32 +23,6 @@
       <span class="mf-form__head-spacer" aria-hidden="true"></span>
     </header>
 
-    @if (!isEditMode) {
-    <!-- How to enter it: the person picks; nothing opens on its own -->
-    <div class="mf-form__modes" (mousedown)="$event.preventDefault()">
-      <button type="button" class="mf-form__mode" (click)="amountInput.setFocus()">
-        <ion-icon name="create-outline" aria-hidden="true"></ion-icon>
-        <span>{{ "EXPENSE.MODE_TYPE" | translate }}</span>
-      </button>
-      @if (voiceSupported) {
-      <button type="button" class="mf-form__mode" (click)="startVoice()">
-        <ion-icon name="mic-outline" aria-hidden="true"></ion-icon>
-        <span>{{ "EXPENSE.MODE_SPEAK" | translate }}</span>
-      </button>
-      }
-      <button type="button" class="mf-form__mode" (click)="scanner?.openPicker()">
-        <ion-icon name="camera-outline" aria-hidden="true"></ion-icon>
-        <span>{{ "EXPENSE.MODE_SCAN" | translate }}</span>
-      </button>
-    </div>
-    <app-receipt-scan
-      [currency]="userCurrency"
-      (scanned)="onReceiptScanned($event)"
-      (cleared)="onReceiptCleared()"
-      (convertedAmount)="onConvertedAmount($event)"
-    ></app-receipt-scan>
-    }
-
     <!-- Type -->
     <div class="mf-form__type" role="group" (mousedown)="$event.preventDefault()">
       <button
@@ -72,7 +46,9 @@
     </div>
 
     <!-- Amount: the hero of the form -->
-    <div class="mf-form__amount" [class.mf-form__amount--income]="isIncomeType">
+    <div class="mf-form__amount mf-orbit-card" [class.mf-form__amount--income]="isIncomeType">
+      <app-orbit-lines />
+      <span class="mf-form__amount-label" aria-hidden="true">{{ "EXPENSE.AMOUNT" | translate }}</span>
       <div class="mf-form__amount-row" dir="ltr">
         <ion-input
           #amountInput
@@ -104,12 +80,41 @@
         {{ "MOBILE.AMOUNT_ERROR" | translate }}
       </p>
       }
+      @if (!isEditMode) {
+      <!-- the other ways in; typing is the figure itself -->
+      <div class="mf-form__modes" (mousedown)="$event.preventDefault()">
+        @if (voiceSupported) {
+        <button type="button" class="mf-form__mode" (click)="startVoice()">
+          <span class="mf-form__mode-icon"><ion-icon name="mic-outline" aria-hidden="true"></ion-icon></span>
+          <span>{{ "EXPENSE.MODE_SPEAK" | translate }}</span>
+        </button>
+        }
+        <button type="button" class="mf-form__mode" (click)="scanner?.openPicker()">
+          <span class="mf-form__mode-icon"><ion-icon name="camera-outline" aria-hidden="true"></ion-icon></span>
+          <span>{{ "EXPENSE.MODE_SCAN" | translate }}</span>
+        </button>
+      </div>
+      }
     </div>
+    @if (!isEditMode) {
+    <app-receipt-scan
+      [currency]="userCurrency"
+      (scanned)="onReceiptScanned($event)"
+      (cleared)="onReceiptCleared()"
+      (convertedAmount)="onConvertedAmount($event)"
+    ></app-receipt-scan>
+    }
 
     <!-- One-tap categories. mousedown must not take the focus: the closing keyboard moves the form and the tap is lost -->
+    <div class="mf-form__cats-head" (mousedown)="$event.preventDefault()">
+      <span aria-hidden="true">{{ "EXPENSE.CATEGORY" | translate }}</span>
+      <button type="button" class="mf-form__all" id="cat-select-trigger" (click)="openCategoryPopover($event)">
+        {{ "EXPENSE.ALL_CATEGORIES" | translate }}
+      </button>
+    </div>
     @if (quickCategories.length > 0) {
     <div
-      class="mf-form__chips"
+      class="mf-form__tiles"
       role="group"
       [attr.aria-label]="'EXPENSE.CATEGORY' | translate"
       (mousedown)="$event.preventDefault()"
@@ -117,70 +122,24 @@
       @for (category of quickCategories; track category._id) {
       <button
         type="button"
-        class="mf-chip"
-        [class.mf-chip--on]="
-          expenseForm.get('category')?.value === category._id
-        "
-        [attr.aria-pressed]="
-          expenseForm.get('category')?.value === category._id
-        "
-        [style.--mf-chip-cat]="category.color || null"
+        class="mf-tile"
+        [class.mf-tile--on]="expenseForm.get('category')?.value === category._id"
+        [attr.aria-pressed]="expenseForm.get('category')?.value === category._id"
+        [style.--mf-tile-cat]="category.color || null"
         (click)="selectCategory(category._id!)"
       >
-        <span class="mf-chip__mark" aria-hidden="true">
-          <ion-icon [name]="category.icon || 'pricetag-outline'"></ion-icon>
-        </span>
-        <bdi class="mf-chip__text">{{ category.title | categoryTitle }}</bdi>
+        <ion-icon [name]="category.icon || 'pricetag-outline'" aria-hidden="true"></ion-icon>
+        <bdi class="mf-tile__text">{{ category.title | categoryTitle }}</bdi>
       </button>
       }
     </div>
     }
+    @if (expenseForm.get('category')?.touched && expenseForm.get('category')?.invalid) {
+    <p class="mf-form__error" role="alert">{{ "VALIDATION.REQUIRED" | translate }}</p>
+    }
 
     <!-- Fields -->
     <ion-list class="mf-form__group" lines="none">
-      <ion-item
-        class="mf-form__field"
-        [button]="true"
-        [detail]="true"
-        id="cat-select-trigger"
-        (click)="openCategoryPopover($event)"
-      >
-        <span
-          class="mf-form__mark"
-          slot="start"
-          aria-hidden="true"
-          [style.--mf-field-cat]="getSelectedCategoryColor() || null"
-        >
-          <ion-icon [name]="getSelectedCategoryIcon()"></ion-icon>
-        </span>
-        <ion-label class="mf-form__label">
-          <span class="mf-form__caption">{{
-            "EXPENSE.CATEGORY" | translate
-          }}</span>
-          @if (expenseForm.get('category')?.value) {
-          <span class="mf-form__value mf-form__value--category">
-            <ion-icon
-              class="mf-form__value-icon"
-              [name]="getSelectedCategoryIcon()"
-              [style.color]="getSelectedCategoryColor() || null"
-              aria-hidden="true"
-            ></ion-icon>
-            <bdi>{{ getSelectedCategoryText() }}</bdi>
-          </span>
-          } @else {
-          <span class="mf-form__value mf-form__value--placeholder">{{
-            "LEDGER.CHOOSE_CATEGORY" | translate
-          }}</span>
-          }
-        </ion-label>
-      </ion-item>
-      @if (expenseForm.get('category')?.touched &&
-      expenseForm.get('category')?.invalid) {
-      <p class="mf-form__error mf-form__error--inline" role="alert">
-        {{ "VALIDATION.REQUIRED" | translate }}
-      </p>
-      }
-
       <ion-item class="mf-form__field">
         <span
           class="mf-form__mark mf-form__mark--neutral"
@@ -201,8 +160,13 @@
 
       @if ((accountService.accounts$ | async)?.length) {
       <ion-item class="mf-form__field">
+        <span class="mf-form__mark mf-form__mark--neutral" slot="start" aria-hidden="true">
+          <ion-icon name="wallet-outline"></ion-icon>
+        </span>
         <ion-select
+          class="mf-form__input"
           formControlName="accountId"
+          labelPlacement="stacked"
           interface="popover"
           [label]="'ACCOUNTS.FIELD' | translate"
           [placeholder]="'ACCOUNTS.NONE' | translate"
@@ -413,7 +377,7 @@
       <span class="visually-hidden">{{ "COMMON.LOADING" | translate }}</span>
       } @else {
       <span>{{
-        (isEditMode ? "COMMON.SAVE" : "COMMON.CREATE") | translate
+        (isEditMode ? "COMMON.SAVE" : isIncomeType ? "EXPENSE.SAVE_INCOME" : "EXPENSE.SAVE_EXPENSE") | translate
       }}</span>
       }
     </ion-button>

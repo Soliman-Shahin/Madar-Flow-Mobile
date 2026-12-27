@@ -1,5 +1,8 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AmountComponent } from 'src/app/shared/ui/amount/amount.component';
+import { amountsMasked, loadAmountsMasked, setAmountsMasked } from 'src/app/shared/utils/amounts-masked';
+import { ledgerDayLabel } from 'src/app/shared/utils/ledger-day.util';
 import { ActionSheetController, AlertController, IonicModule, ModalController } from '@ionic/angular';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -38,6 +41,15 @@ const KIND: Record<AccountKind, { icon: string; color: string }> = {
   other: { icon: 'ellipsis-horizontal-circle-outline', color: 'var(--mf-cat-8)' },
 };
 
+/** The newest thing that moved money in one account: a transaction or a transfer. */
+interface Movement {
+  title: string;
+  /** Signed: money in is positive. */
+  amount: number;
+  at: number;
+  day: string;
+}
+
 interface IncomeRow {
   label: string;
   amount: number;
@@ -54,7 +66,7 @@ interface IncomeRow {
   selector: 'app-money-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonicModule, TranslateModule, RouterLink, BalanceHeroComponent, LedgerRowComponent],
+  imports: [IonicModule, TranslateModule, RouterLink, AmountComponent, BalanceHeroComponent, LedgerRowComponent],
   templateUrl: './money-page.component.html',
   styleUrls: ['./money-page.component.scss'],
 })
@@ -83,6 +95,9 @@ export class MoneyPageComponent implements OnInit, OnDestroy {
   gaps: BalanceGap[] = [];
   incomes: IncomeRow[] = [];
   pending = 0;
+  /** The account card in view. */
+  selected = 0;
+  private lastByAccount = new Map<string, Movement>();
   showArchived = false;
   archived: Account[] = [];
   private salary: { label: string; amount: number }[] = [];
@@ -90,6 +105,7 @@ export class MoneyPageComponent implements OnInit, OnDestroy {
   private nextDue: RecurringItem | null = null;
 
   ngOnInit(): void {
+    loadAmountsMasked();
     this.sub = this.money.picture$.subscribe((p) => {
       this.picture = p;
       void this.compute();
@@ -127,6 +143,75 @@ export class MoneyPageComponent implements OnInit, OnDestroy {
   }
 
   // ---- what the page says ----------------------------------------------------------------
+
+  get masked(): boolean {
+    return amountsMasked();
+  }
+
+  setMasked(masked: boolean): void {
+    setAmountsMasked(masked);
+  }
+
+  /** The net figure drawn as one bar: each part by its size, debts included. */
+  get bar(): { label: string; size: number }[] {
+    return this.parts.map((p) => ({ label: p.label, size: Math.abs(p.value) })).filter((p) => p.size > 0);
+  }
+
+  get current(): { account: Account; balance: number } | null {
+    const list = this.picture?.accounts ?? [];
+    return list[Math.min(this.selected, list.length - 1)] ?? null;
+  }
+
+  get movement(): Movement | null {
+    const id = this.current?.account.id;
+    return id ? this.lastByAccount.get(id) ?? null : null;
+  }
+
+  /** The card nearest the start of the strip is the one being looked at, in either direction. */
+  onCardsScroll(event: Event): void {
+    const strip = event.target as HTMLElement;
+    const rtl = getComputedStyle(strip).direction === 'rtl';
+    const edge = (r: DOMRect) => (rtl ? r.right : r.left);
+    const start = edge(strip.getBoundingClientRect());
+    const gaps = Array.from(strip.querySelectorAll('.mp__bank'), (card) => Math.abs(edge(card.getBoundingClientRect()) - start));
+    const nearest = gaps.indexOf(Math.min(...gaps));
+    if (nearest >= 0 && nearest !== this.selected) {
+      this.selected = nearest;
+      this.cdr.markForCheck();
+    }
+  }
+
+  private lastMovements(records: any[], categories: any[]): Map<string, Movement> {
+    const types = new Map<string, string>();
+    for (const c of categories) {
+      for (const id of [c._id, c._clientId]) if (id) types.set(String(id), String(c.type ?? ''));
+    }
+    const out = new Map<string, Movement>();
+    const keep = (account: string | null | undefined, date: unknown, title: string, amount: number) => {
+      const when = new Date(date as string);
+      const at = when.getTime();
+      if (!account || Number.isNaN(at) || at <= (out.get(account)?.at ?? -Infinity)) return;
+      const day = ledgerDayLabel(when, this.t.currentLang || 'en', {
+        today: this.t.instant('TRANSACTIONS.DATE_GROUP_TODAY'),
+        yesterday: this.t.instant('TRANSACTIONS.DATE_GROUP_YESTERDAY'),
+      });
+      out.set(account, { title, amount, at, day });
+    };
+    for (const r of records) {
+      if (r._isDeleted) continue;
+      const ref = r.category;
+      const id = ref && typeof ref === 'object' ? ref._id ?? ref._clientId : ref;
+      const income = (types.get(String(id ?? '')) ?? ref?.type) === 'income';
+      keep(r.accountId, r.date, r.description || '—', (income ? 1 : -1) * (Number(r.amount) || 0));
+    }
+    for (const x of this.transfers.transfers) {
+      if (x.deleted) continue;
+      const title = this.t.instant('TRANSFERS.TITLE');
+      keep(x.fromAccountId, x.date, title, -x.amount);
+      keep(x.toAccountId, x.date, title, x.amount);
+    }
+    return out;
+  }
 
   get currency(): string {
     return this.picture?.currency ?? '';
@@ -172,6 +257,11 @@ export class MoneyPageComponent implements OnInit, OnDestroy {
     return new Intl.NumberFormat(this.t.currentLang || undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n);
   }
 
+  /** A figure as the page shows it: dots while the eye is closed. */
+  shown(n: number, currency = this.currency): string {
+    return this.masked ? '•••••' : this.num(n, currency);
+  }
+
   abs(n: number): number {
     return Math.abs(n);
   }
@@ -213,7 +303,7 @@ export class MoneyPageComponent implements OnInit, OnDestroy {
 
   get transfersLine(): string {
     const last = this.transfers.transfers[0];
-    return last ? this.t.instant('MONEY.TRANSFERS_LAST', { amount: this.num(last.amount, last.currency), currency: last.currency }) : this.t.instant('MONEY.TRANSFERS_NONE');
+    return last ? this.t.instant('MONEY.TRANSFERS_LAST', { amount: this.shown(last.amount, last.currency), currency: last.currency }) : this.t.instant('MONEY.TRANSFERS_NONE');
   }
 
   get reviewLine(): string {
@@ -239,6 +329,7 @@ export class MoneyPageComponent implements OnInit, OnDestroy {
       : [[], []];
     // a newer pass has started while this one was reading: let it have the last word
     if (seq !== this.computeSeq) return;
+    this.lastByAccount = this.lastMovements(records as any[], categories as any[]);
     const received = receivedThisMonth(records as any[], categories as any[]);
     this.incomes = this.salary.map((d) => ({
       label: d.label,
