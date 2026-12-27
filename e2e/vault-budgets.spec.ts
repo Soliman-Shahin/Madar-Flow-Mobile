@@ -35,7 +35,10 @@ test('vault: an offline edit and a deletion reach the other device', async ({ pa
 
   // The first edit is still being sent when the second one is saved offline.
   await item(a, 'E2E Watch').click();
-  await saveItem(a, { 'Worth now': '120' });
+  await saveItem(a, { 'Worth now': '120000000' });
+  // a long total gets smaller, it is never cut in two lines
+  await expect(a.locator('.vp__total')).toContainText('120,000,');
+  expect(await a.locator('.vp__total').evaluate((e) => e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).fontSize))).toBeLessThan(1.6);
   await a.context().setOffline(true);
   await item(a, 'E2E Watch').click();
   await saveItem(a, { 'Worth now': '150' });
