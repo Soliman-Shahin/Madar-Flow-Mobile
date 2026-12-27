@@ -20,6 +20,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
+  merge,
   Subject,
   debounceTime,
   finalize,
@@ -72,6 +73,7 @@ interface TransactionGroup {
   net: number;
   items: TransactionItem[];
 }
+import { dayChanges } from 'src/app/shared/utils/day-changes';
 import { countKey } from 'src/app/shared/utils/count-key.util';
 import { SearchLabelDirective } from '../../../../shared/directives/search-label.directive';
 
@@ -172,7 +174,7 @@ export class TransactionsListComponent extends BaseComponent implements OnInit {
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.loadTransactions());
     inject(DestroyRef).onDestroy(() => this.unregisterQuickAdd?.());
-    this.expenseService.expenseReconciled$
+    merge(this.expenseService.expenseReconciled$, dayChanges())
       .pipe(takeUntilDestroyed())
       .subscribe(() => {
         this.loadTransactions();

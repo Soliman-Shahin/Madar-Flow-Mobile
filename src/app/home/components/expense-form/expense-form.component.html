@@ -213,7 +213,7 @@
       >
         <ng-template>
           <ion-datetime
-            [value]="expenseForm.get('date')?.value"
+            [value]="calendarDay(expenseForm.get('date')?.value)"
             (ionChange)="onDateChange($event)"
             presentation="date"
             [locale]="currentLang"

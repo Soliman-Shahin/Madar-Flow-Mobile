@@ -6,6 +6,7 @@ import { TelemetryService } from 'src/app/core/services/telemetry.service';
 import { OfflineStorageService } from 'src/app/core/services/offline-storage.service';
 import { ProfileService } from 'src/app/modules/profile/services/profile.service';
 import { AccountService } from 'src/app/core/accounts/account.service';
+import { localDateKey } from 'src/app/shared/utils/ledger-day.util';
 import { BRAND } from 'src/app/config/brand.config';
 import {
   ExportOutcome,
@@ -86,7 +87,7 @@ export class DataExportService {
       rtl: lang.startsWith('ar'),
       currency: this.profile.getProfile()?.currency || '',
       periodLabel: t(`EXPORT.PERIOD_${period.toUpperCase().replace(/-/g, '_')}`),
-      generatedOn: new Date().toISOString().slice(0, 10),
+      generatedOn: localDateKey(new Date()),
       labels: {
         brand: BRAND.productName,
         title: t('EXPORT.REPORT_TITLE'),

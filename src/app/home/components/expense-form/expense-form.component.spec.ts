@@ -25,6 +25,11 @@ describe('ExpenseFormComponent data validation', () => {
     expect(normalized.getHours()).toBe(12);
   });
 
+  it('gives the calendar the local day, also just after midnight', () => {
+    expect(component.calendarDay(new Date(2026, 11, 1, 0, 20).toISOString())).toBe('2026-12-01T12:00:00');
+    expect(component.calendarDay(new Date(2026, 11, 1, 23, 50))).toBe('2026-12-01T12:00:00');
+  });
+
   it('keeps the time of an edited record, unless another day was chosen', () => {
     const noon = (day: number) => new Date(2026, 8, day, 12).toISOString();
     const edited = Object.create(ExpenseFormComponent.prototype) as any;
