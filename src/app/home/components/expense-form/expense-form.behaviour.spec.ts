@@ -38,7 +38,8 @@ describe('ExpenseFormComponent', () => {
   let receipts: { save: jasmine.Spy };
   let upgrade: { run: jasmine.Spy };
   let confirmDelete: jasmine.Spy;
-  let prices: { usdPer: Record<string, number> } | null;
+  let prices: { usdPer: Record<string, number>; ratesDate?: string } | null;
+  let askedDay: string;
 
   function open(inputs: Partial<ExpenseFormComponent> = {}) {
     const f = TestBed.createComponent(ExpenseFormComponent);
@@ -84,7 +85,7 @@ describe('ExpenseFormComponent', () => {
         stub(CategoryService, { getCategories: () => of({ data: [food, shop, pay] }) }),
         stub(AccountService, { load: async () => [] }),
         stub(MoneyService, { defaultAccountId: () => 'bank' }),
-        stub(VaultService, { refreshPrices: async () => prices }),
+        stub(VaultService, { pricesOn: async (day: string) => ((askedDay = day), prices) }),
         stub(ProfileService, { getProfile: () => ({ currency: 'EGP' }) }),
         stub(ReceiptStoreService, receipts),
         stub(ReceiptUpgradeService, upgrade),
@@ -124,6 +125,12 @@ describe('ExpenseFormComponent', () => {
     expect([amount(c), c.foreignKey]).toEqual([null, 'EXPENSE.FOREIGN_WAIT']);
     tick();
     expect([amount(c), c.foreignKey]).toEqual([1140, 'EXPENSE.FOREIGN_CONVERTED']);
+    expect(askedDay).toBe('2026-12-27');
+    // the rate of the day it was paid, when there is one
+    prices = { usdPer: { USD: 1, EGP: 47 }, ratesDate: '2026-12-10' };
+    const past = open({ prefill: prefill({ date: '2026-12-10T11:11:00Z' }) });
+    tick();
+    expect([askedDay, amount(past), past.foreignKey]).toEqual(['2026-12-10', 1071.6, 'EXPENSE.FOREIGN_CONVERTED_ON']);
     // what the person typed meanwhile stays
     const typed = open({ prefill: prefill() });
     typed.expenseForm.get('amount')?.setValue(1200);

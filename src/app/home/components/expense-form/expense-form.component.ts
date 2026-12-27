@@ -137,6 +137,8 @@ export class ExpenseFormComponent
   foreign: { amount: number; currency: string } | null = null;
   /** Undefined while the rate is on its way, null when there is none and the person types the amount. */
   foreignRate: number | null | undefined;
+  /** The past day the rate is of, when it is not today's. */
+  private foreignRateDay?: string;
 
   allCategories: Category[] = [];
   filteredCategories: Category[] = [];
@@ -202,7 +204,9 @@ export class ExpenseFormComponent
   /** Fills in the amount in the person's own currency, unless they already typed what the bank took. */
   private async convertForeign(paid: { amount: number; currency: string }): Promise<void> {
     const own = this.userCurrency.toUpperCase();
-    const prices = await this.vault.refreshPrices();
+    // the bank converts at the rate of the payment, not of the day it is added here
+    const prices = await this.vault.pricesOn(this.localCalendarIso(new Date(this.prefill!.date)).slice(0, 10));
+    this.foreignRateDay = prices?.ratesDate;
     this.foreignRate = prices ? convert(1, paid.currency, own, prices.usdPer) : null;
     const amount = this.expenseForm.get('amount');
     if (this.foreignRate !== null && amount?.pristine) {
@@ -213,11 +217,13 @@ export class ExpenseFormComponent
 
   /** The line under the amount of a payment in another currency. */
   get foreignKey(): string {
-    return this.foreignRate === undefined ? 'EXPENSE.FOREIGN_WAIT' : this.foreignRate === null ? 'EXPENSE.FOREIGN_TYPE' : 'EXPENSE.FOREIGN_CONVERTED';
+    if (this.foreignRate === undefined) return 'EXPENSE.FOREIGN_WAIT';
+    if (this.foreignRate === null) return 'EXPENSE.FOREIGN_TYPE';
+    return this.foreignRateDay ? 'EXPENSE.FOREIGN_CONVERTED_ON' : 'EXPENSE.FOREIGN_CONVERTED';
   }
 
   get foreignText(): Record<string, string | number> {
-    return { amount: this.foreign!.amount, currency: this.foreign!.currency, own: this.userCurrency, rate: Math.round((this.foreignRate ?? 0) * 10000) / 10000 };
+    return { amount: this.foreign!.amount, currency: this.foreign!.currency, own: this.userCurrency, rate: Math.round((this.foreignRate ?? 0) * 10000) / 10000, day: this.foreignRateDay ?? '' };
   }
 
   /** Only a transaction the person types: a captured payment has its own amount, and must not take or replace the draft. */

@@ -28,8 +28,8 @@ test('a captured payment becomes one expense even when tapped twice, a dismissed
     { ...row, id: 'e2e-2', fingerprint: 'e2e-fp-2', amount: 31, title: 'E2E Ad' },
     { ...row, id: 'e2e-3', fingerprint: 'e2e-fp-3', amount: 22.8, currency: 'USD', title: 'E2E Dollars', kind: 'purchase' },
   ]);
-  const prices = { usdPer: { USD: 1, EGP: 50 }, goldUsdPerGram24: 100, updatedAt: at };
-  await page.route('**/vault/prices', (r) => r.fulfill({ json: { success: true, data: prices } }));
+  const prices = { usdPer: { USD: 1, EGP: 50 }, goldUsdPerGram24: 100, updatedAt: at, ratesDate: '2026-12-10' };
+  await page.route('**/vault/prices?*', (r) => r.fulfill({ json: { success: true, data: prices } }));
 
   await page.goto('/accounts/inbox');
   const inbox = page.locator('app-capture-inbox-page');
@@ -44,7 +44,7 @@ test('a captured payment becomes one expense even when tapped twice, a dismissed
 
   // paid in dollars: recorded as what it is worth, never as the same figure in pounds
   await event('E2E Dollars').getByRole('button', { name: 'Add', exact: true }).click();
-  await expect(form.getByText('You paid 22.8 USD')).toBeVisible();
+  await expect(form.getByText('market rate on 2026-12-10')).toBeVisible();
   await form.getByText(title).first().click();
   await form.locator('.mf-form__submit').click();
   await expect(form).toHaveCount(0);

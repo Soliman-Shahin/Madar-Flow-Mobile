@@ -344,7 +344,8 @@
     "DESCRIPTION_REQUIRED": "مطلوب",
     "HINT_AMOUNT": "أدخل المبلغ للمتابعة",
     "FOREIGN_WAIT": "دفعت ⁦{{amount}} {{currency}}⁩. نحسب المبلغ بعملتك…",
-    "FOREIGN_CONVERTED": "دفعت ⁦{{amount}} {{currency}}⁩. حوّلناها بسعر السوق (⁦1 {{currency}} = {{rate}} {{own}}⁩). قد يحسبها البنك بسعر أعلى، فعدّل المبلغ إن اختلف.",
+    "FOREIGN_CONVERTED": "دفعت ⁦{{amount}} {{currency}}⁩. حوّلناها بسعر السوق اليوم (⁦1 {{currency}} = {{rate}} {{own}}⁩). قد يحسبها البنك بسعر أعلى، فعدّل المبلغ إن اختلف.",
+    "FOREIGN_CONVERTED_ON": "دفعت ⁦{{amount}} {{currency}}⁩. حوّلناها بسعر السوق يوم ⁦{{day}}⁩ (⁦1 {{currency}} = {{rate}} {{own}}⁩). قد يحسبها البنك بسعر أعلى، فعدّل المبلغ إن اختلف.",
     "FOREIGN_TYPE": "دفعت ⁦{{amount}} {{currency}}⁩، ولم نتمكن من جلب سعر الصرف. اكتب ما خصمه البنك بعملة {{own}}.",
     "HINT_CATEGORY": "اختر فئة للمتابعة"
   },

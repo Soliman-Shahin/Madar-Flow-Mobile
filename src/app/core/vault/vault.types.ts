@@ -72,6 +72,8 @@ export interface MarketPrices {
   usdPer: Record<string, number>;
   stale?: boolean;
   sources?: { gold: string; fx: string };
+  /** The past day the exchange rates are of; missing for today's. */
+  ratesDate?: string;
 }
 
 export interface Valuation {
