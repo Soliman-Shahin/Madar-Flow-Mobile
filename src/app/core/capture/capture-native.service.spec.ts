@@ -35,6 +35,16 @@ describe('CaptureNativeService: collecting what waited on the phone', () => {
     expect(ingested).toEqual([['paid', 'notification', 'com.wallet', 'Wallet', 1000]]);
   });
 
+  it('leaves the messages app alone, also when it was chosen before', async () => {
+    const sms = 'com.samsung.android.messaging';
+    waiting = [{ ...note('bank text'), package: sms }, note('paid'), { kind: 'share', text: 'shared by hand', package: sms }];
+    await service.drain();
+    expect(ingested.map(([text]) => text)).toEqual(['paid', 'shared by hand']);
+    localStorage.setItem('madarflow_capture_apps', JSON.stringify([sms, 'com.wallet']));
+    expect(service.allowedApps()).toEqual(['com.wallet']);
+    localStorage.removeItem('madarflow_capture_apps');
+  });
+
   it('never hands what waited to the next person who signs in', async () => {
     await service.drain();
     owner = 'u2';

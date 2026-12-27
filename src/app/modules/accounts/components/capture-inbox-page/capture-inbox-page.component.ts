@@ -244,6 +244,7 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
       this.refreshEvents();
     });
     await this.inbox.load();
+    void this.inbox.prune(60); // the consent screen says so
   }
 
   ngOnDestroy(): void {

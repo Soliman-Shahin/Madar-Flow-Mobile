@@ -2,9 +2,13 @@ package com.orbitmadar.madarflow;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.provider.Telephony;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
+
+import java.util.Arrays;
+import java.util.List;
 
 /**
  * Holds shared text and bank notifications until the web layer collects them.
@@ -18,7 +22,20 @@ final class CaptureStore {
     private static final int MAX_TEXT = 2000;
     private static final long MAX_AGE_MS = 24L * 60 * 60 * 1000;
 
+    /** The usual messages apps, for when the phone's own choice is not known. Same list as sms-notification.ts. */
+    private static final List<String> MESSAGES_APPS = Arrays.asList(
+        "com.google.android.apps.messaging",
+        "com.samsung.android.messaging",
+        "com.android.mms",
+        "com.android.messaging",
+        "com.oneplus.mms");
+
     private CaptureStore() {}
+
+    /** Google Play does not allow getting text messages by another way than the SMS permissions, which this app does not have. */
+    static boolean isMessagesApp(Context context, String pkg) {
+        return MESSAGES_APPS.contains(pkg) || pkg.equals(Telephony.Sms.getDefaultSmsPackage(context));
+    }
 
     static void add(Context context, String kind, String text, String pkg) {
         add(context, kind, text, pkg, "");
@@ -90,6 +107,7 @@ final class CaptureStore {
             java.util.Iterator<String> it = seen.keys();
             while (it.hasNext()) {
                 String k = it.next();
+                if (isMessagesApp(context, k)) continue; // noted by an older version
                 JSONObject e = seen.getJSONObject(k);
                 JSONObject o = new JSONObject();
                 o.put("package", k);

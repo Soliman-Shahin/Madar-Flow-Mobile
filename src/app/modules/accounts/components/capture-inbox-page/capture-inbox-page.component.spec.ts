@@ -29,7 +29,7 @@ let auto: any;
 
 function services(list: any[], held: any[] = [bank, cash]) {
   inbox = {
-    pending$: new BehaviorSubject(list), load: async () => undefined, takenByBank: async () => 1200, resolve: jasmine.createSpy('resolve').and.resolveTo(),
+    pending$: new BehaviorSubject(list), load: async () => undefined, takenByBank: async () => 1200, prune: async () => undefined, resolve: jasmine.createSpy('resolve').and.resolveTo(),
     recentAuto: jasmine.createSpy('recentAuto').and.resolveTo([]), linkLast4: jasmine.createSpy('linkLast4').and.resolveTo(),
   };
   accounts = {

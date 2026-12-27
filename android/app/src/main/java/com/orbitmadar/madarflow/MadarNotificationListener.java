@@ -12,7 +12,7 @@ import java.util.Set;
 /**
  * Reads notifications only from the apps the person's bank messages come from,
  * and only after they agreed in the app's disclosure screen. Everything else is
- * ignored without being looked at.
+ * ignored without being looked at, and the phone's messages app always is.
  */
 public class MadarNotificationListener extends NotificationListenerService {
     @Override
@@ -21,7 +21,7 @@ public class MadarNotificationListener extends NotificationListenerService {
         SharedPreferences prefs = getSharedPreferences(CaptureStore.PREFS, MODE_PRIVATE);
         if (!prefs.getBoolean("consent", false)) return;
         String pkg = sbn.getPackageName();
-        if (pkg == null || pkg.equals(getPackageName())) return;
+        if (pkg == null || pkg.equals(getPackageName()) || CaptureStore.isMessagesApp(this, pkg)) return;
         Notification first = sbn.getNotification();
         if (first == null || (first.flags & (Notification.FLAG_ONGOING_EVENT | Notification.FLAG_GROUP_SUMMARY)) != 0) return;
 
