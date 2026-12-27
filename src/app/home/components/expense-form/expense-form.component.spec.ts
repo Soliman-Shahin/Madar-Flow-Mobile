@@ -24,4 +24,13 @@ describe('ExpenseFormComponent data validation', () => {
     expect(normalized.getDate()).toBe(16);
     expect(normalized.getHours()).toBe(12);
   });
+
+  it('keeps the time of an edited record, unless another day was chosen', () => {
+    const noon = (day: number) => new Date(2026, 8, day, 12).toISOString();
+    const edited = Object.create(ExpenseFormComponent.prototype) as any;
+    edited.expense = { date: new Date(2026, 8, 16, 22, 17).toISOString() };
+    expect(edited.dateToSave(new Date(noon(16)))).toBe(edited.expense.date);
+    expect(edited.dateToSave(new Date(noon(15)))).toBe(noon(15));
+    expect(component.dateToSave(new Date(2026, 8, 16, 22, 17))).toBe(noon(16));
+  });
 });

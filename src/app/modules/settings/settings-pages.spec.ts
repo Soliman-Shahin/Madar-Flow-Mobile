@@ -237,7 +237,7 @@ describe('DataExportPage', () => {
   it('exports the period chosen, only when the plan allows it', async () => {
     let allowed = false;
     const run = jasmine.createSpy().and.resolveTo('shared');
-    const { c, toast } = bare(DataExportPage, [stub(PlanService, { currentPlan$: of(null), hasPermission: () => allowed, getMyPlan: async () => { throw new Error('offline'); } }), stub(DataExportService, { export: run })]);
+    const { c, toast } = bare(DataExportPage, [stub(PlanService, { currentPlan$: of(null), hasKnownPermission: () => allowed, getMyPlan: async () => { throw new Error('offline'); } }), stub(DataExportService, { export: run })]);
     await c.ionViewWillEnter();
     await c.run('csv');
     expect(run).not.toHaveBeenCalled();

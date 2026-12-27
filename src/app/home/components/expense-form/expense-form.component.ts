@@ -471,7 +471,7 @@ export class ExpenseFormComponent
       amount,
       // the server needs a description; left empty, the category names the record
       description: String(payloadData.description ?? '').trim() || this.getSelectedCategoryText(),
-      date: this.localCalendarIso(new Date(payloadData.date)),
+      date: this.dateToSave(new Date(payloadData.date)),
       ...(this.prefill && !this.isEditMode ? { source: this.prefill.source, captureRef: this.prefill.captureRef } : {}),
     };
 
@@ -903,6 +903,13 @@ export class ExpenseFormComponent
     const valid =
       !!category && (category.type || 'outcome') === this.typeSubject$.value;
     control.setErrors(valid ? null : { category: true });
+  }
+
+  /** The day chosen, with the time an existing record or bank message already had on that day. */
+  private dateToSave(chosen: Date): string {
+    const day = this.localCalendarIso(chosen);
+    const known = new Date(this.expense?.date ?? this.prefill?.date ?? NaN);
+    return this.localCalendarIso(known) === day ? known.toISOString() : day;
   }
 
   private localCalendarIso(date: Date): string {

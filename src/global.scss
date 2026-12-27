@@ -197,3 +197,7 @@ ion-app:has(.sync-indicator) ion-content::part(scroll)::after {
   display: block;
   height: 56px;
 }
+// ...and it must not cover a save button that stays above the tab bar.
+ion-app:has(.sync-indicator) .mf-cat-form__actions {
+  bottom: calc(var(--mf-tabbar-clearance) + 48px);
+}
