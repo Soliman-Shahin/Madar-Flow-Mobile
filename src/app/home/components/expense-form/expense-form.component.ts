@@ -36,6 +36,10 @@ import { trapFocus, releaseFocus } from 'src/app/shared/utils/focus-trap';
 import { IonicModule } from '@ionic/angular';
 import { AccountService } from 'src/app/core/accounts/account.service';
 import { MoneyService } from 'src/app/core/money/money.service';
+import { roundMoney } from 'src/app/core/accounts/account-balance';
+import { VaultService } from 'src/app/core/vault/vault.service';
+import { convert } from 'src/app/core/vault/vault-valuation';
+import { moneyDecimals } from 'src/app/shared/utils/currencies';
 import { AsyncPipe, DatePipe, NgTemplateOutlet } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 import { ExpenseDraftService } from 'src/app/core/services/expense-draft.service';
@@ -84,6 +88,7 @@ export class ExpenseFormComponent
   private readonly receiptStore = inject(ReceiptStoreService);
   readonly accountService = inject(AccountService);
   private readonly money = inject(MoneyService);
+  private readonly vault = inject(VaultService);
   private readonly receiptUpgrade = inject(ReceiptUpgradeService);
   /** The receipt this transaction was filled from (picture kept after saving). */
   receiptScan: ScanResult | null = null;
@@ -114,7 +119,7 @@ export class ExpenseFormComponent
   }
   @Input() expense?: Expense;
   /** Starting values for a new transaction (e.g. a payment detected from a bank message). */
-  @Input() prefill?: { amount: number; description?: string; date: string; accountId?: string | null; type: 'income' | 'outcome'; source: NonNullable<Expense['source']>; captureRef: string; category?: string };
+  @Input() prefill?: { amount: number; /** Of the amount, when it may not be the person's own. */ currency?: string; description?: string; date: string; accountId?: string | null; type: 'income' | 'outcome'; source: NonNullable<Expense['source']>; captureRef: string; category?: string };
   /** How the home-screen widget asked for the form: as an income, or straight to a receipt photo. */
   @Input() start?: QuickAddStart;
   @Input() onClose: () => void = () => {};
@@ -128,6 +133,10 @@ export class ExpenseFormComponent
   // cross a UTC midnight and display/save the adjacent day.
   maxDate = this.localCalendarIso(new Date());
   userCurrency = '';
+  /** A captured payment in another currency: shown as it was, and converted for the record. */
+  foreign: { amount: number; currency: string } | null = null;
+  /** Undefined while the rate is on its way, null when there is none and the person types the amount. */
+  foreignRate: number | null | undefined;
 
   allCategories: Category[] = [];
   filteredCategories: Category[] = [];
@@ -173,7 +182,12 @@ export class ExpenseFormComponent
     this.isEditMode = !!this.expense;
     this.userCurrency = this.profileService.getProfile()?.currency || '';
     this.loadCategoryShortcuts();
+    const paidIn = this.prefill?.currency?.toUpperCase();
+    if (!this.isEditMode && paidIn && this.userCurrency && paidIn !== this.userCurrency.toUpperCase()) {
+      this.foreign = { amount: this.prefill!.amount, currency: paidIn };
+    }
     this.initForm();
+    if (this.foreign) void this.convertForeign(this.foreign);
     if (this.usesDraft) this.restoreDraft();
     // the widget's income button: start as an income (a draft that was an expense does not win over a tap)
     if (this.start === 'income' && !this.isEditMode && !this.prefill && this.typeSubject$.value !== 'income') {
@@ -183,6 +197,27 @@ export class ExpenseFormComponent
     if (!this.categoriesLoaded) {
       this.loadCategories();
     }
+  }
+
+  /** Fills in the amount in the person's own currency, unless they already typed what the bank took. */
+  private async convertForeign(paid: { amount: number; currency: string }): Promise<void> {
+    const own = this.userCurrency.toUpperCase();
+    const prices = await this.vault.refreshPrices();
+    this.foreignRate = prices ? convert(1, paid.currency, own, prices.usdPer) : null;
+    const amount = this.expenseForm.get('amount');
+    if (this.foreignRate !== null && amount?.pristine) {
+      amount.setValue(roundMoney(paid.amount * this.foreignRate, moneyDecimals(own)));
+    }
+    this.cdr.markForCheck();
+  }
+
+  /** The line under the amount of a payment in another currency. */
+  get foreignKey(): string {
+    return this.foreignRate === undefined ? 'EXPENSE.FOREIGN_WAIT' : this.foreignRate === null ? 'EXPENSE.FOREIGN_TYPE' : 'EXPENSE.FOREIGN_CONVERTED';
+  }
+
+  get foreignText(): Record<string, string | number> {
+    return { amount: this.foreign!.amount, currency: this.foreign!.currency, own: this.userCurrency, rate: Math.round((this.foreignRate ?? 0) * 10000) / 10000 };
   }
 
   /** Only a transaction the person types: a captured payment has its own amount, and must not take or replace the draft. */
@@ -267,7 +302,7 @@ export class ExpenseFormComponent
     this.expenseForm = this.fb.group({
       type: [type],
       amount: [
-        this.expense?.amount ?? this.prefill?.amount,
+        this.expense?.amount ?? (this.foreign ? null : this.prefill?.amount),
         [Validators.required, this.amountValidator()],
       ],
       category: [categoryId, Validators.required],

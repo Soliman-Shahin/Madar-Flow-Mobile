@@ -88,6 +88,17 @@ describe('CaptureInboxPageComponent', () => {
     expect(inbox.resolve).not.toHaveBeenCalled();
   });
 
+  it('opens a payment in another currency on the card it was made with, and says which currency it is', async () => {
+    const visa = { id: 'visa', name: 'Visa', kind: 'card', currency: 'EGP', matchHints: { last4: ['6248'] } };
+    const usd = { amount: 22.8, currency: 'USD', accountId: null, last4: '6248', sender: 'CIB' };
+    const { c, modal } = await open([item('a', usd)], [bank, visa]);
+    expect(c.detail(c.events[0])).toBe('Visa');
+    await c.act(c.events[0]);
+    expect(modal.opened[0].componentProps.prefill).toEqual(jasmine.objectContaining({ amount: 22.8, currency: 'USD', accountId: 'visa' }));
+    // same digits in the own currency still wait to be linked, and an unknown card names no account
+    expect([c.accountOf(item('b', { ...usd, currency: 'EGP' })), c.accountOf(item('d', { ...usd, last4: '1111' }))]).toEqual([null, null]);
+  });
+
   it('records money moved between the own accounts as one transfer', async () => {
     const pair = [item('o'), item('i', { type: 'income', accountId: 'cash', sender: 'Other' })];
     const { c, modal } = await open(pair);
@@ -199,6 +210,11 @@ describe('CaptureHomeCardComponent', () => {
     expect(create.calls.allArgs().map(([e]) => [e.captureRef, e.source, e.accountId, e.description])).toEqual([['fp-a', 'sms', 'bank', 'Cafe'], ['fp-b', 'manual', 'bank', 'Salary']]);
     expect(accepted()).toEqual(['a', 'b']);
     expect(c.busy).toBeFalse();
+  });
+
+  it('leaves a payment in another currency out of the ones added in one go', async () => {
+    const { c } = await open([item('a', { currency: 'USD', accountId: null })]);
+    expect([c.waiting.length, c.clear.length]).toEqual([1, 0]);
   });
 
   it('stops at the first failure and says so; cancelling records nothing', async () => {
