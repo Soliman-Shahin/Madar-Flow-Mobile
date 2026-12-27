@@ -36,13 +36,19 @@ describe('BackupRestoreComponent', () => {
   it('makes a file with or without a password, and does not say saved when it was not kept', async () => {
     const { c, alert, toast, loading } = open();
     expect(c.driveAllowed).toBeFalse();
-    alert.answers = [{ press: 'COMMON.CREATE', type: { password: 'pw' } }, { press: 'COMMON.CREATE', type: {} }, { press: 'COMMON.CREATE', type: {} }, { press: 'COMMON.CREATE', type: {} }];
+    const plain = [{ press: 'COMMON.CREATE', type: {} }, { press: 'BACKUP.PLAIN_ACTION' }];
+    // an empty password, then no: nothing is written
+    alert.answers = [{ press: 'COMMON.CREATE', type: {} }, { press: 'COMMON.CANCEL' }, { press: 'COMMON.CREATE', type: { password: 'pw' } }, ...plain, ...plain, ...plain];
+    await c.createBackup();
+    await settle();
+    expect(backup.createFullBackup).not.toHaveBeenCalled();
     await c.createBackup();
     expect(backup.createFullBackup).toHaveBeenCalledWith(true, 'pw');
     await settle();
     expect(toast.presentSuccessToast).toHaveBeenCalledTimes(1);
     backup.exportBackup.and.resolveTo('cancelled');
     await c.createBackup();
+    await settle();
     expect(backup.createFullBackup.calls.mostRecent().args[0]).toBeFalse();
     await settle();
     expect(toast.presentSuccessToast).toHaveBeenCalledTimes(1);

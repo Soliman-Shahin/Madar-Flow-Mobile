@@ -233,7 +233,7 @@ export class ProfilePageComponent extends BaseComponent implements OnInit {
     while (arr.length) arr.removeAt(0);
     if (Array.isArray(profile.salary) && profile.salary.length) {
       profile.salary.forEach((d) =>
-        arr.push(this.createDetailGroup(d.label, d.amount))
+        arr.push(this.createDetailGroup(d.label, d.amount, d.label))
       );
     } else {
       // Ensure at least one row exists for UX
@@ -309,9 +309,11 @@ export class ProfilePageComponent extends BaseComponent implements OnInit {
     return this.salaryForm.get('details') as FormArray;
   }
 
-  private createDetailGroup(label: string = '', amount: number = 0) {
+  private createDetailGroup(label: string = '', amount: number = 0, savedLabel = '') {
     const group = this.fb.group({
       id: [`detail-${this.nextDetailId++}`],
+      // the name it was saved under, so renaming it keeps the account it is paid into
+      savedLabel: [savedLabel],
       label: [label, [Validators.required, Validators.maxLength(50)]],
       amount: [
         amount,
@@ -586,9 +588,9 @@ export class ProfilePageComponent extends BaseComponent implements OnInit {
       (this.profileService.getProfile()?.salary ?? []).filter((s) => s.accountId).map((s) => [s.label, s.accountId as string])
     );
     const salaryPayload = detailsRaw.map(
-      (d: { label?: unknown; amount?: unknown }) => {
+      (d: { label?: unknown; amount?: unknown; savedLabel?: string }) => {
         const label = String(d?.label ?? '').trim();
-        const accountId = linked.get(label);
+        const accountId = linked.get(d?.savedLabel || label);
         return { label, amount: Number(d?.amount), ...(accountId ? { accountId } : {}) };
       }
     );
@@ -630,7 +632,7 @@ export class ProfilePageComponent extends BaseComponent implements OnInit {
             this.details.controls.forEach((control) => {
               const label = String(control.get('label')?.value ?? '').trim();
               const amount = Number(control.get('amount')?.value);
-              control.patchValue({ label, amount }, { emitEvent: false });
+              control.patchValue({ label, amount, savedLabel: label }, { emitEvent: false });
             });
             this.salaryForm.markAsPristine();
             this.isSalaryFormDirty = false;

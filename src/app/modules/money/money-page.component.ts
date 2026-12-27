@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ActionSheetController, AlertController, IonicModule, ModalController } from '@ionic/angular';
+import { AlertService } from 'src/app/shared/services/alert.service';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import { AccountService } from 'src/app/core/accounts/account.service';
@@ -70,6 +71,7 @@ export class MoneyPageComponent implements OnInit, OnDestroy {
   private readonly db = inject(DatabaseService);
   private readonly modal = inject(ModalController);
   private readonly alerts = inject(AlertController);
+  private readonly alertService = inject(AlertService);
   private readonly sheets = inject(ActionSheetController);
   private readonly t = inject(TranslateService);
   private readonly cdr = inject(ChangeDetectorRef);
@@ -296,7 +298,7 @@ export class MoneyPageComponent implements OnInit, OnDestroy {
   private async confirmDelete(a: Account): Promise<void> {
     const used = await this.accountService.useCount(a.id);
     if (used === 0) {
-      await this.accountService.remove(a.id);
+      await this.alertService.showDeleteConfirm(a.name, () => this.accountService.remove(a.id));
       return;
     }
     const alert = await this.alerts.create({
