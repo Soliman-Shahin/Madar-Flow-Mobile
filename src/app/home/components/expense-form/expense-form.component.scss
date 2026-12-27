@@ -118,7 +118,8 @@ ion-input.mf-form__amount-input {
   min-height: 0;
   caret-color: var(--mf-hero-orbit);
   font-family: var(--mf-font-sans);
-  font-size: clamp(2.5rem, 14vw, 3.5rem);
+  // a long figure gets smaller; what is left of the row holds the currency
+  font-size: min(clamp(2.5rem, 14vw, 3.5rem) / var(--mf-text-zoom, 1), (100vw - 160px) / (var(--mf-amount-ch, 4) * 0.6) / var(--mf-text-zoom, 1));
   font-weight: var(--mf-weight-bold);
   font-variant-numeric: tabular-nums lining-nums;
   letter-spacing: -0.01em;

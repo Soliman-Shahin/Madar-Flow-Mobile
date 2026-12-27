@@ -57,3 +57,75 @@
   max-width: 32ch;
   text-align: center;
 }
+
+// The kinds of account, as chips.
+.mf-form__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mf-space-2);
+}
+
+.mf-chip {
+  --mf-chip-color: var(--mf-chip-cat, var(--mf-cat-8));
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mf-space-2);
+  max-width: 100%;
+  min-height: 40px;
+  padding: 4px var(--mf-space-3) 4px 4px;
+  border: 1px solid var(--mf-separator);
+  border-radius: var(--mf-radius-pill);
+  background: var(--mf-surface);
+  font: inherit;
+  font-size: var(--mf-text-footnote);
+  font-weight: var(--mf-weight-medium);
+  color: var(--mf-ink);
+  cursor: pointer;
+  transition: border-color var(--mf-dur-quick) var(--mf-ease-standard),
+    background-color var(--mf-dur-quick) var(--mf-ease-standard);
+
+  &.mf-chip--on {
+    border-color: var(--mf-primary);
+    background: var(--mf-primary-soft);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mf-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+:host-context([dir="rtl"]) .mf-chip {
+  padding: 4px 4px 4px var(--mf-space-3);
+}
+
+.mf-chip__mark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: color-mix(
+    in srgb,
+    var(--mf-chip-color) var(--mf-cat-soft-mix),
+    var(--mf-surface)
+  );
+  color: color-mix(in srgb, var(--mf-chip-color) 78%, var(--mf-ink));
+
+  ion-icon {
+    font-size: 16px;
+  }
+}
+
+.mf-chip__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// No dark card behind the amount here, unlike the transaction form: the page's own ink.
+ion-input.mf-form__amount-input.mf-form__amount-input {
+  --color: var(--mf-ink);
+  --placeholder-color: var(--mf-ink-3);
+  caret-color: var(--mf-primary);
+}

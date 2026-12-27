@@ -34,7 +34,7 @@
           inputmode="decimal"
           enterkeyhint="next"
           class="mf-form__amount-input"
-          [style.width.ch]="amountWidthCh"
+          [style.width.ch]="amountWidthCh" [style.--mf-amount-ch]="amountWidthCh"
           name="opening"
           placeholder="0.00"
           [ngModel]="amount()"

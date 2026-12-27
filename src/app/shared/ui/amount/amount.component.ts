@@ -30,6 +30,7 @@ export type AmountSize = 'hero' | 'lg' | 'md' | 'sm';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class]': 'hostClass()',
+    '[style.--mf-amount-em]': 'widthEm()',
   },
 })
 export class AmountComponent {
@@ -47,6 +48,12 @@ export class AmountComponent {
   readonly parts = computed(() =>
     formatMoneyParts(this.value(), this.kind(), this.showSign(), this.currency())
   );
+
+  /** Roughly how wide the figure is, in its own font size: a long one gets smaller instead of breaking in two. */
+  readonly widthEm = computed(() => {
+    const p = this.masked() ? null : this.parts();
+    return p ? (p.sign.length + p.digits.length) * 0.58 + (this.currency()?.length ?? 0) * 0.5 + 0.3 : 3;
+  });
 
   readonly hostClass = computed(
     () => `mf-amount mf-amount--${this.size()} mf-amount--${this.kind()}`

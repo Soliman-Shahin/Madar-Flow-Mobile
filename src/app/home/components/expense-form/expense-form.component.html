@@ -58,7 +58,7 @@
           [attr.aria-label]="'EXPENSE.AMOUNT' | translate"
           formControlName="amount"
           class="mf-form__amount-input"
-          [style.width.ch]="amountWidthCh"
+          [style.width.ch]="amountWidthCh" [style.--mf-amount-ch]="amountWidthCh"
           [placeholder]="'0.00'"
         ></ion-input>
         <bdi class="mf-form__currency">{{
