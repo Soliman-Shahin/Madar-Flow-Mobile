@@ -37,7 +37,9 @@ test('accounts and transfers: every balance is right after every step, on both d
   await page.getByRole('link', { name: /Statement/ }).click();
   await expect(page).toHaveURL(/transactions/);
   await expect(page.locator('app-transactions-list .acct-select')).toContainText(/E2E (Bank|Box)/);
-  await openMoney(page);
+  // back inside the app: a reload would spend one of the few session renewals the whole suite shares
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'My accounts' })).toBeVisible();
 
   await account(page, 'E2E Bank').click();
   await page.locator('#af-balance input').fill('1200');
