@@ -39,6 +39,7 @@ import { MoneyService } from 'src/app/core/money/money.service';
 import { roundMoney } from 'src/app/core/accounts/account-balance';
 import { VaultService } from 'src/app/core/vault/vault.service';
 import { convert } from 'src/app/core/vault/vault-valuation';
+import { localDateKey } from 'src/app/shared/utils/ledger-day.util';
 import { moneyDecimals } from 'src/app/shared/utils/currencies';
 import { AsyncPipe, DatePipe, NgTemplateOutlet } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
@@ -131,9 +132,7 @@ export class ExpenseFormComponent
 
   expenseForm!: FormGroup;
   isEditMode = false;
-  // ion-datetime is date-based here. Use local noon so the calendar cannot
-  // cross a UTC midnight and display/save the adjacent day.
-  maxDate = this.localCalendarIso(new Date());
+  maxDate = this.calendarDay(new Date());
   userCurrency = '';
   /** A captured payment in another currency: shown as it was, and converted for the record. */
   foreign: { amount: number; currency: string } | null = null;
@@ -906,6 +905,11 @@ export class ExpenseFormComponent
     const day = this.localCalendarIso(chosen);
     const known = new Date(this.expense?.date ?? this.prefill?.date ?? NaN);
     return this.localCalendarIso(known) === day ? known.toISOString() : day;
+  }
+
+  /** ion-datetime reads the digits and ignores the time zone: it gets the local day, never a UTC time. */
+  calendarDay(date: Date | string): string {
+    return `${localDateKey(new Date(date))}T12:00:00`;
   }
 
   private localCalendarIso(date: Date): string {

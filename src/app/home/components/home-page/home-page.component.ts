@@ -66,6 +66,8 @@ import { QuickAddService } from 'src/app/shared/services/quick-add.service';
 import type { QuickAddStart } from 'src/app/core/launch/launch-action';
 import { MonthsScrollHeaderComponent } from 'src/app/shared/components/months-scroll-header/months-scroll-header.component';
 import { ExpenseService } from 'src/app/core/services/expense.service';
+import { dayChanges } from 'src/app/shared/utils/day-changes';
+import { localDateKey } from 'src/app/shared/utils/ledger-day.util';
 import { amountsMasked, loadAmountsMasked, setAmountsMasked } from 'src/app/shared/utils/amounts-masked';
 
 @Component({
@@ -653,9 +655,16 @@ export class HomePageComponent
       }
     } catch {}
     this.setupRouteDataSubscription();
+    dayChanges()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => {
+        this.followCalendar();
+        this.refreshData();
+      });
     this.homeExpenseService.expenseReconciled$
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => {
+        this.followCalendar();
         this.summaryRefresh$.next(this.summaryRefresh$.value + 1);
         this.chartsMonthSelection$.next({
           ...this.chartsMonthSelection$.value,
@@ -665,6 +674,19 @@ export class HomePageComponent
   }
 
   private hasEntered = false;
+  /** The day this page was last brought up to. */
+  private shownDay = localDateKey(new Date());
+
+  /** The app stays open for days: a page on the current month moves on with the calendar. */
+  private followCalendar(): void {
+    const today = localDateKey(new Date());
+    if (today === this.shownDay) return;
+    const [year, month] = this.shownDay.split('-').map(Number);
+    this.shownDay = today;
+    if (this.selectedMonth.year === year && this.selectedMonth.month === month) {
+      this.onMonthChange(this.getCurrentMonthYear());
+    }
+  }
 
   /**
    * Refresh data when returning to the page
@@ -675,6 +697,7 @@ export class HomePageComponent
       this.openExpenseModal(undefined, start)
     );
     if (this.hasEntered) {
+      this.followCalendar();
       this.refreshData();
     }
     this.hasEntered = true;

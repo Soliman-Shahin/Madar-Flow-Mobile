@@ -45,6 +45,23 @@ describe('HomePageComponent', () => {
     expect([c.hasRenderedHomeContent, c.sessionRestored, c.isSelectedMonthCurrent, c.displayUsername]).toEqual([true, true, true, 'Sara']);
   });
 
+  it('moves on to the new month when the app stayed open, but leaves a picked month alone', () => {
+    jasmine.clock().install().mockDate(new Date(2026, 10, 30, 23, 40));
+    try {
+      const { c } = open();
+      jasmine.clock().mockDate(new Date(2026, 11, 1, 0, 20));
+      c.ionViewWillEnter();
+      c.ionViewWillEnter();
+      expect(c.selectedMonth).toEqual({ month: 12, year: 2026 });
+      c.onMonthChange({ month: 10, year: 2026 });
+      jasmine.clock().mockDate(new Date(2027, 0, 1, 0, 20));
+      c.ionViewWillEnter();
+      expect(c.selectedMonth).toEqual({ month: 10, year: 2026 });
+    } finally {
+      jasmine.clock().uninstall();
+    }
+  });
+
   it('asks for the month and the range that were picked', () => {
     const { c } = open();
     c.onMonthChange({ month: 2, year: 2026 });

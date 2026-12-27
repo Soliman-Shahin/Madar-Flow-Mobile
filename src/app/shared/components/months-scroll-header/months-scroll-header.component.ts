@@ -112,6 +112,8 @@ export class MonthsScrollHeaderComponent
       requestAnimationFrame(() => this.recenterIfPending());
     }
     if (changes['selectedDate'] && this.selectedDate) {
+      // the strip was made when the app opened; a new month may have begun since
+      if (this.months.length && this.months[this.months.length - 1].month !== new Date().getMonth() + 1) this.generateMonths();
       // When parent updates or sets the selected date, ensure we reflect it and scroll
       setTimeout(() => this.scrollToSelected());
       // If selectedDate arrives late from parent, ensure we run the force center once
