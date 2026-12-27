@@ -128,8 +128,7 @@
   <div class="dashboard mf-dash">
     <!-- ── Top Header Bar ── -->
     <div class="dash-header">
-      <div class="dash-header__left">
-        <button
+      <button
           type="button"
           class="dash-avatar"
           (click)="openMenu()"
@@ -148,25 +147,20 @@
           {{ displayUsername.charAt(0) }}
           }
         </button>
-        <div class="dash-header__text">
-          <p class="dash-greeting">{{ "HOME.GREETING" | translate }}</p>
-          <h1 class="dash-name">{{ displayUsername }}</h1>
-        </div>
-      </div>
+        <h1 class="visually-hidden">{{ displayUsername }}</h1>
+      <app-months-scroll-header
+        (monthSelected)="onMonthChange($event)"
+        (scrolled)="onMonthScroll($event)"
+        [selectedDate]="selectedMonth"
+        [locale]="currentLang"
+        [ngClass]="{
+          'scroll-start': isScrolledToStart,
+          'scroll-end': isScrolledToEnd
+        }"
+        [ariaLabel]="'HOME.SELECT_MONTH' | translate"
+        class="month-selector"
+      ></app-months-scroll-header>
     </div>
-    <!-- ── Month Selector ── -->
-    <app-months-scroll-header
-      (monthSelected)="onMonthChange($event)"
-      (scrolled)="onMonthScroll($event)"
-      [selectedDate]="selectedMonth"
-      [locale]="currentLang"
-      [ngClass]="{
-        'scroll-start': isScrolledToStart,
-        'scroll-end': isScrolledToEnd
-      }"
-      [ariaLabel]="'HOME.SELECT_MONTH' | translate"
-      class="month-selector"
-    ></app-months-scroll-header>
     <!-- ── Segment Tabs ── -->
     <div class="tabs-row">
       <ion-segment
