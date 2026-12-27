@@ -154,6 +154,21 @@ describe('ExpenseService offline-first routing', () => {
     expect(calls.forgotten).toEqual([['server-id-1', 'client-id-1']]);
   });
 
+  it('filters the records of this device like the server does while offline', async () => {
+    const { service } = harness();
+    service.apiService.get = () => throwError(() => ({ status: 0 }));
+    const row = (_id: string, description: string, category: string, date: string) => ({ _id, description, category, date, amount: 1 });
+    service.offlineStorage.getEntities = (type: string) => of(type === 'category'
+      ? [{ _id: 'food', type: 'outcome' }, { _id: 'pay', type: 'income' }]
+      : [row('a', 'Tea shop', 'food', '2026-01-05'), row('b', 'Rent', 'food', '2026-03-05'), row('c', 'tea refund', 'pay', '2026-03-06')]);
+    const ids = async (params: any) => ((await firstValueFrom(service.getExpenses(params, true))) as any[]).map((e) => e._id);
+    expect(await ids({ search: 'TEA' })).toEqual(['c', 'a']);
+    expect(await ids({ search: 'tea', type: 'outcome' })).toEqual(['a']);
+    expect(await ids({ startDate: '2026-03-01', endDate: '2026-03-31' })).toEqual(['c', 'b']);
+    expect(await ids({ search: 'tea', limit: 1 })).toEqual(['c']);
+    expect(await ids({ categories: 'food,other' })).toEqual(['b', 'a']);
+  });
+
   it('reads every page, with or without a filter, and only the newest when asked for a few', async () => {
     const { service } = harness();
     const asked: any[] = [];

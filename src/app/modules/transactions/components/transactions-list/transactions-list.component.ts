@@ -308,7 +308,8 @@ export class TransactionsListComponent extends BaseComponent implements OnInit {
 
     if (this.selectedType()) params.type = this.selectedType();
 
-    if (this.startDate()) params.startDate = this.startDate();
+    if (this.searchesAllTime()) params.limit = 200; // shortcut: the newest 200 matches, load more on scroll if people miss older ones
+    else if (this.startDate()) params.startDate = this.startDate();
     else {
       const now = new Date();
       params.startDate = new Date(
@@ -319,7 +320,7 @@ export class TransactionsListComponent extends BaseComponent implements OnInit {
     }
 
     if (this.endDate()) params.endDate = this.endDate();
-    else {
+    else if (!this.searchesAllTime()) {
       const now = new Date();
       params.endDate = new Date(
         now.getFullYear(),
@@ -688,7 +689,14 @@ export class TransactionsListComponent extends BaseComponent implements OnInit {
     );
   }
 
+  /** A search is not limited to the month shown, unless dates were picked. */
+  private searchesAllTime(): boolean {
+    return !!this.searchTerm() && !this.startDate() && !this.endDate();
+  }
+
   getDateRangeText(): string {
+    if (this.searchesAllTime())
+      return this.translateService.instant('TRANSACTIONS.ALL_TIME');
     const sDate = this.startDate();
     const eDate = this.endDate();
     if (sDate && eDate) {

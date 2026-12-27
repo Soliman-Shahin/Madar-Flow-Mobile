@@ -124,6 +124,21 @@ export class ExpenseService {
     );
   }
 
+  /** The server's list filters, for the records read from this device. */
+  private matches(e: any, p: any): boolean {
+    const category = e.category?._id ?? e.category;
+    const date = new Date(e.date).getTime();
+    return (
+      (!p.startDate || date >= new Date(p.startDate).getTime()) &&
+      (!p.endDate || date <= new Date(p.endDate).getTime()) &&
+      (!p.category || category === p.category) &&
+      (!p.categories || p.categories.split(',').includes(category)) &&
+      (!p.type || !e.category?.type || e.category.type === p.type) &&
+      (!p.search ||
+        String(e.description ?? '').toLowerCase().includes(p.search.toLowerCase()))
+    );
+  }
+
   getExpenses(params?: any, forceRefresh = false): Observable<Expense[]> {
     // If we have params (filters), don't use cache
     if (params && Object.keys(params).length > 0) {
@@ -166,28 +181,12 @@ export class ExpenseService {
               const apiClientIds = new Set(
                 expenses.map((e) => (e as any)._clientId).filter(Boolean)
               );
-              let uniquePending = pendingActive.filter(
-                (e) => !apiIds.has(e._id) && !apiClientIds.has(e._id)
+              const uniquePending = pendingActive.filter(
+                (e) =>
+                  !apiIds.has(e._id) &&
+                  !apiClientIds.has(e._id) &&
+                  this.matches(e, params)
               );
-
-              // Basic rudimentary filtering for pending items so they somewhat match the query
-              if (params.startDate && params.endDate) {
-                const start = new Date(params.startDate).getTime();
-                const end = new Date(params.endDate).getTime();
-                uniquePending = uniquePending.filter((e) => {
-                  const d = new Date(e.date).getTime();
-                  return d >= start && d <= end;
-                });
-              }
-              if (params.category) {
-                uniquePending = uniquePending.filter((e) => {
-                  const catId =
-                    typeof e.category === 'object'
-                      ? e.category._id
-                      : e.category;
-                  return catId === params.category;
-                });
-              }
 
               const pendingMap = new Map(pendingActive.map((e) => [e._id, e]));
               const filteredApi = expenses
@@ -233,31 +232,14 @@ export class ExpenseService {
           }
           return this.localExpenses().pipe(
             map((localExpenses) => {
-              let filtered = (localExpenses as Expense[]).filter(
-                (e: any) => !e._isDeleted
+              const filtered = (localExpenses as Expense[]).filter(
+                (e: any) => !e._isDeleted && this.matches(e, params)
               );
-              if (params?.startDate && params?.endDate) {
-                const start = new Date(params.startDate).getTime();
-                const end = new Date(params.endDate).getTime();
-                filtered = filtered.filter((e) => {
-                  const d = new Date(e.date).getTime();
-                  return d >= start && d <= end;
-                });
-              }
-              if (params?.category) {
-                filtered = filtered.filter((e) => {
-                  const catId =
-                    typeof e.category === 'object'
-                      ? e.category._id
-                      : e.category;
-                  return catId === params.category;
-                });
-              }
               filtered.sort(
                 (a, b) =>
                   new Date(b.date).getTime() - new Date(a.date).getTime()
               );
-              return filtered;
+              return filtered.slice(0, params.limit);
             })
           );
         })
