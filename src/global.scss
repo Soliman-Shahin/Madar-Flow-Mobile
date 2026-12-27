@@ -172,7 +172,7 @@ ion-popover.expense-date-popover {
   --ion-item-background: var(--mf-surface);
   --ion-text-color: var(--mf-ink);
   --ion-color-primary: var(--mf-primary);
-  --ion-color-primary-rgb: 79, 216, 240;
+  --ion-color-primary-rgb: 110, 163, 255;
   --ion-color-primary-contrast: var(--mf-primary-contrast);
   --ew-wallet-muted: var(--mf-ink-2);
   --ew-wallet-line: var(--mf-outline);
@@ -200,4 +200,19 @@ ion-app:has(.sync-indicator) ion-content::part(scroll)::after {
 // ...and it must not cover a save button that stays above the tab bar.
 ion-app:has(.sync-indicator) .mf-cat-form__actions {
   bottom: calc(var(--mf-tabbar-clearance) + 48px);
+}
+
+// Dark: the primary is light enough to read as text on navy; a solid button is the deeper logo blue
+// (Add's save button keeps its own gradient).
+.dark ion-button.button-solid:not(.button-disabled):not(.ion-color):not(.mf-form__submit) {
+  --background: #2e6fe0;
+  --background-activated: #1f4fb8;
+  --background-hover: #2e6fe0;
+  --color: #ffffff;
+}
+
+.dark ion-button.button-solid.ion-color-primary {
+  --ion-color-base: #2e6fe0;
+  --ion-color-shade: #1f4fb8;
+  --ion-color-contrast: #ffffff;
 }
