@@ -1,112 +1,90 @@
-.months-scroll-container {
-  display: flex;
-  overflow-x: auto;
-  padding: var(--ew-space-3) 0;
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE and Edge */
-  // "safe": plain centring pushes the oldest months past the start, where no scroll reaches them
-  justify-content: safe center;
+// Months on an orbit: a thin arc that stays, names that follow it as they scroll,
+// and the logo's sphere under the chosen one.
+:host {
+  display: block;
+  position: relative;
+}
 
-  &::-webkit-scrollbar {
-    display: none; /* Chrome, Safari, and Opera */
-  }
+.orbit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 
-  .month-item {
-    animation: fadeInSlideUp 0.6s cubic-bezier(0.33, 1, 0.68, 1);
-    transition: background-color 200ms ease, color 200ms ease,
-      box-shadow 160ms ease, transform 160ms ease, backdrop-filter 160ms ease,
-      border-color 160ms ease;
-
-    flex: 0 0 auto;
-    padding: var(--ew-space-2) var(--ew-space-2);
-    text-align: center;
-    cursor: pointer;
-    border-radius: var(--ew-radius-xl);
-    margin: 0 var(--ew-space-2);
-    position: relative;
-
-    /* Subtle glass for non-selected */
-    background: color-mix(
-      in srgb,
-      var(--ion-background-color) 82%,
-      transparent
-    );
-    backdrop-filter: saturate(120%) blur(6px);
-    border: 1px solid rgba(var(--ion-color-primary-rgb), 0.12);
-
-    .month-name {
-      font-size: var(--ew-font-sm);
-      font-weight: 500;
-    }
-
-    .year {
-      font-size: var(--ew-font-xs);
-      opacity: 0.7;
-    }
-
-    &.selected {
-      background: var(--primary-alpha-20);
-      color: var(--ion-color-primary);
-      box-shadow: 0 4px 12px rgba(var(--ion-color-primary-rgb), 0.2);
-      transform: scale(1.05);
-      border: 1px solid rgba(var(--ion-color-primary-rgb), 0.5);
-
-      .month-name {
-        font-weight: 700;
-      }
-
-      .year {
-        opacity: 1;
-      }
-    }
-
-    &:hover:not(.selected),
-    &:focus-visible:not(.selected) {
-      background-color: rgba(var(--ion-color-primary-rgb), 0.12);
-      transform: translateY(-1px) scale(1.03);
-      box-shadow: var(--ew-shadow-sm);
-      border-color: rgba(var(--ion-color-primary-rgb), 0.24);
-    }
-  }
-
-  /* Reduce motion */
-  @media (prefers-reduced-motion: reduce) {
-    .month-item {
-      transition: none;
-      animation: none;
-    }
+  path {
+    fill: none;
+    stroke: var(--mf-orbit);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
   }
 }
 
-:host-context(app-home-page) .months-scroll-container {
-  padding-block: 4px 2px;
-  padding-inline: 12px; // the chosen month does not touch the screen edge
-  .month-item {
-    min-width: 48px;
-    min-height: 48px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    margin-inline: 4px;
-    padding: 6px 8px;
-    border: 0;
-    border-radius: 10px;
-    background: transparent;
-    backdrop-filter: none;
-    box-shadow: none;
-    animation: none;
-    transform: none;
-    &.selected {
-      background: var(--ew-wallet-inset);
-      box-shadow: inset 0 -2px var(--mf-primary);
-      transform: none;
+.months-scroll-container {
+  position: relative;
+  display: flex;
+  overflow-x: auto;
+  height: 52px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  // "safe": plain centring pushes the oldest months past the start, where no scroll reaches them
+  justify-content: safe space-between;
 
-      // The legacy --ion-color-primary is only 3:1 on the dark surface;
-      // the ledger primary is tuned for both themes (AA).
-      .month-name,
-      .year {
-        color: var(--mf-primary);
-      }
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.month-item {
+  position: relative;
+  flex: 0 0 25%; // four in view, none cut in half
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px;
+  min-width: 64px;
+  height: 52px;
+  padding: 4px 2px 0;
+  transform: translateY(var(--arc, 0));
+  cursor: pointer;
+  color: var(--mf-ink-2);
+  font-family: var(--mf-font-sans);
+  white-space: nowrap;
+  scroll-snap-align: start;
+
+  .month-name {
+    font-size: var(--mf-text-footnote);
+    font-weight: var(--mf-weight-medium);
+  }
+
+  .year {
+    font-size: var(--mf-text-caption);
+  }
+
+  &.selected {
+    color: var(--mf-primary);
+
+    .month-name {
+      font-weight: var(--mf-weight-bold);
     }
+
+    // the sphere, sitting on the arc
+    &::after {
+      content: "";
+      position: absolute;
+      top: 24px;
+      left: calc(50% - 6px);
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--mf-primary);
+      box-shadow: 0 0 0 5px color-mix(in srgb, var(--mf-primary) 20%, transparent);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mf-focus-ring);
+    outline-offset: -2px;
+    border-radius: var(--mf-radius-md);
   }
 }

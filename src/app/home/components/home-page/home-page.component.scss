@@ -565,8 +565,8 @@ app-line-chart {
     width: 44px;
     height: 44px;
     border-radius: 50%;
-    background: var(--mf-primary-soft);
-    color: var(--mf-primary);
+    background: var(--mf-avatar-bg);
+    color: var(--mf-avatar-ink);
     font-size: var(--mf-text-headline);
     font-weight: var(--mf-weight-bold);
     text-transform: uppercase;
@@ -608,15 +608,17 @@ app-line-chart {
   }
 
   .custom-segment {
-    --background: var(--mf-surface-sunken);
-    border-radius: var(--mf-radius-md);
+    --background: var(--mf-seg-track);
+    background: var(--mf-seg-track);
+    border-radius: var(--mf-radius-pill);
     padding: 3px;
   }
 
   .custom-segment ion-segment-button {
     --color: var(--mf-ink-2);
     --color-checked: var(--mf-ink);
-    --indicator-color: var(--mf-surface);
+    --indicator-color: var(--mf-seg-on);
+    --border-radius: var(--mf-radius-pill);
     --indicator-box-shadow: 0 1px 2px rgb(16 24 40 / 0.08);
     min-height: 44px;
     font-family: var(--mf-font-sans);

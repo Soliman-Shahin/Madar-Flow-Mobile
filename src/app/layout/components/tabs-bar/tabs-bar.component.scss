@@ -3,27 +3,75 @@
 // action in the center so it never covers page content.
 
 :host {
-  --mf-tabs-height: 58px;
+  --mf-tabs-height: 78px;
   display: contents;
 }
 
+.mf-tabs__shape {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 9;
+  display: flex;
+  direction: ltr; // physical sides, the same in both languages
+  height: calc(var(--mf-tabs-height) + env(safe-area-inset-bottom, 0px));
+}
+
+.mf-tabs__side {
+  flex: 1 1 0;
+  background: var(--mf-surface);
+  border-top: 1px solid var(--mf-outline);
+}
+
+.mf-tabs__side--left {
+  border-top-left-radius: 18px;
+}
+
+.mf-tabs__side--right {
+  border-top-right-radius: 18px;
+}
+
+.mf-tabs__notch {
+  flex: 0 0 114px;
+  display: flex;
+  flex-direction: column;
+
+  svg {
+    display: block;
+  }
+
+  &::after {
+    content: "";
+    flex: 1;
+    background: var(--mf-surface);
+  }
+}
+
+.mf-tabs__fill {
+  fill: var(--mf-surface);
+}
+
+.mf-tabs__edge {
+  fill: none;
+  stroke: var(--mf-outline);
+}
+
 ion-tab-bar.mf-tabs {
-  --background: var(--mf-surface);
+  --background: transparent;
   --border: 0;
   position: absolute;
   inset-inline: 0;
   bottom: 0;
   z-index: 10;
   display: flex;
-  align-items: stretch;
+  align-items: center;
   height: auto;
   min-height: calc(var(--mf-tabs-height) + env(safe-area-inset-bottom, 0px));
-  padding: var(--mf-space-1) var(--mf-space-1)
-    calc(var(--mf-space-1) + env(safe-area-inset-bottom, 0px));
+  padding: var(--mf-space-2) var(--mf-space-1)
+    calc(var(--mf-space-2) + env(safe-area-inset-bottom, 0px));
   border: 0;
-  border-top: 1px solid var(--mf-separator);
   border-radius: 0;
-  background: var(--mf-surface) !important;
+  background: transparent !important;
   box-shadow: none !important;
   font-family: var(--mf-font-sans);
 }
@@ -45,8 +93,20 @@ ion-tab-button {
   color: var(--mf-ink-3);
 
   ion-icon {
-    font-size: 22px;
-    margin: 0 0 2px;
+    font-size: 24px;
+    margin: 0 0 4px;
+  }
+
+  // the dot under the chosen tab
+  .mf-tabs__dot {
+    width: 5px;
+    height: 5px;
+    margin-top: 3px;
+    border-radius: 50%;
+  }
+
+  &.tab-selected .mf-tabs__dot {
+    background: var(--mf-primary);
   }
 
   &.tab-selected {
@@ -80,7 +140,7 @@ ion-tab-button {
 }
 
 .mf-tabs__gap {
-  flex: 0 0 60px;
+  flex: 0 0 90px;
 }
 
 // The add action is not a tab, so it lives outside the tablist and is placed over the gap
@@ -88,17 +148,14 @@ ion-tab-button {
 .mf-tabs__add {
   position: absolute;
   z-index: 11;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 5px);
-  inset-inline-start: calc(
-    var(--mf-space-1) + var(--mf-add-index) *
-      ((100% - 60px - 2 * var(--mf-space-1)) / var(--mf-tabs-count))
-  );
-  width: 60px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 45px);
+  left: 50%;
+  transform: translateX(-50%);
   display: grid;
   place-items: center;
-  min-width: 60px;
-  min-height: 48px;
-  padding: 0 var(--mf-space-1);
+  width: 60px;
+  height: 60px;
+  padding: 0;
   border: 0;
   background: transparent;
   cursor: pointer;
@@ -120,21 +177,29 @@ ion-tab-button {
 .mf-tabs__add-mark {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 44px;
-  border-radius: var(--mf-radius-md);
-  background: var(--mf-primary);
-  color: var(--mf-primary-contrast);
-  box-shadow: var(--mf-shadow-fab);
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--mf-accent-from), var(--mf-accent-to));
+  color: var(--mf-accent-ink);
+  box-shadow: var(--mf-accent-glow);
   transition: transform var(--mf-dur-instant) var(--mf-ease-standard);
 
   ion-icon {
-    font-size: 26px;
+    font-size: 30px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .mf-tabs__add-mark {
     transition: none;
+  }
+}
+
+// Ionic hides the tab bar while the keyboard is open: its shape and button go with it
+:host:has(ion-tab-bar.tab-bar-hidden) {
+  .mf-tabs__shape,
+  .mf-tabs__add {
+    display: none;
   }
 }

@@ -30,23 +30,18 @@ app-expense-detail {
   app-transactions-list,
   app-expense-form,
   app-expense-detail {
-    --ion-background-color: #0b1425;
-    --ion-background-color-rgb: 11, 20, 37;
-    --ion-item-background: #142139;
-    --ion-text-color: #eef3ff;
-    --ion-text-color-rgb: 238, 243, 255;
-    --ion-color-primary: #1374e2;
-    --ion-color-primary-contrast: #101e3a;
-    --ew-wallet-muted: #a6b6d1;
-    --ew-wallet-line: #263650;
-    --ew-wallet-inset: #1c2d49;
-    --ew-bold-shadow: 0 8px 26px #00000020;
-    --ew-bold-hero: linear-gradient(
-      115deg,
-      #182d57 0%,
-      #1b3c83 64%,
-      #2e58d4 100%
-    );
+    --ion-background-color: var(--mf-bg);
+    --ion-background-color-rgb: 5, 10, 19;
+    --ion-item-background: var(--mf-surface);
+    --ion-text-color: var(--mf-ink);
+    --ion-text-color-rgb: 238, 246, 251;
+    --ion-color-primary: var(--mf-primary);
+    --ion-color-primary-contrast: var(--mf-primary-contrast);
+    --ew-wallet-muted: var(--mf-ink-2);
+    --ew-wallet-line: var(--mf-separator);
+    --ew-wallet-inset: var(--mf-surface-raised);
+    --ew-bold-shadow: none;
+    --ew-bold-hero: var(--mf-surface);
   }
 }
 app-home-page .dashboard {
@@ -153,12 +148,22 @@ ion-modal.main-modal:has(app-expense-form) {
 
 // Dark mode: the chosen tab was darker than, or as dark as, its track. One rule for every segment.
 body.dark ion-segment {
-  --background: var(--mf-surface-sunken);
-  background: var(--mf-surface-sunken);
+  --background: var(--mf-seg-track);
+  background: var(--mf-seg-track);
 }
 
 body.dark ion-segment ion-segment-button::part(indicator-background) {
   // the page headers' own segment rule is more specific than this one
-  background: #2c3852 !important;
-  box-shadow: inset 0 0 0 1px #4a5a7d !important;
+  background: var(--mf-seg-on) !important;
+  box-shadow: inset 0 0 0 1px var(--mf-outline) !important;
+}
+
+// The home tabs are one pill (docs/design/orbit-dark.md)
+app-home-page .dashboard .custom-segment,
+app-home-page .dashboard .custom-segment ion-segment-button::part(indicator-background) {
+  border-radius: var(--mf-radius-pill);
+}
+
+body.dark app-home-page .dashboard .custom-segment {
+  border: 0;
 }

@@ -60,10 +60,10 @@
 // ===================================================================
 .dark {
   ion-popover {
-    --background: #161b22 !important;
+    --background: var(--mf-surface) !important;
 
     &::part(content) {
-      background: #161b22 !important;
+      background: var(--mf-surface) !important;
       border: 1px solid rgba(255, 255, 255, 0.1) !important;
     }
 
@@ -73,11 +73,11 @@
   }
 
   .popover-content {
-    background: #161b22 !important;
+    background: var(--mf-surface) !important;
   }
 
   .popover-header {
-    background: #161b22 !important;
+    background: var(--mf-surface) !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
 
     h3 {
@@ -87,7 +87,7 @@
 
   .category-list,
   .popover-options {
-    background: #161b22 !important;
+    background: var(--mf-surface) !important;
   }
 
   .category-option,
@@ -169,18 +169,18 @@ ion-popover.expense-date-popover {
 .dark ion-popover.custom-cat-popover,
 .dark ion-popover.expense-date-popover {
   color-scheme: dark;
-  --ion-item-background: #142139;
-  --ion-text-color: #eef3ff;
-  --ion-color-primary: #1374e2;
-  --ion-color-primary-rgb: 131, 164, 255;
-  --ion-color-primary-contrast: #101e3a;
-  --ew-wallet-muted: #a6b6d1;
-  --ew-wallet-line: #263650;
-  --ew-wallet-inset: #1c2d49;
-  --background: #142139 !important;
+  --ion-item-background: var(--mf-surface);
+  --ion-text-color: var(--mf-ink);
+  --ion-color-primary: var(--mf-primary);
+  --ion-color-primary-rgb: 79, 216, 240;
+  --ion-color-primary-contrast: var(--mf-primary-contrast);
+  --ew-wallet-muted: var(--mf-ink-2);
+  --ew-wallet-line: var(--mf-outline);
+  --ew-wallet-inset: var(--mf-surface-raised);
+  --background: var(--mf-surface) !important;
   ion-datetime {
-    --background-rgb: 20, 33, 57;
-    --wheel-fade-background-rgb: 20, 33, 57;
+    --background-rgb: 12, 21, 35;
+    --wheel-fade-background-rgb: 12, 21, 35;
   }
 }
 
