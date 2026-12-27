@@ -1,6 +1,17 @@
 @if (vm$ | async; as vm) {
 <!-- Navigation is owned by the persistent outlet in LayoutComponent. -->
 @if (vm.isLoggedIn) {
+<!-- the bar's shape: two straight sides and a notch of fixed width under the add button -->
+<div class="mf-tabs__shape" aria-hidden="true">
+  <span class="mf-tabs__side mf-tabs__side--left"></span>
+  <span class="mf-tabs__notch">
+    <svg viewBox="0 0 114 40" width="114" height="40">
+      <path class="mf-tabs__fill" d="M0 .5C24 .5 20 38 57 38S90 .5 114 .5V40H0Z" />
+      <path class="mf-tabs__edge" d="M0 .5C24 .5 20 38 57 38S90 .5 114 .5" />
+    </svg>
+  </span>
+  <span class="mf-tabs__side mf-tabs__side--right"></span>
+</div>
 <ion-tab-bar slot="bottom" class="mf-tabs">
   @for (tab of visibleTabs; track tab.id; let i = $index) { @if (i ===
   addSlotIndex) {
@@ -11,23 +22,15 @@
     [class.tab-selected]="isActiveTab(tab.routerLink, vm.activeRoute)"
     [selected]="isActiveTab(tab.routerLink, vm.activeRoute)"
   >
-    <ion-icon
-      aria-hidden="true"
-      [name]="
-        isActiveTab(tab.routerLink, vm.activeRoute)
-          ? tab.icon
-          : tab.icon + '-outline'
-      "
-    ></ion-icon>
+    <ion-icon aria-hidden="true" [name]="tab.icon + '-outline'"></ion-icon>
     <span class="mf-tabs__label">{{ tab.label ?? "" | translate }}</span>
+    <span class="mf-tabs__dot" aria-hidden="true"></span>
   </ion-tab-button>
   }
 </ion-tab-bar>
 <button
   type="button"
   class="mf-tabs__add"
-  [style.--mf-tabs-count]="visibleTabs.length"
-  [style.--mf-add-index]="addSlotIndex"
   (click)="addTransaction()"
   [attr.aria-label]="'LEDGER.ADD_TRANSACTION' | translate"
 >

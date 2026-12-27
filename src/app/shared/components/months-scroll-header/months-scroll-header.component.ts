@@ -70,6 +70,7 @@ export class MonthsScrollHeaderComponent
         // fonts and the phone's text size can widen the months after the first scroll
         if (!this.userScrolled) this.recenterPending = true;
         this.recenterIfPending();
+        this.bend();
       });
       const container = this.monthsContainer.nativeElement as HTMLElement;
       for (const el of [container, ...Array.from(container.children)]) this.resizeObserver.observe(el);
@@ -163,7 +164,20 @@ export class MonthsScrollHeaderComponent
   }
 
   onScroll(): void {
+    this.bend();
     this.updateScrollPosition();
+  }
+
+  /** Lowers each month by its distance from the edges, so the names follow the arc. */
+  private bend(): void {
+    const container = this.monthsContainer?.nativeElement as HTMLElement | undefined;
+    if (!container?.clientWidth) return;
+    const box = container.getBoundingClientRect();
+    for (const el of Array.from(container.children) as HTMLElement[]) {
+      const m = el.getBoundingClientRect();
+      const t = Math.min(1, Math.abs((m.left + m.width / 2 - box.left) / box.width - 0.5) * 2);
+      el.style.setProperty('--arc', `${(10 * (1 - t * t)).toFixed(1)}px`);
+    }
   }
 
   private updateScrollPosition(): void {
@@ -247,6 +261,7 @@ export class MonthsScrollHeaderComponent
     }
     container.scrollBy({ left: this.centerDelta(container, child) });
     this._didInitialForceCenter = true;
+    this.bend();
   }
 
   /**

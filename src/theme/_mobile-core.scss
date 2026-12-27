@@ -5,9 +5,9 @@
   --ew-wallet-inset: #eef2f6;
 }
 .dark {
-  --ew-wallet-muted: #a4b0bf;
-  --ew-wallet-line: #303b49;
-  --ew-wallet-inset: #202a36;
+  --ew-wallet-muted: var(--mf-ink-2);
+  --ew-wallet-line: var(--mf-separator);
+  --ew-wallet-inset: var(--mf-surface-raised);
 }
 button:focus-visible,
 a:focus-visible,
@@ -168,7 +168,7 @@ ion-popover.expense-date-popover {
   color-scheme: dark;
   --background-rgb: 22, 27, 34;
   --ion-color-step-300: #596574;
-  --ion-color-step-500: #a4b0bf;
+  --ion-color-step-500: var(--mf-ink-2);
   --ion-color-step-600: #c9d1d9;
   --ion-color-step-650: #c9d1d9;
 }

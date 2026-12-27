@@ -357,12 +357,12 @@
 // ===================================================================
 .dark {
   // --- Brand Colors (Neon Noir Dark Theme) ---
-  --ion-color-primary: #58a6ff; // Bright Blue
-  --ion-color-primary-rgb: 88, 166, 255;
-  --ion-color-primary-contrast: #0d1117;
-  --ion-color-primary-contrast-rgb: 13, 17, 23;
-  --ion-color-primary-shade: #4d90e0;
-  --ion-color-primary-tint: #67acff;
+  --ion-color-primary: #4fd8f0; // Orbit cyan
+  --ion-color-primary-rgb: 79, 216, 240;
+  --ion-color-primary-contrast: #03121c;
+  --ion-color-primary-contrast-rgb: 3, 18, 28;
+  --ion-color-primary-shade: #3fbfd6;
+  --ion-color-primary-tint: #6fdff3;
 
   --ion-color-secondary: #f778ba; // Neon Pink
   --ion-color-secondary-rgb: 247, 120, 186;
@@ -401,10 +401,10 @@
   --ion-color-danger-tint: #ff5b6a;
 
   // --- Neutral Gray Scale (Neon Noir Dark Theme) ---
-  --ew-color-gray-50: #0d1117;   // Darkest (Background)
-  --ew-color-gray-100: #161b22;  // Cards / Items
-  --ew-color-gray-200: #21262d;  // Borders
-  --ew-color-gray-300: #30363d;  // UI Elements
+  --ew-color-gray-50: #050a13;   // Darkest (Background)
+  --ew-color-gray-100: #0c1523;  // Cards / Items
+  --ew-color-gray-200: #172437;  // Borders
+  --ew-color-gray-300: #1c2d47;  // UI Elements
   --ew-color-gray-400: #484f58;
   --ew-color-gray-500: #6e7681;  // Muted Text
   --ew-color-gray-600: #8b949e;  // Secondary Text
@@ -414,7 +414,7 @@
 
   // --- Semantic Colors (Neon Noir Dark Theme) ---
   --ion-background-color: var(--ew-color-gray-50);
-  --ion-background-color-rgb: 13, 17, 23;
+  --ion-background-color-rgb: 5, 10, 19;
   --ion-text-color: var(--ew-color-gray-700);
   --ion-text-color-rgb: 201, 209, 217;
   --ion-border-color: var(--ew-color-gray-200);

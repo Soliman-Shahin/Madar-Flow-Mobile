@@ -45,7 +45,7 @@
   --mf-gutter: 16px;
   --mf-touch-target: 48px;
   // Space taken by the docked tab bar (0 when it is hidden; see below).
-  --mf-tabbar-clearance: calc(58px + env(safe-area-inset-bottom, 0px));
+  --mf-tabbar-clearance: calc(78px + env(safe-area-inset-bottom, 0px));
 
   // --- Shape --------------------------------------------------------
   --mf-radius-sm: 8px; // small controls, category marks
@@ -80,6 +80,17 @@
   --mf-primary-soft: #e8eefc;
   --mf-focus-ring: #1f4fd1;
 
+  // Shapes shared by both themes, coloured per theme
+  --mf-accent-from: #2e6fe0;
+  --mf-accent-to: #1f4fd1;
+  --mf-accent-ink: #ffffff;
+  --mf-accent-glow: 0 8px 20px -6px rgb(31 79 209 / 0.45);
+  --mf-orbit: #c3d0e6;
+  --mf-seg-track: var(--mf-surface-sunken);
+  --mf-seg-on: var(--mf-surface);
+  --mf-avatar-bg: var(--mf-primary-soft);
+  --mf-avatar-ink: var(--mf-primary);
+
   --mf-income: #157347;
   --mf-expense: var(--mf-ink);
   --mf-success: #157347;
@@ -103,21 +114,32 @@
 }
 
 @mixin mf-dark-palette {
-  --mf-bg: #0b111c;
-  --mf-surface: #141b28;
-  --mf-surface-raised: #1b2433;
-  --mf-surface-sunken: #0f1520;
+  // "Orbit": the logo's cyan and blue on deep navy (docs/design/orbit-dark.md)
+  --mf-bg: #050a13;
+  --mf-surface: #0c1523;
+  --mf-surface-raised: #152234;
+  --mf-surface-sunken: #08101c;
 
-  --mf-ink: #eef2f8;
-  --mf-ink-2: #b2bbcb;
-  --mf-ink-3: #8f9aad;
-  --mf-separator: #232d3d;
-  --mf-outline: #2f3b4f;
+  --mf-ink: #eef6fb;
+  --mf-ink-2: #8fa6bd;
+  --mf-ink-3: #8198b0;
+  --mf-separator: #172437;
+  --mf-outline: #1c2d47;
 
-  --mf-primary: #7ea2ff;
-  --mf-primary-contrast: #0b111c;
-  --mf-primary-soft: #1a2747;
-  --mf-focus-ring: #9db8ff;
+  --mf-primary: #4fd8f0;
+  --mf-primary-contrast: #03121c;
+  --mf-primary-soft: #10293a;
+  --mf-focus-ring: #7fe6ff;
+
+  --mf-accent-from: #4fd8f0;
+  --mf-accent-to: #3f8fe6;
+  --mf-accent-ink: #03121c;
+  --mf-accent-glow: 0 8px 22px rgb(79 216 240 / 0.33);
+  --mf-orbit: #24466b;
+  --mf-seg-track: #0c1523;
+  --mf-seg-on: #152234;
+  --mf-avatar-bg: #152234;
+  --mf-avatar-ink: #eef6fb;
 
   --mf-income: #5fd39a;
   --mf-success: #5fd39a;

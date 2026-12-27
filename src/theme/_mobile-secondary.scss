@@ -24,11 +24,11 @@
   font-family: var(--mf-font-sans);
 }
 @mixin dark-palette {
-  --ion-background-color-rgb: 11, 17, 28;
-  --ion-text-color-rgb: 238, 242, 248;
-  --ion-color-primary-rgb: 126, 162, 255;
-  --ion-color-primary-shade: #6f8fe0;
-  --ion-color-primary-tint: #8baeff;
+  --ion-background-color-rgb: 5, 10, 19;
+  --ion-text-color-rgb: 238, 246, 251;
+  --ion-color-primary-rgb: 79, 216, 240;
+  --ion-color-primary-shade: #3fbfd6;
+  --ion-color-primary-tint: #6fdff3;
 }
 @mixin page {
   :host {
