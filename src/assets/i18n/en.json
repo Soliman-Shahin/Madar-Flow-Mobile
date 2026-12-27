@@ -580,6 +580,7 @@
     "RESET_INVALID": "This reset link is missing, invalid, or expired.",
     "RESET_SUCCESS": "Your password was reset successfully. You can now sign in.",
     "PASSWORD_MISMATCH": "Passwords do not match",
+    "PASSWORD_RULES": "At least 8 characters with a capital letter, a small letter, a number and a symbol.",
     "DONT_HAVE_ACCOUNT": "Don't have an account?",
     "WELCOME_BACK": "Welcome back!",
     "SIGN_IN_TO_CONTINUE": "Sign in to continue to your account",

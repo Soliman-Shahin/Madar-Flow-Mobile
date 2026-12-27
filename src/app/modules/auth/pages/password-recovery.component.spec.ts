@@ -75,6 +75,29 @@ describe('password recovery screens (OnPush)', () => {
     expect(notice(fixture.nativeElement)).not.toBeNull();
   });
 
+  it('forgot password: with no connection it says so, not that a link was sent', () => {
+    const response = new Subject<object>();
+    setup({ requestPasswordReset: () => response });
+    const fixture = TestBed.createComponent(ForgotPasswordComponent);
+    fixture.componentInstance.form.setValue({ email: 'user@example.com' });
+    fixture.componentInstance.submit();
+    response.error({ status: 0 });
+    fixture.detectChanges();
+    expect(notice(fixture.nativeElement)).toBeNull();
+    expect(alert(fixture.nativeElement)).not.toBeNull();
+  });
+
+  it('reset password: refuses what the server would refuse, before the link is blamed', () => {
+    setup({ resetPassword: () => new Subject<object>() }, 'a1b2c3d4e5f60718');
+    const form = TestBed.createComponent(ResetPasswordComponent).componentInstance.form;
+    for (const password of ['abc123', 'abcdefgh', 'Abcdefg1', 'Aa1!'.repeat(33)]) {
+      form.setValue({ password, confirm: password });
+      expect(form.valid).withContext(password).toBeFalse();
+    }
+    form.setValue({ password: 'Aa1!aaaa', confirm: 'Aa1!aaaa' });
+    expect(form.valid).toBeTrue();
+  });
+
   it('reset password: success replaces the form with the success notice', () => {
     const response = new Subject<object>();
     setup({ resetPassword: () => response }, 'a1b2c3d4e5f60718');

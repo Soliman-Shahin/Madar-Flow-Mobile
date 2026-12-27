@@ -129,7 +129,7 @@ describe('SyncSettingsPage', () => {
       isOnlineStatus: () => true, isSyncInProgress: () => false, forceSync: jasmine.createSpy().and.returnValue(of(true)),
     };
     offline = {
-      getStorageSize: () => of(0), syncQueue$: of({ operations: [{ status: 'error', error: 'PLAN_LIMIT_EXCEEDED' }, { status: 'error', error: 'x' }] }), getPendingOperations: jasmine.createSpy().and.returnValue(of([])),
+      getStorageSize: () => of(0), syncQueue$: of({ operations: [{ status: 'error', error: 'PLAN_LIMIT_EXCEEDED' }, { status: 'error', error: 'x' }] }), getUnsentOperations: jasmine.createSpy().and.returnValue(of([])),
       requeuePlanLimitedOperations: jasmine.createSpy().and.resolveTo(1), discardPlanLimitedOperations: jasmine.createSpy().and.resolveTo(1), clearOfflineData: jasmine.createSpy().and.returnValue(of(true)),
     };
     const x = bare(SyncSettingsPage, [stub(SyncService, sync), stub(OfflineStorageService, offline)]);
@@ -179,10 +179,10 @@ describe('SyncSettingsPage', () => {
 
   it('never clears the phone while something is unsent', async () => {
     const { c, confirm, toast } = open();
-    offline.getPendingOperations.and.returnValue(of([{ status: 'pending' }]));
+    offline.getUnsentOperations.and.returnValue(of([{ status: 'error' }]));
     await c.clearOfflineData();
     expect([confirm.calls.count(), offline.clearOfflineData.calls.count()]).toEqual([0, 0]);
-    offline.getPendingOperations.and.returnValue(of([]));
+    offline.getUnsentOperations.and.returnValue(of([]));
     confirm.and.resolveTo(false);
     await c.clearOfflineData();
     expect(offline.clearOfflineData).not.toHaveBeenCalled();

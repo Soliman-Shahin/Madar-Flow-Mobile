@@ -1,3 +1,4 @@
+import { passwordStrength } from 'src/app/shared/utils/password-strength';
 import { Component, ChangeDetectionStrategy, OnInit } from '@angular/core';
 import {
   AbstractControl,
@@ -103,7 +104,7 @@ export class SignupComponent extends BaseComponent implements OnInit {
             Validators.required,
             Validators.minLength(8),
             Validators.maxLength(50),
-            this.passwordStrengthValidator(),
+            passwordStrength,
           ],
         ],
         [this.formFields.confirmPassword]: ['', [Validators.required]],
@@ -158,28 +159,6 @@ export class SignupComponent extends BaseComponent implements OnInit {
           );
         }
       });
-  }
-
-  // Custom validator for password strength
-  private passwordStrengthValidator(): ValidatorFn {
-    return (control: AbstractControl): ValidationErrors | null => {
-      const value = control.value || '';
-      if (!value) return null;
-
-      const hasNumber = /[0-9]/.test(value);
-      const hasUpper = /[A-Z]/.test(value);
-      const hasLower = /[a-z]/.test(value);
-      const hasSpecial = /[^A-Za-z0-9]/.test(value);
-
-      const errors: ValidationErrors = {};
-
-      if (!hasNumber) errors['missingNumber'] = true;
-      if (!hasUpper) errors['missingUpper'] = true;
-      if (!hasLower) errors['missingLower'] = true;
-      if (!hasSpecial) errors['missingSpecial'] = true;
-
-      return Object.keys(errors).length > 0 ? errors : null;
-    };
   }
 
   // Custom validator for password confirmation

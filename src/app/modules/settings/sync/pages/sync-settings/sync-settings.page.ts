@@ -431,14 +431,9 @@ export class SyncSettingsPage extends BaseComponent implements OnInit {
   async clearOfflineData(): Promise<void> {
     if (this.clearingOfflineData) return;
     const operations = await firstValueFrom(
-      this.offlineStorage.getPendingOperations()
+      this.offlineStorage.getUnsentOperations()
     );
-    if (
-      operations.some(
-        (operation) =>
-          operation.status === 'pending' || operation.status === 'error'
-      )
-    ) {
+    if (operations.length) {
       this.toastService.presentErrorToast('bottom', 'SYNC.CLEAR_DATA_BLOCKED');
       return;
     }

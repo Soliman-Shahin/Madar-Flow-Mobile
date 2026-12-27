@@ -961,6 +961,20 @@ export class OfflineStorageService {
       await this.db.syncOperations.update(operation.id, { receiptId });
   }
 
+  /** Everything the server does not have yet: waiting, failed, refused by the plan or in conflict. */
+  getUnsentOperations(): Observable<SyncOperation[]> {
+    const ownerUserId = this.tokenService.getUserId();
+    if (!ownerUserId) return of([]);
+    return this.syncQueue$.pipe(
+      take(1),
+      map((queue) =>
+        queue.operations.filter(
+          (op) => op.ownerUserId === String(ownerUserId) && op.status !== SyncStatus.SYNCED
+        )
+      )
+    );
+  }
+
   getPendingOperations(): Observable<SyncOperation[]> {
     const ownerUserId = this.tokenService.getUserId();
     if (!ownerUserId) return of([]);
