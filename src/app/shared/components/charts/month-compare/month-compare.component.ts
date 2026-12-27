@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DOCUMENT, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DOCUMENT, computed, inject, input, linkedSignal } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { formatCurrency } from 'src/app/shared/utils/currency.util';
 
@@ -51,8 +51,11 @@ export function monthGap(current: number[], previous: number[], running: boolean
       [attr.viewBox]="'0 0 ' + w + ' ' + h"
       role="img"
       [attr.aria-label]="'HOME.COMPARE_CHART_ARIA' | translate : { current: money(last(currentTotals())), previous: money(last(previousTotals())), month: previousLabel() }"
+      tabindex="0"
       (pointerdown)="pick($event)"
       (pointermove)="pick($event)"
+      (keydown)="step($event)"
+      (blur)="picked.set(null)"
     >
       <defs>
         <linearGradient [attr.id]="id + '-line'" gradientUnits="userSpaceOnUse" [attr.x1]="x(0)" [attr.x2]="x(lastDay())" y1="0" y2="0">
@@ -122,6 +125,8 @@ export function monthGap(current: number[], previous: number[], running: boolean
       .less { color: var(--mf-success); }
       .more { color: var(--mf-warning); }
       svg { display: block; width: 100%; touch-action: pan-y; overflow: visible; }
+      svg:focus { outline: none; }
+      svg:focus-visible { outline: 2px solid var(--mf-focus-ring); outline-offset: 2px; border-radius: var(--mf-radius-md); }
       polyline { fill: none; stroke-linecap: round; stroke-linejoin: round; }
       .now { stroke-width: 3; }
       .before { stroke: var(--mf-ink-3); stroke-width: 1.5; stroke-dasharray: 5 4; }
@@ -149,7 +154,8 @@ export class MonthCompareComponent {
   readonly w = W;
   readonly h = H;
   readonly pad = PAD;
-  readonly picked = signal<number | null>(null);
+  /** The day being read. Another month starts with none. Keyed on the names: the arrays are remade on every change detection. */
+  readonly picked = linkedSignal<string, number | null>({ source: () => this.currentLabel() + '|' + this.previousLabel(), computation: () => null });
   readonly currentTotals = computed(() => runningTotals(this.current()));
   readonly previousTotals = computed(() => runningTotals(this.previous()));
   readonly gap = computed(() => monthGap(this.currentTotals(), this.previousTotals(), this.running()));
@@ -203,6 +209,23 @@ export class MonthCompareComponent {
     let share = (event.clientX - box.left) / box.width;
     if (this.rtl()) share = 1 - share;
     const day = Math.round(((share * W - PAD) / (W - PAD * 2)) * (this.days() - 1));
+    this.choose(day);
+  }
+
+  /** The keyboard's way to the same figures: arrows move by a day, Escape lets go. */
+  step(event: KeyboardEvent): void {
+    const forward = this.rtl() ? 'ArrowLeft' : 'ArrowRight';
+    const back = this.rtl() ? 'ArrowRight' : 'ArrowLeft';
+    if (event.key === 'Escape') {
+      this.picked.set(null);
+    } else if (event.key === forward || event.key === back) {
+      event.preventDefault();
+      const from = this.picked() ?? this.lastDay();
+      this.choose(this.picked() === null ? from : from + (event.key === forward ? 1 : -1));
+    }
+  }
+
+  private choose(day: number): void {
     const lastDay = Math.max(this.current().length, this.previous().length) - 1;
     this.picked.set(Math.max(0, Math.min(day, lastDay)));
   }
