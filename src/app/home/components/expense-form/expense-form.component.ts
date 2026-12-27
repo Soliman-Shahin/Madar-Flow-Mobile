@@ -61,6 +61,7 @@ import {
   rememberMerchantCategory,
   suggestCategory,
 } from 'src/app/core/receipts/receipt-category';
+import { OrbitLinesComponent } from 'src/app/shared/ui/orbit-lines/orbit-lines.component';
 
 @Component({
   selector: 'app-expense-form',
@@ -69,6 +70,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [
+    OrbitLinesComponent,
     IonicModule,
     FormsModule,
     ReactiveFormsModule,
@@ -774,7 +776,7 @@ export class ExpenseFormComponent
   }
 
   /**
-   * Up to six one-tap category chips: favorites first, then recents, then
+   * Up to four one-tap category tiles: favorites first, then recents, then
    * the remaining categories of the current type.
    */
   get quickCategories(): Category[] {
@@ -789,14 +791,20 @@ export class ExpenseFormComponent
       if (!id || seen.has(id)) continue;
       seen.add(id);
       result.push(category);
-      if (result.length === 6) break;
     }
-    return result;
+    // four tiles, and the chosen one is always among them
+    const tiles = result.slice(0, 4);
+    const chosen = result.find((c) => c._id === this.expenseForm?.get('category')?.value);
+    if (chosen && !tiles.includes(chosen)) tiles[3] = chosen;
+    return tiles;
   }
 
   get isIncomeType(): boolean {
     return this.expenseForm?.get('type')?.value === 'income';
   }
+
+
+
 
   getSelectedCategoryText(): string {
     const id = this.expenseForm.get('category')?.value;
@@ -805,18 +813,6 @@ export class ExpenseFormComponent
     return category?.title
       ? categoryTitle(category.title, this.translateService)
       : this.translateService.instant('EXPENSE.CATEGORY');
-  }
-
-  getSelectedCategoryIcon(): string {
-    const id = this.expenseForm.get('category')?.value;
-    const category = this.allCategories.find((c) => c._id === id);
-    return category?.icon || 'grid-outline';
-  }
-
-  getSelectedCategoryColor(): string {
-    const id = this.expenseForm.get('category')?.value;
-    const category = this.allCategories.find((c) => c._id === id);
-    return category?.color || '';
   }
 
   onDateChange(event: any): void {

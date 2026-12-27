@@ -66,6 +66,7 @@ import { QuickAddService } from 'src/app/shared/services/quick-add.service';
 import type { QuickAddStart } from 'src/app/core/launch/launch-action';
 import { MonthsScrollHeaderComponent } from 'src/app/shared/components/months-scroll-header/months-scroll-header.component';
 import { ExpenseService } from 'src/app/core/services/expense.service';
+import { amountsMasked, loadAmountsMasked, setAmountsMasked } from 'src/app/shared/utils/amounts-masked';
 
 @Component({
   standalone: true,
@@ -166,7 +167,9 @@ export class HomePageComponent
   };
 
   // Privacy: hide amounts on the hero (remembered per device).
-  amountsMasked = false;
+  get amountsMasked(): boolean {
+    return amountsMasked();
+  }
   readonly money = inject(MoneyService);
   private readonly quickAdd = inject(QuickAddService);
   private readonly alertController = inject(AlertController);
@@ -204,11 +207,7 @@ export class HomePageComponent
   }
 
   setAmountsMasked(masked: boolean): void {
-    this.amountsMasked = masked;
-    try {
-      localStorage.setItem('home.amountsMasked', masked ? '1' : '0');
-    } catch {}
-    this.cdr.markForCheck();
+    setAmountsMasked(masked);
   }
 
   // Reactive month selection for Summary tab (current month only)
@@ -641,9 +640,7 @@ export class HomePageComponent
       this.createInjectors(vm);
       this.cdr.markForCheck();
     });
-    try {
-      this.amountsMasked = localStorage.getItem('home.amountsMasked') === '1';
-    } catch {}
+    loadAmountsMasked();
     this.destroy$.subscribe(() => this.unregisterQuickAdd?.());
     this.quickAdd.transactionSaved$
       .pipe(takeUntil(this.destroy$))

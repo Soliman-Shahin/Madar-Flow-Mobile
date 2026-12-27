@@ -52,6 +52,23 @@ describe('MoneyPageComponent', () => {
     expect([c.nameOf('bank'), c.currencyOf('bank'), c.nameOf('x')]).toEqual(['Bank', 'EGP', '']);
   });
 
+  it('says the last movement of the card in view, and hides figures with the eye', async () => {
+    const c: any = (await open()).c; // the movement list is private
+    const records = [
+      { accountId: 'bank', date: '2026-05-01', description: 'Old', amount: 5 },
+      { accountId: 'bank', date: '2026-05-03', description: 'Uber', amount: 92 },
+      { accountId: 'bank', date: '2026-05-04', description: 'Gone', amount: 1, _isDeleted: true },
+    ];
+    c.lastByAccount = c.lastMovements(records, []);
+    expect([c.movement.title, c.movement.amount]).toEqual(['Uber', -92]);
+    c.transfers.transfers.push({ fromAccountId: 'x', toAccountId: 'bank', amount: 10, date: '2026-05-05T00:00:00Z' });
+    c.lastByAccount = c.lastMovements(records, []);
+    expect(c.movement.amount).toBe(10);
+    c.setMasked(true);
+    expect([c.shown(5), c.masked, localStorage.getItem('home.amountsMasked')]).toEqual(['•••••', true, '1']);
+    c.setMasked(false);
+  });
+
   it('settles a difference: record it, move the starting point, or hide this quote only', async () => {
     const { c, modal } = await open();
     const gap = c.gaps[0];

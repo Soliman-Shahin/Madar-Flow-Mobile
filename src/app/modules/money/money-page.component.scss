@@ -92,15 +92,56 @@
   margin-inline: auto;
 }
 
-// what the net figure is made of, inside the balance field
+// what the net figure is made of, inside the balance card: one bar, then a row per part
+.mp__made {
+  inline-size: 100%;
+  --part-accounts: #ffffff;
+  --part-assets: #9fc0ff;
+  --part-debts: #ffb4b8;
+}
+
+:host-context(body.dark) .mp__made {
+  --part-accounts: #4fd8f0;
+  --part-assets: #3f7fe8;
+  --part-debts: #f08b92;
+}
+
+[data-part="MONEY.PART_ACCOUNTS"] {
+  --part: var(--part-accounts);
+}
+
+[data-part="MONEY.PART_ASSETS"] {
+  --part: var(--part-assets);
+}
+
+[data-part="MONEY.PART_DEBTS"] {
+  --part: var(--part-debts);
+}
+
+.mp__bar {
+  display: flex;
+  gap: 3px;
+  height: 10px;
+  margin-block-start: var(--mf-space-3);
+
+  span {
+    min-width: 8px;
+    flex-basis: 0;
+    border-radius: 5px;
+    background: var(--part);
+  }
+
+  &--hidden {
+    border-radius: 5px;
+    background: var(--mf-hero-track);
+  }
+}
+
 .mp__parts {
   display: flex;
   flex-direction: column;
   gap: var(--mf-space-2);
-  inline-size: 100%;
-  margin: var(--mf-space-2) 0 0;
-  padding-block-start: var(--mf-space-3);
-  border-block-start: 1px solid var(--mf-hero-track);
+  margin: var(--mf-space-3) 0 0;
   font-size: var(--mf-text-footnote);
 
   div {
@@ -111,7 +152,18 @@
   }
 
   dt {
+    display: flex;
+    align-items: center;
+    gap: var(--mf-space-2);
     color: var(--mf-hero-ink-2);
+
+    &::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--part);
+    }
   }
 
   dd {
@@ -119,5 +171,236 @@
     font-weight: var(--mf-weight-semibold);
     font-variant-numeric: tabular-nums;
     color: var(--mf-hero-ink);
+  }
+}
+
+// ── Accounts as bank cards ─────────────────────────────────────────
+.mp__cards {
+  display: flex;
+  flex: none;
+  gap: var(--mf-space-3);
+  // to the screen's edges, so the next card peeks out of it
+  margin: 0 calc(-1 * var(--mf-gutter));
+  padding: 2px var(--mf-gutter);
+  scroll-padding-inline: var(--mf-gutter);
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  li {
+    display: flex;
+    flex: 0 0 236px;
+    scroll-snap-align: start;
+  }
+
+  // room for the last card to reach the start too
+  .mp__cards-end {
+    flex-basis: max(0px, calc(100% - 248px));
+  }
+}
+
+.mp__bank {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 2px;
+  inline-size: 100%;
+  min-height: 138px;
+  padding: 14px;
+  overflow: hidden;
+  isolation: isolate;
+  border: 0;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #3a4356, #1d222e);
+  color: #ffffff;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  // the logo's orbit, quiet, out of one corner
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: -130px;
+    bottom: -70px;
+    width: 260px;
+    height: 140px;
+    border: 1px solid rgb(255 255 255 / 0.18);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  &::after {
+    left: -180px;
+    bottom: -100px;
+    width: 360px;
+    height: 200px;
+    border-color: rgb(255 255 255 / 0.1);
+  }
+
+  &[data-kind="bank"] {
+    background: linear-gradient(135deg, #1f4fa8, #132a5c);
+  }
+
+  &[data-kind="cash"] {
+    background: linear-gradient(135deg, #1c6b52, #0e3227);
+  }
+
+  &[data-kind="wallet"] {
+    background: linear-gradient(135deg, #5b3f9e, #2b1f52);
+  }
+
+  &[data-kind="card"] {
+    background: linear-gradient(135deg, #8a4f1d, #3d240f);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mf-focus-ring);
+    outline-offset: -2px;
+  }
+
+  app-amount {
+    color: #ffffff;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  &--add {
+    border: 1px dashed var(--mf-outline);
+    background: var(--mf-surface);
+    color: var(--mf-ink);
+
+    &::before,
+    &::after {
+      content: none;
+    }
+
+    ion-icon {
+      margin-block-end: auto;
+      font-size: 26px;
+      color: var(--mf-primary);
+    }
+
+    .mp__bank-meta {
+      color: var(--mf-ink-2);
+    }
+  }
+}
+
+.mp__bank-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--mf-space-2);
+  margin-block-end: auto;
+}
+
+.mp__bank-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--mf-text-body);
+  font-weight: var(--mf-weight-bold);
+}
+
+.mp__bank-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.12);
+
+  ion-icon {
+    font-size: 20px;
+  }
+}
+
+.mp__bank-meta {
+  font-size: var(--mf-text-footnote);
+  color: rgb(255 255 255 / 0.82);
+}
+
+.mp__dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-block: var(--mf-space-2) 0;
+
+  span {
+    width: 6px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--mf-outline);
+  }
+
+  span.on {
+    width: 18px;
+    background: var(--mf-primary);
+  }
+}
+
+.mp__last {
+  margin-block-start: var(--mf-space-3);
+  padding: var(--mf-space-1) var(--mf-space-4) var(--mf-space-3);
+  border-radius: 20px;
+  background: var(--mf-surface);
+}
+
+.mp__last-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mf-space-3);
+
+  h3 {
+    margin: 0;
+    font-size: var(--mf-text-footnote);
+    font-weight: var(--mf-weight-medium);
+    color: var(--mf-ink-2);
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--mf-touch-target);
+    font-size: var(--mf-text-footnote);
+    font-weight: var(--mf-weight-semibold);
+    color: var(--mf-primary);
+    text-decoration: none;
+  }
+}
+
+.mp__last-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mf-space-1) var(--mf-space-3);
+  margin: 0;
+
+  > span {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  small {
+    font-size: var(--mf-text-caption);
+    color: var(--mf-ink-3);
+  }
+
+  &--none {
+    font-size: var(--mf-text-footnote);
+    color: var(--mf-ink-3);
   }
 }

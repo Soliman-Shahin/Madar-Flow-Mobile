@@ -173,3 +173,29 @@ html.dark,
 body.dark {
   @include mf-dark-palette;
 }
+
+// a card carrying the orbit lines (balance hero, the amount on Add): its own colours
+.mf-orbit-card {
+  --mf-hero-bg: #1a3fb0;
+  --mf-hero-ink: #ffffff;
+  --mf-hero-ink-2: rgb(255 255 255 / 0.82);
+  --mf-hero-tile: rgb(255 255 255 / 0.13);
+  --mf-hero-track: rgb(255 255 255 / 0.2);
+  --mf-hero-edge: transparent;
+  --mf-hero-orbit: #ffffff;
+  --mf-hero-good: #b8f5d5;
+  --mf-hero-fill: #ffffff;
+}
+
+html.dark .mf-orbit-card,
+body.dark .mf-orbit-card {
+  --mf-hero-bg: linear-gradient(180deg, #0f1d33, #0c1523);
+  --mf-hero-ink: #eef6fb;
+  --mf-hero-ink-2: #8fa6bd;
+  --mf-hero-tile: rgb(255 255 255 / 0.07);
+  --mf-hero-track: #1a2a43;
+  --mf-hero-edge: #1c2d47;
+  --mf-hero-orbit: #4fd8f0;
+  --mf-hero-good: #5fd39a;
+  --mf-hero-fill: linear-gradient(to left, #2e6fe0, #4fd8f0);
+}

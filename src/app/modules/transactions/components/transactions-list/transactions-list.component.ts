@@ -215,6 +215,14 @@ export class TransactionsListComponent extends BaseComponent implements OnInit {
   }
 
   ionViewWillEnter() {
+    // "Account statement" on My money arrives filtered, with the filter open so it is seen
+    const account = new URLSearchParams(this.router?.url?.split('?')[1] ?? '').get('account');
+    if (account) {
+      this.selectedAccount.set(account);
+      this.showFilters.set(true);
+      // used once: coming back to this tab must not bring back a filter the person cleared
+      void this.router.navigateByUrl(this.router.url.split('?')[0], { replaceUrl: true });
+    }
     this.unregisterQuickAdd?.();
     this.unregisterQuickAdd = this.quickAdd.register((start) =>
       this.openAddTransactionModal(start)

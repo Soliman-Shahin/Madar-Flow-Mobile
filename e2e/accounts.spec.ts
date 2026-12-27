@@ -6,7 +6,7 @@ import { apiGet, apiPost, login } from './support';
 const EMAIL = 'qa-user-pro@madarflow.test';
 
 const account = (page: Page, name: string) =>
-  page.locator('app-money-page ion-item', { hasText: name });
+  page.locator('app-money-page .mp__bank, app-money-page ion-item', { hasText: name });
 
 const total = (page: Page, amount: string) =>
   expect(page.locator('app-money-page .mf-hero__amount')).toContainText(amount);
@@ -34,6 +34,10 @@ test('accounts and transfers: every balance is right after every step, on both d
   await expect(account(page, 'E2E Bank')).toContainText('1,000.00');
   await addAccount(page, 'Cash', 'E2E Box', '50');
   await total(page, '1,050.00');
+  await page.getByRole('link', { name: /Statement/ }).click();
+  await expect(page).toHaveURL(/transactions/);
+  await expect(page.locator('app-transactions-list .acct-select')).toContainText(/E2E (Bank|Box)/);
+  await openMoney(page);
 
   await account(page, 'E2E Bank').click();
   await page.locator('#af-balance input').fill('1200');

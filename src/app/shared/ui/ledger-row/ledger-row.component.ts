@@ -32,4 +32,7 @@ export class LedgerRowComponent {
   readonly statusTone = input<'pending' | 'problem'>('pending');
   /** A row that opens something (no amount): a chevron closes the row instead of a figure. */
   readonly chevron = input(false);
+  /** Hide the digits (privacy mode). */
+  readonly masked = input(false);
+  readonly maskedLabel = input('Hidden amount');
 }
