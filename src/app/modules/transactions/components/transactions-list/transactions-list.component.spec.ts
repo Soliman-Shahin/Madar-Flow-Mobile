@@ -88,7 +88,12 @@ describe('TransactionsListComponent', () => {
     const { c } = open();
     const search = (value: string) => { c.onSearchChange({ target: { value } }); tick(300); };
     search(' tea ');
-    expect(asked().search).toBe('tea');
+    expect(asked()).toEqual({ search: 'tea', limit: 200 }); // every month, not only this one
+    expect(c.getDateRangeText()).toBe('TRANSACTIONS.ALL_TIME');
+    c.startDate.set('2026-01-01');
+    c.loadTransactions();
+    expect(asked().startDate).toBe('2026-01-01');
+    expect(asked().limit).toBeUndefined();
     c.clearAllFilters();
     expect(asked().search).toBeUndefined();
     search('tea');

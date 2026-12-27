@@ -1,5 +1,6 @@
 import { TelemetryService } from 'src/app/core/services/telemetry.service';
 import { Injectable, inject } from '@angular/core';
+import { toObservable } from '@angular/core/rxjs-interop';
 import {
   Observable,
   BehaviorSubject,
@@ -134,6 +135,14 @@ export class SyncService {
 
   constructor() {
     this.loadConfig();
+    // A sign-in on a new phone fetches everything at once, not only what the screens ask for.
+    toObservable(this.tokenService.user)
+      .pipe(
+        map((user) => user?._id),
+        distinctUntilChanged(),
+        filter(Boolean)
+      )
+      .subscribe(() => this.pushSoon$.next());
     this.loadLastSyncTime();
     this.initializeNetworkMonitoring();
     this.initializeAutoSync();

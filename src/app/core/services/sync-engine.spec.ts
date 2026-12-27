@@ -1,3 +1,4 @@
+import { WritableSignal, signal } from '@angular/core';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { BehaviorSubject, Subject, firstValueFrom, of, throwError } from 'rxjs';
 import { TokenService } from 'src/app/modules/auth/services';
@@ -15,6 +16,7 @@ import { TelemetryService } from './telemetry.service';
 describe('SyncService engine', () => {
   let connection: BehaviorSubject<any>;
   let queue: BehaviorSubject<any>;
+  let user: WritableSignal<any>;
   let limitsIncreased: Subject<void>;
   let api: { get: jasmine.Spy; post: jasmine.Spy };
   let storage: any;
@@ -30,6 +32,7 @@ describe('SyncService engine', () => {
 
   beforeEach(() => {
     localStorage.removeItem('sync_config');
+    user = signal<any>(null);
     connection = new BehaviorSubject<any>({ online: false, backendReachable: false });
     queue = new BehaviorSubject<any>(pending(0));
     limitsIncreased = new Subject();
@@ -46,7 +49,7 @@ describe('SyncService engine', () => {
         { provide: OfflineStorageService, useValue: storage },
         { provide: ConnectionService, useValue: { getConnectionStatus: () => connection } },
         { provide: ExpenseService, useValue: {} },
-        { provide: TokenService, useValue: { getUserId: () => 'me' } },
+        { provide: TokenService, useValue: { getUserId: () => 'me', user } },
         { provide: TelemetryService, useValue: { track: () => undefined } },
         { provide: ToastService, useValue: {} },
         { provide: PlanService, useValue: { limitsIncreased$: limitsIncreased } },
@@ -68,6 +71,20 @@ describe('SyncService engine', () => {
     tick(2000);
     expect(syncAll).toHaveBeenCalledTimes(1);
     expect(service.isOnlineStatus()).toBeTrue();
+    quiet(service);
+  }));
+
+  it('fetches everything soon after a sign-in, once', fakeAsync(() => {
+    const service = engine();
+    connection.next(online);
+    tick(2000);
+    syncAll.calls.reset();
+    user.set({ _id: 'me' });
+    TestBed.tick();
+    user.set({ _id: 'me', name: 'renamed' });
+    TestBed.tick();
+    tick(3000);
+    expect(syncAll).toHaveBeenCalledTimes(1);
     quiet(service);
   }));
 
