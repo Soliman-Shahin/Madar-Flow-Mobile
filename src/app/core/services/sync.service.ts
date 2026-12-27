@@ -127,8 +127,8 @@ export class SyncService {
   private readonly pushSoon$ = new Subject<void>();
   private lastPendingCount = 0;
 
-  /** Most rows of each type the server returns per page. */
-  private readonly PULL_PAGE_SIZE = 100;
+  /** Most rows of each type the server returns per page. Small pages run into its limit of 100 sync requests per 15 minutes. */
+  private readonly PULL_PAGE_SIZE = 500;
 
   // ==================== INITIALIZATION ====================
 
