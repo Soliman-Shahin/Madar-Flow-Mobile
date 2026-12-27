@@ -28,8 +28,11 @@ describe('parseBankMessage', () => {
     const egp = parseBankMessage('CIB', 'Your credit card ending with#6248 was charged for EGP 1050.00 at CHILL OUT - SHE on 12/12/26  at 14:43. Card available limit is EGP  99055.10. For more details, please visit https://cib.eg/mb');
     expect(egp).toEqual(jasmine.objectContaining({ amount: 1050, currency: 'EGP', title: 'CHILL OUT - SHE', last4: '6248', occurredAt: at(2026, 12, 12, 14, 43) }));
     expect(egp!.balance).toBeUndefined();
+    expect(toNewCapture(egp!).available).toBe(99055.1);
     const usd = parseBankMessage('CIB', 'Your credit card #6248 was charged for USD 5.23 at RAILWAY on 09/12/26  at 17:17. Available limit is  100105.58 and the available international limit to use is EGP 151626');
-    expect(usd).toEqual(jasmine.objectContaining({ amount: 5.23, currency: 'USD', title: 'RAILWAY' }));
+    expect(usd).toEqual(jasmine.objectContaining({ amount: 5.23, currency: 'USD', title: 'RAILWAY', available: 100105.58 }));
+    const short = parseBankMessage('CIB', 'Your credit card #6248 was charged for USD 5.23 at RAILWAY on 09/12/26  at 17:17.');
+    expect([short?.amount, short?.available]).toEqual([5.23, undefined]);
   });
   it('Faisal Bank card withdrawal and IPN transfer, with missing spaces', () => {
     const w = parseBankMessage('FAISAL BANK', 'تمت عملية سحب بمبلغ700.00 EGPبطاقة0033** في27/11/26-02:22 رصيدك الحالي68.12للإستفسار19851');

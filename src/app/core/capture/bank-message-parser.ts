@@ -19,6 +19,8 @@ export interface ParsedPayment {
   generic?: boolean;
   /** Account balance after the payment (not set for credit cards, whose message quotes a limit). */
   balance?: number;
+  /** What a credit card still has after the payment, in the card's own currency. */
+  available?: number;
 }
 
 const CURRENCY: Record<string, string> = { 'جم': 'EGP', EGP: 'EGP', USD: 'USD' };
@@ -60,8 +62,8 @@ const RULES: Record<string, Rule[]> = {
     },
     {
       // credit card charge (English)
-      re: new RegExp(`credit card(?: ending with)?\\s*#(\\d+) was charged for ([A-Z]{3}) ${NUM} at (.+?) on (\\d{2})/(\\d{2})/(\\d{2})\\s+at (\\d{2}):(\\d{2})`),
-      build: (m) => ({ kind: 'purchase', type: 'outcome', last4: m[1], currency: cur(m[2]), amount: num(m[3]), title: m[4], occurredAt: date(m[7], m[6], m[5], m[8], m[9], true) }),
+      re: new RegExp(`credit card(?: ending with)?\\s*#(\\d+) was charged for ([A-Z]{3}) ${NUM} at (.+?) on (\\d{2})/(\\d{2})/(\\d{2})\\s+at (\\d{2}):(\\d{2})(?:\\.?\\s*(?:Card a|A)vailable limit is\\s+(?:[A-Z]{3}\\s+)?${NUM})?`),
+      build: (m) => ({ kind: 'purchase', type: 'outcome', last4: m[1], currency: cur(m[2]), amount: num(m[3]), title: m[4], occurredAt: date(m[7], m[6], m[5], m[8], m[9], true), available: m[10] ? num(m[10]) : undefined }),
     },
   ],
   'FAISAL BANK': [
@@ -115,5 +117,6 @@ export function toNewCapture(p: ParsedPayment, accountId?: string | null): NewCa
     last4: p.last4,
     kind: p.kind,
     balance: p.balance,
+    available: p.available,
   };
 }

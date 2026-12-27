@@ -24,6 +24,8 @@ export interface CaptureItem {
   kind?: 'purchase' | 'transfer' | 'atm' | 'card_payment';
   /** Balance the bank quoted after this payment, when the message had one. */
   balance?: number;
+  /** What a credit card still had after this payment, in the card's own currency. */
+  available?: number;
   /** Sender or app the message came from. */
   sender?: string;
   state: CaptureState;

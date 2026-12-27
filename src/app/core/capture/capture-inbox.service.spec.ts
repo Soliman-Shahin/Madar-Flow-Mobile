@@ -65,6 +65,29 @@ describe('CaptureInboxService', () => {
     expect(await db.captureInbox.count()).toBe(0);
   });
 
+  it('works out what the bank took from the two messages of one card, and only from those', async () => {
+    const card = (time: string, over: Partial<NewCapture> = {}) =>
+      service.add(payment({ sender: 'CIB 6248', last4: '6248', amount: Number(time.replace(':', '')), occurredAt: `2026-12-13T${time}:00Z`, ...over }));
+    const usd = (time: string, available?: number) => card(time, { currency: 'USD', available });
+    const first = await usd('09:00', 100000);
+    expect(await service.takenByBank(first!)).toBeNull();
+    // other cards and other banks do not count
+    await card('09:30', { last4: '1111', available: 5 });
+    await card('09:40', { sender: 'OTHER 6248', available: 5 });
+    const second = await usd('10:00', 98800.5);
+    expect(await service.takenByBank(second!)).toBeCloseTo(1199.5, 2);
+    // the card was paid off in between
+    expect(await service.takenByBank((await usd('11:00', 99000))!)).toBeNull();
+    // the message before says nothing of what was left, and then this one does not
+    await card('12:00');
+    expect(await service.takenByBank((await usd('13:00', 90000))!)).toBeNull();
+    expect(await service.takenByBank((await usd('14:00'))!)).toBeNull();
+    // two in one minute: which came first is not known
+    await card('15:00', { available: 80000 });
+    await card('16:00', { available: 79000 });
+    expect(await service.takenByBank((await usd('16:00', 78000))!)).toBeNull();
+  });
+
   it('gives waiting items with the same digits and currency the linked account', async () => {
     const a = await service.add(payment({ last4: '5216', amount: 1 }));
     const b = await service.add(payment({ last4: '5216', amount: 2, occurredAt: '2026-12-13T11:00:00Z' }));

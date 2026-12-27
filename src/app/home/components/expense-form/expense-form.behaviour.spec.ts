@@ -131,6 +131,12 @@ describe('ExpenseFormComponent', () => {
     const past = open({ prefill: prefill({ date: '2026-12-10T11:11:00Z' }) });
     tick();
     expect([askedDay, amount(past), past.foreignKey]).toEqual(['2026-12-10', 1071.6, 'EXPENSE.FOREIGN_CONVERTED_ON']);
+    // what the bank took wins, unless it is too far from the market to be this payment alone
+    for (const [taken, shown, key] of [[1120.5, 1120.5, 'TAKEN'], [1500, 1071.6, 'CONVERTED_ON'], [1000, 1071.6, 'CONVERTED_ON'], [null, 1071.6, 'CONVERTED_ON']] as const) {
+      const f = open({ prefill: prefill({ taken }) });
+      tick();
+      expect([amount(f), f.foreignKey]).toEqual([shown, `EXPENSE.FOREIGN_${key}`]);
+    }
     // what the person typed meanwhile stays
     const typed = open({ prefill: prefill() });
     typed.expenseForm.get('amount')?.setValue(1200);

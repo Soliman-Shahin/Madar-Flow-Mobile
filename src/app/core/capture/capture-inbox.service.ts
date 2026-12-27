@@ -101,6 +101,22 @@ export class CaptureInboxService {
     return rows.filter((r) => r.auto && r.origin === 'sms' && r.createdAt >= cutoff).length;
   }
 
+  /**
+   * What the bank took for a payment, from what it said was left after it and after the one before on the same card.
+   * Null unless both messages say so; a payment the app never saw in between makes it too high, so the caller checks it.
+   */
+  async takenByBank(item: CaptureItem): Promise<number | null> {
+    const left = item.available ?? item.balance;
+    if (left === undefined || !item.last4) return null;
+    const rows = await this.db.captureInbox.where('ownerUserId').equals(item.ownerUserId).toArray();
+    const card = rows.filter((r) => r.id !== item.id && r.last4 === item.last4 && r.sender === item.sender);
+    // messages only give the minute: two in the same one have no order
+    if (card.some((r) => r.occurredAt === item.occurredAt)) return null;
+    const before = card.filter((r) => r.occurredAt < item.occurredAt).sort((a, b) => b.occurredAt.localeCompare(a.occurredAt))[0];
+    const had = before?.available ?? before?.balance;
+    return had !== undefined && had > left ? had - left : null;
+  }
+
   /** Other waiting items about the same payment (same amount and currency, minutes apart). */
   async sameEvent(item: CaptureItem, minutes = 10): Promise<CaptureItem[]> {
     const owner = this.owner();

@@ -119,7 +119,7 @@ export class ExpenseFormComponent
   }
   @Input() expense?: Expense;
   /** Starting values for a new transaction (e.g. a payment detected from a bank message). */
-  @Input() prefill?: { amount: number; /** Of the amount, when it may not be the person's own. */ currency?: string; description?: string; date: string; accountId?: string | null; type: 'income' | 'outcome'; source: NonNullable<Expense['source']>; captureRef: string; category?: string };
+  @Input() prefill?: { amount: number; /** Of the amount, when it may not be the person's own. */ currency?: string; /** What the bank seems to have taken for it, in the person's currency. */ taken?: number | null; description?: string; date: string; accountId?: string | null; type: 'income' | 'outcome'; source: NonNullable<Expense['source']>; captureRef: string; category?: string };
   /** How the home-screen widget asked for the form: as an income, or straight to a receipt photo. */
   @Input() start?: QuickAddStart;
   @Input() onClose: () => void = () => {};
@@ -139,6 +139,8 @@ export class ExpenseFormComponent
   foreignRate: number | null | undefined;
   /** The past day the rate is of, when it is not today's. */
   private foreignRateDay?: string;
+  /** The amount is what the bank took, not a conversion. */
+  private foreignTaken = false;
 
   allCategories: Category[] = [];
   filteredCategories: Category[] = [];
@@ -210,7 +212,11 @@ export class ExpenseFormComponent
     this.foreignRate = prices ? convert(1, paid.currency, own, prices.usdPer) : null;
     const amount = this.expenseForm.get('amount');
     if (this.foreignRate !== null && amount?.pristine) {
-      amount.setValue(roundMoney(paid.amount * this.foreignRate, moneyDecimals(own)));
+      const market = paid.amount * this.foreignRate;
+      const taken = this.prefill!.taken ?? 0;
+      // the market rate plus a bank's fee; anything else has another payment in it, or is in another currency
+      this.foreignTaken = taken >= market * 0.97 && taken <= market * 1.15;
+      amount.setValue(roundMoney(this.foreignTaken ? taken : market, moneyDecimals(own)));
     }
     this.cdr.markForCheck();
   }
@@ -219,6 +225,7 @@ export class ExpenseFormComponent
   get foreignKey(): string {
     if (this.foreignRate === undefined) return 'EXPENSE.FOREIGN_WAIT';
     if (this.foreignRate === null) return 'EXPENSE.FOREIGN_TYPE';
+    if (this.foreignTaken) return 'EXPENSE.FOREIGN_TAKEN';
     return this.foreignRateDay ? 'EXPENSE.FOREIGN_CONVERTED_ON' : 'EXPENSE.FOREIGN_CONVERTED';
   }
 

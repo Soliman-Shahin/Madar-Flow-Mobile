@@ -269,6 +269,7 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
           amount: c.amount,
           // an account of its own currency takes the figure as it is
           currency: c.accountId ? undefined : c.currency,
+          taken: c.accountId ? null : await this.inbox.takenByBank(c),
           description: income?.label ?? c.title,
           date: c.occurredAt,
           accountId: accountId ?? null,
