@@ -49,10 +49,10 @@ export class AmountComponent {
     formatMoneyParts(this.value(), this.kind(), this.showSign(), this.currency())
   );
 
-  /** Roughly how wide the figure is, in its own font size: a long one gets smaller instead of breaking in two. */
+  /** Roughly how wide the figure is, in its own font size (with room for a wider fallback font): a long one gets smaller instead of breaking in two. */
   readonly widthEm = computed(() => {
     const p = this.masked() ? null : this.parts();
-    return p ? (p.sign.length + p.digits.length) * 0.58 + (this.currency()?.length ?? 0) * 0.5 + 0.3 : 3;
+    return p ? (p.sign.length + p.digits.length) * 0.63 + (this.currency()?.length ?? 0) * 0.55 + 0.3 : 3;
   });
 
   readonly hostClass = computed(
