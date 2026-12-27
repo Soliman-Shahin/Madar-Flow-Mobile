@@ -2,7 +2,6 @@ import { Type } from '@angular/core';
 import { bare } from 'src/testing/bare';
 import { BarChartComponent } from './bar-chart/bar-chart.component';
 import { LineChartComponent } from './line-chart/line-chart.component';
-import { PieChartComponent } from './pie-chart/pie-chart.component';
 
 const data = [{ name: 'Food', value: 300 }, { name: 'Fun', value: 100 }, { name: 'Rent', value: 0 }];
 /** The class with a real element to draw in, and the animation already over. */
@@ -37,30 +36,6 @@ describe('LineChartComponent', () => {
     expect([c.tooltipVisible, c.tooltipData.label, c.tooltipData.value]).toEqual([true, 'Fun', 100]);
     c.onMouseLeave();
     expect([c.tooltipVisible, c.activePointIndex]).toEqual([false, null]);
-  });
-});
-
-describe('PieChartComponent', () => {
-  it('shares the ring by value, and again when one is hidden', () => {
-    const { c } = draw(PieChartComponent, [...data, { name: 'Bad', value: 'x' }, { name: 'Minus', value: -5 }]);
-    expect(c.slices.map((s: any) => s.percentage)).toEqual([75, 25, 0]);
-    expect([c.totalValue, c.legendData.length, c.getAriaLabel(c.slices[0], 0)]).toEqual([400, 3, jasmine.stringMatching(/^Food: .*300.*\(75\.0%\)$/)]);
-    c.toggleSeries({ label: 'Food', visible: true });
-    expect([c.slices[1].percentage, c.slices[0].path, c.totalValue]).toEqual([100, '', 100]);
-    c.onSliceHover(1);
-    expect([c.centerLabel, c.tooltipData.value]).toEqual(['Fun', 100]);
-    c.onSliceLeave();
-    expect([c.centerLabel, c.tooltipVisible]).toEqual([c.centerLabelDefault, false]);
-    c.toggleSeries({ label: 'Fun', visible: true });
-    expect(c.slices).toEqual([]);
-  });
-});
-
-describe('PieChartComponent colours', () => {
-  it('tells apart two categories that share one', () => {
-    const { c } = draw(PieChartComponent, [{ name: 'A', value: 1, color: '#123456' }, { name: 'B', value: 1, color: '#123456' }]);
-    expect(c.getColor(0)).toBe('#123456');
-    expect(c.getColor(1)).not.toBe('#123456');
   });
 });
 

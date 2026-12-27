@@ -27,18 +27,6 @@ export const CHART_ARIA_LABEL = new InjectionToken<string>('Chart Aria Label');
 export const CHART_DESCRIPTION = new InjectionToken<string>('Chart Description');
 
 /**
- * Injection token to control the visibility of the chart's legend.
- * Expected type: boolean
- */
-export const CHART_SHOW_LEGEND = new InjectionToken<boolean>('Chart Show Legend');
-
-/**
- * Injection token for the chart's size (e.g., width/height).
- * Expected type: number
- */
-export const CHART_SIZE = new InjectionToken<number>('Chart Size');
-
-/**
  * Injection token for the stroke width in charts that use lines or borders (like pie charts).
  * Expected type: number
  */

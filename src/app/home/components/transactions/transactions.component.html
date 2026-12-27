@@ -29,7 +29,6 @@
     @for (group of dayGroups; track group.key) {
     <app-ledger-day-header
       [label]="group.label"
-      [net]="group.net"
       [currency]="userCurrency || null"
     />
     <ion-list class="mf-ledger__group" lines="none">

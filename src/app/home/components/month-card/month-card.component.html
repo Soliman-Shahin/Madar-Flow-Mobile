@@ -20,15 +20,15 @@
   <div class="mc__pace" [class.mc__pace--over]="over()" role="progressbar" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="rounded()" [attr.aria-label]="'LEDGER.PACE_ARIA' | translate : { value: rounded() }">
     <span class="mc__fill" [style.inline-size.%]="width()"></span>
   </div>
-  <p class="mc__note">{{ 'LEDGER.PACE_ARIA' | translate : { value: rounded() } }}</p>
+  <p class="mc__note">{{ 'LEDGER.PACE_ARIA' | translate : { value: rounded() } }}@if (daysLeft()) { · {{ 'LEDGER.DAYS_LEFT' | translate : { n: daysLeft() } }}}</p>
   } @else if (!hasIncome()) {
   <p class="mc__note">{{ 'LEDGER.NO_INCOME' | translate }}</p>
   }
 
   @if (comparison(); as c) { @if (c.status === 'ready' && !masked() && (c.direction === 'less' || c.direction === 'more')) {
   <p class="mc__note">
-    @if (c.direction === 'less') { {{ 'LEDGER.LESS_THAN_LAST' | translate : { value: percent() } }} }
-    @else { {{ 'LEDGER.MORE_THAN_LAST' | translate : { value: percent() } }} }
+    @if (c.direction === 'less') { {{ (daysLeft() === null ? 'LEDGER.LESS_THAN_LAST' : 'LEDGER.LESS_THAN_SAME') | translate : { value: percent() } }} }
+    @else { {{ (daysLeft() === null ? 'LEDGER.MORE_THAN_LAST' : 'LEDGER.MORE_THAN_SAME') | translate : { value: percent() } }} }
   </p>
   } }
 </section>

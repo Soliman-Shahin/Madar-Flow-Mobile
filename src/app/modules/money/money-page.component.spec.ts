@@ -47,7 +47,7 @@ describe('MoneyPageComponent', () => {
     expect(c.incomes).toEqual([{ label: 'Salary', amount: 9000, received: 0, accountName: 'Bank' }]);
     expect(c.gaps).toEqual([jasmine.objectContaining({ accountId: 'bank', gap: -20 })]);
     expect(c.accountMeta({ account: bank })).toBe('ACCOUNTS.KIND.BANK · \u2066••1111\u2069');
-    expect([c.accountsFact(), c.assetsFact(), c.budgetsLine, c.recurringLine, c.transfersLine, c.reviewLine]).toEqual(['ACCOUNTS.COUNT_ONE', 'MONEY.FACT_ASSETS', 'MONEY.BUDGETS_NONE', 'MONEY.RECURRING_NONE', 'MONEY.TRANSFERS_NONE', 'CAPTURE.WAITING']);
+    expect([c.accountsFact(), c.parts.map((x: any) => x.label), c.budgetsLine, c.recurringLine, c.transfersLine, c.reviewLine]).toEqual(['ACCOUNTS.COUNT_ONE', ['MONEY.PART_ACCOUNTS', 'MONEY.PART_ASSETS'], 'MONEY.BUDGETS_NONE', 'MONEY.RECURRING_NONE', 'MONEY.TRANSFERS_NONE', 'CAPTURE.WAITING']);
     expect(c.incomeMeta(c.incomes[0])).toBe('MONEY.INCOME_LANDS · MONEY.INCOME_WAIT');
     expect([c.nameOf('bank'), c.currencyOf('bank'), c.nameOf('x')]).toEqual(['Bank', 'EGP', '']);
   });
