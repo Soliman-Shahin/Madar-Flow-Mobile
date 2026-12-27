@@ -61,6 +61,16 @@ describe('ProfilePageComponent', () => {
     expect(toast.presentSuccessToast).toHaveBeenCalledWith('top', 'PROFILE.TOASTS.SALARY_SAVED');
   });
 
+  it('keeps the account of an income that is renamed, also when saved twice', () => {
+    const { c } = open();
+    for (const name of ['Pay', 'Wage']) {
+      c.details.at(0).patchValue({ label: name });
+      c.saveSalary();
+      expect(service.updateProfile.calls.mostRecent().args[0].salary[0]).toEqual({ label: name, amount: 9000, accountId: 'bank' });
+      profile$.next({ ...profile$.value, ...service.updateProfile.calls.mostRecent().args[0] });
+    }
+  });
+
   it('does not stay loading when an income has only spaces for a name', () => {
     const { c, vm, loading } = open();
     c.details.at(0).patchValue({ label: '   ' });

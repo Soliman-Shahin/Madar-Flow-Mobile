@@ -69,7 +69,7 @@ describe('MoneyPageComponent', () => {
   });
 
   it('keeps what the form does not show when an account is edited, and never deletes a used one', async () => {
-    const { c, modal, alert } = await open();
+    const { c, modal, alert, confirm } = await open();
     modal.answers = [{ data: { action: 'save', name: 'New', kind: 'bank', currency: 'EGP', openingBalance: 5, last4: ['2222'] } }];
     await c.edit(bank);
     expect(accounts.save.calls.mostRecent().args[0]).toEqual(jasmine.objectContaining({ id: 'bank', name: 'New', reportedBalance: bank.reportedBalance, matchHints: { senderIds: ['CIB'], last4: ['2222'] } }));
@@ -79,6 +79,11 @@ describe('MoneyPageComponent', () => {
     expect(accounts.remove).not.toHaveBeenCalled();
     expect(accounts.save.calls.mostRecent().args[0].isArchived).toBeTrue();
     accounts.useCount.and.resolveTo(0);
+    confirm.and.resolveTo(false);
+    modal.answers = [{ data: { action: 'delete' } }];
+    await c.edit(bank);
+    expect(accounts.remove).not.toHaveBeenCalled();
+    confirm.and.resolveTo(true);
     modal.answers = [{ data: { action: 'delete' } }, { data: { action: 'archive', archived: false } }];
     await c.edit(bank);
     expect(accounts.remove).toHaveBeenCalledOnceWith('bank');

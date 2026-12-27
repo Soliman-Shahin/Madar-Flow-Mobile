@@ -185,12 +185,35 @@ export class BackupRestoreComponent extends BaseComponent implements OnInit {
           text: this.translateService.instant('COMMON.CREATE'),
           cssClass: 'backup-restore-alert-action',
           handler: (data: any) => {
-            this.performBackup(!!data.password, data.password);
+            if (data.password) this.performBackup(true, data.password);
+            else void this.confirmPlainBackup();
           },
         },
       ],
     });
 
+    await alert.present();
+  }
+
+  /** The file holds every record: one without a password is made only after a clear yes. */
+  private async confirmPlainBackup() {
+    const alert = await this.alertController.create({
+      header: this.translateService.instant('BACKUP.PLAIN_TITLE'),
+      message: this.translateService.instant('BACKUP.PLAIN_MSG'),
+      cssClass: 'custom-alert backup-restore-alert',
+      buttons: [
+        {
+          text: this.translateService.instant('COMMON.CANCEL'),
+          role: 'cancel',
+          cssClass: 'backup-restore-alert-action',
+        },
+        {
+          text: this.translateService.instant('BACKUP.PLAIN_ACTION'),
+          cssClass: 'backup-restore-alert-action',
+          handler: () => this.performBackup(false),
+        },
+      ],
+    });
     await alert.present();
   }
 
