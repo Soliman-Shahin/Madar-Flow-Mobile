@@ -3,7 +3,7 @@
 // action in the center so it never covers page content.
 
 :host {
-  --mf-tabs-height: 78px;
+  --mf-tabs-height: 64px; // the row and the space above it; below it is --mf-tabbar-bottom
   display: contents;
 }
 
@@ -14,7 +14,7 @@
   z-index: 9;
   display: flex;
   direction: ltr; // physical sides, the same in both languages
-  height: calc(var(--mf-tabs-height) + env(safe-area-inset-bottom, 0px));
+  height: calc(var(--mf-tabs-height) + var(--mf-tabbar-bottom));
 }
 
 .mf-tabs__side {
@@ -66,9 +66,9 @@ ion-tab-bar.mf-tabs {
   display: flex;
   align-items: center;
   height: auto;
-  min-height: calc(var(--mf-tabs-height) + env(safe-area-inset-bottom, 0px));
-  padding: var(--mf-space-2) var(--mf-space-1)
-    calc(var(--mf-space-2) + env(safe-area-inset-bottom, 0px));
+  // Ionic forces content-box on this element, so the padding below adds to it
+  min-height: calc(var(--mf-tabs-height) - 14px);
+  padding: 14px var(--mf-space-1) var(--mf-tabbar-bottom);
   border: 0;
   border-radius: 0;
   background: transparent !important;
@@ -148,7 +148,7 @@ ion-tab-button {
 .mf-tabs__add {
   position: absolute;
   z-index: 11;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 45px);
+  bottom: calc(var(--mf-tabbar-bottom) + 31px);
   left: 50%;
   transform: translateX(-50%);
   display: grid;

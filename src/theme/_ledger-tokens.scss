@@ -45,7 +45,9 @@
   --mf-gutter: 16px;
   --mf-touch-target: 48px;
   // Space taken by the docked tab bar (0 when it is hidden; see below).
-  --mf-tabbar-clearance: calc(78px + env(safe-area-inset-bottom, 0px));
+  // under the tab row: the row may use part of the phone's gesture area, so no empty band is left
+  --mf-tabbar-bottom: max(6px, calc(env(safe-area-inset-bottom, 0px) - 8px));
+  --mf-tabbar-clearance: calc(64px + var(--mf-tabbar-bottom));
 
   // --- Shape --------------------------------------------------------
   --mf-radius-sm: 8px; // small controls, category marks
@@ -115,7 +117,7 @@
 }
 
 @mixin mf-dark-palette {
-  // "Orbit": the logo's cyan and blue on deep navy (docs/design/orbit-dark.md)
+  // "Orbit": the logo's blue on deep navy (docs/design/orbit-dark.md)
   --mf-bg: #050a13;
   --mf-surface: #0c1523;
   --mf-surface-raised: #152234;
@@ -127,16 +129,16 @@
   --mf-separator: #172437;
   --mf-outline: #1c2d47;
 
-  --mf-primary: #4fd8f0;
+  --mf-primary: #6ea3ff;
   --mf-primary-contrast: #03121c;
-  --mf-primary-soft: #10293a;
-  --mf-focus-ring: #7fe6ff;
+  --mf-primary-soft: #132347;
+  --mf-focus-ring: #9dc0ff;
 
-  --mf-accent-from: #4fd8f0;
-  --mf-accent-to: #3f8fe6;
-  --mf-accent-ink: #03121c;
-  --mf-accent-glow: 0 8px 22px rgb(79 216 240 / 0.33);
-  --mf-orbit: #24466b;
+  --mf-accent-from: #2e6fe0;
+  --mf-accent-to: #1f4fb8;
+  --mf-accent-ink: #ffffff;
+  --mf-accent-glow: 0 8px 22px rgb(46 111 224 / 0.35);
+  --mf-orbit: #24407a;
   --mf-row-tint: color-mix(in srgb, #152234 50%, #0c1523);
   --mf-seg-track: #0c1523;
   --mf-seg-on: #152234;
@@ -195,7 +197,7 @@ body.dark .mf-orbit-card {
   --mf-hero-tile: rgb(255 255 255 / 0.07);
   --mf-hero-track: #1a2a43;
   --mf-hero-edge: #1c2d47;
-  --mf-hero-orbit: #4fd8f0;
+  --mf-hero-orbit: #6ea3ff;
   --mf-hero-good: #5fd39a;
-  --mf-hero-fill: linear-gradient(to left, #2e6fe0, #4fd8f0);
+  --mf-hero-fill: linear-gradient(to left, #1f4fb8, #6ea3ff);
 }
