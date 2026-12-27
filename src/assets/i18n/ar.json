@@ -23,6 +23,7 @@
     "NO_INCOME": "لا يوجد دخل مسجل لهذا الشهر",
     "LESS_THAN_SAME": "أقل بنسبة {{value}}٪ من نفس الأيام في الشهر الماضي",
     "MORE_THAN_SAME": "أكثر بنسبة {{value}}٪ من نفس الأيام في الشهر الماضي",
+    "DAYS_LEFT_LABEL": "الأيام المتبقية",
     "DAYS_LEFT": "الأيام المتبقية: {{n}}",
     "LESS_THAN_LAST": "أقل بنسبة {{value}}٪ من الشهر الماضي",
     "MORE_THAN_LAST": "أكثر بنسبة {{value}}٪ من الشهر الماضي",
@@ -94,7 +95,7 @@
   "REMAINING": "المتبقي",
   "THEME": "الوضع",
   "HOME": {
-    "COMPARE_TITLE": "مصروفك مقارنة بشهر {{month}}",
+    "COMPARE_TITLE": "مقارنة بشهر {{month}}",
     "COMPARE_NONE": "لا توجد مصروفات في {{month}} للمقارنة",
     "COMPARE_SAME": "كما في الشهر السابق",
     "COMPARE_LESS": "أقل بمقدار {{value}}",

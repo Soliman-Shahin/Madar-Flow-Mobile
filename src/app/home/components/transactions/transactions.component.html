@@ -25,14 +25,8 @@
   <!-- Content after loading -->
   @if (!txLoading && (!loadError || transactions.length > 0)) { @if
   (transactions.length > 0) {
-  <div class="mf-ledger">
-    @for (group of dayGroups; track group.key) {
-    <app-ledger-day-header
-      [label]="group.label"
-      [currency]="userCurrency || null"
-    />
-    <ion-list class="mf-ledger__group" lines="none">
-      @for (t of group.items; track trackById(i, t); let i = $index) {
+  <ion-list class="mf-recent" lines="none">
+      @for (t of transactions; track trackById(i, t); let i = $index) {
       <ion-item-sliding class="mf-ledger__sliding">
         <ion-item
           class="mf-ledger__item"
@@ -43,7 +37,8 @@
         >
           <app-ledger-row
             [title]="getOperationName(t)"
-            [category]="getCategoryName(t) === '—' ? null : getCategoryName(t)"
+            [category]="getMeta(t)"
+            [note]="getWhen(t)"
             [color]="getCategoryColor(t)"
             [icon]="getCategoryIcon(t)"
             [amount]="getAmountValue(t)"
@@ -77,9 +72,7 @@
         </ion-item-options>
       </ion-item-sliding>
       }
-    </ion-list>
-    }
-  </div>
+  </ion-list>
   } @else {
   <div class="mf-empty" role="status">
     <p class="mf-empty__title">{{ "TRANSACTIONS.NO_RECENT" | translate }}</p>

@@ -86,6 +86,7 @@
   --mf-accent-ink: #ffffff;
   --mf-accent-glow: 0 8px 20px -6px rgb(31 79 209 / 0.45);
   --mf-orbit: #c3d0e6;
+  --mf-row-tint: var(--mf-surface-sunken);
   --mf-seg-track: var(--mf-surface-sunken);
   --mf-seg-on: var(--mf-surface);
   --mf-avatar-bg: var(--mf-primary-soft);
@@ -136,6 +137,7 @@
   --mf-accent-ink: #03121c;
   --mf-accent-glow: 0 8px 22px rgb(79 216 240 / 0.33);
   --mf-orbit: #24466b;
+  --mf-row-tint: color-mix(in srgb, #152234 50%, #0c1523);
   --mf-seg-track: #0c1523;
   --mf-seg-on: #152234;
   --mf-avatar-bg: #152234;

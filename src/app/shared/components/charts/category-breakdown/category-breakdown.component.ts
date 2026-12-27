@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { IonicModule } from '@ionic/angular';
 import { TranslateModule } from '@ngx-translate/core';
 import { formatCurrency } from 'src/app/shared/utils/currency.util';
 
@@ -6,6 +8,7 @@ export interface CategorySpend {
   name: string;
   value: number;
   color?: string;
+  icon?: string;
 }
 
 export interface CategoryRow extends CategorySpend {
@@ -33,33 +36,40 @@ export function categoryRows(current: CategorySpend[], previous: CategorySpend[]
 @Component({
   selector: 'app-category-breakdown',
   standalone: true,
-  imports: [TranslateModule],
+  imports: [IonicModule, RouterLink, TranslateModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <h3 class="title">{{ 'HOME.WHERE_IT_WENT' | translate }}</h3>
+    <div class="head">
+      <h3 class="title">{{ 'HOME.WHERE_IT_WENT' | translate }}</h3>
+      @if (rows().length) {
+        <a class="all" routerLink="/transactions">{{ 'LEDGER.VIEW_ALL' | translate }}</a>
+      }
+    </div>
     @if (!rows().length) {
       <p class="meta" role="status">{{ 'NO_DATA' | translate }}</p>
     }
     <ul>
       @for (r of rows(); track r.name) {
-        <li>
-          <div class="line">
+        <li [style.--cat]="r.color || null">
+          <span class="mark" aria-hidden="true"><ion-icon [name]="r.icon || 'pricetag-outline'"></ion-icon></span>
+          <span class="text">
             <span class="name">{{ r.name }}</span>
+            <span class="meta">{{ r.share }}%</span>
+          </span>
+          <span class="end">
             <span class="amount" dir="ltr">{{ money(r.value) }}</span>
-          </div>
-          <div class="track" aria-hidden="true"><span [style.inline-size.%]="r.share" [style.background]="r.color || null"></span></div>
-          <div class="line meta">
-            <span>{{ r.share }}%</span>
             @if (r.isNew) {
-              <span>{{ 'HOME.CATEGORY_NEW' | translate }}</span>
+              <span class="chip">{{ 'HOME.CATEGORY_NEW' | translate }}</span>
             } @else if (r.change === 0) {
-              <span>{{ 'HOME.COMPARE_SAME' | translate }}</span>
+              <span class="chip">{{ 'HOME.COMPARE_SAME' | translate }}</span>
             } @else if (r.change !== null) {
-              <span [class.less]="r.change < 0" [class.more]="r.change > 0">
+              <span class="chip" [class.less]="r.change < 0" [class.more]="r.change > 0">
+                <span aria-hidden="true">{{ r.change < 0 ? '↓' : '↑' }}</span>
                 {{ (r.change < 0 ? 'HOME.COMPARE_LESS' : 'HOME.COMPARE_MORE') | translate : { value: money(abs(r.change)) } }}
               </span>
             }
-          </div>
+          </span>
+          <span class="share" aria-hidden="true" [style.inline-size.%]="r.share"></span>
         </li>
       }
     </ul>
@@ -67,16 +77,22 @@ export function categoryRows(current: CategorySpend[], previous: CategorySpend[]
   styles: [
     `
       :host { display: block; }
-      .title { margin: 0 0 var(--mf-space-3); font-size: var(--mf-text-callout); font-weight: var(--mf-weight-semibold); color: var(--mf-ink); }
-      ul { display: flex; flex-direction: column; gap: var(--mf-space-4); margin: 0; padding: 0; list-style: none; }
-      .line { display: flex; justify-content: space-between; gap: var(--mf-space-3); align-items: baseline; }
-      .name { min-width: 0; overflow-wrap: anywhere; color: var(--mf-ink); font-size: var(--mf-text-callout); }
-      .amount { flex: 0 0 auto; color: var(--mf-ink); font-weight: var(--mf-weight-semibold); font-variant-numeric: tabular-nums; }
-      .track { height: 6px; margin: 6px 0 4px; border-radius: var(--mf-radius-pill); background: var(--mf-surface-sunken); overflow: hidden; }
-      .track span { display: block; height: 100%; border-radius: inherit; background: var(--mf-primary); }
+      .head { display: flex; justify-content: space-between; align-items: center; gap: var(--mf-space-3); margin-bottom: var(--mf-space-2); }
+      .title { margin: 0; font-size: var(--mf-text-callout); font-weight: var(--mf-weight-semibold); color: var(--mf-ink); }
+      .all { display: inline-flex; align-items: center; min-height: var(--mf-touch-target); color: var(--mf-primary); font-size: var(--mf-text-footnote); font-weight: var(--mf-weight-semibold); text-decoration: none; }
+      ul { display: flex; flex-direction: column; gap: var(--mf-space-2); margin: 0; padding: 0; list-style: none; }
+      li { --cat: var(--mf-cat-8); position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--mf-space-1) var(--mf-space-3); padding: 10px 10px 12px; border-radius: 16px; background: var(--mf-row-tint); overflow: hidden; }
+      .mark { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 14px; background: color-mix(in srgb, var(--cat) 14%, transparent); color: color-mix(in srgb, var(--cat) 82%, var(--mf-ink)); }
+      .mark ion-icon { font-size: 20px; }
+      .text { display: flex; flex: 1 1 5em; flex-direction: column; min-width: 0; }
+      .name { overflow-wrap: anywhere; color: var(--mf-ink); font-size: var(--mf-text-callout); }
+      .end { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; margin-inline-start: auto; }
+      .amount { color: var(--mf-ink); font-weight: var(--mf-weight-semibold); font-variant-numeric: tabular-nums; }
       .meta { font-size: var(--mf-text-caption); color: var(--mf-ink-2); }
-      .less { color: var(--mf-success); }
-      .more { color: var(--mf-warning); }
+      .chip { padding: 2px 8px; border-radius: var(--mf-radius-pill); background: color-mix(in srgb, var(--mf-ink-2) 12%, transparent); color: var(--mf-ink-2); font-size: var(--mf-text-caption); font-weight: var(--mf-weight-semibold); }
+      .chip.less { background: color-mix(in srgb, var(--mf-success) 14%, transparent); color: var(--mf-success); }
+      .chip.more { background: color-mix(in srgb, var(--mf-warning) 14%, transparent); color: var(--mf-warning); }
+      .share { position: absolute; inset-block-end: 0; inset-inline-start: 0; height: 4px; border-start-end-radius: 4px; border-end-end-radius: 4px; background: var(--cat); }
     `,
   ],
 })
