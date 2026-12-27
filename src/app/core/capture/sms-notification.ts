@@ -1,4 +1,7 @@
 /**
+ * Not in use now: the app skips the messages app (CaptureStore.isMessagesApp), because Google Play lets an app read
+ * text messages only with its approval. Kept for the day the app has it.
+ *
  * Notifications from the phone's own messages app are the text messages themselves,
  * and such an app puts the sender (what the phone shows as the SMS sender) in the
  * notification title. These package names belong to the system's messages apps; an

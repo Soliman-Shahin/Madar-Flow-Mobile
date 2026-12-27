@@ -261,14 +261,14 @@ describe('DataExportPage', () => {
 
 describe('SmartTrackingPage', () => {
   it('keeps each switch, and moves it back when the phone refuses', async () => {
-    const auto = { enabled: () => false, requiresAppConfirmation: () => true, setEnabled: jasmine.createSpy(), setRequiresAppConfirmation: jasmine.createSpy() };
+    const auto = { enabled: () => false, setEnabled: jasmine.createSpy() };
     const summary = { supported: true, settings: () => ({ enabled: false, hour: 20 }), configure: jasmine.createSpy().and.resolveTo(true) };
     const recurring = { remindersOn: () => false, setReminders: jasmine.createSpy().and.resolveTo(true) };
     const native = { refreshSetup: async () => undefined, openAccessSettings: jasmine.createSpy().and.resolveTo(), enableNotifications: jasmine.createSpy().and.resolveTo(), enabled: signal(false) };
     const { c, modal, toast } = bare(SmartTrackingPage, [stub(AutoRecordService, auto), stub(DailySummaryService, summary), stub(RecurringService, recurring), stub(CaptureNativeService, native)]);
     c.ngOnInit();
-    c.setAuto(true); c.setConfirm(false);
-    expect([c.autoOn, c.confirmOn, auto.setEnabled.calls.mostRecent().args[0], auto.setRequiresAppConfirmation.calls.mostRecent().args[0]]).toEqual([true, false, true, false]);
+    c.setAuto(true);
+    expect([c.autoOn, auto.setEnabled.calls.mostRecent().args[0]]).toEqual([true, true]);
     await c.setSummary(true, 21);
     expect([c.summaryOn, c.summaryHour, c.hourLabel(21)]).toEqual([true, 21, '9:00 PM']);
     await c.setSummary(false, 21);

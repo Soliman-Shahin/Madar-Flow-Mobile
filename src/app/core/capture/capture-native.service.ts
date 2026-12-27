@@ -5,6 +5,7 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 import { ToastController } from '@ionic/angular';
 import { TranslateService } from '@ngx-translate/core';
 import { CaptureIngestService } from './capture-ingest.service';
+import { isSmsApp } from './sms-notification';
 import { TokenService } from 'src/app/modules/auth/services';
 
 interface NativeItem {
@@ -95,6 +96,7 @@ export class CaptureNativeService {
       let auto = 0;
       let unknown = 0;
       for (const item of items ?? []) {
+        if (item.kind === 'notification' && isSmsApp(item.package)) continue; // left waiting by an older version
         // the phone has already forgotten these: one that fails must not take the rest with it
         const r = await this.ingest
           .ingest(item.text, item.kind === 'share' ? 'share' : 'notification', item.kind === 'notification' ? item.package : undefined, item.label, item.at)
@@ -118,7 +120,7 @@ export class CaptureNativeService {
   allowedApps(): string[] {
     try {
       const v = JSON.parse(localStorage.getItem(APPS_KEY) ?? '[]');
-      return Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(0, 50) : [];
+      return Array.isArray(v) ? v.filter((x) => typeof x === 'string' && !isSmsApp(x)).slice(0, 50) : [];
     } catch {
       return [];
     }
