@@ -38,10 +38,10 @@
 }
 
 // 4em of room at least: at normal size, even on a 320px phone, this leaves the amount beside the
-// title; at 200% text 4em is wide enough that the amount drops onto its own line.
+// title; the room grows with the text size, so a large title gets a line of its own.
 .mf-row__text {
   display: flex;
-  flex: 1 1 4em;
+  flex: 1 1 calc(4em * var(--mf-text-zoom, 1) * var(--mf-text-zoom, 1));
   flex-direction: column;
   gap: 2px;
   min-width: 0;

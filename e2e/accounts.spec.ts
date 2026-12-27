@@ -19,6 +19,8 @@ async function openMoney(page: Page) {
 async function addAccount(page: Page, kind: string, name: string, balance: string) {
   await page.getByRole('button', { name: 'Add account' }).first().click();
   await page.getByRole('radio', { name: kind }).click();
+  // its look comes from a shared style file: once lost, the kinds were bare browser buttons
+  await expect(page.getByRole('radio', { name: kind })).toHaveCSS('min-height', '40px');
   await page.locator('#af-balance input').fill(balance);
   await page.locator('app-account-form input[name="name"]').fill(name);
   await page.locator('app-account-form').getByRole('button', { name: 'Create', exact: true }).click();

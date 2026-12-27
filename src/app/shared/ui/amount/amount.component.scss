@@ -11,6 +11,8 @@
   line-height: var(--mf-leading-tight);
   white-space: nowrap;
   color: inherit;
+  // the largest size at which the whole figure fits its container (or the screen, when no container is named)
+  --mf-amount-fit: calc(100cqi / var(--mf-amount-em, 3) / var(--mf-text-zoom, 1));
 }
 
 .mf-amount__run {
@@ -36,14 +38,14 @@
 
 // Sizes (previously unstyled, so every amount rendered at the inherited size).
 :host(.mf-amount--hero) {
-  font-size: var(--mf-amount-hero-size, var(--mf-text-display));
+  font-size: min(var(--mf-amount-hero-size, var(--mf-text-display)), var(--mf-amount-fit));
   font-weight: var(--mf-weight-bold);
   letter-spacing: -0.02em;
   line-height: 1.05;
 }
 
 :host(.mf-amount--lg) {
-  font-size: var(--mf-text-title-1);
+  font-size: min(var(--mf-text-title-1), var(--mf-amount-fit));
   font-weight: var(--mf-weight-bold);
 }
 
