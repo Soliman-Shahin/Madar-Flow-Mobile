@@ -146,6 +146,16 @@ describe('TransactionsComponent on the home screen', () => {
     flush();
   }));
 
+  it('shows a time only for what was entered today for today, else the day', fakeAsync(() => {
+    const { c } = open();
+    const now = new Date(2026, 4, 10, 18, 0);
+    const when = (date: Date, createdAt?: Date) => c.getWhen({ date, createdAt } as any, now);
+    expect(when(new Date(2026, 4, 10, 12), new Date(2026, 4, 10, 14, 15))).toMatch(/2:15/);
+    expect(when(new Date(2026, 4, 10, 12))).toBe('TRANSACTIONS.DATE_GROUP_TODAY');
+    expect(when(new Date(2026, 4, 9, 12), new Date(2026, 4, 10, 14, 15))).toBe('TRANSACTIONS.DATE_GROUP_YESTERDAY');
+    flush();
+  }));
+
   it('edits and deletes, then tells the page to refresh its totals', fakeAsync(() => {
     const { c, modal, toast } = open();
     const changed = jasmine.createSpy();

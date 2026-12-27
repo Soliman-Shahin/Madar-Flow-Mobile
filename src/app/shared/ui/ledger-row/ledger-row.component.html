@@ -24,10 +24,15 @@
 @if (chevron()) {
 <ion-icon class="mf-row__go" name="chevron-forward" flip-rtl aria-hidden="true"></ion-icon>
 } @else {
-<app-amount
-  class="mf-row__amount"
-  [value]="amount()"
-  [kind]="kind()"
-  [currency]="currency()"
-/>
+<span class="mf-row__end">
+  <app-amount
+    class="mf-row__amount"
+    [value]="amount()"
+    [kind]="kind()"
+    [currency]="currency()"
+  />
+  @if (note()) {
+  <span class="mf-row__note">{{ note() }}</span>
+  }
+</span>
 }

@@ -266,19 +266,21 @@ export class DashboardFacade {
             [];
         const byId = new Map<
           string,
-          { name: string; type?: string; color?: string }
+          { name: string; type?: string; color?: string; icon?: string }
         >();
         categories.forEach((c) =>
           byId.set(c._id, {
             name: (c as any).title || c.title,
             type: (c as any).type,
             color: (c as any).color,
+            icon: (c as any).icon,
           })
         );
 
         const expArr: Expense[] = unwrapList<Expense>(expenses);
         const sums = new Map<string, number>();
         const colors = new Map<string, string>();
+        const icons = new Map<string, string>();
 
         expArr
           .filter((e) => {
@@ -292,20 +294,24 @@ export class DashboardFacade {
             let name = 'Uncategorized';
             let catType: string | undefined;
             let catColor: string | undefined;
+            let catIcon: string | undefined;
             if (e.category && typeof e.category === 'object') {
               name =
                 (e.category as any).title || (e.category as any).title || name;
               catType = (e.category as any).type;
               catColor = (e.category as any).color;
+              catIcon = (e.category as any).icon;
             } else if (typeof e.category === 'string') {
               const meta = byId.get(e.category);
               if (meta) {
                 name = meta.name;
                 catType = meta.type;
                 catColor = meta.color;
+                catIcon = meta.icon;
               }
             }
             if (catColor && !colors.has(name)) colors.set(name, catColor);
+            if (catIcon && !icons.has(name)) icons.set(name, catIcon);
             const typeLower = (catType ?? '').toString().toLowerCase();
             if (typeLower === 'income') return; // skip income lines
 
@@ -315,7 +321,7 @@ export class DashboardFacade {
           });
 
         return Array.from(sums.entries())
-          .map(([name, value]) => ({ name, value, color: colors.get(name) }))
+          .map(([name, value]) => ({ name, value, color: colors.get(name), ...(icons.has(name) && { icon: icons.get(name) }) }))
           .sort((a, b) => b.value - a.value);
       })
     );

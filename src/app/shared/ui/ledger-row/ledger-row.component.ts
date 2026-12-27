@@ -25,6 +25,8 @@ export class LedgerRowComponent {
   readonly amount = input<number | null | undefined>(null);
   readonly kind = input<MoneyKind>('expense');
   readonly currency = input<string | null | undefined>(null);
+  /** A short line under the amount: when it happened. */
+  readonly note = input<string | null | undefined>(null);
   /** Translated sync status; pass null when the row is in sync. */
   readonly status = input<string | null | undefined>(null);
   readonly statusTone = input<'pending' | 'problem'>('pending');

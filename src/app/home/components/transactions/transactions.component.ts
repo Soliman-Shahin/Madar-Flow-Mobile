@@ -7,13 +7,9 @@ import {
   expenseSyncAttention,
   expenseSyncLabel,
 } from 'src/app/shared/utils/expense-presentation';
-import {
-  groupByLedgerDay,
-  ledgerDayLabel,
-  LedgerDayGroup,
-} from 'src/app/shared/utils/ledger-day.util';
+import { ledgerDayLabel, localDateKey } from 'src/app/shared/utils/ledger-day.util';
+import { AccountService } from 'src/app/core/accounts/account.service';
 import { LedgerRowComponent } from 'src/app/shared/ui/ledger-row/ledger-row.component';
-import { LedgerDayHeaderComponent } from 'src/app/shared/ui/ledger-day-header/ledger-day-header.component';
 import { ExpenseDetailComponent } from 'src/app/home/components/expense-detail/expense-detail.component';
 import { CommonModule } from '@angular/common';
 import {
@@ -60,7 +56,6 @@ import { TranslateService } from '@ngx-translate/core';
     TranslateModule,
     SkeletonBlockComponent,
     LedgerRowComponent,
-    LedgerDayHeaderComponent,
   ],
   selector: 'app-transactions',
   templateUrl: './transactions.component.html',
@@ -71,7 +66,6 @@ import { TranslateService } from '@ngx-translate/core';
 export class TransactionsComponent implements OnChanges, OnDestroy {
   readonly syncLabel = expenseSyncLabel;
   readonly syncAttention = expenseSyncAttention;
-  dayGroups: LedgerDayGroup<Expense>[] = [];
   @Input() limit: number = 5;
   @Input() month?: number;
   @Input() year?: number;
@@ -105,6 +99,7 @@ export class TransactionsComponent implements OnChanges, OnDestroy {
 
   private readonly profileService = inject(ProfileService);
   private readonly categoryService = inject(CategoryService);
+  private readonly accountSvc = inject(AccountService);
 
   /** First run: the empty list offers the one thing to do. */
   addFirst(): void {
@@ -183,7 +178,6 @@ export class TransactionsComponent implements OnChanges, OnDestroy {
             0,
             Math.max(0, this.params$.value.limit || 5)
           );
-          this.rebuildDayGroups();
           this.txLoading = false;
           this.cdr.markForCheck();
         },
@@ -194,6 +188,9 @@ export class TransactionsComponent implements OnChanges, OnDestroy {
         },
       });
 
+    // account names arrive on their own; the rows are redrawn when they do
+    this.accountSvc.accounts$.pipe(takeUntil(this.destroy$)).subscribe(() => this.cdr.markForCheck());
+
     this.expenseSvc.expenseReconciled$
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => this.refreshTransactions());
@@ -201,29 +198,33 @@ export class TransactionsComponent implements OnChanges, OnDestroy {
     this.translateService.onLangChange
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => {
-        this.rebuildDayGroups();
         this.cdr.markForCheck();
       });
   }
 
-  private rebuildDayGroups(): void {
-    const labels = {
+  /** "Food · Cash": the category, then the account the money moved in. */
+  getMeta(t: Expense): string | null {
+    const category = this.getCategoryName(t);
+    const account = this.accountSvc.accounts.find((a) => a.id === t.accountId)?.name;
+    return [category === '—' ? null : category, account].filter(Boolean).join(' · ') || null;
+  }
+
+  /**
+   * A transaction keeps a day, not a time. The time is shown only for one entered today for
+   * today, where the moment it was recorded is when it happened; otherwise the day.
+   */
+  getWhen(t: Expense, now: Date = new Date()): string {
+    const date = new Date(this.getDateValue(t) ?? now);
+    if (Number.isNaN(date.getTime())) return '';
+    const made = t.createdAt ? new Date(t.createdAt) : null;
+    const today = localDateKey(now);
+    if (made && localDateKey(date) === today && localDateKey(made) === today) {
+      return new Intl.DateTimeFormat(this.locale, { hour: 'numeric', minute: '2-digit', numberingSystem: 'latn' }).format(made);
+    }
+    return ledgerDayLabel(date, this.locale, {
       today: this.translateService.instant('TRANSACTIONS.DATE_GROUP_TODAY'),
-      yesterday: this.translateService.instant(
-        'TRANSACTIONS.DATE_GROUP_YESTERDAY'
-      ),
-    };
-    this.dayGroups = groupByLedgerDay(
-      this.transactions,
-      (t) => {
-        const d = new Date(this.getDateValue(t) ?? Date.now());
-        return isNaN(d.getTime()) ? new Date() : d;
-      },
-      (t) =>
-        (this.getCategoryType(t) === 'income' ? 1 : -1) *
-        this.getAmountValue(t),
-      (date) => ledgerDayLabel(date, this.locale, labels)
-    );
+      yesterday: this.translateService.instant('TRANSACTIONS.DATE_GROUP_YESTERDAY'),
+    }, now);
   }
 
   get locale(): string {
