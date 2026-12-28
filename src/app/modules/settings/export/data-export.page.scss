@@ -1,14 +1,91 @@
 @use "src/theme/mobile-secondary" as secondary;
 @include secondary.settings;
 
-.mf-export__intro {
-  margin: 0 0 var(--mf-space-4, 16px);
-  font-size: var(--mf-text-callout, 0.9375rem);
-  line-height: 1.5;
-  color: var(--mf-ink-2, var(--ion-color-medium));
-}
-
 app-upgrade-prompt {
   display: block;
   margin-bottom: var(--mf-space-4, 16px);
+}
+
+.ex-formats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--mf-space-2);
+}
+
+.ex-periods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mf-space-2);
+}
+
+.ex-format,
+.ex-period {
+  border: 1.5px solid var(--mf-separator);
+  background: var(--mf-surface);
+  color: var(--mf-ink);
+  font-family: var(--mf-font-sans);
+  cursor: pointer;
+
+  &[aria-pressed='true'] {
+    border-color: var(--mf-primary);
+    background: var(--mf-primary-soft);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mf-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+.ex-format {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--mf-space-1);
+  padding: var(--mf-space-4) var(--mf-space-3);
+  border-radius: var(--mf-radius-lg);
+  text-align: center;
+
+  ion-icon {
+    font-size: 30px;
+    color: var(--mf-primary);
+  }
+
+  strong {
+    font-size: var(--mf-text-body);
+  }
+
+  span {
+    font-size: var(--mf-text-caption);
+    line-height: var(--mf-leading-snug);
+    color: var(--mf-ink-2);
+  }
+}
+
+.ex-period {
+  min-height: var(--mf-touch-target);
+  padding: 0 var(--mf-space-4);
+  border-radius: var(--mf-radius-pill);
+  font-size: var(--mf-text-footnote);
+  font-weight: var(--mf-weight-semibold);
+}
+
+.ex-run {
+  margin-top: var(--mf-space-6);
+}
+
+ion-button.ex-run__button {
+  min-height: 52px;
+  margin: var(--mf-space-2) 0 0;
+  --border-radius: var(--mf-radius-md);
+  --box-shadow: none;
+  --background: var(--mf-primary);
+  --color: var(--mf-primary-contrast);
+  font-weight: var(--mf-weight-semibold);
+  letter-spacing: 0;
+  text-transform: none;
 }

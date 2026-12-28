@@ -11,9 +11,17 @@
 
 <ion-content class="settings-content" [fullscreen]="true">
   <div class="settings-container">
-    <p class="section-note">{{ 'SMART.INTRO' | translate }}</p>
-
     @if (native.setup$ | async; as setup) {
+      <section class="mf-hero">
+        <span class="mf-hero__mark" [class.mf-hero__mark--ok]="setup.state === 'ready'" aria-hidden="true">
+          <ion-icon [name]="setup.state === 'ready' ? 'checkmark' : 'flash-outline'"></ion-icon>
+        </span>
+        <h2>
+          {{ (setup.state === 'unsupported' ? 'SMART.TITLE' : 'CAPTURE.STATE_' + setup.state.toUpperCase() + '_TITLE') | translate: { count: setup.apps } }}
+        </h2>
+        <p>{{ 'SMART.INTRO' | translate }}</p>
+      </section>
+
       @if (setup.state !== 'unsupported') {
         <h2 class="section-label">{{ 'SMART.CAPTURE' | translate }}</h2>
         <ion-list class="premium-list">

@@ -13,22 +13,6 @@ ion-content.mf-help {
   font-family: var(--mf-font-sans);
 }
 
-.mf-help__intro {
-  h1 {
-    margin: 0 0 var(--mf-space-1);
-    font-size: var(--mf-text-title-1);
-    font-weight: var(--mf-weight-bold);
-    line-height: var(--mf-leading-tight);
-    letter-spacing: -0.01em;
-  }
-
-  p {
-    margin: 0;
-    font-size: var(--mf-text-body);
-    color: var(--mf-ink-2);
-  }
-}
-
 .mf-help__label {
   margin: var(--mf-space-6) var(--mf-space-4) var(--mf-space-2);
   font-size: var(--mf-text-footnote);
@@ -142,4 +126,47 @@ ion-accordion:last-of-type .mf-help__a {
     line-height: var(--mf-leading-body);
     color: var(--mf-ink-3);
   }
+}
+
+.mf-help__tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: var(--mf-space-2);
+}
+
+.mf-help__tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--mf-space-2);
+  padding: var(--mf-space-4) var(--mf-space-2);
+  border: 0;
+  border-radius: var(--mf-radius-lg);
+  background: var(--mf-surface);
+  color: var(--mf-ink);
+  font: inherit;
+  font-size: var(--mf-text-footnote);
+  font-weight: var(--mf-weight-semibold);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+
+  ion-icon {
+    font-size: 26px;
+    color: var(--mf-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mf-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+.mf-help__reach {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--mf-space-1) var(--mf-space-3);
+  margin: var(--mf-space-2) 0 0;
+  font-size: var(--mf-text-caption);
+  color: var(--mf-ink-3);
 }

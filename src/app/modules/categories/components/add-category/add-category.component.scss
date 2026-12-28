@@ -19,7 +19,9 @@ ion-content.mf-cat-form {
 // --- Preview --------------------------------------------------------------
 .mf-cat-form__preview {
   display: flex;
+  flex-direction: column;
   align-items: center;
+  text-align: center;
   gap: var(--mf-space-3);
   padding: var(--mf-space-4);
   border-radius: var(--mf-radius-lg);
@@ -35,8 +37,8 @@ ion-content.mf-cat-form {
   --mf-cat-c: var(--mf-cat-color, var(--mf-cat-8));
   display: grid;
   place-items: center;
-  flex: 0 0 48px;
-  height: 48px;
+  width: 56px;
+  height: 56px;
   border-radius: var(--mf-radius-md);
   background: color-mix(
     in srgb,
@@ -53,6 +55,7 @@ ion-content.mf-cat-form {
 .mf-cat-form__preview-text {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 2px;
   min-width: 0;
 }

@@ -1283,7 +1283,6 @@
     "SOURCE_VOICE": "بالصوت",
     "SOURCE_RECURRING": "متكررة",
     "TITLE": "تصدير البيانات",
-    "SUBTITLE": "نزّل معاملاتك كجدول بيانات أو كملخص جاهز للطباعة. تُنشأ الملفات على جهازك وتعمل دون إنترنت.",
     "LOCKED_MSG": "تصدير بياناتك متاح في باقة Pro وما فوقها.",
     "PERIOD": "الفترة",
     "PERIOD_THIS_MONTH": "هذا الشهر",
@@ -1323,7 +1322,8 @@
     "COL_SOURCE": "المصدر",
     "COL_AMOUNT": "المبلغ",
     "TYPE_INCOME": "الدخل",
-    "TYPE_EXPENSE": "المصروفات"
+    "TYPE_EXPENSE": "المصروفات",
+    "RUN": "تصدير {{format}}"
   },
   "TELEMETRY": {
     "SECTION": "الخصوصية",

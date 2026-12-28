@@ -39,19 +39,12 @@
 
     <!-- This device -->
     @if (currentSession; as s) {
-    <section class="mf-sessions__group" aria-labelledby="sessions-this">
-      <h2 id="sessions-this" class="mf-sessions__label">
-        {{ 'SETTINGS.CURRENT_SESSION' | translate }}
-      </h2>
-      <article class="mf-session mf-session--current">
-        <span class="mf-session__mark" aria-hidden="true">
-          <ion-icon [name]="icon(s.platform)"></ion-icon>
-        </span>
-        <div class="mf-session__body">
-          <h3>{{ title(s) }}</h3>
-          <p>{{ 'SETTINGS.SESSION_ACTIVE_NOW' | translate }}</p>
-        </div>
-      </article>
+    <section class="mf-hero" aria-labelledby="sessions-this">
+      <span class="mf-hero__mark mf-hero__mark--ok" aria-hidden="true">
+        <ion-icon [name]="icon(s.platform)"></ion-icon>
+      </span>
+      <h2 id="sessions-this">{{ 'SETTINGS.CURRENT_SESSION' | translate }}: {{ title(s) }}</h2>
+      <p>{{ 'SETTINGS.SESSION_ACTIVE_NOW' | translate }}</p>
     </section>
     }
 

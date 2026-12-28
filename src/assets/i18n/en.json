@@ -1282,7 +1282,6 @@
     "SOURCE_VOICE": "Voice",
     "SOURCE_RECURRING": "Recurring",
     "TITLE": "Export data",
-    "SUBTITLE": "Download your transactions as a spreadsheet or a printable summary. Files are created on this device and work offline.",
     "LOCKED_MSG": "Exporting your data is available in the Pro plan and above.",
     "PERIOD": "Period",
     "PERIOD_THIS_MONTH": "This month",
@@ -1322,7 +1321,8 @@
     "COL_SOURCE": "Source",
     "COL_AMOUNT": "Amount",
     "TYPE_INCOME": "Income",
-    "TYPE_EXPENSE": "Expenses"
+    "TYPE_EXPENSE": "Expenses",
+    "RUN": "Export {{format}}"
   },
   "TELEMETRY": {
     "SECTION": "Privacy",

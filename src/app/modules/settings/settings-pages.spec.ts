@@ -288,7 +288,7 @@ describe('DataExportPage', () => {
     expect(run).not.toHaveBeenCalled();
     allowed = true;
     await c.ionViewWillEnter();
-    c.onPeriodChange({ detail: { value: 'all' } });
+    c.onPeriodChange('all');
     await Promise.all([c.run('csv'), c.run('pdf')]);
     expect(run).toHaveBeenCalledOnceWith('csv', 'all');
     expect(toast.presentSuccessToast).toHaveBeenCalledWith('bottom', 'EXPORT.READY_SHARED');

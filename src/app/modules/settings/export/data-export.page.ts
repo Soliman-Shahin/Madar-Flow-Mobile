@@ -44,8 +44,6 @@ import { ExportPeriod } from './export-data.util';
 
     <ion-content class="settings-content" [fullscreen]="true">
       <div class="settings-container mf-export">
-        <p class="mf-export__intro">{{ 'EXPORT.SUBTITLE' | translate }}</p>
-
         @if (!allowed) {
         <app-upgrade-prompt
           title="SUBSCRIPTION.FEATURE_LOCKED"
@@ -55,75 +53,55 @@ import { ExportPeriod } from './export-data.util';
         ></app-upgrade-prompt>
         }
 
-        <h2 class="section-label">{{ 'EXPORT.PERIOD' | translate }}</h2>
-        <ion-list class="premium-list">
-          <ion-item lines="none">
-            <div slot="start" class="icon-wrapper color-indigo">
-              <ion-icon name="calendar-outline" aria-hidden="true"></ion-icon>
-            </div>
-            <ion-label>
-              <h3>{{ 'EXPORT.PERIOD' | translate }}</h3>
-            </ion-label>
-            <ion-select
-              slot="end"
-              [attr.aria-label]="'EXPORT.PERIOD' | translate"
-              [cancelText]="'COMMON.CANCEL' | translate"
-              [value]="period"
-              [disabled]="!allowed || busy"
-              (ionChange)="onPeriodChange($event)"
-              interface="action-sheet"
-              class="modern-select"
-            >
-              @for (opt of periods; track opt.value) {
-              <ion-select-option [value]="opt.value">{{
-                opt.label | translate
-              }}</ion-select-option>
-              }
-            </ion-select>
-          </ion-item>
-        </ion-list>
-
-        <h2 class="section-label">{{ 'EXPORT.FORMAT' | translate }}</h2>
-        <ion-list class="premium-list">
-          <ion-item
-            button
-            detail="false"
-            lines="none"
-            [disabled]="!allowed || busy"
-            (click)="run('csv')"
+        <h2 class="section-label" id="ex-format">{{ 'EXPORT.FORMAT' | translate }}</h2>
+        <div class="ex-formats" role="group" aria-labelledby="ex-format">
+          @for (opt of formats; track opt.value) {
+          <button
+            type="button"
+            class="ex-format"
+            [attr.aria-pressed]="format === opt.value"
+            [disabled]="!allowed || !!busy"
+            (click)="format = opt.value"
           >
-            <div slot="start" class="icon-wrapper color-green">
-              <ion-icon name="grid-outline" aria-hidden="true"></ion-icon>
-            </div>
-            <ion-label>
-              <h3>{{ 'EXPORT.CSV' | translate }}</h3>
-              <p>{{ 'EXPORT.CSV_DESC' | translate }}</p>
-            </ion-label>
-            @if (busy === 'csv') {
-            <ion-spinner slot="end" name="crescent"></ion-spinner>
-            }
-          </ion-item>
-          <ion-item
-            button
-            detail="false"
-            lines="none"
-            [disabled]="!allowed || busy"
-            (click)="run('pdf')"
-          >
-            <div slot="start" class="icon-wrapper color-orange">
-              <ion-icon name="document-text-outline" aria-hidden="true"></ion-icon>
-            </div>
-            <ion-label>
-              <h3>{{ 'EXPORT.PDF' | translate }}</h3>
-              <p>{{ 'EXPORT.PDF_DESC' | translate }}</p>
-            </ion-label>
-            @if (busy === 'pdf') {
-            <ion-spinner slot="end" name="crescent"></ion-spinner>
-            }
-          </ion-item>
-        </ion-list>
+            <ion-icon [name]="opt.icon" aria-hidden="true"></ion-icon>
+            <strong>{{ opt.label | translate }}</strong>
+            <span>{{ opt.label + '_DESC' | translate }}</span>
+          </button>
+          }
+        </div>
 
-        <p class="section-note">{{ 'EXPORT.PRIVACY_NOTE' | translate }}</p>
+        <h2 class="section-label" id="ex-period">{{ 'EXPORT.PERIOD' | translate }}</h2>
+        <div class="ex-periods" role="group" aria-labelledby="ex-period">
+          @for (opt of periods; track opt.value) {
+          <button
+            type="button"
+            class="ex-period"
+            [attr.aria-pressed]="period === opt.value"
+            [disabled]="!allowed || !!busy"
+            (click)="onPeriodChange(opt.value)"
+          >
+            {{ opt.label | translate }}
+          </button>
+          }
+        </div>
+
+        <div class="ex-run">
+          <p class="section-note">{{ 'EXPORT.PRIVACY_NOTE' | translate }}</p>
+          <ion-button
+            expand="block"
+            class="ex-run__button"
+            [disabled]="!allowed || !!busy"
+            [attr.aria-busy]="!!busy"
+            (click)="run(format)"
+          >
+            @if (busy) {
+            <ion-spinner slot="start" name="crescent"></ion-spinner>
+            } @else {
+            <ion-icon slot="start" name="download-outline" aria-hidden="true"></ion-icon>
+            }
+            {{ 'EXPORT.RUN' | translate : { format: format.toUpperCase() } }}
+          </ion-button>
+        </div>
       </div>
     </ion-content>
   `,
@@ -144,6 +122,12 @@ export class DataExportPage {
     { value: 'all', label: 'EXPORT.PERIOD_ALL' },
   ];
 
+  readonly formats: { value: ExportFormat; label: string; icon: string }[] = [
+    { value: 'pdf', label: 'EXPORT.PDF', icon: 'document-text-outline' },
+    { value: 'csv', label: 'EXPORT.CSV', icon: 'grid-outline' },
+  ];
+
+  format: ExportFormat = 'pdf';
   period: ExportPeriod = 'this-month';
   allowed = false;
   busy: ExportFormat | null = null;
@@ -172,8 +156,8 @@ export class DataExportPage {
     this.cdr.markForCheck();
   }
 
-  onPeriodChange(event: any): void {
-    this.period = event.detail.value as ExportPeriod;
+  onPeriodChange(period: ExportPeriod): void {
+    this.period = period;
     this.cdr.markForCheck();
   }
 
