@@ -202,6 +202,8 @@
     "UNTIL": "Until",
     "TO": "to",
     "DATE_GROUP_TODAY": "Today",
+    "SPENT": "Spent",
+    "NET": "Net",
     "DATE_GROUP_YESTERDAY": "Yesterday",
     "UNTITLED": "Transaction"
   },

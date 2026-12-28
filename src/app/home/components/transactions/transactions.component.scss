@@ -94,30 +94,3 @@
     transform: translateY(0) scale(1);
   }
 }
-
-// Recent: one small card per transaction (docs/design/orbit-dark.md)
-ion-list.mf-recent {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mf-space-2);
-  margin: 0;
-  padding: 0;
-  background: transparent;
-
-  .mf-ledger__sliding {
-    border-radius: 18px;
-    overflow: hidden;
-  }
-
-  // the grouped list's hairline has no place between separate cards
-  .mf-ledger__sliding app-ledger-row::before {
-    content: none;
-  }
-
-  .mf-row__mark {
-    width: 40px;
-    height: 40px;
-    border-radius: 14px;
-    background: color-mix(in srgb, var(--mf-row-cat-color) 14%, transparent);
-  }
-}

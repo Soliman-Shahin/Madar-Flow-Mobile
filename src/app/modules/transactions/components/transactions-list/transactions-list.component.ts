@@ -71,8 +71,12 @@ interface TransactionGroup {
   label: string;
   /** Signed net for the day: income positive, expenses negative. */
   net: number;
+  /** What left that day. */
+  spent: number;
   items: TransactionItem[];
 }
+import { AmountComponent } from '../../../../shared/ui/amount/amount.component';
+import { roundMoney } from 'src/app/core/accounts/account-balance';
 import { dayChanges } from 'src/app/shared/utils/day-changes';
 import { countKey } from 'src/app/shared/utils/count-key.util';
 import { SearchLabelDirective } from '../../../../shared/directives/search-label.directive';
@@ -91,6 +95,7 @@ import { SearchLabelDirective } from '../../../../shared/directives/search-label
     SkeletonBlockComponent,
     LedgerRowComponent,
     LedgerDayHeaderComponent,
+    AmountComponent,
     DecimalPipe,
     DatePipe,
     TranslateModule,
@@ -126,7 +131,17 @@ export class TransactionsListComponent extends BaseComponent implements OnInit {
       (item) => item.date,
       (item) => (item.isIncome ? 1 : -1) * (Number(item.amount) || 0),
       (date) => this.getDateGroupLabel(date)
-    );
+    ).map((g) => ({ ...g, spent: roundMoney(g.items.reduce((n, i) => n + (i.isIncome ? 0 : i.amount), 0)) }));
+  });
+  /** Income, spending and what is left of the period listed. Not shown over a search or a type or
+   *  category filter: those figures would look like the month's and not be. */
+  readonly summary = computed(() => {
+    const items = this.transactions();
+    if (!items.length || this.searchTerm() || this.selectedType() || this.selectedCategories().length) return null;
+    const total = (income: boolean) => roundMoney(items.reduce((n, i) => n + (i.isIncome === income ? i.amount : 0), 0));
+    const income = total(true);
+    const spent = total(false);
+    return { income, spent, net: roundMoney(income - spent), share: income > 0 ? Math.min(100, (spent / income) * 100) : null };
   });
   categories = signal<Category[]>([]);
   userCurrency = signal<string>('');
@@ -702,6 +717,11 @@ export class TransactionsListComponent extends BaseComponent implements OnInit {
   /** A search is not limited to the month shown, unless dates were picked. */
   private searchesAllTime(): boolean {
     return !!this.searchTerm() && !this.startDate() && !this.endDate();
+  }
+
+  summaryTitle(): string {
+    if (this.startDate() || this.endDate()) return this.getDateRangeText();
+    return new Intl.DateTimeFormat(this.currentLang || 'en', { month: 'long', year: 'numeric', numberingSystem: 'latn' }).format(new Date());
   }
 
   getDateRangeText(): string {

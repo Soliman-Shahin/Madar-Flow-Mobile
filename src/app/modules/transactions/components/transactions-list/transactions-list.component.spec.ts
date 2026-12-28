@@ -47,6 +47,11 @@ describe('TransactionsListComponent', () => {
     const day = c.transactionGroups().find((g) => g.items.some((i) => i._id === 'a'))!;
     expect(day.items.map((i) => i._id)).toEqual(['b', 'a']);
     expect(day.net).toBe(70);
+    expect(c.summary()!.net).toBe(c.summary()!.income - c.summary()!.spent);
+    expect(day.spent).toBe(day.items.filter((i) => !i.isIncome).reduce((n, i) => n + i.amount, 0));
+    c.selectedType.set('income');
+    expect(c.summary()).toBeNull(); // a filtered list is not the month
+    c.selectedType.set('');
     const [b, a] = day.items;
     expect([a.categoryName, a.accountName, a.categoryIcon, a.isIncome]).toEqual(['Food', 'Bank', 'cart', false]);
     expect([b.title, b.categoryIcon, b.isIncome]).toEqual(['Pay', 'arrow-down-circle-outline', true]);
