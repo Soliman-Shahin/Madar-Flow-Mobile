@@ -7,6 +7,7 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import { TranslateService } from '@ngx-translate/core';
 import { Subscription, debounceTime, firstValueFrom } from 'rxjs';
 import { BRAND } from 'src/app/config/brand.config';
+import { LaunchActionService } from 'src/app/core/launch/launch-action.service';
 import { clearLocalNotifications } from 'src/app/core/notifications/clear-local';
 import { ExpenseService } from 'src/app/core/services/expense.service';
 import { OfflineStorageService } from 'src/app/core/services/offline-storage.service';
@@ -31,6 +32,8 @@ const CHANNEL_ID = 'madar_flow_daily_summary_private';
 /** The first version of the channel, which showed the amounts on a locked screen; removed so it is not listed twice. */
 const LEGACY_CHANNEL_ID = 'madar_flow_daily_summary';
 const ROUTE_KEY = 'daily-summary';
+const ICON_COLOR = '#2e6fe0';
+const ADD_ACTION = 'add';
 
 /**
  * An evening notification with what the day added up to. It is a local
@@ -50,6 +53,7 @@ export class DailySummaryService {
   private readonly token = inject(TokenService);
   private readonly translate = inject(TranslateService);
   private readonly router = inject(Router);
+  private readonly launchAction = inject(LaunchActionService);
   private sub?: Subscription;
   private listeners: PluginListenerHandle[] = [];
   private started = false;
@@ -101,7 +105,10 @@ export class DailySummaryService {
     this.sub = this.expenses.expenseReconciled$.pipe(debounceTime(2000)).subscribe(() => void this.refresh());
     void App.addListener('resume', () => void this.refresh()).then((h) => this.keep(h));
     void LocalNotifications.addListener('localNotificationActionPerformed', (a) => {
-      if (a.notification.extra?.routeKey === ROUTE_KEY) void this.router.navigateByUrl('/transactions');
+      if (a.notification.extra?.routeKey !== ROUTE_KEY) return;
+      // the add form waits for the app lock, like the home-screen widget's buttons
+      if (a.actionId === ADD_ACTION) void this.launchAction.accept('expense');
+      else void this.router.navigateByUrl('/transactions');
     }).then((h) => this.keep(h));
     void this.refresh();
   }
@@ -138,15 +145,27 @@ export class DailySummaryService {
         importance: 3,
         visibility: 0,
       });
+      await LocalNotifications.registerActionTypes({
+        types: [
+          {
+            id: ROUTE_KEY,
+            actions: [
+              { id: ADD_ACTION, title: this.translate.instant('SUMMARY.ADD') },
+              { id: 'view', title: this.translate.instant('SUMMARY.VIEW') },
+            ],
+          },
+        ],
+      });
       const { at, today } = nextSummaryTime(new Date(), Math.min(s.hour, LAST_HOUR));
       await LocalNotifications.schedule({
         notifications: [
           {
             id: NOTIFICATION_ID,
-            title: BRAND.productName,
-            body: today ? await this.todayBody() : this.translate.instant('SUMMARY.GENERIC'),
+            ...(today ? await this.todayText() : { title: BRAND.productName, body: this.translate.instant('SUMMARY.GENERIC') }),
             channelId: CHANNEL_ID,
             smallIcon: 'ic_stat_notification',
+            iconColor: ICON_COLOR,
+            actionTypeId: ROUTE_KEY,
             schedule: { at, allowWhileIdle: true },
             // A few minutes either way is fine; an exact alarm would need a permission the app does not ask for.
             isExactNotification: false,
@@ -160,7 +179,8 @@ export class DailySummaryService {
     }
   }
 
-  private async todayBody(): Promise<string> {
+  /** The amount is the title, so it reads without opening the notification. */
+  private async todayText(): Promise<{ title: string; body: string }> {
     const [expenses, categories] = await Promise.all([
       firstValueFrom(this.offline.getEntities<any>('expense')),
       firstValueFrom(this.offline.getEntities<any>('category')),
@@ -169,9 +189,16 @@ export class DailySummaryService {
     const currency = this.profile.getProfile()?.currency ?? '';
     const money = (n: number) =>
       `${new Intl.NumberFormat(this.translate.currentLang || undefined, { maximumFractionDigits: moneyDecimals(currency) }).format(n)}${currency ? ' ' + currency : ''}`;
-    if (!s.count) return this.translate.instant('SUMMARY.NOTHING');
-    if (!s.expense) return this.translate.instant('SUMMARY.INCOME_ONLY', { count: s.count, income: money(s.income) });
+    if (!s.count) return { title: BRAND.productName, body: this.translate.instant('SUMMARY.NOTHING') };
+    const count = this.countText(s.count);
+    if (!s.expense) return { title: this.translate.instant('SUMMARY.INCOME_TITLE', { income: money(s.income) }), body: count };
     const top = s.topCategory ? this.translate.instant('SUMMARY.TOP', { name: s.topCategory.name }) : '';
-    return this.translate.instant('SUMMARY.BODY', { count: s.count, expense: money(s.expense), top });
+    return { title: this.translate.instant('SUMMARY.TITLE', { expense: money(s.expense) }), body: `${count}${top}` };
+  }
+
+  private countText(count: number): string {
+    // Arabic counts change the noun: one, two, a few, many
+    const form = new Intl.PluralRules(this.translate.currentLang || 'en').select(count);
+    return this.translate.instant(`SUMMARY.COUNT_${form === 'zero' ? 'OTHER' : form.toUpperCase()}`, { count });
   }
 }

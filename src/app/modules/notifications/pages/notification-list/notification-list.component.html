@@ -59,41 +59,52 @@
     <p class="mf-inbox__error" role="alert">
       {{ "MOBILE_UI.MARK_ALL_READ_FAILED" | translate }}
     </p>
-    } @for (group of groups; track group.key) {
-    <section class="mf-inbox__group">
-      <h2 class="mf-inbox__day">{{ "MOBILE_UI." + group.key | translate }}</h2>
-      <ion-list class="mf-ledger__group" lines="none">
-        @for (item of group.items; track trackById($index, item)) {
-        <ion-item
-          [routerLink]="['/notifications', item.id]"
-          [class]="'mf-ledger__item mf-note tone-' + toneFor(item.type)"
-          [class.mf-note--unread]="!item.isRead"
-          (click)="markRead(item)"
-          button
-          detail="false"
-        >
-          <span class="mf-note__mark" slot="start" aria-hidden="true">
-            <ion-icon [name]="iconFor(item.type, item.event)"></ion-icon>
-          </span>
+    } @if (pending.length) {
+    <section class="mf-pending" aria-labelledby="pending-title">
+      <h2 id="pending-title">{{ "MOBILE_UI.NEEDS_ACTION" | translate }} · {{ pending.length }}</h2>
+      @for (entry of pending; track entry.item.id) {
+      <div class="mf-pending__entry">
+        <a [class]="'mf-pending__row tone-' + toneFor(entry.item.type)" [routerLink]="['/notifications', entry.item.id]" (click)="markRead(entry.item)">
+          <span class="mf-note__mark" aria-hidden="true"><ion-icon [name]="iconFor(entry.item.type, entry.item.event)"></ion-icon></span>
           <span class="mf-note__text">
-            <span class="mf-note__title"><bdi>{{ item | notificationText : 'title' }}</bdi></span>
-            <span class="mf-note__preview"><bdi>{{ item | notificationText : 'message' }}</bdi></span>
-            <time class="mf-note__time"
-              ><bdi>{{ timeLabel(item.createdAt) }}</bdi></time
-            >
+            <span class="mf-note__title"><bdi>{{ entry.item | notificationText : 'title' }}</bdi></span>
+            <span class="mf-note__preview"><bdi>{{ entry.item | notificationText : 'message' }}</bdi></span>
+            <time class="mf-note__time"><bdi>{{ timeLabel(entry.item.createdAt) }}</bdi></time>
           </span>
-          @if (!item.isRead) {
-          <span
-            class="mf-note__dot"
-            slot="end"
-            role="img"
-            [attr.aria-label]="'LEDGER.UNREAD' | translate"
-          ></span>
-          }
-        </ion-item>
-        }
-      </ion-list>
+        </a>
+        <button type="button" class="mf-pending__action" (click)="act(entry.item, entry.action)">{{ entry.action.label | translate }}</button>
+      </div>
+      }
     </section>
+    } @if (rest.length) { @if (pending.length) {
+    <h2 class="mf-inbox__day">{{ "MOBILE_UI.PREVIOUS" | translate }}</h2>
+    }
+    <ion-list class="mf-ledger__group mf-inbox__list" lines="none">
+      @for (item of rest; track trackById($index, item)) {
+      <ion-item
+        [routerLink]="['/notifications', item.id]"
+        [class]="'mf-ledger__item mf-note tone-' + toneFor(item.type)"
+        [class.mf-note--unread]="!item.isRead"
+        (click)="markRead(item)"
+        button
+        detail="false"
+      >
+        <span class="mf-note__mark" slot="start" aria-hidden="true">
+          <ion-icon [name]="iconFor(item.type, item.event)"></ion-icon>
+        </span>
+        <span class="mf-note__text">
+          <span class="mf-note__title"><bdi>{{ item | notificationText : 'title' }}</bdi></span>
+          <span class="mf-note__preview"><bdi>{{ item | notificationText : 'message' }}</bdi></span>
+        </span>
+        <span class="mf-note__meta" slot="end">
+          <time class="mf-note__time"><bdi>{{ timeLabel(item.createdAt) }}</bdi></time>
+          @if (!item.isRead) {
+          <span class="mf-note__dot" role="img" [attr.aria-label]="'LEDGER.UNREAD' | translate"></span>
+          }
+        </span>
+      </ion-item>
+      }
+    </ion-list>
     } @if (service.canLoadMore) {
     <ion-infinite-scroll (ionInfinite)="loadMore($event)">
       <ion-infinite-scroll-content

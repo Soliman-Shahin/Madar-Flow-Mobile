@@ -43,9 +43,6 @@
   "MOBILE_UI": {
     "MARK_ALL_READ": "Mark all as read",
     "MARK_ALL_READ_FAILED": "Could not mark notifications as read. Try again.",
-    "TODAY": "Today",
-    "YESTERDAY": "Yesterday",
-    "EARLIER": "Earlier",
     "LOADING_OLDER": "Loading older notifications…",
     "NO_PLANS": "No subscription plans available at the moment.",
     "USAGE_UNAVAILABLE": "Unable to load usage statistics.",
@@ -55,7 +52,12 @@
     "CATEGORY_ACTIONS": "Category actions",
     "NOTIFICATION": "Notification",
     "NOT_FOUND": "Notification not found.",
-    "UNAVAILABLE": "This notification is unavailable."
+    "UNAVAILABLE": "This notification is unavailable.",
+    "NEEDS_ACTION": "Needs your action",
+    "PREVIOUS": "Earlier",
+    "REVIEW_DEVICES": "Review devices",
+    "VIEW_SUBSCRIPTION": "View subscription",
+    "OPEN_SYNC": "Open sync"
   },
   "MOBILE": {
     "OFFLINE": "Offline",
@@ -1240,9 +1242,16 @@
     "CHANNEL_DESC": "The evening summary of your day",
     "NOTHING": "Nothing recorded today. Anything to add?",
     "GENERIC": "How was your day? Take a look at what you spent.",
-    "BODY": "Today: {{count}} recorded, {{expense}} spent{{top}}.",
-    "INCOME_ONLY": "Today: {{count}} recorded, {{income}} came in.",
-    "TOP": ", most on {{name}}"
+    "TITLE": "You spent {{expense}} today",
+    "INCOME_TITLE": "{{income}} came in today",
+    "TOP": " · mostly {{name}}",
+    "COUNT_ONE": "1 transaction",
+    "COUNT_TWO": "{{count}} transactions",
+    "COUNT_FEW": "{{count}} transactions",
+    "COUNT_MANY": "{{count}} transactions",
+    "COUNT_OTHER": "{{count}} transactions",
+    "ADD": "Add expense",
+    "VIEW": "See today"
   },
   "RECURRING": {
     "MONTHLY": "Repeats every month",
