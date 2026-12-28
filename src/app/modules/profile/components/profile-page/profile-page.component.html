@@ -93,7 +93,7 @@
         <ng-template>
           <ion-header>
             <ion-toolbar>
-              <ion-title>{{
+              <ion-title class="avatar-crop-title">{{
                 "PROFILE.AVATAR_CROP.TITLE" | translate
               }}</ion-title>
             </ion-toolbar>
@@ -142,7 +142,7 @@
                 >
                   {{ "COMMON.CANCEL" | translate }}
                 </ion-button>
-                <ion-button type="button" (click)="confirmAvatarCrop()">
+                <ion-button fill="solid" color="primary" type="button" (click)="confirmAvatarCrop()">
                   {{ "PROFILE.AVATAR_CROP.USE_PHOTO" | translate }}
                 </ion-button>
               </ion-buttons>
@@ -150,16 +150,15 @@
           </ion-footer>
         </ng-template>
       </ion-modal>
-      } @if (personalForm.get('username')?.value ||
-      personalForm.get('email')?.value || getMemberSince()) {
+      } @if (vm.profile?.username || vm.profile?.email || getMemberSince()) {
       <div class="identity-text">
-        @if (personalForm.get("username")?.value) {
+        @if (vm.profile?.username) {
         <h2 class="user-name">
-          <bdi>{{ personalForm.get("username")?.value }}</bdi>
+          <bdi>{{ vm.profile?.username }}</bdi>
         </h2>
         }
         <p class="identity-email">
-          <bdi dir="ltr">{{ personalForm.get("email")?.value }}</bdi>
+          <bdi dir="ltr">{{ vm.profile?.email }}</bdi>
         </p>
         <div class="pf-chips">
           @if (planName$ | async; as planName) {
@@ -414,6 +413,12 @@
                       <span>{{
                         "PROFILE.SALARY.DUPLICATE_LABEL" | translate
                       }}</span>
+                    </div>
+                    }
+                    @if (grp.get('amount')?.invalid && (grp.get('amount')?.touched || grp.get('amount')?.dirty)) {
+                    <div class="field-error" role="alert">
+                      <ion-icon name="alert-circle-outline"></ion-icon>
+                      <span>{{ "VALIDATION.INVALID" | translate }}</span>
                     </div>
                     }
                   </div>

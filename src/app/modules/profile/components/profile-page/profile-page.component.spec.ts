@@ -45,6 +45,16 @@ describe('ProfilePageComponent', () => {
     expect(toast.presentErrorToast).toHaveBeenCalledWith('top', 'PROFILE.TOASTS.PERSONAL_INVALID');
   });
 
+  it('takes a phone typed with Arabic digits, and shows the saved name until the new one is saved', () => {
+    const { c } = open();
+    c.personalForm.patchValue({ username: 'Mona', phone: '٠١٠١٢٣٤٥٦٧٨' });
+    c.personalForm.markAsDirty();
+    expect([c.personalForm.valid, c.avatarInitial]).toEqual([true, 'S']);
+    c.savePersonal();
+    expect(service.updateProfile.calls.mostRecent().args[0].phone).toBe('01012345678');
+    expect(c.personalForm.value.phone).toBe('01012345678');
+  });
+
   it('saves the income list in the order shown and keeps the account each one lands in', () => {
     const { c, toast } = open();
     expect([c.salaryTotal, c.totalSalary, c.savedSalaryTotal]).toEqual([9500, 9500, 9500]);
@@ -66,6 +76,13 @@ describe('ProfilePageComponent', () => {
     const { c } = open({ ...saved, salary: [{ label: 'LEDGER.SAMPLE_SALARY', amount: 5 }] });
     c.addDetail();
     expect([labels(c), c.salaryForm.get('details')!.errors]).toEqual([['LEDGER.SAMPLE_SALARY', ''], null]);
+    c.addDetail(); // two empty names are missing, not duplicated
+    expect([c.salaryForm.get('details')!.errors, c.salaryForm.invalid]).toEqual([null, true]);
+    c.removeDetail(c.details.at(2).value.id);
+    c.details.at(1).patchValue({ label: 'Rent', amount: 1e20 });
+    expect(c.salaryForm.invalid).toBeTrue();
+    c.details.at(1).patchValue({ amount: 500 });
+    expect(c.salaryForm.valid).toBeTrue();
   });
 
   it('keeps the account of an income that is renamed, also when saved twice', () => {
@@ -128,7 +145,7 @@ describe('ProfilePageComponent', () => {
     expect(toast.presentErrorToast.calls.allArgs().map((a: any[]) => a[1])).toEqual(['PROFILE.TOASTS.INVALID_FILE_TYPE', 'PROFILE.TOASTS.FILE_TOO_LARGE', 'PROFILE.TOASTS.AVATAR_PROCESSING_FAILED']);
     expect(c.cropEditorOpen).toBeFalse();
     const canvas = Object.assign(document.createElement('canvas'), { width: 400, height: 200 });
-    canvas.getContext('2d')!.fillRect(0, 0, 400, 200);
+    canvas.getContext('2d')!.fillRect(390, 0, 10, 200); // the rest is see-through
     const png = new File([await new Promise<Blob>((r) => canvas.toBlob((b) => r(b!)))], 'a.png', { type: 'image/png' });
     expect((await pick(png)).value).toBe('');
     expect(c.cropEditorOpen).toBeTrue();
@@ -145,7 +162,11 @@ describe('ProfilePageComponent', () => {
     c.onCropPointerUp(at(9999));
     surface.remove();
     await c.confirmAvatarCrop();
-    expect(service.uploadAvatar.calls.mostRecent().args[0].type).toBe('image/jpeg');
+    const sent: File = service.uploadAvatar.calls.mostRecent().args[0];
+    expect(sent.type).toBe('image/jpeg');
+    const seen = Object.assign(document.createElement('canvas'), { width: 512, height: 512 }).getContext('2d')!;
+    seen.drawImage(await createImageBitmap(sent), 0, 0);
+    expect(Math.min(...seen.getImageData(256, 256, 1, 1).data)).toBeGreaterThan(250); // white, not black
     expect([c.avatarUrl, c.cropEditorOpen, vm().isLoadingAvatar]).toEqual(['new.png', false, false]);
     await pick(png);
     c.cancelAvatarCrop();
