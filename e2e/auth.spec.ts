@@ -28,6 +28,26 @@ test.describe('authentication', () => {
     expect(stored).not.toMatch(/accessToken|refreshToken/i);
   });
 
+  test('in Arabic a refused sign-in is explained in Arabic', async ({ page }) => {
+    await page.goto('/auth/login');
+    await page.locator('.mf-auth__lang').click();
+    await page.locator('#login-email input').fill('nobody@madarflow.test');
+    await page.locator('#login-password input').fill('Wrong-pass1');
+    await page.locator('ion-button[type="submit"]').click();
+    await expect(page.locator('.mf-auth__error')).toHaveText(/[\u0600-\u06FF]/, { timeout: 15_000 });
+    await expect(page.locator('.mf-auth__error')).not.toContainText('Invalid');
+  });
+
+  test('sign-up lists the rule that a password breaks', async ({ page }) => {
+    await page.goto('/auth/signup');
+    const rules = page.locator('.mf-pw__rules li:not(.ok)');
+    await page.locator('#signup-password input').fill('Abcdefg1');
+    await expect(rules).toHaveCount(1);
+    await expect(rules).toContainText('symbol');
+    await page.locator('#signup-password input').fill('Abcdefg1!');
+    await expect(rules).toHaveCount(0);
+  });
+
   test('empty form keeps submit disabled and never reaches the API', async ({ page }) => {
     const apiCalls: string[] = [];
     page.on('request', (r) => { if (r.url().includes('/api/v1/user/login')) apiCalls.push(r.url()); });

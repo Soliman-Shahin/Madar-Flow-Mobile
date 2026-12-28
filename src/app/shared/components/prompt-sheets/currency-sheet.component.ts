@@ -67,12 +67,14 @@ export class CurrencySheetComponent implements OnInit {
   @Input() suggested: string = SUPPORTED_CURRENCIES[0];
   @Input() locale = 'en';
 
-  readonly currencies = SUPPORTED_CURRENCIES;
+  currencies = SUPPORTED_CURRENCIES;
   readonly selected = signal<string>(SUPPORTED_CURRENCIES[0]);
   private names?: Intl.DisplayNames;
 
   ngOnInit(): void {
     this.selected.set(this.suggested);
+    // the pre-selected one comes first: the list scrolls, and it could be out of sight
+    this.currencies = [this.suggested, ...SUPPORTED_CURRENCIES.filter((c) => c !== this.suggested)];
     try {
       this.names = new Intl.DisplayNames([this.locale], { type: 'currency' });
     } catch {

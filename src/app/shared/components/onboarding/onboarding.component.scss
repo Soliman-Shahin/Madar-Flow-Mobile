@@ -90,10 +90,11 @@
   flex: 0 0 100%;
   width: 100%;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   padding: var(--mf-space-6) var(--mf-space-8);
   scroll-snap-align: center;
+  overflow-y: auto; // large text or a small screen: the text is longer than the slide
 }
 
 // --- Ambient backdrop ---------------------------------------------------------
@@ -133,6 +134,7 @@
 
 // --- Slide ------------------------------------------------------------------------
 .mf-onb__slide {
+  margin-block: auto; // centred, and still reachable from the top when it scrolls
   display: flex;
   flex-direction: column;
   align-items: center;

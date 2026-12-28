@@ -27,6 +27,8 @@ import { ProfileService } from 'src/app/modules/profile/services/profile.service
 import { EncryptionService } from 'src/app/core/services/encryption.service';
 import { ApiService } from 'src/app/core/services/api.service';
 import { clearHttpCache } from 'src/app/core/interceptors/cache.interceptor';
+import { localizeApiError } from 'src/app/core/interceptors/localize-error.interceptor';
+import { TranslateService } from '@ngx-translate/core';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -41,6 +43,7 @@ export class AuthService {
   private apiService = inject(ApiService);
   private trustedDevice = inject(TrustedDeviceService);
   private httpBackend = inject(HttpBackend);
+  private translate = inject(TranslateService);
   private refreshInFlight?: Observable<{
     accessToken: string;
     refreshToken: string;
@@ -351,6 +354,11 @@ export class AuthService {
         });
     return request.pipe(
       timeout(15000),
+      // sign-in goes around the interceptors, so its errors are translated here
+      catchError((error) => {
+        if (error instanceof HttpErrorResponse) localizeApiError(error, this.translate);
+        return throwError(() => error);
+      }),
       switchMap((raw) =>
         from(
           (async () => {

@@ -90,6 +90,9 @@
           <li [class.ok]="passwordControl?.value?.match('.*[0-9].*')">
             {{ "AUTH.PASSWORD_NUMBER" | translate }}
           </li>
+          <li [class.ok]="passwordControl?.value?.match('.*[^A-Za-z0-9].*')">
+            {{ "AUTH.PASSWORD_SYMBOL" | translate }}
+          </li>
         </ul>
       </div>
       }
