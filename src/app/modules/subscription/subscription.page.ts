@@ -286,6 +286,11 @@ export class SubscriptionPage implements OnInit {
     return this.currentPlan?.context.planSlug === plan.slug;
   }
 
+  /** The person's own plan first, the rest in the server's order. */
+  get orderedPlans(): Plan[] {
+    return [...this.availablePlans].sort((a, b) => Number(this.isCurrentPlan(b)) - Number(this.isCurrentPlan(a)));
+  }
+
   isLowerPlan(plan: Plan): boolean {
     const current = this.availablePlans.find(
       (p) => p.slug === this.currentPlan?.context.planSlug

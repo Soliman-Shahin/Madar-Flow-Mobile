@@ -112,6 +112,19 @@ export class CaptureInboxPageComponent implements OnInit, OnDestroy {
     return [income ? this.t.instant('CAPTURE.IS_INCOME') : null, acc].filter(Boolean).join(' · ') || null;
   }
 
+  /** Money in and out first, then what only moves between the person's own accounts. */
+  get groups(): Array<{ label: string; events: CaptureEvent[] }> {
+    const moves = (e: CaptureEvent) => e.kind === 'transfer' || e.kind === 'atm';
+    return [
+      { label: 'CAPTURE.GROUP_PAYMENTS', events: this.events.filter((e) => !moves(e)) },
+      { label: 'CAPTURE.GROUP_MOVES', events: this.events.filter(moves) },
+    ].filter((g) => g.events.length);
+  }
+
+  acceptKey(e: CaptureEvent): string {
+    return e.kind === 'transfer' ? 'CAPTURE.PAIR_ACTION' : e.kind === 'atm' ? 'CAPTURE.ATM_ACCEPT' : 'CAPTURE.ACCEPT';
+  }
+
   keepApart(e: CaptureEvent): void {
     this.separate.add(e.id);
     this.refreshEvents();

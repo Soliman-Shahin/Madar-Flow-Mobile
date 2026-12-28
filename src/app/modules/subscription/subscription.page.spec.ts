@@ -45,6 +45,7 @@ describe('SubscriptionPage', () => {
     expect(upgrade({ slug: 'other' })).toBe('SUBSCRIPTION.UPGRADE_FAILED');
     c.currentPlan = { ...mine, upgradeAvailable: false };
     expect(upgrade({ slug: 'other' })).toBe('SUBSCRIPTION.UPGRADE_UNAVAILABLE');
+    expect(c.orderedPlans.map((p): string => p.slug)).toEqual(['pro', 'free']);
     c.goBack();
     expect(router.navigate).toHaveBeenCalledWith(['/settings']);
     c.segmentChanged({ detail: { value: 'usage' } });

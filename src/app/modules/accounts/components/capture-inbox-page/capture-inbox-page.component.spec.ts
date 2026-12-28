@@ -73,6 +73,12 @@ describe('CaptureInboxPageComponent', () => {
     expect([c.when(item('a')).length > 0, c.when(item('a', { occurredAt: 'x' }))]).toEqual([true, '']);
   });
 
+  it('lists money in and out apart from what only moves, and names what the tick does', async () => {
+    const { c } = await open([item('a'), item('b', { amount: 70, title: undefined, accountId: null, kind: 'atm' })]);
+    expect(c.groups.map((g) => [g.label, g.events.map((e) => e.main.id)])).toEqual([['CAPTURE.GROUP_PAYMENTS', ['a']], ['CAPTURE.GROUP_MOVES', ['b']]]);
+    expect(c.groups.map((g) => c.acceptKey(g.events[0]))).toEqual(['CAPTURE.ACCEPT', 'CAPTURE.ATM_ACCEPT']);
+  });
+
   it('adds a payment once, learns its category, and notes the balance the bank quoted', async () => {
     const { c, modal } = await open([item('a', { balance: 400 })]);
     modal.answers = [{ role: 'confirm', data: { category: { _id: 'fun' } } }];

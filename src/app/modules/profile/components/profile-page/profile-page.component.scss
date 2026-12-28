@@ -1141,3 +1141,141 @@ ion-button.btn-gradient {
   background: var(--mf-surface-sunken);
   color: var(--mf-ink-2);
 }
+
+// Simple and grouped: identity in a row, then values as rows, forms on request
+:host .profile-main {
+  .pf-title {
+    margin: 0 0 var(--mf-space-4);
+    font-size: var(--mf-text-title-1);
+    font-weight: var(--mf-weight-bold);
+    color: var(--mf-ink);
+  }
+
+  .avatar-section.profile-identity {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--mf-space-4);
+    margin: 0 0 var(--mf-space-4);
+    padding: 0;
+    background: none;
+    text-align: start;
+
+    .avatar-wrapper {
+      flex: none;
+      width: 68px;
+      height: 68px;
+      margin: 0;
+    }
+
+    .avatar-image {
+      width: 68px;
+      height: 68px;
+    }
+
+    .identity-text {
+      min-width: 0;
+      align-items: flex-start;
+      margin: 0;
+      text-align: start;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  // the forms have their own display, which would beat the hidden attribute
+  form[hidden] {
+    display: none !important;
+  }
+
+  .pf-link {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--mf-primary);
+    font: inherit;
+    font-size: var(--mf-text-footnote);
+    font-weight: var(--mf-weight-semibold);
+  }
+
+  .pf-card {
+    margin-block-end: var(--mf-space-4);
+    padding: var(--mf-space-4);
+    border: 1px solid var(--mf-separator);
+    border-radius: 18px;
+    background: var(--mf-surface);
+  }
+
+  .pf-done {
+    p {
+      margin: var(--mf-space-3) 0 0;
+      font-size: var(--mf-text-footnote);
+      color: var(--mf-ink-2);
+    }
+
+    &__head {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--mf-space-3);
+      color: var(--mf-ink);
+    }
+
+    &__bar {
+      display: flex;
+      gap: 4px;
+      margin-block-start: var(--mf-space-3);
+
+      i {
+        flex: 1;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--mf-surface-sunken);
+
+        &.on {
+          background: var(--mf-primary);
+        }
+      }
+    }
+  }
+
+  .pf-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mf-space-3);
+
+    h2 {
+      margin: 0;
+      font-size: var(--mf-text-callout);
+      font-weight: var(--mf-weight-semibold);
+      color: var(--mf-ink-2);
+    }
+  }
+
+  .pf-rows {
+    margin: 0;
+
+    div {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--mf-space-1) var(--mf-space-3);
+      padding-block: var(--mf-space-3);
+      border-top: 1px solid var(--mf-separator);
+    }
+
+    dt {
+      color: var(--mf-ink-2);
+      font-size: var(--mf-text-callout);
+    }
+
+    dd {
+      margin: 0;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      color: var(--mf-ink);
+      font-size: var(--mf-text-callout);
+      font-weight: var(--mf-weight-medium);
+    }
+  }
+}

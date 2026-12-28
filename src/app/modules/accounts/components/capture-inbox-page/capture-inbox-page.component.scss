@@ -29,6 +29,36 @@
   color: var(--mf-ink-3);
 }
 
+.rv__row {
+  display: flex;
+  align-items: center;
+  gap: var(--mf-space-2);
+  padding-inline-end: var(--mf-space-3);
+
+  ion-item {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.rv__btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--mf-surface-sunken);
+  color: var(--mf-ink-2);
+  font-size: 20px;
+
+  &--yes {
+    background: color-mix(in srgb, var(--mf-success) 18%, transparent);
+    color: var(--mf-success);
+  }
+}
+
 .rv__actions {
   display: flex;
   flex-wrap: wrap;

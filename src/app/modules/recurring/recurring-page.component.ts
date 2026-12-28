@@ -7,13 +7,16 @@ import { RecurringService } from 'src/app/core/recurring/recurring.service';
 import { ProfileService } from 'src/app/modules/profile/services/profile.service';
 import { LedgerRowComponent } from 'src/app/shared/ui/ledger-row/ledger-row.component';
 import { moneyDecimals } from 'src/app/shared/utils/currencies';
+import { AmountComponent } from 'src/app/shared/ui/amount/amount.component';
+import { OrbitLinesComponent } from 'src/app/shared/ui/orbit-lines/orbit-lines.component';
+import { roundMoney } from 'src/app/core/accounts/account-balance';
 
 /** Payments that come back every month, found from what the person recorded. */
 @Component({
   selector: 'app-recurring-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonicModule, TranslateModule, LedgerRowComponent],
+  imports: [IonicModule, TranslateModule, LedgerRowComponent, AmountComponent, OrbitLinesComponent],
   templateUrl: './recurring-page.component.html',
   styleUrls: ['./recurring-page.component.scss'],
 })
@@ -42,6 +45,15 @@ export class RecurringPageComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.sub?.unsubscribe();
+  }
+
+  /** What the found payments add up to in a month. */
+  get total(): number {
+    return roundMoney(this.items.reduce((sum, i) => sum + i.amount, 0), moneyDecimals(this.currency));
+  }
+
+  get nearest(): RecurringItem | undefined {
+    return [...this.items].sort((a, b) => daysUntil(a.next) - daysUntil(b.next))[0];
   }
 
   num(n: number): string {

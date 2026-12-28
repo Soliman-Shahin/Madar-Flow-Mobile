@@ -283,3 +283,66 @@ ion-button.mf-auth__secondary {
   font-weight: var(--mf-weight-semibold);
   color: var(--mf-ink-2);
 }
+
+// Sign in: a large greeting, the two fields as one card, the actions down by the thumb
+.mf-auth--display {
+  .mf-auth__heading {
+    margin-block-start: var(--mf-space-6);
+
+    h1 {
+      font-size: 40px;
+      line-height: 1.35;
+      letter-spacing: 0;
+
+      span {
+        display: block;
+        color: var(--mf-primary);
+      }
+    }
+  }
+
+  .mf-auth__form {
+    flex: 1;
+  }
+
+  // the placeholder names each field, so the label above it is only repetition
+  .form-group {
+    margin: 0;
+
+    > ion-label {
+      display: none;
+    }
+  }
+
+  .form-input-item {
+    margin: 0;
+    --min-height: 58px;
+  }
+
+  app-ui-input#login-email .form-input-item {
+    --border-radius: 18px 18px 0 0;
+    border-radius: 18px 18px 0 0;
+    border-block-end-width: 0;
+  }
+
+  app-ui-input#login-password .form-input-item {
+    --border-radius: 0 0 18px 18px;
+    border-radius: 0 0 18px 18px;
+    margin-block-end: var(--mf-space-3);
+  }
+
+  ion-button.mf-auth__primary {
+    margin-block-start: auto;
+    --border-radius: 16px;
+    min-height: 54px;
+  }
+
+  ion-button.mf-auth__secondary {
+    --border-radius: 16px;
+  }
+
+  .mf-auth__switch {
+    margin-block-start: 0;
+    padding-block-start: 0;
+  }
+}

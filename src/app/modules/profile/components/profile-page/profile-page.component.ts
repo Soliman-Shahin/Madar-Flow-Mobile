@@ -59,6 +59,8 @@ interface ProfileAuthMetadata {
 export class ProfilePageComponent extends BaseComponent implements OnInit {
   personalForm!: FormGroup;
   salaryForm!: FormGroup;
+  /** The forms stay closed until asked for; the values are read as rows. */
+  editing = { personal: false, salary: false };
   @ViewChild('avatarInput') avatarInputRef!: ElementRef<HTMLInputElement>;
   @ViewChild('cropCanvas') cropCanvasRef?: ElementRef<HTMLCanvasElement>;
   avatarUrl: string | null = null;

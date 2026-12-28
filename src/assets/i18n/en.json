@@ -269,6 +269,7 @@
     "INVALID": "This value is not valid"
   },
   "COMMON": {
+    "EDIT": "Edit",
     "PREV_MONTH": "Previous month",
     "NEXT_MONTH": "Next month",
     "RETRY": "Retry",
@@ -584,6 +585,8 @@
   "NO_CATEGORIES_MESSAGE": "You haven't created any categories yet. Create your first category to get started.",
   "ADD_CATEGORY": "Add category",
   "AUTH": {
+    "HELLO": "Welcome",
+    "AGAIN": "back.",
     "SIGN_IN": "Sign in",
     "SIGN_UP": "Sign up",
     "SIGN_OUT": "Sign out",
@@ -672,6 +675,11 @@
     "WEAK_PASSWORD": "Password is too weak. Please choose a stronger password."
   },
   "PROFILE": {
+    "MY_ACCOUNT": "My account",
+    "CHANGE_PHOTO": "Change photo",
+    "COMPLETE_YOURS": "Complete your profile",
+    "MY_DETAILS": "My details",
+    "MONEY": "Money",
     "UNSAVED": {
       "TITLE": "Unsaved changes",
       "MESSAGE": "You have unsaved profile changes. Leave without saving?",
@@ -1242,6 +1250,7 @@
     "TOP": ", most on {{name}}"
   },
   "RECURRING": {
+    "MONTHLY": "Repeats every month",
     "TITLE": "Recurring payments",
     "SUB": "Payments that come back every month",
     "EMPTY_TITLE": "No repeating payments found yet",
@@ -1392,6 +1401,8 @@
     "CONVERT_FAILED": "Couldn't get the exchange rate. Check your connection and try again."
   },
   "CAPTURE": {
+    "GROUP_PAYMENTS": "Payments",
+    "GROUP_MOVES": "Transfers and cash",
     "TITLE": "Review",
     "EMPTY": "Payments from the bank messages you share and from app notifications wait here for you to check.",
     "INTRO": "Payments found in the bank messages you share and in the notifications of the apps you chose. Add the ones you want to keep, and dismiss the rest.",
