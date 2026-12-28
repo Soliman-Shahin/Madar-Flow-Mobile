@@ -11,12 +11,6 @@
     <ion-title>
       <div class="header-title-container">
         <span class="main-title">{{ "SIDEBAR.CATEGORIES" | translate }}</span>
-        @if (vm.response) {
-        <span class="sub-title"
-          >{{ vm.response.total }}
-          {{ countKey('CATEGORIES', vm.response.total) | translate }}</span
-        >
-        }
       </div>
     </ion-title>
     <ion-buttons slot="end">

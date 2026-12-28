@@ -78,7 +78,6 @@ interface TransactionGroup {
 import { AmountComponent } from '../../../../shared/ui/amount/amount.component';
 import { roundMoney } from 'src/app/core/accounts/account-balance';
 import { dayChanges } from 'src/app/shared/utils/day-changes';
-import { countKey } from 'src/app/shared/utils/count-key.util';
 import { SearchLabelDirective } from '../../../../shared/directives/search-label.directive';
 
 @Component({
@@ -104,7 +103,6 @@ import { SearchLabelDirective } from '../../../../shared/directives/search-label
   ],
 })
 export class TransactionsListComponent extends BaseComponent implements OnInit {
-  readonly countKey = countKey;
   readonly syncLabel = expenseSyncLabel;
   readonly syncAttention = expenseSyncAttention;
   // Signals for state management

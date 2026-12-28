@@ -7,12 +7,6 @@
     <ion-title>
       <div class="header-title-container">
         <span class="main-title">{{ "TRANSACTIONS.TITLE" | translate }}</span>
-        @if (transactions()) {
-        <span class="sub-title"
-          >{{ transactions().length }}
-          {{ countKey('TRANSACTIONS', transactions().length) | translate }}</span
-        >
-        }
       </div>
     </ion-title>
     <ion-buttons slot="end">
