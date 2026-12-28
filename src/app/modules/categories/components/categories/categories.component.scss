@@ -45,13 +45,6 @@ ion-reorder {
   gap: 4px;
 }
 @media (max-width: 360px) {
-  ion-segment-button ion-icon {
-    display: none;
-  }
-  ion-segment-button {
-    --padding-start: 4px;
-    --padding-end: 4px;
-  }
 }
 
 :host ::ng-deep app-add-fab-button ion-fab {

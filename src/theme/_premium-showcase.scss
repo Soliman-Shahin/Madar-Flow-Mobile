@@ -62,18 +62,6 @@ app-home-page .dashboard {
 }
 app-home-page,
 app-transactions-list {
-  .custom-segment {
-    border-radius: 14px;
-    padding: 4px;
-  }
-  .custom-segment ion-segment-button {
-    font-weight: 600;
-    --color-checked: var(--ion-color-primary);
-  }
-  .custom-segment ion-segment-button::part(indicator-background) {
-    border-radius: 10px;
-    box-shadow: 0 2px 8px #1424400a;
-  }
   .transactions-list {
     border-radius: 16px;
     overflow: hidden;
@@ -119,10 +107,6 @@ app-transactions-list .category-ion-header ion-searchbar {
   --placeholder-color: var(--ew-wallet-muted) !important;
   --icon-color: var(--ew-wallet-muted);
 }
-app-transactions-list .category-ion-header .custom-segment ion-segment-button {
-  --color: var(--ew-wallet-muted) !important;
-  --color-checked: var(--ion-color-primary) !important;
-}
 app-transactions-list .category-ion-header ion-buttons ion-button {
   --color: var(--ion-color-primary) !important;
 }
@@ -143,23 +127,7 @@ ion-modal.main-modal:has(app-expense-form) {
 }
 
 // Dark mode: the chosen tab was darker than, or as dark as, its track. One rule for every segment.
-body.dark ion-segment {
-  --background: var(--mf-seg-track);
-  background: var(--mf-seg-track);
-}
 
-body.dark ion-segment ion-segment-button::part(indicator-background) {
-  // the page headers' own segment rule is more specific than this one
-  background: var(--mf-seg-on) !important;
-  box-shadow: inset 0 0 0 1px var(--mf-outline) !important;
-}
 
 // The home tabs are one pill (docs/design/orbit-dark.md)
-app-home-page .dashboard .custom-segment,
-app-home-page .dashboard .custom-segment ion-segment-button::part(indicator-background) {
-  border-radius: var(--mf-radius-pill);
-}
 
-body.dark app-home-page .dashboard .custom-segment {
-  border: 0;
-}

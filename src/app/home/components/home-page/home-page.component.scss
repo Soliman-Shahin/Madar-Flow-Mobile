@@ -594,26 +594,7 @@ app-bar-chart {
     animation: none;
   }
 
-  .custom-segment {
-    --background: var(--mf-seg-track);
-    background: var(--mf-seg-track);
-    border-radius: var(--mf-radius-pill);
-    padding: 3px;
-  }
 
-  .custom-segment ion-segment-button {
-    --color: var(--mf-ink-2);
-    --color-checked: var(--mf-ink);
-    --indicator-color: var(--mf-seg-on);
-    --border-radius: var(--mf-radius-pill);
-    --indicator-box-shadow: 0 1px 2px rgb(16 24 40 / 0.08);
-    min-height: 44px;
-    font-family: var(--mf-font-sans);
-    font-size: var(--mf-text-callout);
-    font-weight: var(--mf-weight-semibold);
-    letter-spacing: 0;
-    text-transform: none;
-  }
 }
 
 // Charts tab — one quiet surface; the charts inside are flat, separated by
