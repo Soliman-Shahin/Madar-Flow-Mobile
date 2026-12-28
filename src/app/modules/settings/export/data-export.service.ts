@@ -7,6 +7,7 @@ import { OfflineStorageService } from 'src/app/core/services/offline-storage.ser
 import { ProfileService } from 'src/app/modules/profile/services/profile.service';
 import { AccountService } from 'src/app/core/accounts/account.service';
 import { localDateKey } from 'src/app/shared/utils/ledger-day.util';
+import { categoryTitle } from 'src/app/shared/pipes/category-title.pipe';
 import { BRAND } from 'src/app/config/brand.config';
 import {
   ExportOutcome,
@@ -69,6 +70,9 @@ export class DataExportService {
         expense: t('EXPORT.TYPE_EXPENSE'),
         account: t('EXPORT.COL_ACCOUNT'),
         source: t('EXPORT.COL_SOURCE'),
+        sources: Object.fromEntries(
+          ['manual', 'receipt', 'notification', 'sms', 'voice', 'recurring'].map((s) => [s, t(`EXPORT.SOURCE_${s.toUpperCase()}`)])
+        ),
       });
       return this.counted(
         this.share.deliver(
@@ -106,6 +110,7 @@ export class DataExportService {
         category: t('EXPORT.COL_CATEGORY'),
         description: t('EXPORT.COL_DESCRIPTION'),
         amount: t('EXPORT.COL_AMOUNT'),
+        others: (n) => t('EXPORT.OTHERS', { n }),
         noData: t('EXPORT.NO_EXPENSES'),
         truncated: t('EXPORT.TRUNCATED'),
         page: (n, total) => t('EXPORT.PAGE_OF', { n, total }),
@@ -159,6 +164,6 @@ export class DataExportService {
       new Map(
         (await this.accountService.load()).map((a) => [a.id, a.name] as const)
       )
-    );
+    ).map((r) => ({ ...r, category: categoryTitle(r.category, this.translate) }));
   }
 }
