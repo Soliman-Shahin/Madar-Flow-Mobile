@@ -413,48 +413,6 @@ ion-popover.cat-multi-popover {
 // ===================================================================
 
 /* Unified Custom Segment */
-.custom-segment {
-  width: 100%;
-  background: var(--glass-background);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-radius: 999px;
-  padding: 4px;
-  border: 1px solid rgba(var(--ion-text-color-rgb), 0.05);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
-
-  ion-segment-button {
-    --color: var(--ew-color-gray-500);
-    --color-checked: #ffffff;
-    --indicator-box-shadow: 0 4px 12px rgba(var(--ion-color-primary-rgb), 0.3);
-    font-weight: 600;
-    font-size: 13px;
-    letter-spacing: 0.2px;
-    border-radius: 999px;
-    min-height: 40px;
-    margin: 0;
-
-    &::part(indicator-background) {
-      background: var(--brand-gradient);
-      border-radius: 999px;
-    }
-
-    ion-label {
-      font-weight: 700;
-      font-size: 13px !important;
-      margin: 0 4px;
-    }
-
-    ion-icon {
-      font-size: 16px;
-      margin: 0 4px;
-    }
-  }
-
-  body.dark & {
-    border-color: rgba(255, 255, 255, 0.08);
-  }
-}
 
 /* Unified Empty State */
 .empty-state-wrapper {

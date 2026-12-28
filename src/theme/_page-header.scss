@@ -88,42 +88,11 @@ ion-header.mf-page-header.mf-page-header {
     font-size: var(--mf-text-body);
   }
 
-  .custom-segment {
-    --background: var(--mf-surface-sunken);
-    width: 100%;
-    padding: 3px;
-    border: 0;
-    border-radius: var(--mf-radius-md);
-    background: var(--mf-surface-sunken);
-    box-shadow: none;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
 
-  .custom-segment ion-segment-button::part(indicator-background) {
-    border-radius: calc(var(--mf-radius-md) - 3px);
-    background: var(--mf-surface);
-    box-shadow: 0 1px 2px rgb(16 24 40 / 0.08);
-  }
 
   // Ionic iOS draws a hairline between buttons; the sunken track + raised
   // indicator already separate them, so hide it.
-  .custom-segment ion-segment-button::before {
-    display: none;
-  }
 
-  .custom-segment ion-segment-button {
-    --color: var(--mf-ink-2) !important;
-    --color-checked: var(--mf-ink) !important;
-    --indicator-color: var(--mf-surface);
-    --indicator-box-shadow: 0 1px 2px rgb(16 24 40 / 0.08);
-    min-height: 44px;
-    font-family: var(--mf-font-sans);
-    font-size: var(--mf-text-callout);
-    font-weight: var(--mf-weight-semibold);
-    letter-spacing: 0;
-    text-transform: none;
-  }
 }
 
 // Sub-page header: back button + centered title (profile, add category, …).

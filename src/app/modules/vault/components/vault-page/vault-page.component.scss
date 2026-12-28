@@ -344,29 +344,6 @@ ion-content.vp {
   --padding-start: var(--mf-gutter);
   --padding-end: var(--mf-gutter);
 }
-.vp__tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2px;
-  padding: 3px;
-  border-radius: var(--mf-radius-md);
-  background: var(--mf-surface-sunken);
-}
-.vp__tab {
-  min-height: 40px;
-  border: 0;
-  border-radius: calc(var(--mf-radius-md) - 2px);
-  background: transparent;
-  color: var(--mf-ink-2);
-  font: inherit;
-  font-size: var(--mf-text-callout);
-  cursor: pointer;
-}
-.vp__tab--on {
-  background: var(--mf-surface);
-  color: var(--mf-ink);
-  font-weight: var(--mf-weight-semibold);
-}
 .vp__card {
   display: flex;
   flex-direction: column;

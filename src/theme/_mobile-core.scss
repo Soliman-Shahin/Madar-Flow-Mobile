@@ -95,18 +95,6 @@ app-transactions-list {
 }
 app-home-page,
 app-transactions-list {
-  .custom-segment {
-    background: var(--ew-wallet-inset);
-    box-shadow: none;
-    border-radius: 12px;
-    backdrop-filter: none;
-  }
-  .custom-segment ion-segment-button {
-    min-height: 44px;
-    --color: var(--ew-wallet-muted);
-    --color-checked: var(--ion-color-primary);
-    --indicator-box-shadow: none;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   app-home-page *,
@@ -117,27 +105,7 @@ app-transactions-list {
     transition: none !important;
   }
 }
-app-home-page .custom-segment ion-segment-button::part(indicator-background),
-app-transactions-list
-  .custom-segment
-  ion-segment-button::part(indicator-background) {
-  background: var(--ion-item-background);
-  border-radius: 8px;
-  box-shadow: none;
-}
-app-home-page .custom-segment ion-segment-button,
-app-transactions-list .custom-segment ion-segment-button {
-  --color-checked: var(--ion-color-primary);
-}
 @media (max-width: 360px) {
-  app-transactions-list .custom-segment ion-segment-button ion-icon {
-    display: none;
-  }
-  app-transactions-list .custom-segment ion-segment-button {
-    min-width: 0;
-    --padding-start: 4px;
-    --padding-end: 4px;
-  }
 }
 
 app-expense-detail ion-buttons ion-button {

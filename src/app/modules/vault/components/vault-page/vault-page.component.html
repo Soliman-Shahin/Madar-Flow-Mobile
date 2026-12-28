@@ -19,28 +19,19 @@
   </ion-toolbar>
   @if (base) {
   <ion-toolbar class="vp__tabs-bar">
-    <div class="vp__tabs" role="tablist">
-      <button
-        type="button"
-        role="tab"
-        class="vp__tab"
-        [class.vp__tab--on]="view === 'savings'"
-        [attr.aria-selected]="view === 'savings'"
-        (click)="view = 'savings'"
-      >
-        {{ "VAULT.TAB_SAVINGS" | translate }}
-      </button>
-      <button
-        type="button"
-        role="tab"
-        class="vp__tab"
-        [class.vp__tab--on]="view === 'prices'"
-        [attr.aria-selected]="view === 'prices'"
-        (click)="view = 'prices'"
-      >
-        {{ "VAULT.TAB_PRICES" | translate }}
-      </button>
-    </div>
+    <ion-segment
+      mode="ios"
+      role="tablist"
+      [value]="view"
+      (ionChange)="view = $any($event.detail.value)"
+    >
+      <ion-segment-button value="savings">
+        <ion-label>{{ "VAULT.TAB_SAVINGS" | translate }}</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="prices">
+        <ion-label>{{ "VAULT.TAB_PRICES" | translate }}</ion-label>
+      </ion-segment-button>
+    </ion-segment>
   </ion-toolbar>
   }
 </ion-header>
