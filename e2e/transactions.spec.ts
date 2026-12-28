@@ -85,6 +85,12 @@ test('the first tap on a category counts while the keyboard is open', async ({ p
   // only Android's WebView moves the page behind the sheet when the keyboard opens, so this can only check the guard
   await expect(page.locator('ion-app')).toHaveCSS('overflow', 'clip');
   await expect(amount).not.toBeFocused(); // or the phone opens its keyboard again
+  // with the form scrolled down, as the keyboard leaves it, Cancel is still in reach
+  await page.setViewportSize({ width: 390, height: 520 });
+  await page.getByRole('textbox', { name: 'Description' }).evaluate((field) => field.scrollIntoView({ block: 'start' }));
+  await expect(page.locator('.mf-form__type')).not.toBeInViewport();
+  await page.locator('.mf-form__cancel').click({ timeout: 5_000 });
+  await expect(page.getByRole('heading', { name: 'New transaction' })).toBeHidden();
 });
 
 test('amount is required before a transaction can be created', async ({ page }) => {

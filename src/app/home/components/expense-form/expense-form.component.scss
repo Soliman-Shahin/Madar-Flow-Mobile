@@ -14,7 +14,7 @@ ion-content.mf-form {
   display: flex;
   flex-direction: column;
   gap: var(--mf-space-3);
-  padding: var(--mf-space-2) var(--mf-gutter) var(--mf-space-6);
+  padding: 0 var(--mf-gutter) var(--mf-space-6);
 }
 
 // --- Header -----------------------------------------------------------
@@ -23,6 +23,13 @@ ion-content.mf-form {
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: var(--mf-space-2);
+  // Cancel stays in reach when the keyboard has scrolled the form up
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin-inline: calc(var(--mf-gutter) * -1);
+  padding: var(--mf-space-2) var(--mf-gutter) 0;
+  background: var(--mf-bg);
 }
 
 .mf-form__cancel {
