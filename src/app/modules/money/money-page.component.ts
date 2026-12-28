@@ -31,6 +31,7 @@ import { recordedAt, suggestCurrency } from 'src/app/shared/utils';
 import { AccountFormComponent, AccountFormResult } from '../accounts/components/account-form/account-form.component';
 import { moneyDecimals } from 'src/app/shared/utils/currencies';
 import { roundMoney } from 'src/app/core/accounts/account-balance';
+import { countKey } from 'src/app/shared/utils/count-key.util';
 
 /** The mark of each kind of account, in the project's own category palette. */
 const KIND: Record<AccountKind, { icon: string; color: string }> = {
@@ -237,7 +238,7 @@ export class MoneyPageComponent implements OnInit, OnDestroy {
 
   accountsFact(): string {
     const n = this.picture?.accounts.length ?? 0;
-    return this.t.instant(n === 1 ? 'ACCOUNTS.COUNT_ONE' : 'ACCOUNTS.COUNT_OTHER', { n });
+    return this.t.instant(countKey('ACCOUNTS', n), { n });
   }
 
   /** What the big number is made of; empty when it is the accounts alone. */

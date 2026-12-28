@@ -24,7 +24,6 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
       z-index: -1;
       direction: ltr;
       pointer-events: none;
-      overflow: hidden;
     }
     :host-context([dir="ltr"]) {
       transform: scaleX(-1);
@@ -32,6 +31,8 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
     svg {
       display: block;
       width: 100%;
+      // sized by the width only: on a tall card the lines run on, they do not grow under the text
+      height: auto;
       overflow: visible;
     }
     ellipse {

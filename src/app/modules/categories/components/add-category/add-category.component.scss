@@ -129,7 +129,8 @@ ion-segment.mf-cat-form__type {
   margin-top: auto;
   margin-inline: calc(var(--mf-gutter) * -1);
   margin-bottom: var(--mf-tabbar-clearance);
-  padding: var(--mf-space-3) var(--mf-gutter);
+  // the add button stands 24px above the tab bar
+  padding: var(--mf-space-3) var(--mf-gutter) var(--mf-space-8);
   background: var(--mf-bg);
   box-shadow: 0 -1px 0 var(--mf-separator);
 }

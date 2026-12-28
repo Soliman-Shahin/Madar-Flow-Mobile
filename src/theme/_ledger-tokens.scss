@@ -117,6 +117,17 @@
   --mf-cat-soft-mix: 14%; // tint of a category color over the surface
 }
 
+@mixin mf-cat-on-dark {
+  --mf-cat-1: #7ea8f2;
+  --mf-cat-2: #6cc79a;
+  --mf-cat-3: #eba068;
+  --mf-cat-4: #b195ea;
+  --mf-cat-5: #f08b92;
+  --mf-cat-6: #5fc4cc;
+  --mf-cat-7: #d9bc5c;
+  --mf-cat-8: #a3abbb;
+}
+
 @mixin mf-dark-palette {
   // "Orbit": the logo's blue on deep navy (docs/design/orbit-dark.md)
   --mf-bg: #050a13;
@@ -156,14 +167,7 @@
   --mf-shadow-sheet: 0 -8px 32px -12px rgb(0 0 0 / 0.6);
   --mf-shadow-fab: 0 8px 20px -8px rgb(0 0 0 / 0.6);
 
-  --mf-cat-1: #7ea8f2;
-  --mf-cat-2: #6cc79a;
-  --mf-cat-3: #eba068;
-  --mf-cat-4: #b195ea;
-  --mf-cat-5: #f08b92;
-  --mf-cat-6: #5fc4cc;
-  --mf-cat-7: #d9bc5c;
-  --mf-cat-8: #a3abbb;
+  @include mf-cat-on-dark;
   --mf-cat-soft-mix: 22%;
 }
 
@@ -180,6 +184,8 @@ body.dark {
 
 // a card carrying the orbit lines (balance hero, the amount on Add): its own colours
 .mf-orbit-card {
+  // the card is dark in both themes
+  @include mf-cat-on-dark;
   --mf-hero-bg: #1a3fb0;
   --mf-hero-ink: #ffffff;
   --mf-hero-ink-2: rgb(255 255 255 / 0.82);

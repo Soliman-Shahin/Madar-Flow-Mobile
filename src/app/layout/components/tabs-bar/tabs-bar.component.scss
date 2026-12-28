@@ -25,10 +25,12 @@
 
 .mf-tabs__side--left {
   border-top-left-radius: 18px;
+  margin-right: -1px; // over the notch's edge: a width that is not whole pixels leaves a hairline between them
 }
 
 .mf-tabs__side--right {
   border-top-right-radius: 18px;
+  margin-left: -1px;
 }
 
 .mf-tabs__notch {

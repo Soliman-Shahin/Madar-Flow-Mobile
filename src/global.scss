@@ -197,6 +197,11 @@ ion-app {
   overflow: clip;
 }
 
+// Ionic fixes this at 22px, which cuts the foot of the letters under large system text.
+ion-segment-button ion-label {
+  line-height: 1.5;
+}
+
 // The floating sync pill must not hide the last row: give every page room to scroll past it.
 ion-app:has(.sync-indicator) ion-content::part(scroll)::after {
   content: "";
