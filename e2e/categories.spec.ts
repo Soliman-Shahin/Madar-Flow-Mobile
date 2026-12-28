@@ -7,6 +7,9 @@ test('creating a category in the UI persists it on the server', async ({ page, r
   await page.goto('/categories/create');
   const create = page.getByRole('button', { name: 'Create' });
   await expect(create).toBeDisabled();
+  // the raised add button of the tab bar does not cover it
+  const [button, add] = [(await create.boundingBox())!, (await page.locator('.mf-tabs__add').boundingBox())!];
+  expect(button.y + button.height).toBeLessThanOrEqual(add.y);
   await page.getByPlaceholder('Enter category title').fill(title);
   await page.getByRole('button', { name: 'Red' }).click();
   await page.getByRole('button', { name: 'cart-outline' }).click();

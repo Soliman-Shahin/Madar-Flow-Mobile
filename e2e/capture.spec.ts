@@ -34,6 +34,9 @@ test('a captured payment becomes one expense even when tapped twice, a dismissed
   await page.goto('/accounts/inbox');
   const inbox = page.locator('app-capture-inbox-page');
   const event = (text: string) => inbox.locator('.rv__event', { hasText: text });
+  // the amount sits under the title, lined up with it
+  const left = async (part: string) => Math.round((await event('E2E Metro').locator(part).boundingBox())!.x);
+  await expect.poll(async () => (await left('.mf-amount__run')) - (await left('.mf-row__title'))).toBe(0);
   await event('E2E Metro').getByRole('button', { name: 'Add', exact: true }).dblclick();
   const form = page.locator('app-expense-form');
   await expect(form).toHaveCount(1);

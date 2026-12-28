@@ -101,7 +101,7 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 2px;
-  margin-inline-start: auto;
+  margin-inline-start: var(--mf-row-end-start, auto);
 }
 
 .mf-row__note {

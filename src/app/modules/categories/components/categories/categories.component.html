@@ -132,6 +132,7 @@
         >
           <ion-icon [name]="item.icon || 'pricetag-outline'"></ion-icon>
         </span>
+        <span class="mf-cat-item__body">
         <span class="mf-cat-item__text">
           <bdi class="mf-cat-item__title">{{ item.title | categoryTitle }}</bdi>
           <span class="mf-cat-item__meta">
@@ -145,8 +146,9 @@
           </span>
         </span>
         @if (!reorderMode && vm.month?.spent?.[item._id!]; as spent) {
-        <app-amount slot="end" class="mf-cat-item__spent" [value]="spent" [showSign]="false" />
+        <app-amount class="mf-cat-item__spent" [value]="spent" [showSign]="false" />
         }
+        </span>
         @if (!reorderMode) {
         <ion-icon
           slot="end"
