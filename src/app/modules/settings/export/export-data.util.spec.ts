@@ -5,6 +5,7 @@ import {
   periodRange,
   summarize,
   toCsv,
+  topWithRest,
 } from './export-data.util';
 
 const labels = {
@@ -94,6 +95,19 @@ describe('export data util', () => {
       expect(rows[2].description).toBe('Lunch');
     });
 
+    it('uses the current name of a renamed category, and keeps the type of a deleted one', () => {
+      const date = new Date(2026, 9, 10);
+      const rows = buildExportRows(
+        [
+          { amount: 1, category: { _id: 'c-food', title: 'Old name', type: 'outcome' }, date },
+          { amount: 2, category: 'c-bonus', date },
+          { amount: 3, category: { _id: 'unknown', title: 'Copy', type: 'income' }, date },
+        ],
+        [...categories, { _id: 'c-bonus', title: 'Bonus', type: 'income', _isDeleted: true }]
+      );
+      expect(rows.map((r) => [r.category, r.type])).toEqual([['Foods', 'expense'], ['Bonus', 'income'], ['Copy', 'income']]);
+    });
+
     it('accepts a populated category object and filters by range', () => {
       const rows = buildExportRows(
         [
@@ -140,6 +154,12 @@ describe('export data util', () => {
       expect(s.byMonth.map((m) => m.month)).toEqual(['2026-09', '2026-10']);
     });
 
+    it('adds up what does not fit in a short table', () => {
+      const sum = (rest: number[]) => rest.reduce((a, b) => a + b, 0);
+      expect(topWithRest([5, 4, 3, 2], 3, sum)).toEqual([5, 4, 5]);
+      expect(topWithRest([5, 4, 3], 3, sum)).toEqual([5, 4, 3]);
+    });
+
     it('is safe on empty input', () => {
       const s = summarize([]);
       expect(s).toEqual({ count: 0, income: 0, expense: 0, net: 0, expenseByCategory: [], byMonth: [], byAccount: [] });
@@ -171,6 +191,12 @@ describe('export data util', () => {
       expect(lines[2]).toBe('"2026-10-06","Expense","قهوة","\'=1+1",12.50');
       expect(lines[3]).toBe('');
     });
+  });
+
+  it('writes how a record was added in words, and an unknown way as stored', () => {
+    const row = { date: '2026-10-05', type: 'expense' as const, category: 'c', description: '', amount: 1 };
+    const csv = toCsv([row, { ...row, source: 'sms' }, { ...row, source: 'new' }], { ...labels, source: 'Source', sources: { manual: 'By hand', sms: 'Bank message' } });
+    expect(csv.split('\r\n').slice(1, 4).map((l) => l.split(',').pop())).toEqual(['"By hand"', '"Bank message"', '"new"']);
   });
 
   it('builds a dated file name', () => {

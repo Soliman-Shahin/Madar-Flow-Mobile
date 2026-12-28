@@ -1,4 +1,4 @@
-import { ExportRow, ExportSummary } from './export-data.util';
+import { ExportRow, ExportSummary, topWithRest } from './export-data.util';
 import { PdfPage } from './pdf-writer';
 import { formatMoney } from 'src/app/shared/utils/money-format.util';
 
@@ -20,6 +20,8 @@ export interface ReportLabels {
   category: string;
   description: string;
   amount: string;
+  /** The row that adds up what did not fit: "3 others". */
+  others: (n: number) => string;
   noData: string;
   /** "Showing the latest {{shown}} of {{total}} transactions. Export CSV for all." */
   truncated: string;
@@ -90,17 +92,11 @@ class Painter {
     ctx.font = `${opts.weight ?? 400} ${opts.size ?? 11}px ${FONT}`;
     ctx.fillStyle = opts.color ?? INK;
     ctx.textBaseline = 'alphabetic';
-    // Base direction follows the text: Latin-only cells (codes, English notes)
-    // stay left-to-right even inside an Arabic report so punctuation does not flip.
-    const hasRtlScript = /[\u0590-\u08FF]/.test(value);
-    const hasLatin = /[A-Za-z]/.test(value);
-    ctx.direction = opts.ltr
-      ? 'ltr'
-      : this.rtl
-      ? hasLatin && !hasRtlScript
-        ? 'ltr'
-        : 'rtl'
-      : 'ltr';
+    // Base direction follows the first letter, as the app's own `dir="auto"` does, so
+    // punctuation and the "…" of a cut name land at its end in either report language.
+    const letter = /[A-Za-z\u0590-\u08FF]/.exec(value)?.[0];
+    const rtl = letter ? letter > 'z' : this.rtl;
+    ctx.direction = rtl && !opts.ltr ? 'rtl' : 'ltr';
     // Canvas 'left'/'right' are physical; derive from logical start/end.
     const startIsRight = this.rtl;
     const physicalRight = (align === 'start') === startIsRight;
@@ -196,13 +192,11 @@ function summaryCards(p: Painter, input: ReportInput, y: number): number {
     const x = MARGIN + i * (cardW + gap);
     p.rect(x, y, cardW, 62, SOFT, 8);
     p.text(c.label, x + 12, y + 20, { size: 10, color: MUTED, maxWidth: cardW - 24 });
-    p.text(money(c.value, currency), x + 12, y + 44, {
-      size: 14,
-      weight: 600,
-      color: c.color,
-      ltr: true,
-      maxWidth: cardW - 24,
-    });
+    // A long total gets smaller letters: cutting it would show another number.
+    const total = money(c.value, currency);
+    p.ctx.font = `600 14px ${FONT}`;
+    const size = Math.min(14, (14 * (cardW - 24)) / p.ctx.measureText(total).width);
+    p.text(total, x + 12, y + 44, { size, weight: 600, color: c.color, ltr: true });
   });
   return y + 62 + 28;
 }
@@ -211,7 +205,11 @@ function categoryBars(p: Painter, input: ReportInput, y: number): number {
   const { summary, labels, currency } = input;
   p.text(labels.byCategory, MARGIN, y, { size: 13, weight: 600 });
   y += 14;
-  const top = summary.expenseByCategory.slice(0, 8);
+  const top = topWithRest(summary.expenseByCategory, 8, (rest) => ({
+    category: labels.others(rest.length),
+    total: rest.reduce((n, c) => n + c.total, 0),
+    share: rest.reduce((n, c) => n + c.share, 0),
+  }));
   if (!top.length) {
     p.text(labels.noData, MARGIN, y + 14, { size: 10, color: MUTED });
     return y + 36;
@@ -248,7 +246,11 @@ function accountTable(p: Painter, input: ReportInput, y: number): number {
   ];
   head.forEach((h) => p.text(h.text, h.x, y, { size: 9.5, color: MUTED, align: h.align }));
   y += 12;
-  summary.byAccount.slice(0, 6).forEach((a) => {
+  topWithRest(summary.byAccount, 6, (rest) => ({
+    account: labels.others(rest.length),
+    income: rest.reduce((n, a) => n + a.income, 0),
+    expense: rest.reduce((n, a) => n + a.expense, 0),
+  })).forEach((a) => {
     p.text(a.account || labels.noAccount, MARGIN, y + 12, { size: 10.5, maxWidth: 220 });
     p.text(money(a.income, currency), 330, y + 12, { size: 10.5, align: 'end', ltr: true, color: INCOME });
     p.text(money(a.expense, currency), W - MARGIN, y + 12, { size: 10.5, align: 'end', ltr: true });
@@ -275,10 +277,14 @@ function monthTable(p: Painter, input: ReportInput, y: number): number {
   y += 6;
   p.hline(y);
   y += 14;
-  // Latest months first, as many as fit on the summary page.
-  const months = [...summary.byMonth].reverse().slice(0, 8);
+  // Latest months first, as many as fit above the footer; the earlier ones share the last row.
+  const months = topWithRest([...summary.byMonth].reverse(), Math.floor((H - 44 - y) / 18) + 1, (rest) => ({
+    month: labels.others(rest.length),
+    income: rest.reduce((n, m) => n + m.income, 0),
+    expense: rest.reduce((n, m) => n + m.expense, 0),
+  }));
   for (const m of months) {
-    p.text(m.month, cols[0].x, y, { size: 10, ltr: true });
+    p.text(m.month, cols[0].x, y, { size: 10 });
     p.text(money(m.income, currency), cols[1].x, y, { size: 10, align: 'end', ltr: true, color: INCOME });
     p.text(money(m.expense, currency), cols[2].x, y, { size: 10, align: 'end', ltr: true, color: EXPENSE });
     const net = m.income - m.expense;

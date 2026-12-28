@@ -281,12 +281,10 @@ export class TransactionsComponent implements OnChanges, OnDestroy {
   }
 
   private resolveCategory(t: Expense): any {
-    let cat = (t as any)?.category;
-    if (typeof cat === 'string') {
-      const found = this.categories.find((c) => c._id === cat);
-      if (found) return found;
-    }
-    return cat;
+    // The copy inside a stored record keeps the old name after a rename.
+    const cat = (t as any)?.category;
+    const id = typeof cat === 'string' ? cat : cat?._id;
+    return (id && this.categories.find((c) => c._id === id)) || cat;
   }
 
   getCategoryName(t: Expense): string {

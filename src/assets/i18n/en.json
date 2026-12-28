@@ -1253,6 +1253,13 @@
     "FOUND": "{{n}} found"
   },
   "EXPORT": {
+    "OTHERS": "{{n}} others",
+    "SOURCE_MANUAL": "Added by hand",
+    "SOURCE_RECEIPT": "Receipt",
+    "SOURCE_NOTIFICATION": "Bank notification",
+    "SOURCE_SMS": "Bank message",
+    "SOURCE_VOICE": "Voice",
+    "SOURCE_RECURRING": "Recurring",
     "TITLE": "Export data",
     "SUBTITLE": "Download your transactions as a spreadsheet or a printable summary. Files are created on this device and work offline.",
     "LOCKED_MSG": "Exporting your data is available in the Pro plan and above.",

@@ -115,8 +115,8 @@ export function buildExportRows(
   accountNames: ReadonlyMap<string, string> = new Map()
 ): ExportRow[] {
   const byId = new Map<string, RawCategory>();
+  // Deleted categories stay in: their records still need the name, and the type that says income.
   for (const c of categories) {
-    if (c._isDeleted) continue;
     if (c._id) byId.set(String(c._id), c);
     if (c._clientId) byId.set(String(c._clientId), c);
   }
@@ -131,8 +131,9 @@ export function buildExportRows(
     if (range.end && when >= range.end) continue;
 
     const ref = e.category;
-    const cat: RawCategory | undefined =
-      ref && typeof ref === 'object' ? ref : byId.get(String(ref ?? ''));
+    // The copy inside a record keeps the name the category had then: the category itself wins.
+    const copy = ref && typeof ref === 'object' ? ref : undefined;
+    const cat = byId.get(String(copy ? copy._id ?? copy._clientId : ref ?? '')) ?? copy;
     rows.push({
       date: localDateKey(when),
       type: cat?.type === 'income' ? 'income' : 'expense',
@@ -145,6 +146,11 @@ export function buildExportRows(
   }
   rows.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
   return rows;
+}
+
+/** The first rows, with everything after them added up in a last one, so a short table still sums to the total. */
+export function topWithRest<T>(rows: T[], max: number, merge: (rest: T[]) => T): T[] {
+  return rows.length <= max ? rows : [...rows.slice(0, max - 1), merge(rows.slice(max - 1))];
 }
 
 export function summarize(rows: ExportRow[]): ExportSummary {
@@ -218,6 +224,8 @@ export interface CsvLabels {
   expense: string;
   account?: string;
   source?: string;
+  /** How each `ExportRow.source` is written; an unknown one stays as stored. */
+  sources?: Record<string, string>;
 }
 
 /** UTF-8 CSV with a BOM so Excel reads Arabic text correctly. */
@@ -242,7 +250,7 @@ export function toCsv(rows: ExportRow[], labels: CsvLabels): string {
       // Numbers are written plain (no quotes) so spreadsheets keep them numeric.
       r.amount.toFixed(Number.isInteger(roundMoney(r.amount * 100)) ? 2 : 3),
       ...(labels.account ? [csvCell(r.account ?? '')] : []),
-      ...(labels.source ? [csvCell(r.source ?? 'manual')] : []),
+      ...(labels.source ? [csvCell(labels.sources?.[r.source ?? 'manual'] ?? r.source ?? 'manual')] : []),
     ].join(',')
   );
   return '﻿' + [header, ...lines].join('\r\n') + '\r\n';
