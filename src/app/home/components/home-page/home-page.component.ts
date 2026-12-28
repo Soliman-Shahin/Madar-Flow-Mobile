@@ -258,7 +258,7 @@ export class HomePageComponent
   ]).pipe(
     switchMap(([month, profile]) => {
       if (!profile) {
-        return of({ income: 0, expenses: 0, balance: 0 });
+        return of({ income: 0, expenses: 0, balance: 0, expected: 0 });
       }
 
       // Summary tab always uses month/year (no custom ranges)
@@ -277,7 +277,10 @@ export class HomePageComponent
       return forkJoin({ totals: totals$, received: received$ }).pipe(
         map(({ totals, received }) => {
           const base = totals ?? { income: 0, expenses: 0, balance: 0 };
-          const result = this.dashboard.withProfileIncome(base, profile, received);
+          const result = this.dashboard.withProfileIncome(base, profile, received, {
+            start: new Date(month.year, month.month - 1, 1),
+            end: new Date(month.year, month.month, 1),
+          });
           return result;
         }),
         tap(() => (this.summaryError = null)),
@@ -319,7 +322,7 @@ export class HomePageComponent
   ]).pipe(
     switchMap(([month, profile]) => {
       if (!profile) {
-        return of({ income: 0, expenses: 0, balance: 0 });
+        return of({ income: 0, expenses: 0, balance: 0, expected: 0 });
       }
 
       // Use custom date range if provided, otherwise use month/year
@@ -332,18 +335,27 @@ export class HomePageComponent
           ? new Date(month.endDate)
           : new Date(month.year, month.month, 1);
 
+      // a long range must not let an older deposit stand for this month's one
+      const now = new Date();
       return forkJoin({
         totals: this.dashboard.totalsForRange(startDate, endDate),
         income: this.dashboard.incomeTransactionsForRange(startDate, endDate),
+        thisMonth: this.dashboard.incomeTransactionsForRange(
+          new Date(now.getFullYear(), now.getMonth(), 1),
+          new Date(now.getFullYear(), now.getMonth() + 1, 1)
+        ),
       })
         .pipe(
-          map(({ totals, income }) => {
+          map(({ totals, income, thisMonth }) => {
             const base = {
               income: income.sum,
               expenses: Number(totals?.expenses ?? 0),
               balance: income.sum - Number(totals?.expenses ?? 0),
             };
-            return this.dashboard.withProfileIncome(base, profile, income.labels);
+            return this.dashboard.withProfileIncome(base, profile, thisMonth.labels, {
+              start: startDate,
+              end: endDate,
+            });
           })
         )
         .pipe(

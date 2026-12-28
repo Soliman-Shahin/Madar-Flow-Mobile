@@ -94,11 +94,15 @@ export class DashboardFacade {
    * Profile salary is stored separately from expense transactions. The API
    * totals endpoint aggregates transaction categories only, so callers must
    * combine the two sources consistently.
+   * Listed income is only expected while its month is running: a period that does
+   * not contain today counts what was recorded and nothing else.
    */
   withProfileIncome(
     totals: { income: number; expenses: number; balance: number },
     profile: { salary?: Array<{ label?: string; amount?: number }> | number } | null,
-    receivedLabels?: Set<string>
+    receivedLabels: Set<string> | undefined,
+    period: { start: Date; end: Date },
+    now: Date = new Date()
   ) {
     const salaryEntries = Array.isArray(profile?.salary)
       ? profile.salary
@@ -106,12 +110,14 @@ export class DashboardFacade {
       ? [{ amount: profile.salary }]
       : [];
     // an income already recorded as a deposit this month counts once, as the real amount
-    const salaryIncome = expectedIncomeNotYetReceived(salaryEntries as ListedIncome[], receivedLabels);
-    const income = totals.income + salaryIncome;
+    const running = period.start <= now && now < period.end;
+    const expected = running ? expectedIncomeNotYetReceived(salaryEntries as ListedIncome[], receivedLabels) : 0;
+    const income = totals.income + expected;
     return {
       income,
       expenses: totals.expenses,
       balance: income - totals.expenses,
+      expected,
     };
   }
 

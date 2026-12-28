@@ -24,6 +24,7 @@
     "LESS_THAN_SAME": "{{value}}% less than the same days last month",
     "MORE_THAN_SAME": "{{value}}% more than the same days last month",
     "DAYS_LEFT_LABEL": "Days left",
+    "EXPECTED_INCOME": "Expected income",
     "DAYS_LEFT": "Days left: {{n}}",
     "LESS_THAN_LAST": "{{value}}% less than last month",
     "MORE_THAN_LAST": "{{value}}% more than last month",

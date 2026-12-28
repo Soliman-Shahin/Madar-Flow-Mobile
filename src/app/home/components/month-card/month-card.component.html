@@ -4,7 +4,7 @@
   <h2 id="mc-title" class="visually-hidden">{{ monthLabel() }}</h2>
   <dl class="mc__cols">
     <div>
-      <dt>{{ 'LEDGER.INCOME' | translate }}</dt>
+      <dt>{{ (expected() > 0 ? 'LEDGER.EXPECTED_INCOME' : 'LEDGER.INCOME') | translate }}</dt>
       <dd class="mc__good">
         <app-amount size="md" kind="neutral" [showSign]="false" [value]="income()" [masked]="masked()" [maskedLabel]="'LEDGER.HIDDEN_AMOUNT' | translate" />
       </dd>
@@ -41,7 +41,7 @@
 
   <dl class="mc__facts">
     <div class="mc__fact">
-      <dt>{{ 'LEDGER.INCOME' | translate }}</dt>
+      <dt>{{ (expected() > 0 ? 'LEDGER.EXPECTED_INCOME' : 'LEDGER.INCOME') | translate }}</dt>
       <dd>
         <app-amount size="md" kind="neutral" [showSign]="false" [value]="income()" [currency]="currency()" [masked]="masked()" [maskedLabel]="'LEDGER.HIDDEN_AMOUNT' | translate" />
       </dd>
