@@ -1078,6 +1078,11 @@
     "PRIVACY_CHANGES_BODY": "This policy may be updated when the product or its data handling changes. The displayed last-updated date identifies this version of the policy."
   },
   "SUBSCRIPTION": {
+    "PLAN_ABOUT": {
+      "free": "Get started with the essentials. Track your daily expenses for free.",
+      "pro": "Unlock advanced features for power users. Perfect for professionals.",
+      "premium": "Get everything unlimited. The ultimate expense tracking experience."
+    },
     "PLAN_EXPIRED_MSG": "Your account now has the Free plan's limits. All your records are still here.",
     "MORE_FEATURES": "+{{n}} more",
     "TITLE": "Subscription plans",

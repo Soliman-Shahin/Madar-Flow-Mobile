@@ -40,6 +40,15 @@ export class PlanCardComponent {
     return Number.isNaN(d.getTime()) ? '' : new Intl.DateTimeFormat(this.t.currentLang || undefined, { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
   }
 
+  /** The server writes descriptions in English only, so Arabic has its own for the plans we ship. */
+  // shortcut: an Admin edit does not reach Arabic; add an Arabic field to the plan if they start changing
+  get description(): string {
+    if (!this.t.currentLang?.startsWith('ar')) return this.plan.description;
+    const key = `SUBSCRIPTION.PLAN_ABOUT.${this.plan.slug}`;
+    const text = this.t.instant(key);
+    return text === key ? this.plan.description : text;
+  }
+
   onPurchase(pkg: StorePackage) {
     this.purchase.emit(pkg);
   }
