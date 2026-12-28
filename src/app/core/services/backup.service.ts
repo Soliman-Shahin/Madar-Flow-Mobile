@@ -80,12 +80,7 @@ export class BackupService {
     encrypt: boolean = false,
     password?: string
   ): Observable<BackupData> {
-    return from(
-      this.buildBackup(encrypt, password).then((backup) => {
-        this.saveBackupMetadata(backup);
-        return backup;
-      })
-    );
+    return from(this.buildBackup(encrypt, password));
   }
 
   /**
@@ -168,15 +163,20 @@ export class BackupService {
     }
   }
 
-  /** Saves the file: a download in the browser, the share sheet on a phone. */
-  exportBackup(backup: BackupData, title: string): Promise<ExportOutcome> {
+  /**
+   * Saves the file: a download in the browser, the share sheet on a phone.
+   * The history lists only files that were kept.
+   */
+  async exportBackup(backup: BackupData, title: string): Promise<ExportOutcome> {
     const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-    return this.fileShare.deliver(
+    const outcome = await this.fileShare.deliver(
       `madar-flow-backup-${timestamp}.json`,
       'application/json',
       JSON.stringify(backup, null, 2),
       title
     );
+    if (outcome !== 'cancelled') this.saveBackupMetadata(backup);
+    return outcome;
   }
 
   /**

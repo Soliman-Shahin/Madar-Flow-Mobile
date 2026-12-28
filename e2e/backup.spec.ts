@@ -10,7 +10,8 @@ const API = (process.env.E2E_API_TARGET || 'http://localhost:3111') + '/v1';
 async function createBackup(page: Page): Promise<string> {
   await page.goto('/settings/backup');
   await page.getByRole('button', { name: /New backup/ }).click();
-  await page.locator('ion-alert input').fill(PASSWORD);
+  await page.locator('ion-alert input').first().fill(PASSWORD);
+  await page.locator('ion-alert input').last().fill(PASSWORD);
   const download = page.waitForEvent('download');
   await page.locator('ion-alert').getByRole('button', { name: 'Create' }).click();
   return (await download).path();

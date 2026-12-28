@@ -993,6 +993,7 @@
     "CREATE_ALERT_TITLE": "Create backup",
     "CREATE_ALERT_MSG": "Choose a backup encryption password. This is separate from your account password. You will need it to restore this file.",
     "PASSWORD_PLACEHOLDER": "Backup encryption password",
+    "PASSWORD_AGAIN": "Type the password again",
     "PASSWORD_REQUIRED": "Password is required for encrypted backup",
     "PLAIN_TITLE": "Save without a password?",
     "PLAIN_MSG": "The file will not be encrypted: anyone who gets it can read all your records.",

@@ -37,8 +37,12 @@ describe('BackupRestoreComponent', () => {
     const { c, alert, toast, loading } = open();
     expect(c.driveAllowed).toBeFalse();
     const plain = [{ press: 'COMMON.CREATE', type: {} }, { press: 'BACKUP.PLAIN_ACTION' }];
+    // a mistyped password: nothing is written
+    alert.answers = [{ press: 'COMMON.CREATE', type: { password: 'pw', again: 'pq' } }];
+    await c.createBackup();
+    expect([backup.createFullBackup.calls.count(), toast.presentWarningToast.calls.count()]).toEqual([0, 1]);
     // an empty password, then no: nothing is written
-    alert.answers = [{ press: 'COMMON.CREATE', type: {} }, { press: 'COMMON.CANCEL' }, { press: 'COMMON.CREATE', type: { password: 'pw' } }, ...plain, ...plain, ...plain];
+    alert.answers = [{ press: 'COMMON.CREATE', type: {} }, { press: 'COMMON.CANCEL' }, { press: 'COMMON.CREATE', type: { password: 'pw', again: 'pw' } }, ...plain, ...plain, ...plain];
     await c.createBackup();
     await settle();
     expect(backup.createFullBackup).not.toHaveBeenCalled();
@@ -55,7 +59,7 @@ describe('BackupRestoreComponent', () => {
     backup.exportBackup.and.rejectWith(new Error('disk full'));
     await c.createBackup();
     await settle();
-    expect(toast.presentWarningToast).toHaveBeenCalled();
+    expect(toast.presentWarningToast).toHaveBeenCalledTimes(2);
     spyOn(console, 'error');
     backup.createFullBackup.and.returnValue(throwError(() => new Error('x')));
     await c.createBackup();

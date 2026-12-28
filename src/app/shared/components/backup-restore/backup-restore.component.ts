@@ -174,6 +174,11 @@ export class BackupRestoreComponent extends BaseComponent implements OnInit {
             'BACKUP.PASSWORD_PLACEHOLDER'
           ),
         },
+        {
+          name: 'again',
+          type: 'password',
+          placeholder: this.translateService.instant('BACKUP.PASSWORD_AGAIN'),
+        },
       ],
       buttons: [
         {
@@ -185,8 +190,17 @@ export class BackupRestoreComponent extends BaseComponent implements OnInit {
           text: this.translateService.instant('COMMON.CREATE'),
           cssClass: 'backup-restore-alert-action',
           handler: (data: any) => {
+            // nobody can open the file with a mistyped password, so it is asked for twice
+            if ((data.password || '') !== (data.again || '')) {
+              this.toastService.presentWarningToast(
+                'bottom',
+                this.translateService.instant('AUTH.PASSWORD_MISMATCH')
+              );
+              return false;
+            }
             if (data.password) this.performBackup(true, data.password);
             else void this.confirmPlainBackup();
+            return true;
           },
         },
       ],
@@ -224,7 +238,6 @@ export class BackupRestoreComponent extends BaseComponent implements OnInit {
     this.backupService.createFullBackup(encrypt, password).subscribe({
       next: async (backup) => {
         this.setLoading(false);
-        this.loadHistory();
 
         // Export immediately
         try {
@@ -234,6 +247,8 @@ export class BackupRestoreComponent extends BaseComponent implements OnInit {
           );
           // closing the share sheet means the file was not kept anywhere
           if (outcome === 'cancelled') return;
+          this.loadHistory();
+          this.cdr.markForCheck();
           this.toastService.presentSuccessToast(
             'bottom',
             this.translateService.instant('BACKUP.SUCCESS_CREATE')
