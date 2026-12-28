@@ -34,8 +34,9 @@
   align-items: center;
   gap: var(--mf-space-2);
   padding-inline-end: var(--mf-space-3);
-  // The buttons leave no room beside the title: the amount goes under it, lined up with it while it fits.
-  --mf-row-end-start: clamp(0px, 100% - 8.5em * var(--mf-text-zoom, 1), 36px + var(--mf-space-3));
+  // The buttons leave no room beside the title: the amount goes under it, lined up with it, or with the
+  // icon when there is no room for a long figure (* 999: one or the other, nothing in between).
+  --mf-row-end-start: clamp(0px, (100% - 8.5em * var(--mf-text-zoom, 1) - 36px - var(--mf-space-3)) * 999, 36px + var(--mf-space-3));
 
   ion-item {
     flex: 1;
