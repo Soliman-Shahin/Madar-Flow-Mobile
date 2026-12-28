@@ -8,10 +8,18 @@
         [attr.aria-label]="'COMMON.BACK' | translate"
       ></ion-back-button>
     </ion-buttons>
-    
+    <!-- repeats the h1 once it has scrolled away -->
+    <ion-title aria-hidden="true" [class.pf-head-title--hidden]="!titled">{{
+      "PROFILE.MY_ACCOUNT" | translate
+    }}</ion-title>
   </ion-toolbar>
 </ion-header>
-<ion-content class="profile-content" [fullscreen]="true">
+<ion-content
+  class="profile-content"
+  [fullscreen]="true"
+  [scrollEvents]="true"
+  (ionScroll)="titled = $any($event).detail.scrollTop > 60"
+>
   <div class="profile-main">
     <h1 class="pf-title">{{ "PROFILE.MY_ACCOUNT" | translate }}</h1>
     @if (vm.isLoadingProfile) {
