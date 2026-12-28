@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
 import { IonicModule } from '@ionic/angular';
 import { TranslateModule } from '@ngx-translate/core';
 import { AmountComponent } from 'src/app/shared/ui/amount/amount.component';
@@ -12,7 +11,7 @@ import { ExpenseComparison } from 'src/app/shared/models/expense-comparison.mode
 @Component({
   selector: 'app-month-card',
   standalone: true,
-  imports: [DecimalPipe, IonicModule, TranslateModule, AmountComponent],
+  imports: [IonicModule, TranslateModule, AmountComponent],
   templateUrl: './month-card.component.html',
   styleUrls: ['./month-card.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -24,7 +24,7 @@
     "LESS_THAN_SAME": "أقل بنسبة {{value}}٪ من نفس الأيام في الشهر الماضي",
     "MORE_THAN_SAME": "أكثر بنسبة {{value}}٪ من نفس الأيام في الشهر الماضي",
     "DAYS_LEFT_LABEL": "الأيام المتبقية",
-    "OF_WHICH_EXPECTED": "منها {{amount}} متوقع",
+    "EXPECTED_INCOME": "الدخل المتوقع",
     "DAYS_LEFT": "الأيام المتبقية: {{n}}",
     "LESS_THAN_LAST": "أقل بنسبة {{value}}٪ من الشهر الماضي",
     "MORE_THAN_LAST": "أكثر بنسبة {{value}}٪ من الشهر الماضي",
