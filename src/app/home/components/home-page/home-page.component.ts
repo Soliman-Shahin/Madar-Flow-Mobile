@@ -258,7 +258,7 @@ export class HomePageComponent
   ]).pipe(
     switchMap(([month, profile]) => {
       if (!profile) {
-        return of({ income: 0, expenses: 0, balance: 0 });
+        return of({ income: 0, expenses: 0, balance: 0, expected: 0 });
       }
 
       // Summary tab always uses month/year (no custom ranges)
@@ -322,7 +322,7 @@ export class HomePageComponent
   ]).pipe(
     switchMap(([month, profile]) => {
       if (!profile) {
-        return of({ income: 0, expenses: 0, balance: 0 });
+        return of({ income: 0, expenses: 0, balance: 0, expected: 0 });
       }
 
       // Use custom date range if provided, otherwise use month/year
