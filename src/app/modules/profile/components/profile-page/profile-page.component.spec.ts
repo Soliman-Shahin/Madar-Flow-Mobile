@@ -1,4 +1,5 @@
 import { BehaviorSubject, of, throwError } from 'rxjs';
+import { PlanService } from 'src/app/core/services/plan.service';
 import { ProfileService } from 'src/app/modules/profile/services/profile.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { bare, settle, stub } from 'src/testing/bare';
@@ -18,7 +19,7 @@ describe('ProfilePageComponent', () => {
       uploadAvatar: jasmine.createSpy('upload').and.returnValue(of({ avatarUrl: 'new.png' })),
       removeAvatar: jasmine.createSpy('remove').and.returnValue(of({})),
     };
-    const x = bare(ProfilePageComponent, [stub(ProfileService, service)]);
+    const x = bare(ProfilePageComponent, [stub(ProfileService, service), stub(PlanService, { currentPlan$: of(null), getMyPlan: () => Promise.resolve() })]);
     x.c.ngOnInit();
     let vm: any;
     x.c.vm$.subscribe((v) => (vm = v));

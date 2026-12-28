@@ -6,12 +6,6 @@
     <ion-title>
       <div class="header-title-container">
         <span class="main-title">{{ "VAULT.TITLE" | translate }}</span>
-        @if (rows.length) {
-        <span class="sub-title">{{
-          (rows.length === 1 ? "VAULT.COUNT_ONE" : "VAULT.COUNT_OTHER")
-            | translate : { n: rows.length }
-        }}</span>
-        }
       </div>
     </ion-title>
     <ion-buttons slot="end">

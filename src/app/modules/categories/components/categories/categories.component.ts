@@ -64,7 +64,6 @@ export class CategoriesComponent
   extends BaseListComponent<Category>
   implements OnInit
 {
-  readonly countKey = countKey;
   private actionSheetController = inject(ActionSheetController);
   private translate = inject(TranslateService);
   private planService = inject(PlanService);

@@ -8,20 +8,13 @@
         [attr.aria-label]="'COMMON.BACK' | translate"
       ></ion-back-button>
     </ion-buttons>
-    <!-- repeats the h1 once it has scrolled away -->
-    <ion-title aria-hidden="true" [class.pf-head-title--hidden]="!titled">{{
+    <ion-title role="heading" aria-level="1">{{
       "PROFILE.MY_ACCOUNT" | translate
     }}</ion-title>
   </ion-toolbar>
 </ion-header>
-<ion-content
-  class="profile-content"
-  [fullscreen]="true"
-  [scrollEvents]="true"
-  (ionScroll)="titled = $any($event).detail.scrollTop > 60"
->
+<ion-content class="profile-content" [fullscreen]="true">
   <div class="profile-main">
-    <h1 class="pf-title">{{ "PROFILE.MY_ACCOUNT" | translate }}</h1>
     @if (vm.isLoadingProfile) {
     <div
       role="status"
@@ -49,7 +42,8 @@
     </div>
     }
     <!-- ── Avatar Section (Overlapping Hero) ── -->
-    <div class="avatar-section profile-identity">
+    <div class="avatar-section profile-identity mf-orbit-card">
+      <app-orbit-lines />
       <div
         class="avatar-wrapper"
         [class.loading]="vm.isLoadingAvatar"
@@ -81,6 +75,14 @@
           hidden
           (change)="onAvatarSelected($event)"
         />
+        <button
+          class="pf-camera"
+          type="button"
+          (click)="openAvatarActions()"
+          [attr.aria-label]="'PROFILE.EDIT_AVATAR' | translate"
+        >
+          <ion-icon name="camera-outline" aria-hidden="true"></ion-icon>
+        </button>
       </div>
       @if (cropEditorOpen) {
       <ion-modal
@@ -159,15 +161,16 @@
         <p class="identity-email">
           <bdi dir="ltr">{{ personalForm.get("email")?.value }}</bdi>
         </p>
-        <button class="pf-link" type="button" (click)="openAvatarActions()" [attr.aria-label]="'PROFILE.EDIT_AVATAR' | translate">
-          {{ "PROFILE.CHANGE_PHOTO" | translate }}
-        </button>
-        @if (getMemberSince()) {
-        <span class="identity-member"
-          >{{ "PROFILE.STATS.MEMBER_SINCE" | translate }} ·
-          {{ getMemberSince() }}</span
-        >
-        }
+        <div class="pf-chips">
+          @if (planName$ | async; as planName) {
+          <span class="pf-chip pf-chip--plan">{{ planName }}</span>
+          } @if (getMemberSince()) {
+          <span class="pf-chip"
+            >{{ "PROFILE.STATS.MEMBER_SINCE" | translate }} ·
+            {{ getMemberSince() }}</span
+          >
+          }
+        </div>
       </div>
       }
     </div>

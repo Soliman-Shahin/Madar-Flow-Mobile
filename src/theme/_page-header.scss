@@ -56,14 +56,6 @@ ion-header.mf-page-header.mf-page-header {
     color: var(--mf-ink);
   }
 
-  .header-title-container .sub-title {
-    font-size: var(--mf-text-footnote);
-    font-weight: var(--mf-weight-medium);
-    letter-spacing: 0;
-    white-space: normal;
-    color: var(--mf-ink-3);
-  }
-
   ion-buttons ion-button {
     --color: var(--mf-primary) !important;
     min-width: 44px;
@@ -162,3 +154,58 @@ ion-header.mf-sub-header.mf-sub-header {
   }
 }
 
+// One header on every page: one short row, the title beside the back arrow (owner, 2026-12-28).
+// !important: the secondary screens' own mixins centre the title with a higher specificity.
+// :not(#_) outranks their padding, which is !important too.
+ion-header:is(.mf-page-header.mf-page-header, .mf-sub-header.mf-sub-header, .settings-header.settings-header):not(#_) {
+  ion-toolbar:first-of-type {
+    --min-height: 48px;
+    --padding-start: var(--mf-space-2);
+    --padding-end: var(--mf-space-2);
+  }
+
+  ion-toolbar:first-of-type ion-title {
+    position: static !important;
+    height: auto !important;
+    width: 100%;
+    min-width: 0;
+    padding: 0 var(--mf-space-2) !important;
+    font-family: var(--mf-font-sans);
+    font-size: var(--mf-text-headline) !important;
+    font-weight: var(--mf-weight-bold);
+    line-height: 1.5;
+    letter-spacing: 0;
+    text-align: start !important;
+    color: var(--mf-ink);
+  }
+
+  // one button box, so no page's row is taller than another's
+  ion-buttons > * {
+    height: 44px !important;
+    min-height: 44px !important;
+    margin: 0 !important;
+  }
+
+  ion-buttons[slot="start"] > * {
+    width: 44px;
+    min-width: 44px;
+    --padding-start: 0;
+    --padding-end: 0;
+  }
+
+  .header-title-container {
+    line-height: inherit;
+  }
+
+  .header-title-container .main-title {
+    font-size: inherit;
+    font-weight: inherit;
+    letter-spacing: 0;
+  }
+
+  ion-buttons[slot="start"] ion-icon,
+  ion-back-button::part(icon) {
+    margin: 0;
+    font-size: 24px;
+  }
+}
