@@ -838,7 +838,6 @@
     "SYNC_SUCCESS": "تمت المزامنة بنجاح",
     "SYNC_FAILED": "فشلت المزامنة",
     "SYNC_ERROR": "حدث خطأ في المزامنة",
-    "AUTO_SYNC": "المزامنة التلقائية",
     "ENABLE_AUTO_SYNC": "تفعيل المزامنة التلقائية",
     "AUTO_SYNC_DESC": "مزامنة البيانات تلقائياً عند الاتصال بالإنترنت",
     "SYNC_INTERVAL": "فترة المزامنة",
@@ -861,7 +860,6 @@
     "BATCH_SIZE_DESC": "العناصر التي يتم جلبها في كل طلب مزامنة",
     "CREATE_BACKUP_DESC": "تصدير نسخة احتياطية محلية",
     "CLEAR_OFFLINE_DATA_DESC": "إزالة النسخ المحلية غير المتصلة",
-    "STORAGE_INFO": "معلومات التخزين",
     "LOCAL_STORAGE": "التخزين المحلي",
     "OFFLINE_STORAGE": "التخزين غير المتصل",
     "PENDING_SYNC": "المزامنة المعلقة",
@@ -941,7 +939,11 @@
     "OFFLINE": "غير متصل",
     "BACKEND_CONNECTED": "متصل بالخادم",
     "BACKEND_UNREACHABLE": "الخادم غير متاح",
-    "NO_INTERNET": "لا يوجد اتصال بالإنترنت"
+    "NO_INTERNET": "لا يوجد اتصال بالإنترنت",
+    "STATE_OK": "كل بياناتك متزامنة",
+    "STATE_WAITING": "في انتظار المزامنة: {{count}}",
+    "STATE_NEVER": "لم تتم المزامنة بعد",
+    "STATE_OFFLINE": "لا يوجد اتصال بالإنترنت"
   },
   "ERROR_CODES": {
     "AUTH_MISSING_OR_INVALID_HEADER": "رأس التوثيق مفقود أو غير صالح.",

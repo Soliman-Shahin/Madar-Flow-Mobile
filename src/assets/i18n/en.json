@@ -837,7 +837,6 @@
     "SYNC_SUCCESS": "Sync completed successfully",
     "SYNC_FAILED": "Sync failed",
     "SYNC_ERROR": "Sync error occurred",
-    "AUTO_SYNC": "Auto sync",
     "ENABLE_AUTO_SYNC": "Enable automatic sync",
     "AUTO_SYNC_DESC": "Automatically sync data when online",
     "SYNC_INTERVAL": "Sync interval",
@@ -860,7 +859,6 @@
     "BATCH_SIZE_DESC": "Items fetched per sync request",
     "CREATE_BACKUP_DESC": "Export a local backup",
     "CLEAR_OFFLINE_DATA_DESC": "Remove local offline copies",
-    "STORAGE_INFO": "Storage information",
     "LOCAL_STORAGE": "Local storage",
     "OFFLINE_STORAGE": "Offline storage",
     "PENDING_SYNC": "Pending sync",
@@ -940,7 +938,11 @@
     "OFFLINE": "Offline",
     "BACKEND_CONNECTED": "Connected to server",
     "BACKEND_UNREACHABLE": "Server unreachable",
-    "NO_INTERNET": "No internet connection"
+    "NO_INTERNET": "No internet connection",
+    "STATE_OK": "Everything is synced",
+    "STATE_WAITING": "Waiting to sync: {{count}}",
+    "STATE_NEVER": "Not synced yet",
+    "STATE_OFFLINE": "You are offline"
   },
   "ERROR_CODES": {
     "AUTH_MISSING_OR_INVALID_HEADER": "Authentication header is missing or invalid.",

@@ -47,10 +47,79 @@ import { APP_ROUTES } from 'src/app/core/constants';
         (ngSubmit)="saveSettings()"
         class="settings-container"
       >
-        <div class="section-label">{{ 'SYNC.AUTO_SYNC' | translate }}</div>
+        @let meta = syncMetadata$ | async;
+        @let waiting = (meta?.pendingCount ?? 0) + ((limitedCount | async) ?? 0);
+        @let online = syncService.isOnlineStatus();
+        <section class="sy-hero" aria-live="polite">
+          <span class="sy-hero__mark" [class.sy-hero__mark--ok]="online && !waiting && meta?.lastSyncTime" aria-hidden="true">
+            <ion-icon [name]="!online ? 'cloud-offline-outline' : waiting ? 'cloud-upload-outline' : meta?.lastSyncTime ? 'checkmark' : 'sync-outline'"></ion-icon>
+          </span>
+          <h2>
+            {{ (!online ? 'SYNC.STATE_OFFLINE' : waiting ? 'SYNC.STATE_WAITING' : meta?.lastSyncTime ? 'SYNC.STATE_OK' : 'SYNC.STATE_NEVER') | translate : { count: waiting } }}
+          </h2>
+          @if (meta?.lastSyncTime) {
+          <p>{{ 'SYNC.LAST_SUCCESSFUL_SYNC' | translate }}: <bdi>{{ meta?.lastSyncTime | date : 'medium' : undefined : currentLang }}</bdi></p>
+          }
+          <ion-button
+            expand="block"
+            type="button"
+            class="sy-hero__now"
+            (click)="forceSync()"
+            [disabled]="!online || syncService.isSyncInProgress()"
+            [attr.aria-busy]="syncService.isSyncInProgress()"
+          >
+            @if (syncService.isSyncInProgress()) {
+            <ion-spinner name="crescent" slot="start"></ion-spinner>
+            {{ 'SYNC.SYNCING' | translate }}
+            } @else {
+            <ion-icon name="sync-outline" slot="start"></ion-icon>
+            {{ 'SYNC.SYNC_NOW' | translate }}
+            }
+          </ion-button>
+        </section>
+
+        @if ((limitedCount | async); as count) {
+        <div class="section-label">{{ 'SYNC.LIMITED_TITLE' | translate }}</div>
         <ion-list inset="true" class="premium-list">
           <ion-item lines="none">
-            <div slot="start" class="icon-wrapper color-cyan">
+            <div slot="start" class="icon-wrapper color-blue">
+              <ion-icon name="alert-circle-outline"></ion-icon>
+            </div>
+            <ion-label class="ion-text-wrap">
+              <h3>{{ 'SYNC.LIMITED_COUNT' | translate : { count: count } }}</h3>
+              <p>{{ 'SYNC.LIMITED_HINT' | translate }}</p>
+            </ion-label>
+          </ion-item>
+          <ion-item
+            lines="none"
+            button="true"
+            detail="false"
+            (click)="retryLimited()"
+          >
+            <div slot="start" class="icon-wrapper color-blue">
+              <ion-icon name="refresh-outline"></ion-icon>
+            </div>
+            <ion-label>{{ 'SYNC.LIMITED_RETRY' | translate }}</ion-label>
+          </ion-item>
+          <ion-item
+            lines="none"
+            button="true"
+            detail="false"
+            (click)="discardLimited()"
+          >
+            <div slot="start" class="icon-wrapper color-red">
+              <ion-icon name="trash-outline"></ion-icon>
+            </div>
+            <ion-label color="danger">{{
+              'SYNC.LIMITED_DISCARD' | translate
+            }}</ion-label>
+          </ion-item>
+        </ion-list>
+        }
+
+        <ion-list inset="true" class="premium-list">
+          <ion-item lines="none">
+            <div slot="start" class="icon-wrapper color-blue">
               <ion-icon name="sync"></ion-icon>
             </div>
             <ion-label>
@@ -90,12 +159,6 @@ import { APP_ROUTES } from 'src/app/core/constants';
             </ion-select>
           </ion-item>
           }
-        </ion-list>
-
-        <div class="section-label">
-          {{ 'SYNC.CONFLICT_RESOLUTION' | translate }}
-        </div>
-        <ion-list inset="true" class="premium-list">
           <ion-item
             lines="none"
             button="true"
@@ -104,7 +167,7 @@ import { APP_ROUTES } from 'src/app/core/constants';
             [attr.aria-label]="'SYNC.CONFLICT_STRATEGY' | translate"
             class="conflict-navigation-row"
           >
-            <div slot="start" class="icon-wrapper color-red">
+            <div slot="start" class="icon-wrapper color-blue">
               <ion-icon name="git-compare"></ion-icon>
             </div>
             <ion-label>
@@ -114,49 +177,15 @@ import { APP_ROUTES } from 'src/app/core/constants';
           </ion-item>
         </ion-list>
 
-        @if ((limitedCount | async); as count) {
-        <div class="section-label">{{ 'SYNC.LIMITED_TITLE' | translate }}</div>
+        <details class="sy-advanced">
+          <summary>
+            <ion-icon name="options-outline" aria-hidden="true"></ion-icon>
+            <span>{{ 'SYNC.ADVANCED' | translate }}</span>
+            <ion-icon name="chevron-down" class="sy-advanced__caret" aria-hidden="true"></ion-icon>
+          </summary>
         <ion-list inset="true" class="premium-list">
           <ion-item lines="none">
-            <div slot="start" class="icon-wrapper color-orange">
-              <ion-icon name="alert-circle-outline"></ion-icon>
-            </div>
-            <ion-label class="ion-text-wrap">
-              <h3>{{ 'SYNC.LIMITED_COUNT' | translate : { count: count } }}</h3>
-              <p>{{ 'SYNC.LIMITED_HINT' | translate }}</p>
-            </ion-label>
-          </ion-item>
-          <ion-item
-            lines="none"
-            button="true"
-            detail="false"
-            (click)="retryLimited()"
-          >
             <div slot="start" class="icon-wrapper color-blue">
-              <ion-icon name="refresh-outline"></ion-icon>
-            </div>
-            <ion-label>{{ 'SYNC.LIMITED_RETRY' | translate }}</ion-label>
-          </ion-item>
-          <ion-item
-            lines="none"
-            button="true"
-            detail="false"
-            (click)="discardLimited()"
-          >
-            <div slot="start" class="icon-wrapper color-red">
-              <ion-icon name="trash-outline"></ion-icon>
-            </div>
-            <ion-label color="danger">{{
-              'SYNC.LIMITED_DISCARD' | translate
-            }}</ion-label>
-          </ion-item>
-        </ion-list>
-        }
-
-        <div class="section-label">{{ 'SYNC.ADVANCED' | translate }}</div>
-        <ion-list inset="true" class="premium-list">
-          <ion-item lines="none">
-            <div slot="start" class="icon-wrapper color-green">
               <ion-icon name="layers"></ion-icon>
             </div>
             <ion-label>
@@ -173,12 +202,8 @@ import { APP_ROUTES } from 'src/app/core/constants';
               class="right-align-input"
             ></ion-input>
           </ion-item>
-        </ion-list>
-
-        <div class="section-label">{{ 'SYNC.STORAGE_INFO' | translate }}</div>
-        <ion-list inset="true" class="premium-list">
           <ion-item lines="none">
-            <div slot="start" class="icon-wrapper color-dark">
+            <div slot="start" class="icon-wrapper color-blue">
               <ion-icon name="folder"></ion-icon>
             </div>
             <ion-label>
@@ -186,80 +211,13 @@ import { APP_ROUTES } from 'src/app/core/constants';
               <p>{{ storageSize | async | number : '1.2-2' }} KB</p>
             </ion-label>
           </ion-item>
-
           <ion-item lines="none">
             <div slot="start" class="icon-wrapper color-blue">
-              <ion-icon name="time"></ion-icon>
-            </div>
-            <ion-label>
-              <h3>{{ 'SYNC.LAST_SUCCESSFUL_SYNC' | translate }}</h3>
-              <p>
-                {{
-                  (syncMetadata$ | async)?.lastSyncTime
-                    ? ((syncMetadata$ | async)?.lastSyncTime
-                      | date : 'medium' : undefined : currentLang)
-                    : ('SYNC.NEVER' | translate)
-                }}
-              </p>
-            </ion-label>
-          </ion-item>
-
-          <ion-item lines="none">
-            <div slot="start" class="icon-wrapper color-orange">
               <ion-icon name="cloud-upload"></ion-icon>
             </div>
             <ion-label>
               <h3>{{ 'SYNC.PENDING_SYNC' | translate }}</h3>
               <p>{{ pendingCount | async }} {{ 'SYNC.ITEMS' | translate }}</p>
-            </ion-label>
-          </ion-item>
-        </ion-list>
-
-        <div class="mf-sync-actions">
-          <ion-button
-            expand="block"
-            type="submit"
-            class="mf-sync-primary"
-            [disabled]="!hasUnsavedChanges"
-            [attr.aria-disabled]="!hasUnsavedChanges"
-          >
-            <ion-icon name="save-outline" slot="start"></ion-icon>
-            {{ 'COMMON.SAVE' | translate }}
-          </ion-button>
-
-          <ion-button
-            expand="block"
-            type="button"
-            class="mf-sync-secondary"
-            (click)="forceSync()"
-            [disabled]="
-              !syncService.isOnlineStatus() || syncService.isSyncInProgress()
-            "
-            [attr.aria-busy]="syncService.isSyncInProgress()"
-          >
-            @if (syncService.isSyncInProgress()) {
-            <ion-spinner name="crescent" slot="start"></ion-spinner>
-            {{ 'SYNC.SYNCING' | translate }}
-            } @else {
-            <ion-icon name="sync-outline" slot="start"></ion-icon>
-            {{ 'SYNC.SYNC_NOW' | translate }}
-            }
-          </ion-button>
-        </div>
-
-        <ion-list inset="true" class="premium-list mf-sync-tools">
-          <ion-item
-            lines="none"
-            button="true"
-            detail="true"
-            routerLink="/settings/backup"
-          >
-            <div slot="start" class="icon-wrapper color-indigo">
-              <ion-icon name="download-outline"></ion-icon>
-            </div>
-            <ion-label>
-              <h3>{{ 'SYNC.CREATE_BACKUP' | translate }}</h3>
-              <p>{{ 'SYNC.CREATE_BACKUP_DESC' | translate }}</p>
             </ion-label>
           </ion-item>
           <ion-item
@@ -274,6 +232,31 @@ import { APP_ROUTES } from 'src/app/core/constants';
             <ion-label color="danger">
               <h3>{{ 'SYNC.CLEAR_OFFLINE_DATA' | translate }}</h3>
               <p>{{ 'SYNC.CLEAR_OFFLINE_DATA_DESC' | translate }}</p>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+        </details>
+
+        @if (hasUnsavedChanges) {
+        <ion-button expand="block" type="submit" class="sy-save">
+          <ion-icon name="save-outline" slot="start"></ion-icon>
+          {{ 'COMMON.SAVE' | translate }}
+        </ion-button>
+        }
+
+        <ion-list inset="true" class="premium-list">
+          <ion-item
+            lines="none"
+            button="true"
+            detail="true"
+            routerLink="/settings/backup"
+          >
+            <div slot="start" class="icon-wrapper color-blue">
+              <ion-icon name="download-outline"></ion-icon>
+            </div>
+            <ion-label>
+              <h3>{{ 'SYNC.CREATE_BACKUP' | translate }}</h3>
+              <p>{{ 'SYNC.CREATE_BACKUP_DESC' | translate }}</p>
             </ion-label>
           </ion-item>
         </ion-list>
