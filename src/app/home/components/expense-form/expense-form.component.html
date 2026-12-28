@@ -24,7 +24,7 @@
     </header>
 
     <!-- Type -->
-    <div class="mf-form__type" role="group" (mousedown)="$event.preventDefault()">
+    <div class="mf-form__type" role="group" (mousedown)="$event.preventDefault()" (click)="closeKeyboard()">
       <button
         type="button"
         class="mf-form__type-btn"
@@ -82,7 +82,7 @@
       }
       @if (!isEditMode) {
       <!-- the other ways in; typing is the figure itself -->
-      <div class="mf-form__modes" (mousedown)="$event.preventDefault()">
+      <div class="mf-form__modes" (mousedown)="$event.preventDefault()" (click)="closeKeyboard()">
         @if (voiceSupported) {
         <button type="button" class="mf-form__mode" (click)="startVoice()">
           <span class="mf-form__mode-icon"><ion-icon name="mic-outline" aria-hidden="true"></ion-icon></span>
@@ -106,7 +106,7 @@
     }
 
     <!-- One-tap categories. mousedown must not take the focus: the closing keyboard moves the form and the tap is lost -->
-    <div class="mf-form__cats-head" (mousedown)="$event.preventDefault()">
+    <div class="mf-form__cats-head" (mousedown)="$event.preventDefault()" (click)="closeKeyboard()">
       <span aria-hidden="true">{{ "EXPENSE.CATEGORY" | translate }}</span>
       <button type="button" class="mf-form__all" id="cat-select-trigger" (click)="openCategoryPopover($event)">
         {{ "EXPENSE.ALL_CATEGORIES" | translate }}
@@ -117,7 +117,7 @@
       class="mf-form__tiles"
       role="group"
       [attr.aria-label]="'EXPENSE.CATEGORY' | translate"
-      (mousedown)="$event.preventDefault()"
+      (mousedown)="$event.preventDefault()" (click)="closeKeyboard()"
     >
       @for (category of quickCategories; track category._id) {
       <button

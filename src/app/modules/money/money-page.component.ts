@@ -27,7 +27,7 @@ import { ExpenseFormComponent } from 'src/app/home/components/expense-form/expen
 import { BalanceHeroComponent } from 'src/app/shared/ui/balance-hero/balance-hero.component';
 import { LedgerRowComponent } from 'src/app/shared/ui/ledger-row/ledger-row.component';
 import { ledgerFormSheet } from 'src/app/shared/ui/sheet/sheet-options';
-import { suggestCurrency } from 'src/app/shared/utils';
+import { recordedAt, suggestCurrency } from 'src/app/shared/utils';
 import { AccountFormComponent, AccountFormResult } from '../accounts/components/account-form/account-form.component';
 import { moneyDecimals } from 'src/app/shared/utils/currencies';
 import { roundMoney } from 'src/app/core/accounts/account-balance';
@@ -46,7 +46,9 @@ interface Movement {
   title: string;
   /** Signed: money in is positive. */
   amount: number;
+  /** The day of it, and within the day when it was made. */
   at: number;
+  made: number;
   day: string;
 }
 
@@ -187,28 +189,30 @@ export class MoneyPageComponent implements OnInit, OnDestroy {
       for (const id of [c._id, c._clientId]) if (id) types.set(String(id), String(c.type ?? ''));
     }
     const out = new Map<string, Movement>();
-    const keep = (account: string | null | undefined, date: unknown, title: string, amount: number) => {
+    const keep = (account: string | null | undefined, date: unknown, title: string, amount: number, made: number) => {
       const when = new Date(date as string);
-      const at = when.getTime();
-      if (!account || Number.isNaN(at) || at <= (out.get(account)?.at ?? -Infinity)) return;
+      const at = new Date(when).setHours(0, 0, 0, 0);
+      const last = account ? out.get(account) : undefined;
+      // records keep a day, not a time: within one day the last one made is the newest
+      if (!account || Number.isNaN(at) || (last && (at < last.at || (at === last.at && made <= last.made)))) return;
       const day = ledgerDayLabel(when, this.t.currentLang || 'en', {
         today: this.t.instant('TRANSACTIONS.DATE_GROUP_TODAY'),
         yesterday: this.t.instant('TRANSACTIONS.DATE_GROUP_YESTERDAY'),
       });
-      out.set(account, { title, amount, at, day });
+      out.set(account, { title, amount, at, made, day });
     };
     for (const r of records) {
       if (r._isDeleted) continue;
       const ref = r.category;
       const id = ref && typeof ref === 'object' ? ref._id ?? ref._clientId : ref;
       const income = (types.get(String(id ?? '')) ?? ref?.type) === 'income';
-      keep(r.accountId, r.date, r.description || '—', (income ? 1 : -1) * (Number(r.amount) || 0));
+      keep(r.accountId, r.date, r.description || '—', (income ? 1 : -1) * (Number(r.amount) || 0), recordedAt(r));
     }
     for (const x of this.transfers.transfers) {
       if (x.deleted) continue;
       const title = this.t.instant('TRANSFERS.TITLE');
-      keep(x.fromAccountId, x.date, title, -x.amount);
-      keep(x.toAccountId, x.date, title, x.amount);
+      keep(x.fromAccountId, x.date, title, -x.amount, Date.parse(x.date));
+      keep(x.toAccountId, x.date, title, x.amount, Date.parse(x.date));
     }
     return out;
   }

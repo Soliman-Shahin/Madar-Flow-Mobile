@@ -189,6 +189,12 @@ describe('ExpenseService offline-first routing', () => {
     expect(await ids({ startDate: '2026-03-01', endDate: '2026-03-31' })).toEqual(['c', 'b']);
     expect(await ids({ search: 'tea', limit: 1 })).toEqual(['c']);
     expect(await ids({ categories: 'food,other' })).toEqual(['b', 'a']);
+    // one day: the last one made comes first, also while it waits to be sent
+    service.offlineStorage.getEntities = (type: string) => of(type === 'category' ? [] : [
+      { ...row('first', '', 'food', '2026-03-05'), createdAt: '2026-03-05T05:29:00Z', _lastModified: '2026-03-05T09:00:00Z' },
+      { ...row('offline_x', '', 'food', '2026-03-05'), _lastModified: '2026-03-05T05:53:00Z' },
+    ]);
+    expect(await ids({ limit: 9 })).toEqual(['offline_x', 'first']);
   });
 
   it('reads every page, with or without a filter, and only the newest when asked for a few', async () => {
