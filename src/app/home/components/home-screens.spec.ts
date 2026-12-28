@@ -45,6 +45,15 @@ describe('HomePageComponent', () => {
     expect([c.hasRenderedHomeContent, c.sessionRestored, c.isSelectedMonthCurrent, c.displayUsername]).toEqual([true, true, true, 'Sara']);
   });
 
+  it('calls the income of the chart expected while part of it was not received', () => {
+    const { c } = open();
+    const label = () => [c.latestVm.incomeVsExpense[0].name, c.latestVm.chartSummaries.incomeExpense.label];
+    expect(label()).toEqual(['HOME.INCOME', 'HOME.INCOME']);
+    dash.withProfileIncome = (b: any) => ({ ...b, expected: 900 });
+    c.onRangeChange('1y');
+    expect(label()).toEqual(['LEDGER.EXPECTED_INCOME', 'LEDGER.EXPECTED_INCOME']);
+  });
+
   it('moves on to the new month when the app stayed open, but leaves a picked month alone', () => {
     jasmine.clock().install().mockDate(new Date(2026, 10, 30, 23, 40));
     try {

@@ -140,7 +140,7 @@
     "MONTHLY_SUMMARY_DESC": "ملخص لنشاطك المالي للشهر المحدد.",
     "INCOME": "الدخل",
     "EXPENSES": "المصروفات",
-    "CHART_DESCRIPTION_INCOME_EXPENSES": "إجمالي الدخل {{income}} وإجمالي المصروفات {{expenses}} لهذه الفترة.",
+    "CHART_DESCRIPTION_INCOME_EXPENSES": "{{label}} {{income}} وإجمالي المصروفات {{expenses}} لهذه الفترة.",
     "EXPENSES_LESS": "أقل {{value}}٪ عن الشهر الماضي",
     "EXPENSES_MORE": "أكثر {{value}}٪ عن الشهر الماضي",
     "EXPENSES_NEW": "جديد مقارنة بالشهر الماضي",

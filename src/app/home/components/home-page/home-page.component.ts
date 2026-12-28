@@ -478,7 +478,8 @@ export class HomePageComponent
       if (!t) return [];
       return [
         {
-          name: 'HOME.INCOME',
+          // Same words as the Summary card: part of this may not have been received yet.
+          name: t.expected > 0 ? 'LEDGER.EXPECTED_INCOME' : 'HOME.INCOME',
           value: t.income,
         },
         {
@@ -535,13 +536,10 @@ export class HomePageComponent
       name: string;
       value: number;
     }>;
-    const income =
-      incomeExpense.find((item) => item.name === 'HOME.INCOME')?.value ?? 0;
-    const expenses =
-      incomeExpense.find((item) => item.name === 'HOME.EXPENSES')?.value ?? 0;
+    const [income, expenses] = incomeExpense;
     return {
-      incomeExpense: incomeExpense.length
-        ? { income: format(income), expenses: format(expenses) }
+      incomeExpense: income
+        ? { label: this.translateService.instant(income.name), income: format(income.value), expenses: format(expenses.value) }
         : null,
     };
   }

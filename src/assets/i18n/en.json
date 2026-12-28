@@ -139,7 +139,7 @@
     "MONTHLY_SUMMARY_DESC": "Summary of your financial activity for the selected month.",
     "INCOME": "Income",
     "EXPENSES": "Expenses",
-    "CHART_DESCRIPTION_INCOME_EXPENSES": "Income is {{income}} and expenses are {{expenses}} for this period.",
+    "CHART_DESCRIPTION_INCOME_EXPENSES": "{{label}} is {{income}} and expenses are {{expenses}} for this period.",
     "EXPENSES_LESS": "{{value}}% vs last month",
     "EXPENSES_MORE": "{{value}}% vs last month",
     "EXPENSES_NEW": "New vs last month",
