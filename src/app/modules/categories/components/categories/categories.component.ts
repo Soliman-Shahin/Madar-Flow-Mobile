@@ -97,8 +97,9 @@ export class CategoriesComponent
     const spent = monthSpentByCategory(expenses, categories as any[]);
     const total = totalOf(spent);
     if (total <= 0) return null;
-    const parts = categories
-      .map((c) => ({ id: String(c._id), color: c.color || null, value: spent[String(c._id)] ?? 0 }))
+    // from what was spent, not from the list: a deleted category is part of the total too
+    const parts = Object.entries(spent)
+      .map(([id, value]) => ({ id, value, color: categories.find((c) => String(c._id) === id)?.color || null }))
       .filter((p) => p.value > 0)
       .sort((a, b) => b.value - a.value);
     return { total, spent, parts, share: (id: string | undefined) => Math.round(((spent[String(id)] ?? 0) / total) * 100) };

@@ -17,6 +17,7 @@ function harness(options: { online?: boolean } = {}) {
     saveSyncedEntity: () => of(null),
     removeEntityHard: (_type: string, id: string) => {
       calls.hardRemoved.push(id);
+      return Promise.resolve();
     },
     deleteEntity: (_type: string, id: string) => {
       calls.delete.push(id);
@@ -68,6 +69,27 @@ describe('ExpenseService offline-first routing', () => {
     expect(service.totalsCache.size).toBe(0);
     expect(service.reconciled).toBe(1);
     expect(calls.savedOffline.length).toBe(0);
+  });
+
+  it('announces a change only once it is written on this device, where the screens read it', async () => {
+    const { service } = harness();
+    for (const change of [() => service.createExpense({ amount: 5 }), () => service.updateExpense('server-1', { amount: 6 })]) {
+      service.reconciled = 0;
+      const written = new Subject<null>();
+      service.offlineStorage.saveSyncedEntity = () => written;
+      await firstValueFrom(change());
+      expect(service.reconciled).toBe(0);
+      written.complete();
+      expect(service.reconciled).toBe(1);
+    }
+    let removed = () => {};
+    service.offlineStorage.removeEntityHard = () => new Promise<void>((done) => (removed = done));
+    service.reconciled = 0;
+    await firstValueFrom(service.deleteExpense('server-1'));
+    expect(service.reconciled).toBe(0);
+    removed();
+    await Promise.resolve();
+    expect(service.reconciled).toBe(1);
   });
 
   it('keeps an expense whose category was created offline in the local queue', async () => {

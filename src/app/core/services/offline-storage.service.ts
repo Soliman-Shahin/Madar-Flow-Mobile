@@ -495,10 +495,10 @@ export class OfflineStorageService {
   }
 
   /** The server already deleted it: drop the row and any older change still waiting. */
-  removeEntityHard(entityType: string, id: string): void {
+  removeEntityHard(entityType: string, id: string): Promise<void> {
     const ownerUserId = this.currentOwnerId();
     const table = this.db.getTable(entityType);
-    this.db
+    return this.db
       .transaction('rw', table, this.db.syncOperations, async () => {
         // Records of a deleted category stay, and it is what says they are income: without it
         // they would count as spending and move the balance by twice their amount.

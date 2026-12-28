@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { IonicModule, ModalController } from '@ionic/angular';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { Subscription } from 'rxjs';
+import { Subscription, merge } from 'rxjs';
 import { BudgetService } from 'src/app/core/budgets/budget.service';
 import { BudgetLevel, budgetLevel, monthSpentByCategory, totalOf } from 'src/app/core/budgets/budget-status';
+import { ExpenseService } from 'src/app/core/services/expense.service';
 import { DatabaseService } from 'src/app/core/services/database.service';
 import { TokenService } from 'src/app/modules/auth/services';
 import { ProfileService } from 'src/app/modules/profile/services/profile.service';
@@ -40,6 +41,7 @@ export class BudgetsPageComponent implements OnInit, OnDestroy {
   private readonly db = inject(DatabaseService);
   private readonly token = inject(TokenService);
   private readonly budgets = inject(BudgetService);
+  private readonly expenses = inject(ExpenseService);
   private readonly profile = inject(ProfileService);
   private readonly modals = inject(ModalController);
   private readonly t = inject(TranslateService);
@@ -77,7 +79,8 @@ export class BudgetsPageComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.currency = this.profile.getProfile()?.currency ?? '';
-    this.sub = this.budgets.limits$.subscribe(() => void this.refresh());
+    // the add button is on this page too: what was just spent counts at once
+    this.sub = merge(this.budgets.limits$, this.expenses.expenseReconciled$).subscribe(() => void this.refresh());
     void this.budgets.load().then(() => this.budgets.sync());
   }
 

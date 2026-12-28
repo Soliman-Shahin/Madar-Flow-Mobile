@@ -6,6 +6,7 @@ import { BehaviorSubject, Subject } from 'rxjs';
 import { AccountService } from 'src/app/core/accounts/account.service';
 import { BudgetService } from 'src/app/core/budgets/budget.service';
 import { RecurringService } from 'src/app/core/recurring/recurring.service';
+import { ExpenseService } from 'src/app/core/services/expense.service';
 import { DatabaseService } from 'src/app/core/services/database.service';
 import { TransferService } from 'src/app/core/transfers/transfer.service';
 import { ProfileService } from 'src/app/modules/profile/services/profile.service';
@@ -23,12 +24,14 @@ describe('BudgetsPageComponent', () => {
   it('shows what is left of each limit and saves the one that was edited', async () => {
     const now = new Date().toISOString();
     const table = (rows: any[]) => ({ where: () => ({ equals: () => ({ toArray: async () => rows }) }) });
+    const saved = new Subject<void>();
+    const spent = [{ _id: 'e1', amount: 80, category: 'food', date: now }, { _id: 'e2', amount: 500, category: 'fun', date: now }];
     const db = {
       categories: table([{ _id: 'food', title: 'Food', type: 'outcome' }, { _id: 'fun', title: 'Fun', type: 'outcome' }, { _id: 'pay', type: 'income' }, { _id: 'old', _isDeleted: true }]),
-      expenses: table([{ _id: 'e1', amount: 80, category: 'food', date: now }, { _id: 'e2', amount: 500, category: 'fun', date: now }]),
+      expenses: table(spent),
     };
     const budgets = { limits: { overall: 1000, byCategory: { food: 100 } }, limits$: new BehaviorSubject(null), load: async () => undefined, sync: async () => true, set: jasmine.createSpy().and.resolveTo() };
-    const { c, modal } = bare(BudgetsPageComponent, [stub(DatabaseService, db), stub(BudgetService, budgets), profile]);
+    const { c, modal } = bare(BudgetsPageComponent, [stub(DatabaseService, db), stub(BudgetService, budgets), stub(ExpenseService, { expenseReconciled$: saved }), profile]);
     c.ngOnInit();
     await settle();
     expect(c.rows.map((r) => [r.id, r.spent, r.limit])).toEqual([['food', 80, 100], ['fun', 500, null]]);
@@ -40,6 +43,10 @@ describe('BudgetsPageComponent', () => {
     await c.edit(c.rows[1]);
     await c.edit(c.total);
     expect(budgets.set.calls.allArgs()).toEqual([['fun', 200], [null, null]]);
+    spent.push({ _id: 'e3', amount: 40, category: 'food', date: now });
+    saved.next();
+    await settle();
+    expect([c.total.spent, c.rows[0].spent, c.rows[0].level]).toEqual([620, 120, 'over']);
     c.ngOnDestroy();
   });
 

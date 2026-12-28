@@ -1246,7 +1246,7 @@
     "SUB": "Payments that come back every month",
     "EMPTY_TITLE": "No repeating payments found yet",
     "EMPTY": "When the same payment shows up three months in a row at about the same amount, it appears here with when the next one is due.",
-    "HINT": "Found from what you recorded. If one of these is not a repeating payment, say so and it will not come back.",
+    "HINT": "Found from what you recorded. If one of these is not a repeating payment, swipe it, tap \"Not recurring\", and it will not come back.",
     "NOT": "Not recurring",
     "IN_DAYS": "Next in {{n}} days",
     "TOMORROW": "Due tomorrow",
