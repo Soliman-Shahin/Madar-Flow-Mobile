@@ -129,7 +129,7 @@ export class NotificationService {
   }
   markRead(id: string): Observable<boolean> {
     const item = this.items.value.find((entry) => entry.id === id);
-    if (!item || item.isRead) return of(true);
+    if (item?.isRead) return of(true);
     return this.api
       .patch(`/notifications/${encodeURIComponent(id)}/read`, {})
       .pipe(

@@ -79,7 +79,7 @@
         <span><bdi>{{ meter.percentage }}%</bdi></span>
         <span>
           @if (meter.limit !== null) {
-          <bdi>{{ meter.limit - meter.used }}</bdi>
+          <bdi>{{ left(meter) }}</bdi>
           {{ "SUBSCRIPTION.REMAINING" | translate }}
           } @else {
           {{ "SUBSCRIPTION.UNLIMITED" | translate }}
