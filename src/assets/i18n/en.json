@@ -675,7 +675,6 @@
   },
   "PROFILE": {
     "MY_ACCOUNT": "My account",
-    "COMPLETE_YOURS": "Complete your profile",
     "MY_DETAILS": "My details",
     "MONEY": "Money",
     "UNSAVED": {
@@ -769,13 +768,11 @@
       "FILE_TOO_LARGE": "File size exceeds 5MB limit. Please select a smaller image."
     },
     "COMPLETION": {
-      "TITLE": "Profile completion",
-      "SUBTITLE": "Complete your profile to get the most out of the app",
-      "MISSING": "Still missing: {{items}}",
-      "DONE": "Your profile is complete",
-      "ITEM_PHOTO": "photo",
-      "ITEM_PHONE": "phone number",
-      "ITEM_SALARY": "salary"
+      "ADD_NAME": "Add your name",
+      "ADD_PHOTO": "Add your photo",
+      "ADD_PHONE": "Add your phone number",
+      "ADD_SALARY": "Add your salary",
+      "STEP": "Step {{n}} of 5"
     },
     "STATS": {
       "INCOME_SOURCES": "Income sources",
