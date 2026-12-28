@@ -199,6 +199,11 @@ export class ProfilePageComponent extends BaseComponent implements OnInit {
     this.personalForm.get('email')?.disable();
   }
 
+  /** A failed save is told next to its own button, not at the top of the page. */
+  isSaveError(key: string): boolean {
+    return key === 'PROFILE.TOASTS.PERSONAL_FAILED' || key === 'PROFILE.TOASTS.SALARY_FAILED';
+  }
+
   loadProfile(): void {
     this.isLoadingProfile$.next(true);
     this.setLoading(true);
@@ -344,7 +349,10 @@ export class ProfilePageComponent extends BaseComponent implements OnInit {
   }
 
   addDetail(): void {
-    this.details.push(this.createDetailGroup(this.defaultSalaryLabel(), 0));
+    // no name when the usual one is taken: the same name twice is refused
+    const usual = this.defaultSalaryLabel();
+    const taken = this.details.value.some((d: { label?: string }) => String(d.label ?? '').trim().toLowerCase() === usual.toLowerCase());
+    this.details.push(this.createDetailGroup(taken ? '' : usual, 0));
     this.details.updateValueAndValidity();
     this.salaryForm.markAsDirty();
     this.isSalaryFormDirty = true;
@@ -464,7 +472,7 @@ export class ProfilePageComponent extends BaseComponent implements OnInit {
     const out: string[] = [];
     if (!p.avatarUrl?.trim()) out.push('PROFILE.COMPLETION.ITEM_PHOTO');
     if (!p.phone?.trim()) out.push('PROFILE.COMPLETION.ITEM_PHONE');
-    if (!(p.salary?.length && p.salary[0].amount > 0)) {
+    if (!p.salary?.some((s) => s.amount > 0)) {
       out.push('PROFILE.COMPLETION.ITEM_SALARY');
     }
     return out;
@@ -490,12 +498,7 @@ export class ProfilePageComponent extends BaseComponent implements OnInit {
     if (profile.phone && profile.phone.trim().length > 0) completedFields++;
     if (profile.avatarUrl && profile.avatarUrl.trim().length > 0)
       completedFields++;
-    if (
-      profile.salary &&
-      profile.salary.length > 0 &&
-      profile.salary[0].amount > 0
-    )
-      completedFields++;
+    if (profile.salary?.some((s) => s.amount > 0)) completedFields++;
 
     return Math.round((completedFields / totalFields) * 100);
   }

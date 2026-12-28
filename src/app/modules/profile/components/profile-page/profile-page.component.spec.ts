@@ -61,6 +61,12 @@ describe('ProfilePageComponent', () => {
     expect(toast.presentSuccessToast).toHaveBeenCalledWith('top', 'PROFILE.TOASTS.SALARY_SAVED');
   });
 
+  it('adds a second income without a name, so it does not start as a duplicate', () => {
+    const { c } = open({ ...saved, salary: [{ label: 'LEDGER.SAMPLE_SALARY', amount: 5 }] });
+    c.addDetail();
+    expect([labels(c), c.salaryForm.get('details')!.errors]).toEqual([['LEDGER.SAMPLE_SALARY', ''], null]);
+  });
+
   it('keeps the account of an income that is renamed, also when saved twice', () => {
     const { c } = open();
     for (const name of ['Pay', 'Wage']) {
@@ -100,6 +106,9 @@ describe('ProfilePageComponent', () => {
   it('says what is missing from the profile', () => {
     const { c } = open();
     expect([c.profileCompletion, c.missingProfileItems, c.getMemberSince()]).toEqual([80, ['PROFILE.COMPLETION.ITEM_PHONE'], 'Mar 2025']);
+    // an income with an amount counts wherever it is in the list
+    profile$.next({ ...saved, salary: [{ label: 'Salary', amount: 0 }, { label: 'Rent', amount: 500 }] });
+    expect(c.profileCompletion).toBe(80);
     profile$.next(null);
     expect([c.profileCompletion, c.avatarUrl, c.details.length, c.getMemberSince()]).toEqual([0, null, 1, '']);
   });
