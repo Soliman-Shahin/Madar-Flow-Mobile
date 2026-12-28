@@ -456,6 +456,8 @@ export class ProfilePageComponent extends BaseComponent implements OnInit {
   }
 
   /** What is saved, for the closed card: unsaved typing must not read as saved. */
+  titled = false;
+
   get savedSalaryTotal(): number {
     return (this.profileService.getProfile()?.salary ?? []).reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
   }
