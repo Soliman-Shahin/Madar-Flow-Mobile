@@ -193,9 +193,9 @@
           </div>
           @if (!editing.personal) {
           <dl class="pf-rows">
-            <div><dt>{{ "PROFILE.PERSONAL_INFO.FULL_NAME" | translate }}</dt><dd><bdi>{{ personalForm.get("username")?.value || "—" }}</bdi></dd></div>
-            <div><dt>{{ "PROFILE.PERSONAL_INFO.EMAIL" | translate }}</dt><dd><bdi dir="ltr">{{ personalForm.get("email")?.value || "—" }}</bdi></dd></div>
-            <div><dt>{{ "PROFILE.PERSONAL_INFO.PHONE" | translate }}</dt><dd><bdi dir="ltr">{{ personalForm.get("phone")?.value || "—" }}</bdi></dd></div>
+            <div><dt>{{ "PROFILE.PERSONAL_INFO.FULL_NAME" | translate }}</dt><dd><bdi>{{ vm.profile?.username || "—" }}</bdi></dd></div>
+            <div><dt>{{ "PROFILE.PERSONAL_INFO.EMAIL" | translate }}</dt><dd><bdi dir="ltr">{{ vm.profile?.email || "—" }}</bdi></dd></div>
+            <div><dt>{{ "PROFILE.PERSONAL_INFO.PHONE" | translate }}</dt><dd><bdi dir="ltr">{{ vm.profile?.phone || "—" }}</bdi></dd></div>
           </dl>
           }
           <form
@@ -271,8 +271,8 @@
           </div>
           @if (!editing.salary) {
           <dl class="pf-rows">
-            <div><dt>{{ "PROFILE.SALARY.CURRENCY" | translate }}</dt><dd><bdi dir="ltr">{{ salaryForm.get("currency")?.value || "—" }}</bdi></dd></div>
-            <div><dt>{{ "PROFILE.SALARY.TOTAL" | translate }}</dt><dd><bdi dir="ltr">{{ salaryTotal | number : "1.0-3" }} {{ salaryForm.get("currency")?.value }}</bdi></dd></div>
+            <div><dt>{{ "PROFILE.SALARY.CURRENCY" | translate }}</dt><dd><bdi dir="ltr">{{ vm.profile?.currency || "—" }}</bdi></dd></div>
+            <div><dt>{{ "PROFILE.SALARY.TOTAL" | translate }}</dt><dd><bdi dir="ltr">{{ savedSalaryTotal | number : "1.0-3" }} {{ vm.profile?.currency }}</bdi></dd></div>
           </dl>
           }
           <form

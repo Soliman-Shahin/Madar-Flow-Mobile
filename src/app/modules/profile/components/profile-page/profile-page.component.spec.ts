@@ -46,7 +46,7 @@ describe('ProfilePageComponent', () => {
 
   it('saves the income list in the order shown and keeps the account each one lands in', () => {
     const { c, toast } = open();
-    expect([c.salaryTotal, c.totalSalary]).toEqual([9500, 9500]);
+    expect([c.salaryTotal, c.totalSalary, c.savedSalaryTotal]).toEqual([9500, 9500, 9500]);
     const complete = jasmine.createSpy();
     c.onReorder({ detail: { from: 0, to: 0, complete } } as any);
     c.onReorder({ detail: { from: 0, to: 1, complete } } as any);

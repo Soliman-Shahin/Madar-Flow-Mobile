@@ -455,6 +455,11 @@ export class ProfilePageComponent extends BaseComponent implements OnInit {
     }, 0);
   }
 
+  /** What is saved, for the closed card: unsaved typing must not read as saved. */
+  get savedSalaryTotal(): number {
+    return (this.profileService.getProfile()?.salary ?? []).reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
+  }
+
   /** Label for a brand-new salary row, in the app language. */
   private defaultSalaryLabel(): string {
     return this.translate.instant('LEDGER.SAMPLE_SALARY');
