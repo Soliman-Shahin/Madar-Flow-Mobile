@@ -43,9 +43,6 @@
   "MOBILE_UI": {
     "MARK_ALL_READ": "تعليم الكل كمقروء",
     "MARK_ALL_READ_FAILED": "تعذر تحديد الإشعارات كمقروءة. حاول مرة أخرى.",
-    "TODAY": "اليوم",
-    "YESTERDAY": "أمس",
-    "EARLIER": "سابقاً",
     "LOADING_OLDER": "جارٍ تحميل الإشعارات الأقدم…",
     "NO_PLANS": "لا توجد خطط اشتراك متاحة حاليًا.",
     "USAGE_UNAVAILABLE": "تعذر تحميل إحصاءات الاستخدام.",
@@ -55,7 +52,12 @@
     "CATEGORY_ACTIONS": "إجراءات الفئة",
     "NOTIFICATION": "إشعار",
     "NOT_FOUND": "لم يتم العثور على الإشعار.",
-    "UNAVAILABLE": "هذا الإشعار غير متاح."
+    "UNAVAILABLE": "هذا الإشعار غير متاح.",
+    "NEEDS_ACTION": "يحتاج منك خطوة",
+    "PREVIOUS": "السابقة",
+    "REVIEW_DEVICES": "مراجعة الأجهزة",
+    "VIEW_SUBSCRIPTION": "عرض الاشتراك",
+    "OPEN_SYNC": "فتح المزامنة"
   },
   "MOBILE": {
     "OFFLINE": "غير متصل",
@@ -1241,9 +1243,16 @@
     "CHANNEL_DESC": "ملخص مسائي ليومك",
     "NOTHING": "لم تسجل شيئًا اليوم. هل لديك ما تضيفه؟",
     "GENERIC": "كيف كان يومك؟ اطّلع على ما صرفته.",
-    "BODY": "اليوم: {{count}} مسجلة، صرفت {{expense}}{{top}}.",
-    "INCOME_ONLY": "اليوم: {{count}} مسجلة، دخل {{income}}.",
-    "TOP": "، أكثر الصرف على {{name}}"
+    "TITLE": "صرفت {{expense}} اليوم",
+    "INCOME_TITLE": "دخلك اليوم {{income}}",
+    "TOP": " · أكثرها {{name}}",
+    "COUNT_ONE": "عملية واحدة",
+    "COUNT_TWO": "عمليتان",
+    "COUNT_FEW": "{{count}} عمليات",
+    "COUNT_MANY": "{{count}} عملية",
+    "COUNT_OTHER": "{{count}} عملية",
+    "ADD": "إضافة مصروف",
+    "VIEW": "عرض اليوم"
   },
   "RECURRING": {
     "MONTHLY": "المتكرر كل شهر",
