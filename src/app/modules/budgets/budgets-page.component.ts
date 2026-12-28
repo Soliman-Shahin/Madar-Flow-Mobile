@@ -12,6 +12,8 @@ import { LedgerRowComponent } from 'src/app/shared/ui/ledger-row/ledger-row.comp
 import { ledgerDetailSheet } from 'src/app/shared/ui/sheet/sheet-options';
 import { BudgetLimitSheetComponent } from './budget-limit-sheet.component';
 import { moneyDecimals } from 'src/app/shared/utils/currencies';
+import { OrbitLinesComponent } from 'src/app/shared/ui/orbit-lines/orbit-lines.component';
+import { AmountComponent } from 'src/app/shared/ui/amount/amount.component';
 
 interface Row {
   /** The category id, or null for the monthly total. */
@@ -30,7 +32,7 @@ interface Row {
   selector: 'app-budgets-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonicModule, TranslateModule, LedgerRowComponent],
+  imports: [IonicModule, TranslateModule, LedgerRowComponent, OrbitLinesComponent, AmountComponent],
   templateUrl: './budgets-page.component.html',
   styleUrls: ['./budgets-page.component.scss'],
 })
@@ -45,6 +47,30 @@ export class BudgetsPageComponent implements OnInit, OnDestroy {
   private sub?: Subscription;
 
   rows: Row[] = [];
+  /** What needs a look comes first; a category with no limit comes last. */
+  get groups(): Array<{ label: string; rows: Row[]; cards: boolean; share: boolean }> {
+    return [
+      { label: 'BUDGET.ATTENTION', rows: this.rows.filter((r) => r.limit && r.level !== 'ok'), cards: true, share: false },
+      { label: 'BUDGET.FINE', rows: this.rows.filter((r) => r.limit && r.level === 'ok'), cards: false, share: true },
+      { label: 'BUDGET.WITHOUT', rows: this.rows.filter((r) => !r.limit), cards: false, share: false },
+    ].filter((g) => g.rows.length);
+  }
+  readonly abs = Math.abs;
+
+  get month(): string {
+    return new Intl.DateTimeFormat(this.t.currentLang || 'en', { month: 'long' }).format(new Date());
+  }
+
+  /** Days still to come in this month, today not counted. */
+  get daysLeft(): number {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate();
+  }
+
+  share(r: Row): number {
+    return Math.round(r.ratio * 100);
+  }
+
   total: Row = this.row(null, '', 'wallet-outline', null, 0, null);
   loaded = false;
   currency = '';

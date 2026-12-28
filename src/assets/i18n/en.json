@@ -511,6 +511,13 @@
     "UPDATE_TO": "Update available: {{version}}"
   },
   "BUDGET": {
+    "LEFT_TITLE": "Left of the {{month}} budget",
+    "OVER_TITLE": "Over the {{month}} budget by",
+    "SPENT_OF": "Spent {{spent}} of {{limit}}",
+    "ATTENTION": "Needs a look",
+    "FINE": "On track",
+    "WITHOUT": "No limit",
+    "SHARE": "{{value}}% of the limit",
     "TITLE": "Budgets",
     "SUB": "A monthly limit for each category",
     "EMPTY_TITLE": "No spending categories yet",
@@ -541,6 +548,8 @@
     "NO_DATA": "No data to display"
   },
   "CATEGORIES": {
+    "MONTH_SPENT": "Spent in {{month}}",
+    "MONTH_SHARE": "{{value}}% of the month",
     "COUNT_ONE": "category",
     "COUNT_TWO": "categories",
     "COUNT_OTHER": "categories",

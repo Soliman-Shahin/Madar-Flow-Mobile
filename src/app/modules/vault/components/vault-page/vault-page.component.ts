@@ -53,6 +53,7 @@ import {
 } from 'src/app/core/vault/vault.types';
 import { AssetFormComponent } from '../asset-form/asset-form.component';
 import { moneyDecimals } from 'src/app/shared/utils/currencies';
+import { OrbitLinesComponent } from 'src/app/shared/ui/orbit-lines/orbit-lines.component';
 import { roundMoney } from 'src/app/core/accounts/account-balance';
 
 interface Row {
@@ -69,7 +70,7 @@ interface Row {
   selector: 'app-vault-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonicModule, TranslateModule, PlanLimitBannerComponent],
+  imports: [IonicModule, TranslateModule, PlanLimitBannerComponent, OrbitLinesComponent],
   styleUrls: ['./vault-page.component.scss'],
   templateUrl: './vault-page.component.html',
 })

@@ -90,7 +90,8 @@ export class ExpenseService {
   }
 
   /** Returns counts over the owner's full merged expense dataset, not a filtered page. */
-  getCategoryUsageCounts(): Observable<Record<string, number>> {
+  /** How many records each category has, and the records themselves for the month's figures. */
+  getCategoryUsage(): Observable<{ counts: Record<string, number>; expenses: Expense[] }> {
     return this.getExpenses().pipe(
       map((expenses) => {
         const counts: Record<string, number> = {};
@@ -102,7 +103,7 @@ export class ExpenseService {
           if (categoryId)
             counts[String(categoryId)] = (counts[String(categoryId)] || 0) + 1;
         }
-        return counts;
+        return { counts, expenses };
       })
     );
   }

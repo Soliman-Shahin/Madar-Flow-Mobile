@@ -100,6 +100,18 @@
     [percentage]="categoriesLimitInfo.percentage"
   ></app-plan-limit-banner>
   } @if (!vm.isLoading && vm.response && vm.response.total > 0) {
+  @if (vm.month; as month) { @if (!reorderMode) {
+  <section class="mf-cat-month mf-orbit-card">
+    <app-orbit-lines />
+    <h2 class="mf-cat-month__label">{{ "CATEGORIES.MONTH_SPENT" | translate : { month: monthName } }}</h2>
+    <app-amount size="lg" [value]="month.total" [showSign]="false" [currency]="currency || null" />
+    <div class="mf-cat-month__bar" aria-hidden="true">
+      @for (part of month.parts; track part.id) {
+      <span [style.flex-grow]="part.value" [style.background]="part.color"></span>
+      }
+    </div>
+  </section>
+  } }
   <ion-list class="mf-ledger__group mf-cat-list" lines="none">
     <ion-reorder-group
       [disabled]="!reorderMode"
@@ -129,15 +141,18 @@
         <span class="mf-cat-item__text">
           <bdi class="mf-cat-item__title">{{ item.title | categoryTitle }}</bdi>
           <span class="mf-cat-item__meta">
-            {{
-              (item.type === "income" ? "COMMON.INCOME" : "COMMON.OUTCOME")
-                | translate
-            }}
-            ·
-            {{ usageCount(item._id) }}
-            {{ usageLabelKey(usageCount(item._id)) | translate }}
+            <!-- a row with spending this month is an expense: its share says more than the type -->
+            @if (vm.month?.spent?.[item._id!]) {
+            {{ "CATEGORIES.MONTH_SHARE" | translate : { value: vm.month!.share(item._id) } }}
+            } @else {
+            {{ (item.type === "income" ? "COMMON.INCOME" : "COMMON.OUTCOME") | translate }}
+            }
+            · {{ usageCount(item._id) }} {{ usageLabelKey(usageCount(item._id)) | translate }}
           </span>
         </span>
+        @if (!reorderMode && vm.month?.spent?.[item._id!]; as spent) {
+        <app-amount slot="end" class="mf-cat-item__spent" [value]="spent" [showSign]="false" />
+        }
         @if (!reorderMode) {
         <ion-icon
           slot="end"

@@ -19,6 +19,7 @@ import {
   catchError,
   combineLatest,
   finalize,
+  map,
   of,
   merge,
   switchMap,
@@ -34,6 +35,10 @@ import { PlanService } from '../../../../core/services/plan.service';
 import { PlanLimitBannerComponent } from '../../../../shared/components/plan-limit-banner/plan-limit-banner.component';
 import { ExpenseService } from 'src/app/core/services/expense.service';
 import { countKey } from 'src/app/shared/utils/count-key.util';
+import { AmountComponent } from '../../../../shared/ui/amount/amount.component';
+import { OrbitLinesComponent } from '../../../../shared/ui/orbit-lines/orbit-lines.component';
+import { monthSpentByCategory, totalOf } from 'src/app/core/budgets/budget-status';
+import { ProfileService } from 'src/app/modules/profile/services/profile.service';
 import { SearchLabelDirective } from '../../../../shared/directives/search-label.directive';
 
 @Component({
@@ -51,6 +56,8 @@ import { SearchLabelDirective } from '../../../../shared/directives/search-label
     PlanLimitBannerComponent,
     CategoryTitlePipe,
     RouterLink,
+    AmountComponent,
+    OrbitLinesComponent,
   ],
 })
 export class CategoriesComponent
@@ -66,13 +73,36 @@ export class CategoriesComponent
   private readonly loading = new BehaviorSubject<boolean>(false);
   private readonly errorMessage = new BehaviorSubject<string>('');
   private readonly usageRefresh = new BehaviorSubject<void>(undefined);
-  readonly usageCounts$ = new BehaviorSubject<Record<string, number>>({});
+  readonly usage$ = new BehaviorSubject<{ counts: Record<string, number>; expenses: any[] }>({ counts: {}, expenses: [] });
+  private readonly profile = inject(ProfileService);
 
   readonly vm$ = combineLatest({
     response: this.response$,
     isLoading: this.loading.asObservable(),
     errorMessage: this.errorMessage.asObservable(),
-  });
+    usage: this.usage$,
+  }).pipe(map((vm) => ({ ...vm, month: this.monthSummary(vm.response?.data ?? [], vm.usage.expenses) })));
+
+  get currency(): string {
+    return this.profile.getProfile()?.currency ?? '';
+  }
+
+  get monthName(): string {
+    return new Intl.DateTimeFormat(this.translate.currentLang || 'en', { month: 'long' }).format(new Date());
+  }
+
+  /** This month's spending split by category; null over a search or the income tab, where it would not be the month. */
+  monthSummary(categories: Category[], expenses: any[]) {
+    if (this.searchQuery || this.activeType === 'income') return null;
+    const spent = monthSpentByCategory(expenses, categories as any[]);
+    const total = totalOf(spent);
+    if (total <= 0) return null;
+    const parts = categories
+      .map((c) => ({ id: String(c._id), color: c.color || null, value: spent[String(c._id)] ?? 0 }))
+      .filter((p) => p.value > 0)
+      .sort((a, b) => b.value - a.value);
+    return { total, spent, parts, share: (id: string | undefined) => Math.round(((spent[String(id)] ?? 0) / total) * 100) };
+  }
 
   sortOptions = {
     sortBy: 'order',
@@ -132,18 +162,18 @@ export class CategoriesComponent
         takeUntil(this.destroy$),
         switchMap(() =>
           this.categoryExpenseService
-            .getCategoryUsageCounts()
-            .pipe(catchError(() => of({} as Record<string, number>)))
+            .getCategoryUsage()
+            .pipe(catchError(() => of({ counts: {} as Record<string, number>, expenses: [] })))
         )
       )
-      .subscribe((counts) => {
-        this.usageCounts$.next(counts);
+      .subscribe((usage) => {
+        this.usage$.next(usage);
         this.cdr.markForCheck();
       });
   }
 
   usageCount(categoryId: string | undefined): number {
-    return this.usageCounts$.value[String(categoryId ?? '')] || 0;
+    return this.usage$.value.counts[String(categoryId ?? '')] || 0;
   }
 
   usageLabelKey(count: number): string {

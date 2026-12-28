@@ -132,3 +132,45 @@ ion-item.mf-cat-item {
 ion-reorder {
   color: var(--mf-ink-3);
 }
+
+// This month's spending, split by category
+.mf-cat-month {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: var(--mf-space-2);
+  padding: var(--mf-space-4);
+  overflow: hidden;
+  border: 1px solid var(--mf-hero-edge);
+  border-radius: 24px;
+  background: var(--mf-hero-bg);
+  color: var(--mf-hero-ink);
+  font-family: var(--mf-font-sans);
+  container-type: inline-size;
+
+  &__label {
+    margin: 0;
+    font-size: var(--mf-text-footnote);
+    font-weight: var(--mf-weight-regular);
+    color: var(--mf-hero-ink-2);
+  }
+
+  &__bar {
+    display: flex;
+    gap: 2px;
+    height: 10px;
+
+    span {
+      flex-basis: 0;
+      min-width: 4px;
+      border-radius: var(--mf-radius-pill);
+      background: var(--mf-cat-8);
+    }
+  }
+}
+
+.mf-cat-item__spent {
+  margin-inline-start: var(--mf-space-2);
+  font-size: var(--mf-text-callout);
+}
