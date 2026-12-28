@@ -51,10 +51,6 @@
   color: var(--mf-ink);
 }
 
-.mf-session--current {
-  background: var(--mf-primary-soft);
-}
-
 .mf-session__mark {
   display: grid;
   flex: none;
@@ -68,11 +64,6 @@
   ion-icon {
     font-size: 22px;
   }
-}
-
-.mf-session--current .mf-session__mark {
-  background: var(--mf-surface);
-  color: var(--mf-primary);
 }
 
 .mf-session__body {

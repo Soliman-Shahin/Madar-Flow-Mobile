@@ -15,89 +15,46 @@
 
 <ion-content class="mf-help">
   <div class="mf-help__body">
-    <header class="mf-help__intro">
-      <p>{{ "HELP_PAGE.SUPPORT_SUBTITLE" | translate }}</p>
-    </header>
-
     <!-- Contact (dashboard-managed; hidden until configured) -->
     @if (support().hasContact) {
     <h2 class="mf-help__label">{{ "LEDGER.CONTACT" | translate }}</h2>
-    <ion-list class="mf-help__group" lines="none">
+    <div class="mf-help__tiles">
       @if (support().email) {
-      <ion-item button detail="true" (click)="openEmail()" class="mf-help__row">
-        <span
-          class="mf-help__mark"
-          slot="start"
-          aria-hidden="true"
-        >
-          <ion-icon name="mail-outline"></ion-icon>
-        </span>
-        <ion-label>
-          <h3>{{ "HELP_PAGE.EMAIL" | translate }}</h3>
-          <p dir="ltr">{{ support().email }}</p>
-        </ion-label>
-      </ion-item>
+      <button type="button" class="mf-help__tile" (click)="openEmail()">
+        <ion-icon name="mail-outline" aria-hidden="true"></ion-icon>
+        <span>{{ "HELP_PAGE.EMAIL" | translate }}</span>
+      </button>
       }
       @if (support().whatsapp) {
-      <ion-item
-        button
-        detail="true"
-        (click)="openWhatsApp()"
-        class="mf-help__row"
-      >
-        <span
-          class="mf-help__mark"
-          slot="start"
-          aria-hidden="true"
-        >
-          <ion-icon name="logo-whatsapp"></ion-icon>
-        </span>
-        <ion-label>
-          <h3>{{ "HELP_PAGE.WHATSAPP" | translate }}</h3>
-          <p>{{ support().hours ?? ("HELP_PAGE.REPLY_FAST" | translate) }}</p>
-        </ion-label>
-      </ion-item>
+      <button type="button" class="mf-help__tile" (click)="openWhatsApp()">
+        <ion-icon name="logo-whatsapp" aria-hidden="true"></ion-icon>
+        <span>{{ "HELP_PAGE.WHATSAPP" | translate }}</span>
+      </button>
       }
       @if (support().website) {
-      <ion-item
-        button
-        detail="true"
-        (click)="openWebsite()"
-        class="mf-help__row"
-      >
-        <span
-          class="mf-help__mark"
-          slot="start"
-          aria-hidden="true"
-        >
-          <ion-icon name="globe-outline"></ion-icon>
-        </span>
-        <ion-label>
-          <h3>{{ "HELP_PAGE.WEBSITE" | translate }}</h3>
-          <p dir="ltr">{{ support().websiteLabel }}</p>
-        </ion-label>
-      </ion-item>
+      <button type="button" class="mf-help__tile" (click)="openWebsite()">
+        <ion-icon name="globe-outline" aria-hidden="true"></ion-icon>
+        <span>{{ "HELP_PAGE.WEBSITE" | translate }}</span>
+      </button>
       }
       @for (link of support().links; track link.url) {
-      <ion-item
-        button
-        detail="true"
-        (click)="openLink(link.url)"
-        class="mf-help__row"
-      >
-        <span
-          class="mf-help__mark"
-          slot="start"
-          aria-hidden="true"
-        >
-          <ion-icon name="link-outline"></ion-icon>
-        </span>
-        <ion-label>
-          <h3>{{ link.label }}</h3>
-        </ion-label>
-      </ion-item>
+      <button type="button" class="mf-help__tile" (click)="openLink(link.url)">
+        <ion-icon name="link-outline" aria-hidden="true"></ion-icon>
+        <span>{{ link.label }}</span>
+      </button>
       }
-    </ion-list>
+    </div>
+    <p class="mf-help__reach">
+      @if (support().email) {
+      <bdi dir="ltr">{{ support().email }}</bdi>
+      }
+      @if (support().website) {
+      <bdi dir="ltr">{{ support().websiteLabel }}</bdi>
+      }
+      @if (support().whatsapp) {
+      <span>{{ support().hours ?? ("HELP_PAGE.REPLY_FAST" | translate) }}</span>
+      }
+    </p>
     }
 
     <!-- FAQ -->

@@ -1,14 +1,106 @@
 @use "src/theme/mobile-secondary" as secondary;
 @include secondary.settings;
 
+.sc__steps,
+.sc__ways {
+  margin: var(--mf-space-3) 0 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--mf-radius-lg);
+  background: var(--mf-surface);
+  list-style: none;
+  font-family: var(--mf-font-sans);
+
+  > * + * {
+    border-top: 1px solid var(--mf-separator);
+  }
+
+  p {
+    margin: var(--mf-space-1) 0 0;
+    font-size: var(--mf-text-footnote);
+    line-height: var(--mf-leading-body);
+    color: var(--mf-ink-2);
+  }
+}
+
+.sc__steps {
+  counter-reset: step;
+
+  li {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    column-gap: var(--mf-space-3);
+    justify-items: start;
+    padding: var(--mf-space-4);
+    counter-increment: step;
+
+    &::before {
+      content: counter(step);
+      grid-row: span 4;
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: var(--mf-radius-md);
+      background: var(--mf-primary-soft);
+      color: var(--mf-primary);
+      font-weight: var(--mf-weight-bold);
+    }
+  }
+
+  li > * {
+    grid-column: 2;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: var(--mf-text-body);
+    font-weight: var(--mf-weight-semibold);
+    color: var(--mf-ink);
+  }
+}
+
+.sc__way {
+  padding: 0 var(--mf-space-4);
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: var(--mf-space-3);
+    min-height: 56px;
+    color: var(--mf-ink);
+    list-style: none;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    span {
+      flex: 1;
+    }
+  }
+
+  p {
+    padding-bottom: var(--mf-space-4);
+  }
+
+  &[open] .sc__caret {
+    transform: rotate(180deg);
+  }
+}
+
 .sc__link {
   display: block;
-  margin: 0;
-  padding: var(--mf-space-3) var(--mf-space-4);
+  justify-self: stretch;
+  margin: var(--mf-space-2) 0;
+  padding: var(--mf-space-2) var(--mf-space-3);
+  border-radius: var(--mf-radius-sm);
+  background: var(--mf-surface-sunken);
   overflow-wrap: anywhere;
   direction: ltr;
   text-align: start;
   font-family: var(--mf-font-sans);
-  font-size: var(--mf-text-callout);
+  font-size: var(--mf-text-footnote);
   color: var(--mf-ink);
 }
