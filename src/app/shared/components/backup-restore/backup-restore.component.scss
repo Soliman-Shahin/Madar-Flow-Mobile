@@ -32,6 +32,11 @@
     line-height: var(--mf-leading-snug);
   }
 
+  // The date and its time stay on one line when they fit.
+  h2 bdi {
+    display: inline-block;
+  }
+
   p {
     margin: 0;
     font-size: var(--mf-text-footnote);
