@@ -1,15 +1,6 @@
 @use "src/theme/mobile-secondary" as secondary;
 @include secondary.settings;
 
-// Account card: identity first (avatar, name, email), then the plan.
-.mf-account {
-  margin-top: var(--mf-space-2);
-}
-
-ion-item.mf-account__item {
-  --min-height: 76px;
-}
-
 .mf-account__avatar {
   display: grid;
   place-items: center;
@@ -31,20 +22,139 @@ ion-item.mf-account__item {
   }
 }
 
-.premium-list h2.mf-account__name {
+// the last line scrolls clear of the tab bar and its raised add button
+.settings-content {
+  --padding-bottom: var(--ew-core-bottom-clearance, var(--mf-tabbar-clearance));
+}
+
+// Who is signed in, and on which plan
+.mf-profile {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mf-space-3);
+  margin-top: var(--mf-space-2);
+  padding: var(--mf-space-4);
+  overflow: hidden;
+  border: 1px solid var(--mf-hero-edge);
+  border-radius: 24px;
+  background: var(--mf-hero-bg);
+  color: var(--mf-hero-ink);
+  font-family: var(--mf-font-sans);
+
+  button {
+    min-height: 44px;
+    border: 0;
+    font: inherit;
+    color: inherit;
+  }
+
+  // on a card this short the sphere would sit on the e-mail: lines only
+  ::ng-deep circle {
+    display: none;
+  }
+
+  .mf-account__avatar {
+    flex: none;
+    margin: 0;
+    background: var(--mf-hero-tile);
+    color: inherit;
+  }
+
+  &__who {
+    display: flex;
+    flex: 1 1 12em;
+    align-items: center;
+    gap: var(--mf-space-3);
+    min-width: 0;
+    padding: 0;
+    background: none;
+    text-align: start;
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__plan {
+    margin-inline-start: auto;
+    padding: 0 var(--mf-space-4);
+    border-radius: var(--mf-radius-pill);
+    background: var(--mf-hero-tile);
+    font-size: var(--mf-text-footnote);
+  }
+}
+
+.mf-account__name {
   font-size: var(--mf-text-headline);
   font-weight: var(--mf-weight-semibold);
-  overflow-wrap: anywhere;
 }
 
-.premium-list p.mf-account__email {
-  overflow-wrap: anywhere;
-  text-align: match-parent;
+.mf-account__email {
+  font-size: var(--mf-text-footnote);
+  color: var(--mf-hero-ink-2);
 }
 
-:host-context([dir="rtl"]) .premium-list p.mf-account__email {
+:host-context([dir="rtl"]) .mf-account__email {
   text-align: right;
 }
+
+// The most used, one tap each. A column is dropped when large text no longer fits two.
+.mf-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: var(--mf-space-3);
+  margin-top: var(--mf-space-3);
+}
+
+.mf-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--mf-space-4);
+  border: 0;
+  border-radius: 20px;
+  background: var(--mf-surface);
+  font-family: var(--mf-font-sans);
+  text-align: start;
+  text-decoration: none;
+  color: var(--mf-ink);
+
+  .icon-wrapper {
+    margin: 0 0 var(--mf-space-2);
+  }
+
+  &__title {
+    font-size: var(--mf-text-body);
+    font-weight: var(--mf-weight-semibold);
+    overflow-wrap: anywhere;
+  }
+
+  &__value {
+    font-size: var(--mf-text-footnote);
+    color: var(--mf-ink-2);
+  }
+}
+
+.mf-offscreen {
+  display: none;
+}
+
+// Chosen from mockups: on this page the colour of a mark says which kind of setting it is
+.color-blue { --mf-tone: var(--mf-cat-1); }
+.color-green { --mf-tone: var(--mf-cat-2); }
+.color-orange { --mf-tone: var(--mf-cat-7); }
+.color-purple,
+.color-indigo { --mf-tone: var(--mf-cat-4); }
+.color-red { --mf-tone: var(--mf-cat-5); }
+.color-cyan { --mf-tone: var(--mf-cat-6); }
 
 // About footer: quiet, centered.
 .mf-about {

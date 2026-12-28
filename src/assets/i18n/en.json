@@ -387,6 +387,9 @@
     "HINT_CATEGORY": "Choose a category to continue"
   },
   "SETTINGS": {
+    "CATEGORY_COUNT": "Total: {{count}}",
+    "LAST_COPY": "Last copy: {{date}}",
+    "MORE": "More",
     "GENERAL": "General settings",
     "PROFILE": "Account settings",
     "LANGUAGE": "Language",

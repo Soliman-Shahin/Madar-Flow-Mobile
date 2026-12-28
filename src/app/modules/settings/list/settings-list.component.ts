@@ -19,13 +19,16 @@ import { clearHttpCache } from 'src/app/core/interceptors/cache.interceptor';
 import { ProfileService } from 'src/app/modules/profile/services/profile.service';
 import { UserProfile } from 'src/app/modules/profile/models/profile.model';
 import { BRAND } from 'src/app/config/brand.config';
+import { PlanService } from 'src/app/core/services/plan.service';
+import { DriveBackupService } from 'src/app/core/services/drive-backup.service';
+import { OrbitLinesComponent } from 'src/app/shared/ui/orbit-lines/orbit-lines.component';
 
 @Component({
   selector: 'app-settings-list',
   templateUrl: './settings-list.component.html',
   styleUrls: ['./settings-list.component.scss'],
   standalone: true,
-  imports: [IonicModule, TranslateModule, RouterModule],
+  imports: [IonicModule, TranslateModule, RouterModule, OrbitLinesComponent],
 })
 export class SettingsListComponent extends BaseComponent implements OnInit {
   readonly brand = BRAND;
@@ -120,6 +123,43 @@ export class SettingsListComponent extends BaseComponent implements OnInit {
   private profileService = inject(ProfileService);
   private alertController = inject(AlertController);
 
+  private readonly planService = inject(PlanService);
+  private readonly driveBackup = inject(DriveBackupService);
+  planName = '';
+  categoryCount: number | null = null;
+
+  get languageName(): string {
+    return this.languages.find((l) => l.code === this.currentLanguage)?.name ?? '';
+  }
+
+  get themeLabel(): string {
+    return this.themes.find((t) => t.value === this.selectedTheme)?.label ?? 'SETTINGS.THEME_AUTO';
+  }
+
+  /** The day of the last Drive copy made from this phone; '' where there is none. */
+  get lastCopy(): string {
+    const at = this.driveBackup.state()?.lastAt;
+    if (!at) return '';
+    return new Intl.DateTimeFormat(this.currentLang || 'en', { day: 'numeric', month: 'long', numberingSystem: 'latn' }).format(new Date(at));
+  }
+
+  /** The tab stays alive, so the tiles are refreshed every time it is opened. */
+  ionViewWillEnter(): void {
+    if (this.driveBackup.supported) this.driveBackup.load();
+    void this.planService.getMyPlan().catch(() => undefined); // offline keeps the last one
+    this.categoryService
+      .getCategories({ skip: 0, limit: 100, sort: 'createdAt' })
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (response: any) => {
+          const list = Array.isArray(response) ? response : response?.data?.data ?? response?.data;
+          this.categoryCount = Array.isArray(list) ? list.length : null;
+          this.cdr.markForCheck();
+        },
+        error: () => undefined,
+      });
+  }
+
   constructor() {
     super();
   }
@@ -139,6 +179,11 @@ export class SettingsListComponent extends BaseComponent implements OnInit {
         this.avatarFailed = false;
         this.cdr.markForCheck();
       });
+
+    this.planService.currentPlan$.pipe(takeUntil(this.destroy$)).subscribe((plan) => {
+      this.planName = plan?.plan?.name ?? '';
+      this.cdr.markForCheck();
+    });
 
     await this.loadSettings();
   }
