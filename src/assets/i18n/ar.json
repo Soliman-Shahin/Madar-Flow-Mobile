@@ -526,7 +526,7 @@
     "COUNT_TWO": "فئتان",
     "COUNT_OTHER": "فئات",
     "COUNT_MANY": "فئة",
-    "USAGE_ONE": "معاملة واحدة",
+    "USAGE_ONE": "معاملة",
     "USAGE_TWO": "معاملتان",
     "USAGE_OTHER": "معاملات",
     "USAGE_MANY": "معاملة",
@@ -1274,7 +1274,7 @@
     "REMINDER": "غدًا: {{name}}، حوالي {{amount}}.",
     "CHANNEL": "المدفوعات المتكررة",
     "CHANNEL_DESC": "تذكير قبل الدفعة المتكررة",
-    "FOUND": "{{n}} دفعة متكررة"
+    "FOUND": "الدفعات المتكررة: {{n}}"
   },
   "EXPORT": {
     "OTHERS": "{{n}} أخرى",
