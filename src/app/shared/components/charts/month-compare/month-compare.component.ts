@@ -115,9 +115,9 @@ export function monthGap(current: number[], previous: number[], running: boolean
       .chip.less { background: color-mix(in srgb, var(--mf-success) 14%, transparent); }
       .chip.more { background: color-mix(in srgb, var(--mf-warning) 14%, transparent); }
       .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--mf-space-2); font-size: var(--mf-text-caption); color: var(--mf-ink-2); }
-      .from { stop-color: var(--mf-accent-to); }
-      .to { stop-color: var(--mf-accent-from); }
-      .wash { stop-color: var(--mf-accent-from); }
+      .from { stop-color: var(--mf-spend); }
+      .to { stop-color: var(--mf-spend); }
+      .wash { stop-color: var(--mf-spend); }
       .pill rect { fill: var(--mf-surface-raised); }
       .pill text { fill: var(--mf-ink); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
       .title { margin: 0; font-size: var(--mf-text-callout); font-weight: var(--mf-weight-semibold); color: var(--mf-ink); }
@@ -131,11 +131,11 @@ export function monthGap(current: number[], previous: number[], running: boolean
       .now { stroke-width: 3; }
       .before { stroke: var(--mf-ink-3); stroke-width: 1.5; stroke-dasharray: 5 4; }
       .base, .cursor { stroke: var(--mf-separator); stroke-width: 1; }
-      .dot { fill: var(--mf-primary); stroke: var(--mf-surface); stroke-width: 2; }
+      .dot { fill: var(--mf-spend); stroke: var(--mf-surface); stroke-width: 2; }
       .readout { min-height: 1.4em; margin: var(--mf-space-1) 0; font-size: var(--mf-text-caption); color: var(--mf-ink-2); }
       .legend { display: flex; gap: var(--mf-space-4); margin: 0; padding: 0; list-style: none; font-size: var(--mf-text-caption); color: var(--mf-ink-2); }
       .legend li { display: flex; align-items: center; gap: 6px; }
-      .key { width: 16px; border-top: 2.5px solid var(--mf-primary); }
+      .key { width: 16px; border-top: 2.5px solid var(--mf-spend); }
       .key--before { border-top: 1.5px dashed var(--mf-ink-3); }
     `,
   ],

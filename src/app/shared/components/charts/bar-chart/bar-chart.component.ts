@@ -170,11 +170,10 @@ export class BarChartComponent
 
   getBarColor(item: ChartData): string {
     if (item.color) return item.color;
-    // Income first (green), then spending in the identity blue — spending is
-    // normal, not an error.
+    // Income first, then spending: blue is left to what can be pressed.
     const colors = [
       'var(--mf-income)',
-      'var(--mf-primary)',
+      'var(--mf-spend)',
       'var(--mf-cat-3)',
       'var(--mf-cat-4)',
       'var(--mf-cat-6)',

@@ -249,37 +249,12 @@
           </span>
           }
         </div>
-        <div
-          id="chart-trend-region"
+        <app-month-spending
           class="chart-accessible-block"
-          role="region"
-          [attr.aria-describedby]="
-            vm.chartSummaries.trend ? 'chart-trend-description' : null
-          "
-          (click)="$event.stopPropagation()"
-        >
-          @if (vm.monthlyExpenses.length > 0) { @if (lineChartComponent | async;
-          as LineChartComponent) {
-          <ng-container
-            *ngComponentOutlet="LineChartComponent; injector: lineChartInjector"
-          ></ng-container>
-          } @else {
-          <div class="charts-empty-state" role="status">
-            {{ "NO_DATA" | translate }}
-          </div>
-          } } @else {
-          <div class="charts-empty-state" role="status">
-            {{ "NO_DATA" | translate }}
-          </div>
-          } @if (vm.chartSummaries.trend; as summary) {
-          <p class="chart-summary">
-            {{ "HOME.CHART_SUMMARY_TREND" | translate : summary }}
-          </p>
-          <span id="chart-trend-description" class="visually-hidden">
-            {{ "HOME.CHART_DESCRIPTION_TREND" | translate : summary }}
-          </span>
-          }
-        </div>
+          [days]="vm.monthlyExpenses"
+          [currency]="vm.currency"
+          [lang]="currentLang"
+        />
         }
         <app-category-breakdown
           class="chart-accessible-block"

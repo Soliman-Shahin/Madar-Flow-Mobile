@@ -41,7 +41,7 @@ describe('HomePageComponent', () => {
     const { c } = open();
     expect(c.latestVm.totals).toEqual({ income: 1000, expenses: 300, balance: 700 });
     const s = c.latestVm.chartSummaries;
-    expect([s.trend.kind, s.trend.highestName, s.trend.lowestName]).toEqual(['increase', 'May', 'Apr']);
+    expect([s.incomeExpense.income.includes('1,000'), s.incomeExpense.expenses.includes('300')]).toEqual([true, true]);
     expect([c.hasRenderedHomeContent, c.sessionRestored, c.isSelectedMonthCurrent, c.displayUsername]).toEqual([true, true, true, 'Sara']);
   });
 

@@ -1,7 +1,6 @@
 import { Type } from '@angular/core';
 import { bare } from 'src/testing/bare';
 import { BarChartComponent } from './bar-chart/bar-chart.component';
-import { LineChartComponent } from './line-chart/line-chart.component';
 
 const data = [{ name: 'Food', value: 300 }, { name: 'Fun', value: 100 }, { name: 'Rent', value: 0 }];
 /** The class with a real element to draw in, and the animation already over. */
@@ -11,33 +10,6 @@ function draw<T>(component: Type<T>, input: any = data) {
   x.c.ngOnInit();
   return x;
 }
-
-describe('LineChartComponent', () => {
-  it('draws a point for each value, higher for more', () => {
-    const { c } = draw(LineChartComponent);
-    expect(c.dataPoints.length).toBe(3);
-    expect(c.dataPoints[0].y).toBeLessThan(c.dataPoints[1].y);
-    expect(c.dataPoints[2].y).toBeCloseTo(c.chartHeight - c.padding.bottom, 3);
-    expect([c.linePath.startsWith('M'), c.areaPath.endsWith('Z'), c.yAxisLabels.length, c.xAxisLabels[0].value]).toEqual([true, true, 6, 'Food']);
-    c.data = [data[0]];
-    c.ngOnChanges({ data: {} });
-    expect([c.dataPoints.length, c.areaPath]).toEqual([1, '']);
-    c.data = [];
-    c.ngOnChanges({ data: {} });
-    expect(c.linePath).toBe('');
-  });
-
-  it('shows the value nearest to the finger', () => {
-    const { c } = draw(LineChartComponent);
-    c.animationFrameId = null;
-    const svg = { getBoundingClientRect: () => ({ left: 0, width: c.chartWidth }) };
-    const at = (clientX: number) => { const e = new MouseEvent('mousemove', { clientX }); Object.defineProperty(e, 'currentTarget', { value: svg }); return e; };
-    c.onMouseMove(at(c.dataPoints[1].x + 2));
-    expect([c.tooltipVisible, c.tooltipData.label, c.tooltipData.value]).toEqual([true, 'Fun', 100]);
-    c.onMouseLeave();
-    expect([c.tooltipVisible, c.activePointIndex]).toEqual([false, null]);
-  });
-});
 
 describe('BarChartComponent', () => {
   it('draws one bar for each value', () => {
