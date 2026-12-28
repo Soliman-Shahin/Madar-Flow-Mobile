@@ -49,7 +49,8 @@
     </div>
     }
     <!-- ── Avatar Section (Overlapping Hero) ── -->
-    <div class="avatar-section profile-identity">
+    <div class="avatar-section profile-identity mf-orbit-card">
+      <app-orbit-lines />
       <div
         class="avatar-wrapper"
         [class.loading]="vm.isLoadingAvatar"
@@ -81,6 +82,14 @@
           hidden
           (change)="onAvatarSelected($event)"
         />
+        <button
+          class="pf-camera"
+          type="button"
+          (click)="openAvatarActions()"
+          [attr.aria-label]="'PROFILE.EDIT_AVATAR' | translate"
+        >
+          <ion-icon name="camera-outline" aria-hidden="true"></ion-icon>
+        </button>
       </div>
       @if (cropEditorOpen) {
       <ion-modal
@@ -159,15 +168,16 @@
         <p class="identity-email">
           <bdi dir="ltr">{{ personalForm.get("email")?.value }}</bdi>
         </p>
-        <button class="pf-link" type="button" (click)="openAvatarActions()" [attr.aria-label]="'PROFILE.EDIT_AVATAR' | translate">
-          {{ "PROFILE.CHANGE_PHOTO" | translate }}
-        </button>
-        @if (getMemberSince()) {
-        <span class="identity-member"
-          >{{ "PROFILE.STATS.MEMBER_SINCE" | translate }} ·
-          {{ getMemberSince() }}</span
-        >
-        }
+        <div class="pf-chips">
+          @if (planName$ | async; as planName) {
+          <span class="pf-chip pf-chip--plan">{{ planName }}</span>
+          } @if (getMemberSince()) {
+          <span class="pf-chip"
+            >{{ "PROFILE.STATS.MEMBER_SINCE" | translate }} ·
+            {{ getMemberSince() }}</span
+          >
+          }
+        </div>
       </div>
       }
     </div>

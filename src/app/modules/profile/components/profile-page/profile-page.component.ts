@@ -33,6 +33,8 @@ import { AsyncPipe, DecimalPipe } from '@angular/common';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { SkeletonBlockComponent } from '../../../../shared/ui/skeleton-block/skeleton-block.component';
 import { AlertService } from 'src/app/shared/services/alert.service';
+import { PlanService } from 'src/app/core/services/plan.service';
+import { OrbitLinesComponent } from '../../../../shared/ui/orbit-lines/orbit-lines.component';
 
 interface ProfileAuthMetadata {
   providerLabelKey: string | null;
@@ -54,6 +56,7 @@ interface ProfileAuthMetadata {
     DecimalPipe,
     TranslateModule,
     SkeletonBlockComponent,
+    OrbitLinesComponent,
   ],
 })
 export class ProfilePageComponent extends BaseComponent implements OnInit {
@@ -78,6 +81,8 @@ export class ProfilePageComponent extends BaseComponent implements OnInit {
   private readonly profileService = inject(ProfileService);
   private readonly translate = inject(TranslateService);
   private readonly actionSheetController = inject(ActionSheetController);
+  private readonly planService = inject(PlanService);
+  readonly planName$ = this.planService.currentPlan$.pipe(map((plan) => plan?.plan?.name ?? ''));
   cropEditorOpen = false;
   cropZoom = 1;
   private cropSourceUrl: string | null = null;
@@ -135,6 +140,7 @@ export class ProfilePageComponent extends BaseComponent implements OnInit {
   private leaveConfirmationOpen = false;
 
   override ngOnInit(): void {
+    void this.planService.getMyPlan().catch(() => undefined); // offline keeps the last one
     super.ngOnInit();
     this.personalForm = this.fb.group({
       username: [
