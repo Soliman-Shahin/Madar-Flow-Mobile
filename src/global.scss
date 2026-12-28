@@ -191,6 +191,12 @@ ion-popover.expense-date-popover {
   unicode-bidi: plaintext;
 }
 
+// Android takes a page that fills the window for the window itself, and scrolls it when the keyboard opens
+// over a sheet. A clipping parent stops that; it hides nothing, ion-app is the whole window.
+ion-app {
+  overflow: clip;
+}
+
 // The floating sync pill must not hide the last row: give every page room to scroll past it.
 ion-app:has(.sync-indicator) ion-content::part(scroll)::after {
   content: "";

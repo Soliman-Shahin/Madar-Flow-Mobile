@@ -82,6 +82,8 @@ test('the first tap on a category counts while the keyboard is open', async ({ p
   const food = page.getByRole('group', { name: 'Category' }).getByRole('button', { name: 'Food' });
   await food.tap();
   await expect(food).toHaveAttribute('aria-pressed', 'true');
+  // only Android's WebView moves the page behind the sheet when the keyboard opens, so this can only check the guard
+  await expect(page.locator('ion-app')).toHaveCSS('overflow', 'clip');
   await expect(amount).not.toBeFocused(); // or the phone opens its keyboard again
 });
 
