@@ -158,13 +158,9 @@ export class NotificationDetailComponent implements OnInit {
           this.notificationService
             .markRead(id)
             .subscribe({ error: () => undefined });
-          this.apiService
-            .patch(`/notifications/${id}/read`, {})
-            .subscribe({ error: () => undefined });
         },
-        error: () => {
-          this.error = 'MOBILE_UI.UNAVAILABLE';
-        },
+        // The card kept on the phone still stands; with none, finalize says it is unavailable.
+        error: () => undefined,
       });
   }
 

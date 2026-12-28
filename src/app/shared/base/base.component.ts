@@ -58,7 +58,6 @@ export abstract class BaseComponent<T = any> implements OnInit, OnDestroy {
   protected readonly destroy$ = new Subject<void>();
 
   // Public observables for child components
-  public language$ = new BehaviorSubject<string>(this.currentLang);
   public profile$!: Observable<{ user: User | null; isLoggedIn: boolean }>;
   public links$!: Observable<MenuItem[]>;
 
@@ -89,6 +88,8 @@ export abstract class BaseComponent<T = any> implements OnInit, OnDestroy {
   protected readonly activatedRoute = inject(ActivatedRoute);
   protected readonly router = inject(Router);
   protected readonly translateService = inject(TranslateService);
+  // Fields run in order: above the service this always started as 'en'.
+  public language$ = new BehaviorSubject<string>(this.currentLang);
   protected readonly fb = inject(FormBuilder);
   protected readonly toastService = inject(ToastService);
   protected readonly authService = inject(AuthService);

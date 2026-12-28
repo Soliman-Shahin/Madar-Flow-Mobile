@@ -1,5 +1,6 @@
 import { Pipe, PipeTransform, inject } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
+import { shortDate } from '../utils/short-date.util';
 
 interface NotificationLike {
   title: string;
@@ -12,6 +13,9 @@ interface NotificationLike {
 const KEYS: Record<string, string> = {
   'security.new_login': 'NOTIFICATION_TEXT.NEW_LOGIN',
   'security.session_limit': 'NOTIFICATION_TEXT.SESSION_LIMIT',
+  'sync.conflict': 'NOTIFICATION_TEXT.SYNC_CONFLICT',
+  'sync.repeated_failure': 'NOTIFICATION_TEXT.SYNC_FAILED',
+  'subscription.expiring': 'NOTIFICATION_TEXT.PLAN_EXPIRING',
 };
 
 /**
@@ -31,8 +35,11 @@ export class NotificationTextPipe implements PipeTransform {
     const devices = Array.isArray(meta['endedDevices'])
       ? (meta['endedDevices'] as unknown[]).map(String).join(this.translate.currentLang === 'ar' ? '، ' : ', ')
       : '';
+    const ends = new Date(String(meta['expiresAt']));
+    if (item.event === 'subscription.expiring' && isNaN(ends.getTime())) return item[part];
     const text = this.translate.instant(key, {
       devices,
+      date: isNaN(ends.getTime()) ? '' : shortDate(ends, this.translate.currentLang),
       max: meta['maxDevices'] ?? '',
     });
     // instant() returns the key itself when it is missing: keep the server text then.

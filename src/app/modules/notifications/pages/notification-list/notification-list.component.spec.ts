@@ -24,7 +24,10 @@ describe('NotificationListComponent', () => {
     c.loadMore(event);
     service.load.and.returnValue(fail);
     c.load(true, event);
-    expect([c.error, event.target.complete.calls.count()]).toEqual([true, 3]);
+    expect([c.error, event.target.complete.calls.count()]).withContext('a failed refresh keeps the list').toEqual([false, 3]);
+    c.notifications = [];
+    c.load(true);
+    expect(c.error).toBeTrue();
     expect(c.iconFor('warning' as any, 'security.login')).toBe('shield-checkmark-outline');
     expect(c.toneFor('warning' as any)).toBeTruthy();
     c.ngOnDestroy();

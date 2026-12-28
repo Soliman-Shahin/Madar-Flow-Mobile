@@ -224,9 +224,9 @@
     "FAQ_1_Q": "How do I back up my data?",
     "FAQ_1_A": "You can back up your data by going to Settings > Backup & restore and tapping 'New backup'.",
     "FAQ_2_Q": "How do I add a new category?",
-    "FAQ_2_A": "Open the Categories page and tap the '+' button to create a custom category.",
+    "FAQ_2_A": "Open Settings > Categories and tap the '+' button to create a custom category.",
     "FAQ_3_Q": "Is my data secure?",
-    "FAQ_3_A": "Yes! Your data is stored locally on your device. If you use the backup feature, you can choose to encrypt your backup file with a password."
+    "FAQ_3_A": "Data is sent over HTTPS and passwords are stored as hashes. You can also lock the app with your fingerprint or face, and protect a backup file with a password."
   },
   "USER_AVATAR": "User avatar",
   "USER": {
@@ -1057,6 +1057,7 @@
     "PRIVACY_CHANGES_BODY": "This policy may be updated when the product or its data handling changes. The displayed last-updated date identifies this version of the policy."
   },
   "SUBSCRIPTION": {
+    "PLAN_EXPIRED_MSG": "Your account now has the Free plan's limits. All your records are still here.",
     "MORE_FEATURES": "+{{n}} more",
     "TITLE": "Subscription plans",
     "PAGE_TITLE": "Subscription",
@@ -1310,6 +1311,12 @@
     "INCOME": "Income"
   },
   "NOTIFICATION_TEXT": {
+    "SYNC_CONFLICT_TITLE": "Two versions of a record",
+    "SYNC_CONFLICT_MESSAGE": "A record was changed on two devices. Choose the version to keep.",
+    "SYNC_FAILED_TITLE": "A change was not synced",
+    "SYNC_FAILED_MESSAGE": "A change could not be synced after several attempts.",
+    "PLAN_EXPIRING_TITLE": "Your plan ends soon",
+    "PLAN_EXPIRING_MESSAGE": "Your plan ends on {{date}}.",
     "NEW_LOGIN_TITLE": "New login",
     "NEW_LOGIN_MESSAGE": "A new session was signed in to your account.",
     "SESSION_LIMIT_TITLE": "Signed out on another device",

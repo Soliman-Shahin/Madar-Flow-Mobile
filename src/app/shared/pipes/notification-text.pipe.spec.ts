@@ -38,6 +38,13 @@ describe('NotificationTextPipe', () => {
     expect(pipe.transform(item, 'message')).toBe('Broadcast');
   });
 
+  it('says when the plan ends, and keeps the server text without a date', () => {
+    translate.setTranslation('en', { NOTIFICATION_TEXT: { PLAN_EXPIRING_MESSAGE: 'Ends on {{date}}.' } }, true);
+    const item = { title: 't', message: 'Expires in 7 days.', event: 'subscription.expiring', metadata: { expiresAt: '2027-01-07T12:00:00.000Z' } };
+    expect(pipe.transform(item, 'message')).toBe('Ends on Jan 7, 2027.');
+    expect(pipe.transform({ ...item, metadata: {} }, 'message')).toBe('Expires in 7 days.');
+  });
+
   it('keeps the server text when a translation is missing', () => {
     const item = { title: 'Server login', message: 'Server msg', event: 'security.new_login' };
     expect(pipe.transform(item, 'title')).toBe('Server login');

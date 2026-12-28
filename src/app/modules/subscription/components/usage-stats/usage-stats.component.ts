@@ -1,6 +1,7 @@
 import { Component, Input, inject } from '@angular/core';
 import { IonicModule } from '@ionic/angular';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { shortDate } from '../../../../shared/utils/short-date.util';
 import { MyPlanResponse } from '../../../../shared/models/plan.model';
 
 interface UsageMeter {
@@ -52,12 +53,17 @@ export class UsageStatsComponent {
     return Math.min(100, Math.max(0, percentage));
   }
 
+  /** Over the limit (after a plan ends) nothing is left, not a negative count. */
+  left(meter: UsageMeter): number {
+    return Math.max(0, (meter.limit ?? 0) - meter.used);
+  }
+
   formatLimit(limit: number | null): string {
     return limit === null ? '∞' : limit.toString();
   }
 
   formatDate(date: Date | null): string {
     if (!date) return '-';
-    return new Date(date).toLocaleDateString(this.translate.currentLang);
+    return shortDate(new Date(date), this.translate.currentLang);
   }
 }

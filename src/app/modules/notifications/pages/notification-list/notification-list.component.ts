@@ -96,7 +96,8 @@ export class NotificationListComponent implements OnInit, OnDestroy {
       },
       error: () => {
         this.loading = false;
-        this.error = true;
+        // A failed refresh keeps what is already on screen.
+        this.error = this.notifications.length === 0;
         event?.target?.complete();
         this.cdr.markForCheck();
       },

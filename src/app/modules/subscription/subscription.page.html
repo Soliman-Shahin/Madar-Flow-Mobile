@@ -73,7 +73,7 @@
       <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
       <div>
         <h3>{{ 'SUBSCRIPTION.PLAN_EXPIRED' | translate }}</h3>
-        <p>{{ 'SUBSCRIPTION.LIMIT_REACHED_MSG' | translate }}</p>
+        <p>{{ 'SUBSCRIPTION.PLAN_EXPIRED_MSG' | translate }}</p>
       </div>
     </div>
 
@@ -115,6 +115,7 @@
       <ion-icon name="cloud-offline-outline"></ion-icon>
       <h3>{{ 'SUBSCRIPTION.LOAD_FAILED_TITLE' | translate }}</h3>
       <p>{{ 'SUBSCRIPTION.LOAD_FAILED' | translate }}</p>
+      <ion-button fill="clear" (click)="loadData()">{{ 'COMMON.RETRY' | translate }}</ion-button>
     </div>
   </div>
 
@@ -133,6 +134,7 @@
       <ion-icon name="stats-chart-outline"></ion-icon>
       <h3>{{ 'NO_DATA' | translate }}</h3>
       <p>{{ 'MOBILE_UI.USAGE_UNAVAILABLE' | translate }}</p>
+      <ion-button fill="clear" (click)="loadData()">{{ 'COMMON.RETRY' | translate }}</ion-button>
     </div>
   </div>
 </ion-content>

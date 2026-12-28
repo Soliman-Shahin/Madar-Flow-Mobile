@@ -109,6 +109,11 @@ ion-toast.custom-toast:is(.md, .ios, [class]) {
   font-weight: var(--mf-weight-medium);
 }
 
+// Ionic fixes the line height in rem: long messages overlapped at a large text size.
+ion-toast.custom-toast::part(message) {
+  line-height: var(--mf-leading-snug);
+}
+
 // Ionic lifts a bottom toast by the safe-area inset: feed it the tab bar height.
 ion-toast.custom-toast[position="bottom"] {
   --ion-safe-area-bottom: calc(var(--mf-tabbar-clearance) + var(--mf-space-2));
