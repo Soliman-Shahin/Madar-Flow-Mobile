@@ -23,11 +23,12 @@
     >
       <app-skeleton-block variant="detail"></app-skeleton-block>
     </div>
-    } @if (vm.errorMessage && !vm.isLoadingProfile) {
+    } @if (vm.errorMessage && !vm.isLoadingProfile && !isSaveError(vm.errorMessage)) {
     <div class="profile-load-error" role="alert">
       <ion-note color="danger">{{
-        "MOBILE_UI.PROFILE_ERROR" | translate
+        vm.errorMessage | translate
       }}</ion-note>
+      @if (vm.errorMessage === 'MOBILE_UI.PROFILE_ERROR') {
       <ion-button
         fill="clear"
         size="small"
@@ -36,6 +37,7 @@
       >
         {{ "COMMON.RETRY" | translate }}
       </ion-button>
+      }
     </div>
     }
     <!-- ── Avatar Section (Overlapping Hero) ── -->
@@ -236,6 +238,9 @@
               [maxLength]="20"
             ></app-ui-input>
             <div class="form-actions">
+              @if (vm.errorMessage === 'PROFILE.TOASTS.PERSONAL_FAILED') {
+              <ion-note color="danger" class="save-error" role="alert">{{ vm.errorMessage | translate }}</ion-note>
+              }
               <ion-button
                 type="submit"
                 expand="block"
@@ -409,6 +414,9 @@
               >
             </div>
             <div class="form-actions">
+              @if (vm.errorMessage === 'PROFILE.TOASTS.SALARY_FAILED') {
+              <ion-note color="danger" class="save-error" role="alert">{{ vm.errorMessage | translate }}</ion-note>
+              }
               <ion-button
                 type="submit"
                 expand="block"

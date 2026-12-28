@@ -2,7 +2,7 @@ import { TelemetryService } from 'src/app/core/services/telemetry.service';
 import { Injectable, inject } from '@angular/core';
 import { HttpParams } from '@angular/common/http';
 import { Observable, Subject, forkJoin, throwError, of } from 'rxjs';
-import { catchError, shareReplay, tap, switchMap, map } from 'rxjs/operators';
+import { catchError, finalize, shareReplay, tap, switchMap, map } from 'rxjs/operators';
 import { ApiService } from './api.service';
 import { Expense } from 'src/app/shared/models/expense.model';
 import { AuthService } from 'src/app/modules/auth/services/auth.service';
@@ -397,8 +397,9 @@ export class ExpenseService {
             ...createdExpense,
             _syncStatus: SyncStatus.SYNCED,
           } as any)
+          // told once it is written: the screens read this copy
+          .pipe(finalize(() => this.expenseReconciledSubject.next()))
           .subscribe();
-        this.expenseReconciledSubject.next();
       }),
       catchError((error) => {
         return this.shouldFallbackOffline(error)
@@ -431,8 +432,9 @@ export class ExpenseService {
             ...updatedExpense,
             _syncStatus: SyncStatus.SYNCED,
           } as any)
+          // told once it is written: the screens read this copy
+          .pipe(finalize(() => this.expenseReconciledSubject.next()))
           .subscribe();
-        this.expenseReconciledSubject.next();
       }),
       catchError((error) => {
         return this.shouldFallbackOffline(error)
@@ -475,8 +477,9 @@ export class ExpenseService {
         invalidateHttpCache('/expenses');
         // The server already removed it: drop the local copy outright. Marking
         // it deleted would queue a second DELETE and show it as "not synced".
-        this.offlineStorage.removeEntityHard('expense', id);
-        this.expenseReconciledSubject.next();
+        void this.offlineStorage
+          .removeEntityHard('expense', id)
+          .then(() => this.expenseReconciledSubject.next());
       }),
       catchError((error) => {
         if (!this.shouldFallbackOffline(error)) {

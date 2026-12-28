@@ -54,6 +54,8 @@ describe('CategoriesComponent', () => {
     const at = new Date().toISOString();
     const month = c.monthSummary(list, [{ category: 'c0', amount: 30, date: at }, { category: 'c2', amount: 10, date: at }, { category: 'c1', amount: 99, date: at }])!;
     expect([month.total, month.share('c0'), month.parts.map((p) => p.id)]).toEqual([40, 75, ['c0', 'c2']]); // c1 is income
+    const gone = { _id: 'gone', type: 'outcome' };
+    expect(c.monthSummary(list, [{ category: 'c0', amount: 30, date: at }, { category: gone, amount: 10, date: at }])!.parts).toEqual([{ id: 'c0', value: 30, color: null }, { id: 'gone', value: 10, color: null }]);
     c.activeType = 'outcome';
     expect(c.monthSummary(list, [{ category: 'c0', amount: 5, date: at }])!.total).toBe(5);
     c.activeType = 'income';
