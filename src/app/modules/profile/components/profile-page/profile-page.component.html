@@ -272,7 +272,7 @@
           @if (!editing.salary) {
           <dl class="pf-rows">
             <div><dt>{{ "PROFILE.SALARY.CURRENCY" | translate }}</dt><dd><bdi dir="ltr">{{ vm.profile?.currency || "—" }}</bdi></dd></div>
-            <div><dt>{{ "PROFILE.SALARY.TOTAL" | translate }}</dt><dd><bdi dir="ltr">{{ savedSalaryTotal | number : "1.0-3" }} {{ vm.profile?.currency }}</bdi></dd></div>
+            <div><dt>{{ "PROFILE.SALARY.TOTAL" | translate }}</dt><dd><bdi dir="ltr">{{ savedSalaryTotal | number : "1.2-3" }} {{ vm.profile?.currency }}</bdi></dd></div>
           </dl>
           }
           <form

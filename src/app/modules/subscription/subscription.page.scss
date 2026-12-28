@@ -61,7 +61,7 @@ ion-content {
   display: grid;
   grid-template-columns: 1fr;
   gap: var(--mf-space-3);
-  padding: 0 var(--mf-gutter);
+  padding: 0;
   padding-top: 20px;
 
   @media (min-width: 768px) {
