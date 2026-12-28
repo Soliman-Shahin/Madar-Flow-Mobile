@@ -71,6 +71,16 @@ describe('AUTH.1 browser cookie sessions', () => {
     sessionStorage.clear();
   });
 
+  it('sends the same install secret with every sign-in', () => {
+    const payload = spyOn(auth as any, 'payload').and.callThrough();
+    auth.login(user.email, 'synthetic-password').subscribe();
+    auth.login(user.email, 'synthetic-password').subscribe();
+    requests.match(api('/user/login'));
+    const [first, second] = payload.calls.allArgs().map((args: any) => args[0].installId);
+    expect(first).toMatch(/^[a-f0-9-]{36}$/);
+    expect(second).toBe(first);
+  });
+
   it('sign-in uses the cookie transport and never keeps a refresh token in the page', fakeAsync(() => {
     auth.login(user.email, 'synthetic-password', true).subscribe();
     const login = requests.expectOne(api('/user/login'));

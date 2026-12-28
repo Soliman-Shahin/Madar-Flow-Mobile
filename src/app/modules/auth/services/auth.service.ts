@@ -30,6 +30,13 @@ import { clearHttpCache } from 'src/app/core/interceptors/cache.interceptor';
 import { localizeApiError } from 'src/app/core/interceptors/localize-error.interceptor';
 import { TranslateService } from '@ngx-translate/core';
 
+/** A secret of this install: the server announces a sign-in only from one it does not know. */
+function installId(): string {
+  let id = localStorage.getItem('signin_install_id');
+  if (!id) localStorage.setItem('signin_install_id', (id = crypto.randomUUID()));
+  return id;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private router = inject(Router);
@@ -312,7 +319,8 @@ export class AuthService {
       ? environment.nativeApiUrl
       : environment.browserApiUrl;
     const fullUrl = baseUrl + path;
-    const payload = encrypt ? this.payload(credentials) : credentials;
+    const body = { ...credentials, installId: installId() };
+    const payload = encrypt ? this.payload(body) : body;
     const nativeHttp = Capacitor.isNativePlatform()
       ? (window as any)?.Capacitor?.Plugins?.Http
       : null;
