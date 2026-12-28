@@ -71,12 +71,14 @@ test('the first tap on a category counts while the keyboard is open', async ({ p
   await login(page);
   await openTransactions(page);
   await openCreateSheet(page);
+  await expect(page.locator('.mf-form__cancel')).toBeFocused(); // the sheet takes the focus once, a moment after it opens
   const amount = page.locator('input[type="number"]:not(.cloned-input)'); // Ionic copies a focused input for a moment
   await amount.fill('5');
   // the phone's keyboard closes when the amount loses the focus, and the form moves back down
   await amount.evaluate((input) =>
     input.addEventListener('blur', () => ((input.closest('form') as HTMLElement).style.paddingTop = '120px'))
   );
+  await expect(amount).toBeFocused();
   const food = page.getByRole('group', { name: 'Category' }).getByRole('button', { name: 'Food' });
   await food.tap();
   await expect(food).toHaveAttribute('aria-pressed', 'true');
