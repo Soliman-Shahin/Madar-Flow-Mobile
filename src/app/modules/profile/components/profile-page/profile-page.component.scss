@@ -18,6 +18,9 @@
   display: block;
   margin-bottom: 8px;
 }
+.avatar-crop-title {
+  padding-inline: 20px;
+}
 .avatar-crop-content {
   --padding-start: 20px;
   --padding-end: 20px;
@@ -868,6 +871,12 @@ ion-button.btn-gradient {
   font-weight: var(--mf-weight-semibold);
   letter-spacing: 0;
   text-transform: none;
+}
+
+ion-button.btn-gradient.button-disabled {
+  --background: var(--mf-surface-sunken);
+  --color: var(--mf-ink-3);
+  opacity: 1;
 }
 
 // Security tips + sign out.

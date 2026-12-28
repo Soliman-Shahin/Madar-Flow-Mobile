@@ -1,3 +1,4 @@
+import { MAX_AMOUNT } from 'src/app/core/accounts/account.types';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -157,7 +158,7 @@ export class ProfilePageComponent extends BaseComponent implements OnInit {
         '',
         [
           Validators.maxLength(20),
-          Validators.pattern(/^(\+?[0-9\s\-()]{6,20})?$/),
+          Validators.pattern(/^(\+?[0-9٠-٩\s\-()]{6,20})?$/),
         ],
       ],
     });
@@ -330,7 +331,7 @@ export class ProfilePageComponent extends BaseComponent implements OnInit {
       label: [label, [Validators.required, Validators.maxLength(50)]],
       amount: [
         amount,
-        [Validators.required, Validators.min(0), this.finiteAmountValidator],
+        [Validators.required, Validators.min(0), Validators.max(MAX_AMOUNT), this.finiteAmountValidator],
       ],
     });
     // Re-run duplicate validation on label change
@@ -418,7 +419,8 @@ export class ProfilePageComponent extends BaseComponent implements OnInit {
       )
       .map((v, idx) => ({ v, idx }));
     const counts = new Map<string, number>();
-    labels.forEach(({ v }) => counts.set(v, (counts.get(v) ?? 0) + 1));
+    // two rows still without a name are not duplicates
+    labels.forEach(({ v }) => v && counts.set(v, (counts.get(v) ?? 0) + 1));
 
     // Mark duplicates on individual controls
     labels.forEach(({ v, idx }) => {
@@ -474,7 +476,7 @@ export class ProfilePageComponent extends BaseComponent implements OnInit {
 
   /** First letter of the name, shown when there is no photo. */
   get avatarInitial(): string {
-    const name = String(this.personalForm?.get('username')?.value ?? '').trim();
+    const name = String(this.profileService.getProfile()?.username ?? '').trim();
     // no name yet: the same stand-in the home greeting uses
     return Array.from(name || String(this.translate.instant('USER.DEFAULT_NAME')))[0].toUpperCase();
   }
@@ -534,6 +536,11 @@ export class ProfilePageComponent extends BaseComponent implements OnInit {
     });
   }
 
+  /** An Arabic keyboard types ٠-٩; the number is stored the way it is dialled. */
+  private latinDigits(value: unknown): string {
+    return String(value ?? '').trim().replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660));
+  }
+
   savePersonal(): void {
     if (this.isLoadingPersonal$.value) return;
     if (this.personalForm.invalid) {
@@ -552,7 +559,7 @@ export class ProfilePageComponent extends BaseComponent implements OnInit {
       .updateProfile({
         username: String(personalValue.username ?? '').trim(),
         email: String(personalValue.email ?? '').trim(),
-        phone: String(personalValue.phone ?? '').trim(),
+        phone: this.latinDigits(personalValue.phone),
       })
       .pipe(
         finalize(() => {
@@ -567,7 +574,7 @@ export class ProfilePageComponent extends BaseComponent implements OnInit {
               {
                 username: String(value.username ?? '').trim(),
                 email: String(value.email ?? '').trim(),
-                phone: String(value.phone ?? '').trim(),
+                phone: this.latinDigits(value.phone),
               },
               { emitEvent: false }
             );
@@ -940,6 +947,9 @@ export class ProfilePageComponent extends BaseComponent implements OnInit {
     if (!context || !this.cropImage)
       return Promise.reject(new Error('Crop unavailable'));
     this.clampCropPan();
+    // JPEG has no transparency: what is see-through would come out black
+    context.fillStyle = '#ffffff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
     const outputScale = this.avatarOutputSize / this.cropViewportSize;
     const scale = this.cropBaseScale * this.cropZoom * outputScale;
     const width = this.cropImage.naturalWidth * scale;
