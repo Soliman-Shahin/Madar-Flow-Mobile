@@ -429,9 +429,6 @@
     "NOTIFICATION_CATEGORY_SYNC_DESC": "Notifications about synchronization conflicts and repeated failures.",
     "NOTIFICATION_CATEGORY_SUBSCRIPTION": "Subscription",
     "NOTIFICATION_CATEGORY_SUBSCRIPTION_DESC": "Notifications about your subscription status.",
-    "NOTIFICATION_REQUIRED": "Required",
-    "NOTIFICATION_REQUIRED_DESC": "These notifications are required and cannot be turned off.",
-    "NOTIFICATION_CHANNELS": "Notification channels",
     "NOTIFICATION_CHANNEL_INBOX": "Inbox",
     "NOTIFICATION_CHANNEL_REALTIME": "Realtime",
     "NOTIFICATION_CHANNEL_PUSH": "Push",
@@ -511,7 +508,8 @@
     "SESSION_LAST_ACTIVE": "Last active",
     "SESSION_SIGNED_IN": "Signed in",
     "SUPPORT": "Support",
-    "UPDATE_TO": "Update available: {{version}}"
+    "UPDATE_TO": "Update available: {{version}}",
+    "NOTIFICATION_ALWAYS_ON": "Security and account notifications are always on, on every channel."
   },
   "BUDGET": {
     "LEFT_TITLE": "Left of the {{month}} budget",

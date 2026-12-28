@@ -400,9 +400,6 @@
     "NOTIFICATION_CATEGORY_SYNC_DESC": "إشعارات تعارضات المزامنة وحالات الفشل المتكررة.",
     "NOTIFICATION_CATEGORY_SUBSCRIPTION": "الاشتراك",
     "NOTIFICATION_CATEGORY_SUBSCRIPTION_DESC": "إشعارات حول حالة اشتراكك.",
-    "NOTIFICATION_REQUIRED": "مطلوب",
-    "NOTIFICATION_REQUIRED_DESC": "هذه الإشعارات مطلوبة ولا يمكن إيقافها.",
-    "NOTIFICATION_CHANNELS": "قنوات الإشعارات",
     "NOTIFICATION_CHANNEL_INBOX": "صندوق الوارد",
     "NOTIFICATION_CHANNEL_REALTIME": "فوري",
     "NOTIFICATION_CHANNEL_PUSH": "دفع",
@@ -482,7 +479,8 @@
     "SESSION_LAST_ACTIVE": "آخر نشاط",
     "SESSION_SIGNED_IN": "سجّل الدخول",
     "SUPPORT": "الدعم",
-    "UPDATE_TO": "تحديث متاح: {{version}}"
+    "UPDATE_TO": "تحديث متاح: {{version}}",
+    "NOTIFICATION_ALWAYS_ON": "إشعارات الأمان والحساب مفعّلة دائمًا على كل القنوات."
   },
   "BUDGET": {
     "LEFT_TITLE": "باقي من ميزانية {{month}}",

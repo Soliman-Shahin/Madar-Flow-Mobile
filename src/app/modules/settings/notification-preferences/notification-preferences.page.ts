@@ -16,7 +16,8 @@ import { NOTIFICATION_CATEGORY_PRESENTATION, NOTIFICATION_CHANNEL_PRESENTATION }
   imports: [IonicModule, RouterModule, TranslateModule],
 })
 export class NotificationPreferencesPage extends BaseComponent implements OnInit {
-  readonly notificationCategories = NOTIFICATION_CATEGORY_PRESENTATION;
+  /** The required ones have no choice to make: the page only says they are always on. */
+  readonly optionalCategories = NOTIFICATION_CATEGORY_PRESENTATION.filter((c) => !c.mandatory);
   readonly notificationChannels = NOTIFICATION_CHANNEL_PRESENTATION;
   notificationPreferences: NotificationPreferences;
   loadState: 'idle' | 'loading' | 'loaded' | 'error' = 'idle';
@@ -48,12 +49,12 @@ export class NotificationPreferencesPage extends BaseComponent implements OnInit
     return this.notificationPreferences[category][channel];
   }
 
-  update(category: (typeof this.notificationCategories)[number], channel: NotificationChannel, event: CustomEvent): void {
+  update(category: (typeof NOTIFICATION_CATEGORY_PRESENTATION)[number], channel: NotificationChannel): void {
     if (category.mandatory) return;
     const key = `${category.key}.${channel}`;
     if (this.busy.has(key)) return;
     this.busy.add(key);
-    this.preferenceService.update({ [category.key]: { [channel]: !!event.detail?.checked } })
+    this.preferenceService.update({ [category.key]: { [channel]: !this.isEnabled(category.key, channel) } })
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: () => {
@@ -62,8 +63,6 @@ export class NotificationPreferencesPage extends BaseComponent implements OnInit
           this.cdr.markForCheck();
         },
         error: () => {
-          // the saved value did not change, so the binding would leave the switch where the person put it
-          (event.target as HTMLIonToggleElement).checked = this.isEnabled(category.key, channel);
           this.busy.delete(key);
           this.toastService.presentErrorToast('bottom', this.translateService.instant('SETTINGS.NOTIFICATION_PREFERENCES_FAILED'));
           this.cdr.markForCheck();
