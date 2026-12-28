@@ -33,8 +33,10 @@
     </h2>
     @if (state) {
     <p>
-      {{ "BACKUP.GOOGLE_DRIVE" | translate }} · <bdi>{{ state.account }}</bdi>
+      <bdi>{{ "BACKUP.GOOGLE_DRIVE" | translate }}</bdi>
       @if (state.lastAt) { · <bdi>{{ formatSize(state.lastSize || 0) }}</bdi> }
+      <br />
+      <bdi>{{ state.account }}</bdi>
     </p>
     } @else {
     <p>{{ (onDrive ? "BACKUP.GOOGLE_DRIVE_DESC" : "BACKUP.CREATE_DESC") | translate }}</p>
