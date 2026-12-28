@@ -31,10 +31,11 @@
 .mf-profile {
   position: relative;
   isolation: isolate;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
   align-items: center;
-  gap: var(--mf-space-3);
+  column-gap: var(--mf-space-3);
   margin-top: var(--mf-space-2);
   padding: var(--mf-space-4);
   overflow: hidden;
@@ -45,7 +46,6 @@
   font-family: var(--mf-font-sans);
 
   button {
-    min-height: 44px;
     border: 0;
     font: inherit;
     color: inherit;
@@ -57,45 +57,68 @@
   }
 
   .mf-account__avatar {
-    flex: none;
+    grid-row: span 2;
     margin: 0;
     background: var(--mf-hero-tile);
     color: inherit;
   }
 
-  &__who {
+  &__row {
     display: flex;
-    flex: 1 1 12em;
     align-items: center;
-    gap: var(--mf-space-3);
+    justify-content: space-between;
+    gap: var(--mf-space-2);
     min-width: 0;
-    padding: 0;
+  }
+
+  &__open {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
     background: none;
-    text-align: start;
+
+    &:active {
+      background: var(--mf-hero-tile);
+    }
+
+    &:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: -4px;
+    }
   }
 
-  &__text {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-
+  // a small chip with a finger-sized target around it
   &__plan {
-    margin-inline-start: auto;
-    padding: 0 var(--mf-space-4);
+    position: relative;
+    z-index: 2;
+    flex: none;
+    padding: var(--mf-space-1) var(--mf-space-3);
     border-radius: var(--mf-radius-pill);
     background: var(--mf-hero-tile);
-    font-size: var(--mf-text-footnote);
+    font-size: var(--mf-text-caption);
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -12px -6px;
+    }
   }
 }
 
 .mf-account__name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-size: var(--mf-text-headline);
   font-weight: var(--mf-weight-semibold);
 }
 
 .mf-account__email {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-size: var(--mf-text-footnote);
   color: var(--mf-hero-ink-2);
 }

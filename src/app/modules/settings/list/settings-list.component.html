@@ -12,35 +12,40 @@
     <!-- Account and plan -->
     <div class="mf-profile mf-orbit-card">
       <app-orbit-lines />
-      <button type="button" class="mf-profile__who" (click)="navigateToProfile()">
-        <span class="mf-account__avatar" aria-hidden="true">
-          @if (profile?.avatarUrl && !avatarFailed) {
-          <img
-            [src]="profile?.avatarUrl"
-            referrerpolicy="no-referrer"
-            (error)="onAvatarError()"
-            (load)="onAvatarLoad()"
-            alt=""
-          />
-          } @else {
-          {{ initials }}
-          }
-        </span>
-        <span class="mf-profile__text">
-          <span class="mf-account__name">{{ displayName }}</span>
-          @if (displayEmail) {
-          <span class="mf-account__email" dir="ltr">{{ displayEmail }}</span>
-          }
-        </span>
-      </button>
+      <span class="mf-account__avatar" aria-hidden="true">
+        @if (profile?.avatarUrl && !avatarFailed) {
+        <img
+          [src]="profile?.avatarUrl"
+          referrerpolicy="no-referrer"
+          (error)="onAvatarError()"
+          (load)="onAvatarLoad()"
+          alt=""
+        />
+        } @else {
+        {{ initials }}
+        }
+      </span>
+      <div class="mf-profile__row">
+        <span class="mf-account__name">{{ displayName }}</span>
+        <button
+          type="button"
+          class="mf-profile__plan"
+          (click)="navigateToSubscription()"
+          [attr.aria-label]="('SETTINGS.SUBSCRIPTION' | translate) + (planName ? ': ' + planName : '')"
+        >
+          {{ planName || ("SETTINGS.SUBSCRIPTION" | translate) }}
+        </button>
+      </div>
+      @if (displayEmail) {
+      <span class="mf-account__email" dir="ltr">{{ displayEmail }}</span>
+      }
+      <!-- the whole card opens the profile; the plan sits above it -->
       <button
         type="button"
-        class="mf-profile__plan"
-        (click)="navigateToSubscription()"
-        [attr.aria-label]="('SETTINGS.SUBSCRIPTION' | translate) + (planName ? ': ' + planName : '')"
-      >
-        {{ planName || ("SETTINGS.SUBSCRIPTION" | translate) }}
-      </button>
+        class="mf-profile__open"
+        (click)="navigateToProfile()"
+        [attr.aria-label]="displayName + ' ' + displayEmail"
+      ></button>
     </div>
 
     <!-- The most used -->
