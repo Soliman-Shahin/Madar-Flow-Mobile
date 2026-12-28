@@ -982,7 +982,6 @@
   },
   "BACKUP": {
     "TITLE": "Backup & restore",
-    "SUBTITLE": "Keep your data safe and restore it anytime",
     "CREATE_NEW": "New backup",
     "CREATE_DESC": "Create a full backup now",
     "RESTORE": "Restore",
@@ -1025,7 +1024,6 @@
     "DRIVE_RECONNECT": "Reconnect",
     "DRIVE_DISCONNECT": "Disconnect Google Drive",
     "DRIVE_DISCONNECT_MSG": "Automatic backup stops on this phone. The copies already in your Google Drive stay there.",
-    "DRIVE_LAST": "Last backup:",
     "DRIVE_NONE_YET": "No backup yet",
     "DRIVE_NOW": "Back up now",
     "DRIVE_SAVED": "Backup saved to Google Drive",
@@ -1037,8 +1035,9 @@
     "DRIVE_PROBLEM_EMPTY": "There are no transactions to back up yet.",
     "DRIVE_PROBLEM_FAILED": "Google Drive could not be reached. Check your connection and try again.",
     "DRIVE_ANDROID_ONLY": "Automatic backup to Google Drive works in the Android app.",
-    "FILE_BACKUP": "Backup in a file",
-    "GDRIVE_LOCKED_MSG": "Google Drive backup is available in the Pro plan and above."
+    "GDRIVE_LOCKED_MSG": "Google Drive backup is available in the Pro plan and above.",
+    "LAST_COPY": "Last copy:",
+    "NO_COPY_YET": "No copy yet"
   },
   "LEGAL": {
     "TERMS_TITLE": "Terms & Conditions",

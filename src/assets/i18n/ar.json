@@ -983,7 +983,6 @@
   },
   "BACKUP": {
     "TITLE": "النسخ الاحتياطي والاستعادة",
-    "SUBTITLE": "احتفظ ببياناتك آمنة واستعدها في أي وقت",
     "CREATE_NEW": "نسخة جديدة",
     "CREATE_DESC": "إنشاء نسخة احتياطية كاملة الآن",
     "RESTORE": "استعادة",
@@ -1026,7 +1025,6 @@
     "DRIVE_RECONNECT": "إعادة الربط",
     "DRIVE_DISCONNECT": "إلغاء ربط Google Drive",
     "DRIVE_DISCONNECT_MSG": "سيتوقف النسخ التلقائي على هذا الهاتف. النسخ الموجودة في Google Drive ستبقى كما هي.",
-    "DRIVE_LAST": "آخر نسخة:",
     "DRIVE_NONE_YET": "لا توجد نسخة بعد",
     "DRIVE_NOW": "انسخ الآن",
     "DRIVE_SAVED": "تم حفظ النسخة في Google Drive",
@@ -1038,8 +1036,9 @@
     "DRIVE_PROBLEM_EMPTY": "لا توجد معاملات لنسخها بعد.",
     "DRIVE_PROBLEM_FAILED": "تعذر الوصول إلى Google Drive. تحقق من الاتصال وحاول مرة أخرى.",
     "DRIVE_ANDROID_ONLY": "النسخ التلقائي إلى Google Drive متاح في تطبيق أندرويد.",
-    "FILE_BACKUP": "نسخة في ملف",
-    "GDRIVE_LOCKED_MSG": "النسخ إلى Google Drive متاح في خطة Pro وما فوقها."
+    "GDRIVE_LOCKED_MSG": "النسخ إلى Google Drive متاح في خطة Pro وما فوقها.",
+    "LAST_COPY": "آخر نسخة:",
+    "NO_COPY_YET": "لا توجد نسخة بعد"
   },
   "LEGAL": {
     "TERMS_TITLE": "الشروط والأحكام",
