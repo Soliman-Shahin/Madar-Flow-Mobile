@@ -261,6 +261,10 @@ export class ApiService {
     if (typeof status === 'number') {
       (normalizedError as Error & { status?: number }).status = status;
     }
+    // the stable code only: screens tell a wrong password from a wrong code by it
+    const code = error?.error?.error?.code;
+    if (typeof code === 'string')
+      Object.assign(normalizedError, { error: { error: { code } } });
     return throwError(() => normalizedError);
   }
 }

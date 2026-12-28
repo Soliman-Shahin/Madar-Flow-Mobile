@@ -96,14 +96,14 @@ ion-tab-button {
 
   ion-icon {
     font-size: 24px;
-    margin: 0 0 4px;
+    margin: 0 0 1px;
   }
 
   // the dot under the chosen tab
   .mf-tabs__dot {
     width: 5px;
     height: 5px;
-    margin-top: 3px;
+    margin-top: 1px;
     border-radius: 50%;
   }
 
@@ -137,7 +137,7 @@ ion-tab-button {
   // and a longer name ("Transactions") must still fit its slot. The full label stays for screen readers; see text-zoom.ts.
   font-size: calc(11px / var(--mf-text-zoom, 1));
   font-weight: var(--mf-weight-medium);
-  line-height: 1.2;
+  line-height: 1.7; // it clips at its own box: room for the dots of a final ي
   letter-spacing: 0;
 }
 

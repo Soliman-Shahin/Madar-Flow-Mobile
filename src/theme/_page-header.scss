@@ -173,7 +173,7 @@ ion-header:is(.mf-page-header.mf-page-header, .mf-sub-header.mf-sub-header, .set
     font-family: var(--mf-font-sans);
     font-size: var(--mf-text-headline) !important;
     font-weight: var(--mf-weight-bold);
-    line-height: 1.5;
+    line-height: 1.8; // the title clips at its own box, and the dots of a final ي hang below 1.5
     letter-spacing: 0;
     text-align: start !important;
     color: var(--mf-ink);
