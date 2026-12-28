@@ -61,7 +61,7 @@ test('vault: an offline edit and a deletion reach the other device', async ({ pa
   await b.context().close();
 });
 
-const total = (page: Page) => page.locator('app-budgets-page ion-item').first();
+const total = (page: Page) => page.locator('app-budgets-page .bp__hero');
 
 async function setLimit(page: Page, amount: string) {
   await total(page).click();

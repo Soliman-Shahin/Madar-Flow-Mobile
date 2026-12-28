@@ -482,6 +482,13 @@
     "UPDATE_TO": "تحديث متاح: {{version}}"
   },
   "BUDGET": {
+    "LEFT_TITLE": "باقي من ميزانية {{month}}",
+    "OVER_TITLE": "تعدّيت ميزانية {{month}} بـ",
+    "SPENT_OF": "صرفت {{spent}} من {{limit}}",
+    "ATTENTION": "محتاجة انتباه",
+    "FINE": "تمام",
+    "WITHOUT": "من غير حد",
+    "SHARE": "{{value}}٪ من الحد",
     "TITLE": "الميزانيات",
     "SUB": "حد شهري لكل فئة",
     "EMPTY_TITLE": "لا توجد فئات مصروفات بعد",
@@ -512,6 +519,8 @@
     "NO_DATA": "لا توجد بيانات للعرض"
   },
   "CATEGORIES": {
+    "MONTH_SPENT": "مصروفات {{month}}",
+    "MONTH_SHARE": "{{value}}٪ من الشهر",
     "COUNT_ONE": "فئة",
     "COUNT_TWO": "فئتان",
     "COUNT_OTHER": "فئات",

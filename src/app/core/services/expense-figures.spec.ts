@@ -95,7 +95,7 @@ describe('ExpenseService figures', () => {
   it('counts how often each category is used, deleted records left out', async () => {
     server = of([]);
     local = [waiting({ _id: '1', category: 'food' }), waiting({ _id: '2', category: food }), waiting({ _id: '3', category: 'food', _isDeleted: true })];
-    expect(await firstValueFrom(service.getCategoryUsageCounts())).toEqual({ food: 2 });
+    expect(((await firstValueFrom(service.getCategoryUsage())) as { counts: unknown }).counts).toEqual({ food: 2 });
   });
 
   it('opens one record from the phone when it was made there or the network fails', async () => {

@@ -15,42 +15,38 @@
 <ion-content [fullscreen]="true">
   <div class="bp">
     @if (loaded) {
-      <ion-list class="mf-ledger__group" lines="none">
-        <ion-item class="mf-ledger__item" lines="none" button [detail]="false" (click)="edit(total)">
-          <div class="bp__cell">
-            <app-ledger-row
-              [title]="'BUDGET.TOTAL' | translate"
-              [category]="describe(total)"
-              [icon]="'wallet-outline'"
-              [amount]="total.spent"
-              kind="neutral"
-              [currency]="currency"
-            />
-            @if (total.limit) {
-              <div class="bp__bar" role="progressbar" [attr.aria-label]="'BUDGET.TOTAL' | translate" [attr.aria-valuenow]="pct(total)" aria-valuemin="0" aria-valuemax="100">
-                <span class="bp__fill" [attr.data-level]="total.level" [style.width.%]="pct(total)"></span>
-              </div>
-            }
-          </div>
-        </ion-item>
-      </ion-list>
+      <button type="button" class="bp__hero mf-orbit-card" (click)="edit(total)">
+        <app-orbit-lines />
+        @if (total.limit) {
+          <span class="bp__label">{{ (total.spent > total.limit ? 'BUDGET.OVER_TITLE' : 'BUDGET.LEFT_TITLE') | translate : { month: month } }}</span>
+          <app-amount class="bp__big" size="lg" [value]="abs(total.limit - total.spent)" [currency]="currency" />
+          <span class="bp__bar" role="progressbar" [attr.aria-label]="'BUDGET.TOTAL' | translate" [attr.aria-valuenow]="pct(total)" aria-valuemin="0" aria-valuemax="100">
+            <span class="bp__fill" [attr.data-level]="total.level" [style.width.%]="pct(total)"></span>
+          </span>
+          <span class="bp__label">{{ 'BUDGET.SPENT_OF' | translate : { spent: num(total.spent), limit: num(total.limit) } }} · {{ 'LEDGER.DAYS_LEFT' | translate : { n: daysLeft } }}</span>
+        } @else {
+          <span class="bp__label">{{ 'BUDGET.TOTAL' | translate }}</span>
+          <app-amount class="bp__big" size="lg" [value]="total.spent" [currency]="currency" />
+          <span class="bp__label">{{ describe(total) }}</span>
+        }
+      </button>
 
-      <h2 class="bp__h">{{ 'BUDGET.BY_CATEGORY' | translate }}</h2>
-      @if (rows.length) {
-        <ion-list class="mf-ledger__group" lines="none">
-          @for (r of rows; track r.id) {
+      @for (group of groups; track group.label) {
+        <h2 class="bp__h">{{ group.label | translate }}</h2>
+        <ion-list [class]="group.cards ? 'mf-cards bp__cards' : 'mf-ledger__group'" lines="none">
+          @for (r of group.rows; track r.id) {
             <ion-item class="mf-ledger__item" lines="none" button [detail]="false" (click)="edit(r)">
               <div class="bp__cell">
                 <app-ledger-row
                   [title]="r.title"
-                  [category]="describe(r)"
+                  [category]="group.share ? ('BUDGET.SHARE' | translate : { value: share(r) }) : describe(r)"
                   [color]="r.color"
                   [icon]="r.icon"
                   [amount]="r.spent"
                   kind="neutral"
                   [currency]="currency"
                 />
-                @if (r.limit) {
+                @if (group.cards) {
                   <div class="bp__bar" role="progressbar" [attr.aria-label]="r.title" [attr.aria-valuenow]="pct(r)" aria-valuemin="0" aria-valuemax="100">
                     <span class="bp__fill" [attr.data-level]="r.level" [style.width.%]="pct(r)"></span>
                   </div>
@@ -59,7 +55,7 @@
             </ion-item>
           }
         </ion-list>
-      } @else {
+      } @empty {
         <div class="mf-empty mf-empty--page" role="status">
           <ion-icon class="mf-empty__icon" name="pie-chart-outline" aria-hidden="true"></ion-icon>
           <p class="mf-empty__title">{{ 'BUDGET.EMPTY_TITLE' | translate }}</p>

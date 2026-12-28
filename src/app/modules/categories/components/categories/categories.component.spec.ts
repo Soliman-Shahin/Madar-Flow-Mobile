@@ -6,6 +6,7 @@ import { CategoryService } from 'src/app/modules/categories/services';
 import { bare, settle, stub } from 'src/testing/bare';
 import { AddCategoryComponent } from '../add-category/add-category.component';
 import { CategoriesComponent } from './categories.component';
+import { ProfileService } from 'src/app/modules/profile/services/profile.service';
 
 describe('CategoriesComponent', () => {
   let list: any[];
@@ -28,7 +29,8 @@ describe('CategoriesComponent', () => {
     plan = { currentPlan$: of({ usage: { categories: { used: 25, limit: null, percentage: 0 } } }), canAddCategory: () => true };
     const x = bare(CategoriesComponent, [
       stub(CategoryService, service), stub(PlanService, plan),
-      stub(ExpenseService, { expenseReconciled$: reconciled, getCategoryUsageCounts: () => of({ c1: 2 }) }),
+      stub(ExpenseService, { expenseReconciled$: reconciled, getCategoryUsage: () => of({ counts: { c1: 2 }, expenses: [] }) }),
+      stub(ProfileService, { getProfile: () => ({ currency: 'EGP' }) }),
     ]);
     x.c.ngOnInit();
     return x;
@@ -45,6 +47,17 @@ describe('CategoriesComponent', () => {
     reconciled.next();
     expect([c.usageCount('c1'), c.usageCount('c2'), c.usageCount(undefined)]).toEqual([2, 0, 0]);
     expect([1, 2, 3, 31].map((n) => c.usageLabelKey(n))).toEqual(['CATEGORIES.USAGE_ONE', 'CATEGORIES.USAGE_TWO', 'CATEGORIES.USAGE_OTHER', 'CATEGORIES.USAGE_MANY']);
+  });
+
+  it('splits the month by category, and not over a filtered list', () => {
+    const { c } = open();
+    const at = new Date().toISOString();
+    const month = c.monthSummary(list, [{ category: 'c0', amount: 30, date: at }, { category: 'c2', amount: 10, date: at }, { category: 'c1', amount: 99, date: at }])!;
+    expect([month.total, month.share('c0'), month.parts.map((p) => p.id)]).toEqual([40, 75, ['c0', 'c2']]); // c1 is income
+    c.activeType = 'outcome';
+    expect(c.monthSummary(list, [{ category: 'c0', amount: 5, date: at }])!.total).toBe(5);
+    c.activeType = 'income';
+    expect(c.monthSummary(list, [{ category: 'c0', amount: 5, date: at }])).toBeNull();
   });
 
   it('keeps the search and the type through a refresh, and clears both', fakeAsync(() => {

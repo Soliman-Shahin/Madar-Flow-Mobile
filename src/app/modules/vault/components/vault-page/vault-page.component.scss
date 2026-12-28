@@ -39,8 +39,19 @@ ion-content.vp {
   flex-direction: column;
   gap: var(--mf-space-2);
   padding: var(--mf-space-5) var(--mf-space-4);
-  border-radius: var(--mf-radius-lg);
-  background: var(--mf-surface);
+  // the logo's card: its own ink, so gains and notes read on the blue of the light theme too
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--mf-hero-edge);
+  border-radius: 24px;
+  background: var(--mf-hero-bg);
+  color: var(--mf-hero-ink);
+  --mf-ink: var(--mf-hero-ink);
+  --mf-ink-2: var(--mf-hero-ink-2);
+  --mf-ink-3: var(--mf-hero-ink-2);
+  --mf-success: var(--mf-hero-good);
+  --mf-danger: #ffc2c6;
 }
 
 .vp__eyebrow {
@@ -211,16 +222,19 @@ ion-content.vp {
 }
 
 // --- list ------------------------------------------------------------------------
+// one card per holding
 .vp__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mf-space-2);
   margin: 0;
   padding: 0;
   list-style: none;
-  border-radius: var(--mf-radius-lg);
-  background: var(--mf-surface);
-  overflow: hidden;
 
-  li + li {
-    box-shadow: inset 0 1px 0 var(--mf-separator);
+  li {
+    border-radius: 18px;
+    background: var(--mf-surface);
+    overflow: hidden;
   }
 }
 
