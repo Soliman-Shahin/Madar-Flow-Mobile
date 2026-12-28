@@ -10,3 +10,8 @@
   line-height: 1.4;
   color: var(--mf-danger);
 }
+
+// a rule with no message of its own (password strength) must not leave a gap
+.ui-input-error:not(:has(span)) {
+  display: none;
+}

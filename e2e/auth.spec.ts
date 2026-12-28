@@ -14,7 +14,7 @@ test.describe('authentication', () => {
     const rules = page.locator('.mf-pw__rules li:not(.ok)');
     await page.locator('#signup-password input').fill('Abcdefg1');
     await expect(rules).toHaveCount(1);
-    await expect(rules).toContainText('symbol');
+    await expect(rules).toContainText('Symbol');
     await page.locator('#signup-password input').fill('Abcdefg1!');
     await expect(rules).toHaveCount(0);
   });

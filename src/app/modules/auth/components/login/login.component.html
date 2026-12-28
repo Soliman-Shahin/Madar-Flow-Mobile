@@ -76,30 +76,32 @@
         <span>{{ vm.errorMessage }}</span>
       </p>
       }
-      <app-ui-input
-        [errorsAfterTouch]="true"
-        id="login-email"
-        [formControlName]="formFields.email"
-        type="email"
-        [label]="'AUTH.EMAIL' | translate"
-        [placeholder]="'AUTH.EMAIL' | translate"
-        autocomplete="email"
-        inputmode="email"
-        [required]="true"
-        startIcon="mail-outline"
-      ></app-ui-input>
-      <app-ui-input
-        [errorsAfterTouch]="true"
-        id="login-password"
-        [formControlName]="formFields.password"
-        type="password"
-        [label]="'AUTH.PASSWORD' | translate"
-        [placeholder]="'AUTH.PASSWORD' | translate"
-        autocomplete="current-password"
-        [required]="true"
-        startIcon="lock-closed-outline"
-        [togglePassword]="true"
-      ></app-ui-input>
+      <div class="mf-auth__group">
+        <app-ui-input
+          [errorsAfterTouch]="true"
+          id="login-email"
+          [formControlName]="formFields.email"
+          type="email"
+          [label]="'AUTH.EMAIL' | translate"
+          [placeholder]="'AUTH.EMAIL' | translate"
+          autocomplete="email"
+          inputmode="email"
+          [required]="true"
+          startIcon="mail-outline"
+        ></app-ui-input>
+        <app-ui-input
+          [errorsAfterTouch]="true"
+          id="login-password"
+          [formControlName]="formFields.password"
+          type="password"
+          [label]="'AUTH.PASSWORD' | translate"
+          [placeholder]="'AUTH.PASSWORD' | translate"
+          autocomplete="current-password"
+          [required]="true"
+          startIcon="lock-closed-outline"
+          [togglePassword]="true"
+        ></app-ui-input>
+      </div>
 
       <div class="mf-auth__row">
         <label class="mf-auth__check">

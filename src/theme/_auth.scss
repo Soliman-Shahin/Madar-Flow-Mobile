@@ -319,16 +319,33 @@ ion-button.mf-auth__secondary {
     --min-height: 58px;
   }
 
-  app-ui-input#login-email .form-input-item {
-    --border-radius: 18px 18px 0 0;
-    border-radius: 18px 18px 0 0;
-    border-block-end-width: 0;
-  }
-
-  app-ui-input#login-password .form-input-item {
-    --border-radius: 0 0 18px 18px;
-    border-radius: 0 0 18px 18px;
+  // fields that belong together read as one card
+  .mf-auth__group {
     margin-block-end: var(--mf-space-3);
+
+    .form-input-item {
+      --border-radius: 0;
+      border-radius: 0;
+      border-block-end-width: 0;
+    }
+
+    > .form-input-item:first-child,
+    > :first-child .form-input-item {
+      --border-radius: 18px 18px 0 0;
+      border-radius: 18px 18px 0 0;
+    }
+
+    > .form-input-item:last-child,
+    > :last-child .form-input-item {
+      --border-radius: 0 0 18px 18px;
+      border-radius: 0 0 18px 18px;
+      border-block-end-width: 1px;
+    }
+
+    > .form-input-item:only-child {
+      --border-radius: 18px;
+      border-radius: 18px;
+    }
   }
 
   ion-button.mf-auth__primary {

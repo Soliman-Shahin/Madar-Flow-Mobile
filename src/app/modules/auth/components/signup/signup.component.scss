@@ -53,35 +53,28 @@ ion-content.mf-auth-content {
 }
 
 .mf-pw__rules {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: var(--mf-space-1) var(--mf-space-3);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mf-space-2);
   flex: 1 1 100%;
   margin: 0;
   padding: 0;
   list-style: none;
 
   li {
-    display: flex;
-    align-items: center;
-    gap: var(--mf-space-2);
+    padding: 2px var(--mf-space-3);
+    border: 1px solid var(--mf-outline);
+    border-radius: var(--mf-radius-pill);
     font-size: var(--mf-text-footnote);
-    color: var(--mf-ink-3);
-
-    &::before {
-      content: "";
-      flex: 0 0 8px;
-      height: 8px;
-      border-radius: 50%;
-      border: 1.5px solid var(--mf-outline);
-    }
+    color: var(--mf-ink-2);
 
     &.ok {
-      color: var(--mf-ink-2);
+      border-color: var(--mf-primary);
+      background: var(--mf-primary-soft);
+      color: var(--mf-ink);
 
       &::before {
-        border-color: var(--mf-success);
-        background: var(--mf-success);
+        content: "✓ " / "";
       }
     }
   }

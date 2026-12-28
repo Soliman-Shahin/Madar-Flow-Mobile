@@ -1,7 +1,8 @@
 <ion-content [fullscreen]="true" class="mf-auth-content">
   @if (vm$ | async; as vm) {
-  <div class="mf-auth">
+  <div class="mf-auth mf-auth--display">
     <div class="mf-auth__top">
+      <span class="mf-auth__brand">
       <a
         routerLink="/auth/login"
         [queryParams]="{ redirect: redirectUrl }"
@@ -10,6 +11,8 @@
       >
         <ion-icon name="chevron-back" aria-hidden="true"></ion-icon>
       </a>
+      {{ "APP_TITLE" | translate }}
+      </span>
       <button type="button" class="mf-auth__lang" (click)="toggleLanguage()">
         <ion-icon name="globe-outline" aria-hidden="true"></ion-icon>
         {{ currentLang === "ar" ? "English" : "العربية" }}
@@ -17,8 +20,7 @@
     </div>
 
     <header class="mf-auth__heading">
-      <h1>{{ "AUTH.CREATE_ACCOUNT" | translate }}</h1>
-      <p>{{ "AUTH.SIGN_UP_TO_CONTINUE" | translate }}</p>
+      <h1>{{ "AUTH.NEW_TITLE" | translate }} <span>{{ "AUTH.NEW_TITLE_END" | translate }}</span></h1>
     </header>
 
     <form [formGroup]="signupForm" (ngSubmit)="signup()" class="mf-auth__form">
@@ -28,37 +30,51 @@
         <span>{{ vm.errorMessage }}</span>
       </p>
       }
-      <app-ui-input
-        [formControlName]="formFields.name"
-        type="text"
-        [label]="'AUTH.NAME' | translate"
-        [placeholder]="'AUTH.NAME_PLACEHOLDER' | translate"
-        autocomplete="name"
-        [required]="true"
-        startIcon="person-outline"
-      ></app-ui-input>
-      <app-ui-input
-        id="signup-email"
-        [formControlName]="formFields.email"
-        type="email"
-        [label]="'AUTH.EMAIL' | translate"
-        [placeholder]="'AUTH.EMAIL_PLACEHOLDER' | translate"
-        autocomplete="email"
-        inputmode="email"
-        [required]="true"
-        startIcon="mail-outline"
-      ></app-ui-input>
-      <app-ui-input
-        id="signup-password"
-        [formControlName]="formFields.password"
-        type="password"
-        [label]="'AUTH.PASSWORD' | translate"
-        [placeholder]="'AUTH.PASSWORD_PLACEHOLDER' | translate"
-        autocomplete="new-password"
-        [required]="true"
-        startIcon="lock-closed-outline"
-        [togglePassword]="true"
-      ></app-ui-input>
+      <div class="mf-auth__group">
+        <app-ui-input
+          [formControlName]="formFields.name"
+          type="text"
+          [label]="'AUTH.NAME' | translate"
+          [placeholder]="'AUTH.NAME' | translate"
+          autocomplete="name"
+          [required]="true"
+          startIcon="person-outline"
+        ></app-ui-input>
+        <app-ui-input
+          id="signup-email"
+          [formControlName]="formFields.email"
+          type="email"
+          [label]="'AUTH.EMAIL' | translate"
+          [placeholder]="'AUTH.EMAIL' | translate"
+          autocomplete="email"
+          inputmode="email"
+          [required]="true"
+          startIcon="mail-outline"
+        ></app-ui-input>
+        <app-ui-input
+          id="signup-password"
+          [formControlName]="formFields.password"
+          type="password"
+          [label]="'AUTH.PASSWORD' | translate"
+          [placeholder]="'AUTH.PASSWORD' | translate"
+          autocomplete="new-password"
+          [required]="true"
+          startIcon="lock-closed-outline"
+          [togglePassword]="true"
+        ></app-ui-input>
+
+        <app-ui-input
+          id="signup-confirm-password"
+          [formControlName]="formFields.confirmPassword"
+          type="password"
+          [label]="'AUTH.CONFIRM_PASSWORD' | translate"
+          [placeholder]="'AUTH.CONFIRM_PASSWORD' | translate"
+          autocomplete="new-password"
+          [required]="true"
+          startIcon="shield-checkmark-outline"
+          [togglePassword]="true"
+        ></app-ui-input>
+      </div>
 
       @if (passwordControl?.value) {
       <div class="mf-pw" aria-live="polite">
@@ -79,35 +95,24 @@
         >
         <ul class="mf-pw__rules">
           <li [class.ok]="passwordControl?.value?.length >= 8">
-            {{ "AUTH.PASSWORD_MIN_LENGTH" | translate }}
+            {{ "AUTH.RULE_LENGTH" | translate }}
           </li>
           <li [class.ok]="passwordControl?.value?.match('.*[A-Z].*')">
-            {{ "AUTH.PASSWORD_UPPERCASE" | translate }}
+            {{ "AUTH.RULE_UPPER" | translate }}
           </li>
           <li [class.ok]="passwordControl?.value?.match('.*[a-z].*')">
-            {{ "AUTH.PASSWORD_LOWERCASE" | translate }}
+            {{ "AUTH.RULE_LOWER" | translate }}
           </li>
           <li [class.ok]="passwordControl?.value?.match('.*[0-9].*')">
-            {{ "AUTH.PASSWORD_NUMBER" | translate }}
+            {{ "AUTH.RULE_NUMBER" | translate }}
           </li>
           <li [class.ok]="passwordControl?.value?.match('.*[^A-Za-z0-9].*')">
-            {{ "AUTH.PASSWORD_SYMBOL" | translate }}
+            {{ "AUTH.RULE_SYMBOL" | translate }}
           </li>
         </ul>
       </div>
       }
 
-      <app-ui-input
-        id="signup-confirm-password"
-        [formControlName]="formFields.confirmPassword"
-        type="password"
-        [label]="'AUTH.CONFIRM_PASSWORD' | translate"
-        [placeholder]="'AUTH.CONFIRM_PASSWORD_PLACEHOLDER' | translate"
-        autocomplete="new-password"
-        [required]="true"
-        startIcon="shield-checkmark-outline"
-        [togglePassword]="true"
-      ></app-ui-input>
       @if (signupForm.hasError('passwordMismatch') &&
       confirmPasswordControl?.dirty) {
       <p class="mf-auth__error" role="alert">
