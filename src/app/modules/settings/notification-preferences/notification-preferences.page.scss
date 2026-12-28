@@ -29,21 +29,22 @@
   color: var(--mf-ink-2);
 }
 
-.notification-category {
-  padding: var(--mf-space-4) var(--mf-space-4) var(--mf-space-2);
+.np-card {
   border-radius: var(--mf-radius-lg);
   background: var(--mf-surface);
 }
 
-.notification-category-heading {
-  display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) auto;
-  align-items: start;
-  gap: var(--mf-space-3);
+.np-category {
+  padding: var(--mf-space-4);
 
-  .icon-wrapper {
-    margin: 0;
+  & + & {
+    border-top: 1px solid var(--mf-separator);
   }
+}
+
+.np-heading {
+  display: flex;
+  gap: var(--mf-space-3);
 
   h2,
   p {
@@ -61,73 +62,64 @@
     margin-top: 2px;
     font-size: var(--mf-text-footnote);
     line-height: var(--mf-leading-snug);
-    color: var(--mf-ink-3);
+    color: var(--mf-ink-2);
   }
 }
 
-.required-chip {
-  --background: var(--mf-surface-sunken);
-  --color: var(--mf-ink-2);
-  margin: 0;
-  min-height: 26px;
-  padding-inline: var(--mf-space-2);
-  font-size: var(--mf-text-caption);
-  font-weight: var(--mf-weight-medium);
-
-  ion-icon {
-    font-size: 12px;
-    margin-inline-end: 4px;
-  }
+.np-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: var(--mf-primary-soft);
+  color: var(--mf-primary);
+  font-size: 19px;
 }
 
-.notification-required-note {
-  margin: var(--mf-space-3) 0 var(--mf-space-2);
-  font-size: var(--mf-text-footnote);
-  line-height: var(--mf-leading-snug);
-  color: var(--mf-ink-3);
-}
-
-.notification-channel-summary {
+.np-channels {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--mf-space-1) var(--mf-space-4);
-  padding-bottom: var(--mf-space-2);
-  font-size: var(--mf-text-footnote);
-  color: var(--mf-ink-2);
+  gap: var(--mf-space-2);
+  margin-top: var(--mf-space-3);
+}
 
-  span::before {
-    content: "✓";
-    margin-inline-end: 4px;
-    color: var(--mf-success);
+.np-channel {
+  min-height: var(--mf-touch-target);
+  padding: 0 var(--mf-space-4);
+  border: 1px solid var(--mf-outline);
+  border-radius: var(--mf-radius-pill);
+  background: transparent;
+  color: var(--mf-ink-2);
+  font: inherit;
+  font-size: var(--mf-text-footnote);
+  font-weight: var(--mf-weight-semibold);
+  cursor: pointer;
+
+  &[aria-pressed="true"] {
+    border-color: var(--mf-primary);
+    background: var(--mf-primary-soft);
+    color: var(--mf-ink);
+
+    &::before {
+      content: "✓ " / "";
+    }
+  }
+
+  &:disabled {
+    opacity: 0.6;
   }
 }
 
-.notification-channel-list {
-  display: grid;
-  margin-top: var(--mf-space-2);
-}
-
-.notification-channel-row {
+.np-locked {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--mf-space-3);
-  min-height: var(--mf-touch-target);
-  border-top: 1px solid var(--mf-separator);
-}
-
-// the switch is centred only when the height is set, not just the minimum
-.notification-channel-row ion-toggle {
-  height: var(--mf-touch-target);
-}
-
-.notification-channel-label {
-  font-size: var(--mf-text-body);
-  color: var(--mf-ink);
-}
-
-// The "required, cannot be turned off" sentence is said once (the first
-// required card); the pill on every card already marks the rest.
-.notification-category ~ .notification-category .notification-required-note {
-  display: none;
+  gap: var(--mf-space-2);
+  margin: 0;
+  padding: var(--mf-space-3) var(--mf-space-4);
+  border-radius: var(--mf-radius-lg);
+  background: var(--mf-surface);
+  font-size: var(--mf-text-footnote);
+  line-height: var(--mf-leading-snug);
+  color: var(--mf-ink-2);
 }

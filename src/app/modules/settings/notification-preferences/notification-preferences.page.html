@@ -20,36 +20,36 @@
       }
     </div>
     }
-    @for (category of notificationCategories; track category.key) {
-    <section class="notification-category" [attr.data-category]="category.key" [attr.aria-labelledby]="category.key + '-title'">
-      <div class="notification-category-heading">
-        <div class="icon-wrapper color-blue"><ion-icon [name]="category.icon" aria-hidden="true"></ion-icon></div>
-        <div>
-          <h2 [id]="category.key + '-title'">{{ category.title | translate }}</h2>
-          <p>{{ category.description | translate }}</p>
+    <div class="np-card">
+      @for (category of optionalCategories; track category.key) {
+      <section class="np-category" [attr.data-category]="category.key" [attr.aria-labelledby]="category.key + '-title'">
+        <div class="np-heading">
+          <span class="np-icon" aria-hidden="true"><ion-icon [name]="category.icon"></ion-icon></span>
+          <div>
+            <h2 [id]="category.key + '-title'">{{ category.title | translate }}</h2>
+            <p>{{ category.description | translate }}</p>
+          </div>
         </div>
-        @if (category.mandatory) {
-        <ion-chip class="required-chip" color="medium"><ion-icon name="lock-closed" aria-hidden="true"></ion-icon><ion-label>{{ 'SETTINGS.NOTIFICATION_REQUIRED' | translate }}</ion-label></ion-chip>
-        }
-      </div>
-      @if (category.mandatory) {
-      <p class="notification-required-note" role="note">{{ 'SETTINGS.NOTIFICATION_REQUIRED_DESC' | translate }}</p>
-      <div class="notification-channel-summary" aria-label="{{ category.title | translate }} {{ 'SETTINGS.NOTIFICATION_CHANNELS' | translate }}">
-        @for (channel of notificationChannels; track channel.key) { <span>{{ channel.label | translate }}</span> }
-      </div>
-      } @else {
-      <div class="notification-channel-list">
-        @for (channel of notificationChannels; track channel.key) {
-        <div class="notification-channel-row">
-          <span [id]="category.key + '-' + channel.key + '-label'" class="notification-channel-label">{{ channel.label | translate }}</span>
-          @if (loadState === 'loaded') {
-          <ion-toggle color="primary" [checked]="isEnabled(category.key, channel.key)" [disabled]="isBusy(category.key, channel.key)" [attr.aria-labelledby]="category.key + '-' + channel.key + '-label'" [attr.aria-label]="(category.title | translate) + ' ' + (channel.label | translate)" (ionChange)="update(category, channel.key, $event)"></ion-toggle>
+        <div class="np-channels">
+          @for (channel of notificationChannels; track channel.key) {
+          <button
+            type="button"
+            class="np-channel"
+            [attr.aria-pressed]="loadState === 'loaded' ? isEnabled(category.key, channel.key) : null"
+            [attr.aria-label]="(category.title | translate) + ' ' + (channel.label | translate)"
+            [disabled]="loadState !== 'loaded' || isBusy(category.key, channel.key)"
+            (click)="update(category, channel.key)"
+          >
+            {{ channel.label | translate }}
+          </button>
           }
         </div>
-        }
-      </div>
+      </section>
       }
-    </section>
-    }
+    </div>
+    <p class="np-locked" role="note">
+      <ion-icon name="lock-closed" aria-hidden="true"></ion-icon>
+      {{ 'SETTINGS.NOTIFICATION_ALWAYS_ON' | translate }}
+    </p>
   </div>
 </ion-content>
