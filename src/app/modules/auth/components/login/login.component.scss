@@ -25,6 +25,7 @@ ion-content.mf-auth-content {
 }
 
 .mf-otp__label {
+  margin-block: var(--mf-space-4) var(--mf-space-2);
   font-size: var(--mf-text-footnote);
   font-weight: var(--mf-weight-semibold);
 }

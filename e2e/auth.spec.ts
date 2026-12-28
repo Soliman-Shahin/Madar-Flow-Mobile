@@ -8,6 +8,15 @@ test.describe('authentication', () => {
     await expect(page.locator('#login-password input')).toBeVisible();
     await expect(page.locator('a[href="/auth/signup"]').first()).toBeVisible();
     await expect(page.locator('a[href="/auth/forgot-password"]')).toBeVisible();
+
+    // sign-up lists the rule that a password breaks
+    await page.locator('a[href="/auth/signup"]').first().click();
+    const rules = page.locator('.mf-pw__rules li:not(.ok)');
+    await page.locator('#signup-password input').fill('Abcdefg1');
+    await expect(rules).toHaveCount(1);
+    await expect(rules).toContainText('symbol');
+    await page.locator('#signup-password input').fill('Abcdefg1!');
+    await expect(rules).toHaveCount(0);
   });
 
   test('protected routes redirect an anonymous visitor to login', async ({ page }) => {
@@ -26,6 +35,14 @@ test.describe('authentication', () => {
     // Nothing that looks like a session is persisted after a failed login.
     const stored = await page.evaluate(() => JSON.stringify({ ...localStorage }));
     expect(stored).not.toMatch(/accessToken|refreshToken/i);
+
+    // In Arabic it is explained in Arabic. (Same page: every page load renews the session, and the server allows 100 in 15 minutes.)
+    await page.locator('.mf-auth__lang').click();
+    await page.locator('#login-email input').fill('nobody@madarflow.test');
+    await page.locator('#login-password input').fill('Wrong-pass1');
+    await page.locator('ion-button[type="submit"]').click();
+    await expect(page.locator('.mf-auth__error')).toHaveText(/[\u0600-\u06FF]/, { timeout: 15_000 });
+    await expect(page.locator('.mf-auth__error')).not.toContainText('Invalid');
   });
 
   test('empty form keeps submit disabled and never reaches the API', async ({ page }) => {
