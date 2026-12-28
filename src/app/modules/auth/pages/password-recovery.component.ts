@@ -31,17 +31,20 @@ const same = (control: AbstractControl): ValidationErrors | null =>
   standalone: true,
   imports: [IonicModule, ReactiveFormsModule, RouterLink, TranslateModule],
   template: `<ion-content class="mf-auth-content">
-    <div class="mf-auth">
+    <div class="mf-auth mf-auth--display">
       <div class="mf-auth__top">
-        <a
-          routerLink="/auth/login"
-          class="mf-auth__back"
-          [attr.aria-label]="'AUTH.BACK_TO_LOGIN' | translate"
-          ><ion-icon name="chevron-back" aria-hidden="true"></ion-icon
-        ></a>
+        <span class="mf-auth__brand">
+          <a
+            routerLink="/auth/login"
+            class="mf-auth__back"
+            [attr.aria-label]="'AUTH.BACK_TO_LOGIN' | translate"
+            ><ion-icon name="chevron-back" aria-hidden="true"></ion-icon
+          ></a>
+          {{ 'APP_TITLE' | translate }}
+        </span>
       </div>
       <header class="mf-auth__heading">
-        <h1>{{ 'AUTH.RECOVERY_TITLE' | translate }}</h1>
+        <h1>{{ 'AUTH.FORGOT_TITLE' | translate }} <span>{{ 'AUTH.FORGOT_TITLE_END' | translate }}</span></h1>
         <p>{{ 'AUTH.RECOVERY_SUBTITLE' | translate }}</p>
       </header>
       @if (sent()) {
@@ -57,24 +60,24 @@ const same = (control: AbstractControl): ValidationErrors | null =>
       </p>
       }
       <form [formGroup]="form" (ngSubmit)="submit()" class="mf-auth__form">
-        <label class="mf-auth__label" for="recovery-email">{{
-          'AUTH.EMAIL' | translate
-        }}</label>
-        <ion-item lines="none" class="form-input-item">
-          <ion-icon
-            slot="start"
-            name="mail-outline"
-            aria-hidden="true"
-          ></ion-icon>
-          <ion-input
-            id="recovery-email"
-            type="email"
-            inputmode="email"
-            autocomplete="email"
-            formControlName="email"
-            [placeholder]="'AUTH.EMAIL_PLACEHOLDER' | translate"
-          ></ion-input>
-        </ion-item>
+        <div class="mf-auth__group">
+          <ion-item lines="none" class="form-input-item">
+            <ion-icon
+              slot="start"
+              name="mail-outline"
+              aria-hidden="true"
+            ></ion-icon>
+            <ion-input
+              id="recovery-email"
+              [attr.aria-label]="'AUTH.EMAIL' | translate"
+              type="email"
+              inputmode="email"
+              autocomplete="email"
+              formControlName="email"
+              [placeholder]="'AUTH.EMAIL' | translate"
+            ></ion-input>
+          </ion-item>
+        </div>
         <ion-button
           expand="block"
           type="submit"
@@ -141,17 +144,20 @@ export class ForgotPasswordComponent {
   standalone: true,
   imports: [IonicModule, ReactiveFormsModule, RouterLink, TranslateModule],
   template: `<ion-content class="mf-auth-content">
-    <div class="mf-auth">
+    <div class="mf-auth mf-auth--display">
       <div class="mf-auth__top">
-        <a
-          routerLink="/auth/login"
-          class="mf-auth__back"
-          [attr.aria-label]="'AUTH.BACK_TO_LOGIN' | translate"
-          ><ion-icon name="chevron-back" aria-hidden="true"></ion-icon
-        ></a>
+        <span class="mf-auth__brand">
+          <a
+            routerLink="/auth/login"
+            class="mf-auth__back"
+            [attr.aria-label]="'AUTH.BACK_TO_LOGIN' | translate"
+            ><ion-icon name="chevron-back" aria-hidden="true"></ion-icon
+          ></a>
+          {{ 'APP_TITLE' | translate }}
+        </span>
       </div>
       <header class="mf-auth__heading">
-        <h1>{{ 'AUTH.RESET_PASSWORD' | translate }}</h1>
+        <h1>{{ 'AUTH.RESET_TITLE' | translate }} <span>{{ 'AUTH.RESET_TITLE_END' | translate }}</span></h1>
       </header>
       @if (!token) {
       <p class="mf-auth__error" role="alert">
@@ -170,41 +176,39 @@ export class ForgotPasswordComponent {
       </p>
       } @else {
       <form [formGroup]="form" (ngSubmit)="submit()" class="mf-auth__form">
-        <label class="mf-auth__label" for="reset-password">{{
-          'AUTH.NEW_PASSWORD' | translate
-        }}</label>
-        <ion-item lines="none" class="form-input-item">
-          <ion-icon
-            slot="start"
-            name="lock-closed-outline"
-            aria-hidden="true"
-          ></ion-icon>
-          <ion-input
-            id="reset-password"
-            type="password"
-            autocomplete="new-password"
-            formControlName="password"
-            [placeholder]="'AUTH.NEW_PASSWORD' | translate"
-          ></ion-input>
-        </ion-item>
+        <div class="mf-auth__group">
+          <ion-item lines="none" class="form-input-item">
+            <ion-icon
+              slot="start"
+              name="lock-closed-outline"
+              aria-hidden="true"
+            ></ion-icon>
+            <ion-input
+              id="reset-password"
+              [attr.aria-label]="'AUTH.NEW_PASSWORD' | translate"
+              type="password"
+              autocomplete="new-password"
+              formControlName="password"
+              [placeholder]="'AUTH.NEW_PASSWORD' | translate"
+            ></ion-input>
+          </ion-item>
+          <ion-item lines="none" class="form-input-item">
+            <ion-icon
+              slot="start"
+              name="shield-checkmark-outline"
+              aria-hidden="true"
+            ></ion-icon>
+            <ion-input
+              id="reset-confirm"
+              [attr.aria-label]="'AUTH.CONFIRM_PASSWORD' | translate"
+              type="password"
+              autocomplete="new-password"
+              formControlName="confirm"
+              [placeholder]="'AUTH.CONFIRM_PASSWORD' | translate"
+            ></ion-input>
+          </ion-item>
+        </div>
         <p class="mf-auth__label">{{ 'AUTH.PASSWORD_RULES' | translate }}</p>
-        <label class="mf-auth__label" for="reset-confirm">{{
-          'AUTH.CONFIRM_PASSWORD' | translate
-        }}</label>
-        <ion-item lines="none" class="form-input-item">
-          <ion-icon
-            slot="start"
-            name="shield-checkmark-outline"
-            aria-hidden="true"
-          ></ion-icon>
-          <ion-input
-            id="reset-confirm"
-            type="password"
-            autocomplete="new-password"
-            formControlName="confirm"
-            [placeholder]="'AUTH.CONFIRM_PASSWORD' | translate"
-          ></ion-input>
-        </ion-item>
         @if (offline()) {
         <p class="mf-auth__error" role="alert">
           <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
