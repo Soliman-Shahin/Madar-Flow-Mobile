@@ -36,7 +36,7 @@ describe('DashboardFacade', () => {
   it('has each day of the month once, with what was spent that day', async () => {
     const days = await firstValueFrom(facade.monthlyExpensesForRange(new Date(2026, 9, 1), new Date(2026, 9, 31, 23, 59, 59, 999)));
     expect(new Set(days.map((d) => d.name)).size).toBe(31);
-    expect(days.filter((d) => d.value)).toEqual([{ name: '1/10', value: 10 }, { name: '31/10', value: 12 }]);
+    expect(days.filter((d) => d.value)).toEqual([{ name: '1/10', value: 10, date: new Date(2026, 9, 1) }, { name: '31/10', value: 12, date: new Date(2026, 9, 31) }]);
     const month = await firstValueFrom(facade.monthlyExpensesForMonth(10, 2026));
     expect(month.filter((d) => d.value)).toEqual([{ name: '1', value: 10 }, { name: '31', value: 12 }]);
   });

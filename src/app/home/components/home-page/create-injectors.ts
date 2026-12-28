@@ -23,20 +23,4 @@ export function createInjectors(this: HomePageComponent, vm: any): void {
     ],
     parent: this['_injector'],
   });
-
-  this.lineChartInjector = Injector.create({
-    providers: [
-      { provide: CHART_DATA, useValue: vm?.monthlyExpenses || [] },
-      { provide: CHART_TITLE, useValue: 'HOME.MONTHLY_EXPENSES' },
-      {
-        provide: CHART_ARIA_LABEL,
-        useValue: 'HOME.MONTHLY_EXPENSES_CHART',
-      },
-      {
-        provide: CHART_DESCRIPTION,
-        useValue: 'HOME.MONTHLY_EXPENSES_DESC',
-      },
-    ],
-    parent: this['_injector'],
-  });
 }

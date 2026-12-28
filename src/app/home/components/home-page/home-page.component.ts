@@ -59,6 +59,7 @@ import { MoneyService } from 'src/app/core/money/money.service';
 import { MonthCardComponent } from '../month-card/month-card.component';
 import { sameDaysEnd } from 'src/app/shared/facades/dashboard.facade';
 import { MonthCompareComponent } from 'src/app/shared/components/charts/month-compare/month-compare.component';
+import { MonthSpendingComponent } from 'src/app/shared/components/charts/month-spending/month-spending.component';
 import { CategoryBreakdownComponent } from 'src/app/shared/components/charts/category-breakdown/category-breakdown.component';
 import { UnlinkedBarComponent } from '../unlinked-bar/unlinked-bar.component';
 import { AmountComponent } from 'src/app/shared/ui/amount/amount.component';
@@ -88,6 +89,7 @@ import { amountsMasked, loadAmountsMasked, setAmountsMasked } from 'src/app/shar
     BalanceHeroComponent,
     MonthCardComponent,
     MonthCompareComponent,
+    MonthSpendingComponent,
     CategoryBreakdownComponent,
     UnlinkedBarComponent,
     AmountComponent,
@@ -118,16 +120,9 @@ export class HomePageComponent
       'src/app/shared/components/charts/bar-chart/bar-chart.component'
     ).then((m) => m.BarChartComponent)
   );
-  lineChartComponent: Observable<any> = defer(() =>
-    import(
-      'src/app/shared/components/charts/line-chart/line-chart.component'
-    ).then((m) => m.LineChartComponent)
-  );
-
   private _injector = inject(Injector);
 
   barChartInjector!: Injector;
-  lineChartInjector!: Injector;
 
   latestVm: any;
   hasRenderedHomeContent = false;
@@ -532,50 +527,10 @@ export class HomePageComponent
       incomeExpense.find((item) => item.name === 'HOME.INCOME')?.value ?? 0;
     const expenses =
       incomeExpense.find((item) => item.name === 'HOME.EXPENSES')?.value ?? 0;
-    const trendData = (data.monthlyExpenses || []) as Array<{
-      name: string;
-      value: number;
-    }>;
-    const highestPoint = trendData.reduce<{
-      name: string;
-      value: number;
-    } | null>(
-      (highest, item) =>
-        highest === null || Number(item.value) > highest.value ? item : highest,
-      null
-    );
-    const lowestPoint = trendData.reduce<{
-      name: string;
-      value: number;
-    } | null>(
-      (lowest, item) =>
-        lowest === null || Number(item.value) < lowest.value ? item : lowest,
-      null
-    );
-    const firstPoint = trendData[0];
-    const lastPoint = trendData[trendData.length - 1];
-    const trendDirection =
-      trendData.length < 2 || !firstPoint || !lastPoint
-        ? 'single'
-        : lastPoint.value > firstPoint.value
-        ? 'increase'
-        : lastPoint.value < firstPoint.value
-        ? 'decrease'
-        : 'same';
     return {
       incomeExpense: incomeExpense.length
         ? { income: format(income), expenses: format(expenses) }
         : null,
-      trend:
-        highestPoint && lowestPoint
-          ? {
-              kind: trendDirection,
-              highestName: highestPoint.name,
-              highestValue: format(highestPoint.value),
-              lowestName: lowestPoint.name,
-              lowestValue: format(lowestPoint.value),
-            }
-          : null,
     };
   }
 

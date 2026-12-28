@@ -288,16 +288,13 @@ ion-content {
 .charts-card {
   padding: var(--ew-space-4);
 
-  app-bar-chart,
-  app-line-chart {
+  app-bar-chart {
     margin-block: var(--ew-space-4);
     padding-block: var(--ew-space-2);
+  }
 
-    & + app-bar-chart,
-    & + app-line-chart {
-      border-top: 1px solid rgba(var(--ion-text-color-rgb), 0.08);
-      padding-top: var(--ew-space-5);
-    }
+  app-month-spending {
+    margin-block: var(--ew-space-4);
   }
 }
 
@@ -316,18 +313,8 @@ ion-content {
   min-width: 0;
 }
 
-.chart-summary {
-  margin: var(--mf-space-2) 0 0;
-  color: var(--mf-ink-3);
-  font-family: var(--mf-font-sans);
-  font-size: var(--mf-text-footnote);
-  line-height: var(--mf-leading-snug);
-  text-align: start;
-}
-
 // Charts
-app-bar-chart,
-app-line-chart {
+app-bar-chart {
   display: block;
   margin: var(--ew-space-6) 0;
 

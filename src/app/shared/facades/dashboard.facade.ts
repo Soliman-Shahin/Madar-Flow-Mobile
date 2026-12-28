@@ -384,7 +384,7 @@ export class DashboardFacade {
           });
         return this.upToToday(daily, startDate).map((v, i) => {
           const date = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i);
-          return { name: `${date.getDate()}/${date.getMonth() + 1}`, value: v };
+          return { name: `${date.getDate()}/${date.getMonth() + 1}`, value: v, date };
         });
       })
     );
