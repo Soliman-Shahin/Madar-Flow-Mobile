@@ -9,6 +9,8 @@ import { AmountComponent } from '../amount/amount.component';
   template: `
     <h2 class="mf-day__label">{{ label() }}</h2>
     @if (net() !== null && net() !== undefined) {
+    <span class="mf-day__end">
+    @if (netLabel()) {<span>{{ netLabel() }}</span>}
     <app-amount
       class="mf-day__net"
       size="sm"
@@ -17,6 +19,7 @@ import { AmountComponent } from '../amount/amount.component';
       [currency]="currency()"
       [attr.aria-label]="totalLabel() || null"
     />
+    </span>
     }
   `,
   styles: [
@@ -37,6 +40,13 @@ import { AmountComponent } from '../amount/amount.component';
         line-height: var(--mf-leading-snug);
         color: var(--mf-ink-2);
       }
+      .mf-day__end {
+        display: inline-flex;
+        align-items: baseline;
+        gap: var(--mf-space-1);
+        font-size: var(--mf-text-footnote);
+        color: var(--mf-ink-2);
+      }
       .mf-day__net {
         color: var(--mf-ink-3);
       }
@@ -51,4 +61,6 @@ export class LedgerDayHeaderComponent {
   readonly currency = input<string | null | undefined>(null);
   /** Optional accessible prefix, e.g. "Day total". */
   readonly totalLabel = input<string | null>(null);
+  /** Words before the figure, when it is not the day's net. */
+  readonly netLabel = input<string | null>(null);
 }

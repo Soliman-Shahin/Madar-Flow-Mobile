@@ -540,3 +540,65 @@ ion-button.mf-range__apply {
     animation: none;
   }
 }
+
+// The period at a glance, above its days
+.mf-month {
+  padding: var(--mf-space-4);
+  border: 1px solid var(--mf-outline);
+  border-radius: 20px;
+  background: var(--mf-surface);
+  font-family: var(--mf-font-sans);
+  color: var(--mf-ink);
+
+  &__title {
+    margin: 0 0 var(--mf-space-2);
+    font-size: var(--mf-text-footnote);
+    font-weight: var(--mf-weight-medium);
+    color: var(--mf-ink-2);
+  }
+
+  dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mf-space-3);
+    margin: 0;
+
+    > div {
+      flex: 1 1 5.5em;
+      min-width: 0;
+      container-type: inline-size;
+    }
+  }
+
+  dt {
+    font-size: var(--mf-text-caption);
+    color: var(--mf-ink-2);
+  }
+
+  dd {
+    margin: 0;
+    font-size: var(--mf-text-callout);
+  }
+
+  &__in app-amount {
+    color: var(--mf-income);
+  }
+
+  &__out app-amount {
+    color: var(--mf-spend);
+  }
+
+  &__bar {
+    height: 6px;
+    margin-top: var(--mf-space-3);
+    overflow: hidden;
+    border-radius: var(--mf-radius-pill);
+    background: var(--mf-surface-raised);
+
+    span {
+      display: block;
+      height: 100%;
+      background: var(--mf-spend);
+    }
+  }
+}

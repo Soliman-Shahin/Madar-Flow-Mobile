@@ -252,13 +252,36 @@
   <!-- Content after loading -->
   @if (!contentLoading() && !state.error()) { @if (transactions().length > 0) {
   <div class="mf-ledger transactions-ledger">
+    @if (summary(); as m) {
+    <section class="mf-month">
+      <h2 class="mf-month__title">{{ summaryTitle() }}</h2>
+      <dl>
+        <div class="mf-month__in">
+          <dt>{{ "HOME.INCOME" | translate }}</dt>
+          <dd><app-amount [value]="m.income" [showSign]="false" [currency]="userCurrency() || null" /></dd>
+        </div>
+        <div class="mf-month__out">
+          <dt>{{ "HOME.EXPENSES" | translate }}</dt>
+          <dd><app-amount [value]="m.spent" [showSign]="false" [currency]="userCurrency() || null" /></dd>
+        </div>
+        <div>
+          <dt>{{ "TRANSACTIONS.NET" | translate }}</dt>
+          <dd><app-amount [value]="m.net" [currency]="userCurrency() || null" /></dd>
+        </div>
+      </dl>
+      @if (m.share !== null) {
+      <div class="mf-month__bar" aria-hidden="true"><span [style.inline-size.%]="m.share"></span></div>
+      }
+    </section>
+    }
     @for (group of transactionGroups(); track group.key) {
     <app-ledger-day-header
       [label]="group.label"
-      [net]="group.items.length > 1 ? group.net : null"
+      [net]="group.spent || null"
+      [netLabel]="'TRANSACTIONS.SPENT' | translate"
       [currency]="userCurrency() || null"
     />
-    <ion-list class="mf-ledger__group" lines="none">
+    <ion-list class="mf-cards" lines="none">
       @for (t of group.items; track trackById(i, t); let i = $index) {
       <ion-item-sliding class="mf-ledger__sliding">
         <ion-item

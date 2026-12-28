@@ -25,7 +25,7 @@
   <!-- Content after loading -->
   @if (!txLoading && (!loadError || transactions.length > 0)) { @if
   (transactions.length > 0) {
-  <ion-list class="mf-recent" lines="none">
+  <ion-list class="mf-cards" lines="none">
       @for (t of transactions; track trackById(i, t); let i = $index) {
       <ion-item-sliding class="mf-ledger__sliding">
         <ion-item
