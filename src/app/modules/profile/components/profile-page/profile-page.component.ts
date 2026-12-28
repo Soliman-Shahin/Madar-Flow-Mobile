@@ -467,6 +467,11 @@ export class ProfilePageComponent extends BaseComponent implements OnInit {
     return (this.profileService.getProfile()?.salary ?? []).reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
   }
 
+  /** The saved incomes that count, for the card's bar and legend. */
+  get incomes(): { label: string; amount: number }[] {
+    return (this.profileService.getProfile()?.salary ?? []).filter((s) => Number(s.amount) > 0);
+  }
+
   /** Label for a brand-new salary row, in the app language. */
   private defaultSalaryLabel(): string {
     return this.translate.instant('LEDGER.SAMPLE_SALARY');
@@ -508,13 +513,6 @@ export class ProfilePageComponent extends BaseComponent implements OnInit {
     }
     const salary = item === 'PROFILE.COMPLETION.ADD_SALARY';
     this.editing[salary ? 'salary' : 'personal'] = true;
-    // ion-content scrolls, not scrollIntoView: that also drags the page under the header
-    setTimeout(() => {
-      const title = document.getElementById(salary ? 'salary-info-title' : 'personal-info-title');
-      const content = title?.closest('ion-content');
-      if (!title || !content) return;
-      void content.scrollByPoint(0, title.getBoundingClientRect().top - content.getBoundingClientRect().top - 24, 300);
-    });
   }
 
   get profileCompletion(): number {
@@ -592,6 +590,7 @@ export class ProfilePageComponent extends BaseComponent implements OnInit {
             );
             this.personalForm.markAsPristine();
             this.isPersonalFormDirty = false;
+            this.editing.personal = false;
             this.toastService.presentSuccessToast(
               'top',
               'PROFILE.TOASTS.PERSONAL_SAVED'
@@ -672,6 +671,7 @@ export class ProfilePageComponent extends BaseComponent implements OnInit {
             });
             this.salaryForm.markAsPristine();
             this.isSalaryFormDirty = false;
+            this.editing.salary = false;
             this.toastService.presentSuccessToast(
               'top',
               'PROFILE.TOASTS.SALARY_SAVED'

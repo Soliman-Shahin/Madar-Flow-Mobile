@@ -101,19 +101,6 @@
   font-size: 32px;
   color: var(--ew-wallet-muted);
 }
-.edit-avatar-btn {
-  position: absolute;
-  inset-block-end: -8px;
-  inset-inline-end: -8px;
-  width: 44px;
-  height: 44px;
-  border: 3px solid var(--ion-background-color);
-  border-radius: 12px;
-  background: var(--ion-color-primary);
-  // color: var(--ion-color-primary-contrast);
-  display: grid;
-  place-items: center;
-}
 .user-name {
   margin: 0;
   font-size: 22px;
@@ -128,136 +115,6 @@
 }
 .identity-text {
   min-width: 0;
-}
-.completion-strip {
-  padding-block: 12px;
-  border-block: 1px solid var(--ew-wallet-line);
-  display: grid;
-  gap: 8px;
-}
-.strip-info {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-.strip-icon {
-  color: var(--ion-color-primary);
-}
-.strip-text {
-  display: grid;
-  gap: 4px;
-  font-size: 12px;
-}
-.strip-text span {
-  color: var(--ew-wallet-muted);
-}
-.strip-progress {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-}
-.progress-track {
-  height: 4px;
-  background: var(--ew-wallet-inset);
-  border-radius: 4px;
-  flex: 1;
-  overflow: hidden;
-}
-.progress-fill {
-  height: 100%;
-  background: var(--ion-color-primary);
-}
-.stat-icon {
-  color: var(--ew-wallet-muted);
-}
-.stat-val {
-  font-size: 14px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.account-meta {
-  display: grid;
-  gap: 0;
-  padding: 6px 14px;
-  border: 1px solid var(--ew-wallet-line);
-  border-radius: 14px;
-  background: var(--ion-item-background);
-}
-.account-meta-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-width: 0;
-  padding-block: 8px;
-}
-.account-meta-row + .account-meta-row {
-  border-top: 1px solid var(--ew-wallet-line);
-}
-.account-meta-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  color: var(--ew-wallet-muted);
-  font-size: 12px;
-}
-.account-meta-label ion-icon {
-  flex: 0 0 auto;
-  font-size: 16px;
-}
-.account-meta-value {
-  min-width: 0;
-  color: var(--ion-text-color);
-  font-size: 13px;
-  font-weight: 650;
-  overflow-wrap: anywhere;
-  text-align: end;
-}
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-.forms-layout,
-.system-layout {
-  display: grid;
-  gap: 16px;
-}
-.premium-card {
-  border: 1px solid var(--ew-wallet-line);
-  background: var(--ion-item-background);
-  border-radius: 12px;
-  padding: 16px;
-}
-.card-header {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 16px;
-  align-items: flex-start;
-}
-.header-icon {
-  font-size: 20px;
-  color: var(--ion-color-primary);
-}
-.header-titles h2 {
-  font-size: 16px;
-  font-weight: 700;
-  margin: 0 0 6px;
-}
-.header-titles p {
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--ew-wallet-muted);
-  margin: 0;
 }
 .form-grid {
   display: grid;
@@ -385,24 +242,6 @@
 .currency-picker-wrap ion-select {
   font-size: 14px;
 }
-.security-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  gap: 8px;
-}
-.security-list li {
-  display: flex;
-  gap: 8px;
-  font-size: 12px;
-  color: var(--ew-wallet-muted);
-  line-height: 1.5;
-}
-.security-list ion-icon {
-  flex-shrink: 0;
-  font-size: 16px;
-}
 .logout-btn {
   color: var(--ion-color-danger);
   border-color: var(--ion-color-danger);
@@ -458,24 +297,8 @@
   overflow-wrap: anywhere;
 }
 
-.identity-member {
-  display: block;
-  margin-top: 6px;
-  color: var(--ew-wallet-muted);
-  font-size: 12px;
-  letter-spacing: 0.02em;
-}
-
 .form-actions ion-button ion-spinner {
   margin-inline-end: 8px;
-}
-
-.edit-avatar-btn {
-  min-width: 44px;
-  min-height: 44px;
-}
-.edit-avatar-btn {
-  z-index: 3;
 }
 
 .avatar-section {
@@ -492,39 +315,10 @@
 .avatar-image ion-icon {
   color: var(--ion-color-primary);
 }
-.edit-avatar-btn {
-  border-color: var(--ion-item-background);
-}
 .user-name {
   font-size: 26px;
   font-weight: 700;
   line-height: 1.3;
-}
-.completion-strip {
-  border: 0;
-  padding: 0 4px;
-}
-.stat-val {
-  unicode-bidi: isolate;
-  overflow-wrap: anywhere;
-  text-align: end;
-}
-.premium-card {
-  border-radius: 16px;
-  box-shadow: var(--ew-bold-shadow);
-}
-.header-titles h2 {
-  font-size: 18px;
-  font-weight: 600;
-}
-.header-icon {
-  width: 34px;
-  height: 38px;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  background: var(--ew-wallet-inset);
-  border-radius: 11px 11px 11px 4px;
 }
 .form-actions ion-button {
   min-height: 48px;
@@ -532,9 +326,6 @@
 }
 .salary-item:first-child {
   padding-top: 0;
-}
-.danger-card {
-  box-shadow: none;
 }
 .logout-btn {
   background: rgba(var(--ion-color-danger-rgb), 0.06);
@@ -608,21 +399,6 @@
   }
 }
 
-.edit-avatar-btn {
-  // 40px visible, sitting on the avatar edge; still a comfortable target.
-  inset-block-end: -4px;
-  inset-inline-end: -4px;
-  width: 40px;
-  min-width: 40px;
-  height: 40px;
-  min-height: 40px;
-  border: 3px solid var(--mf-bg);
-  border-radius: 50%;
-  background: var(--mf-primary);
-  color: var(--mf-primary-contrast);
-  box-shadow: none;
-}
-
 .identity-text {
   align-items: center;
   gap: 2px;
@@ -638,135 +414,6 @@
 
 .identity-email,
 .identity-member {
-  font-size: var(--mf-text-footnote);
-  color: var(--mf-ink-3);
-}
-
-// Completion: one quiet line with a thin bar.
-.completion-strip {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mf-space-2);
-  padding: var(--mf-space-4);
-  border: 0;
-  border-radius: var(--mf-radius-lg);
-  background: var(--mf-surface);
-  box-shadow: none;
-}
-
-.strip-icon {
-  display: none;
-}
-
-.strip-text strong {
-  font-size: var(--mf-text-callout);
-  font-weight: var(--mf-weight-semibold);
-  color: var(--mf-ink);
-}
-
-.strip-text span {
-  font-size: var(--mf-text-footnote);
-  color: var(--mf-ink-3);
-}
-
-.strip-progress {
-  display: flex;
-  align-items: center;
-  gap: var(--mf-space-3);
-}
-
-.progress-pct {
-  order: 2;
-  font-size: var(--mf-text-footnote);
-  font-weight: var(--mf-weight-semibold);
-  font-variant-numeric: tabular-nums;
-  color: var(--mf-ink-2);
-}
-
-.progress-track {
-  flex: 1;
-  height: 6px;
-  border-radius: var(--mf-radius-pill);
-  background: var(--mf-surface-sunken);
-}
-
-.progress-fill {
-  border-radius: inherit;
-  background: var(--mf-primary);
-}
-
-// Sign-in method / status facts.
-.account-meta {
-  padding: 0 var(--mf-space-4);
-  border: 0;
-  border-radius: var(--mf-radius-lg);
-  background: var(--mf-surface);
-  box-shadow: none;
-}
-
-.account-meta-row {
-  min-height: 52px;
-  padding-block: var(--mf-space-3);
-}
-
-.account-meta-row + .account-meta-row {
-  border-top: 1px solid var(--mf-separator);
-}
-
-.account-meta-label {
-  color: var(--mf-ink-2);
-  font-size: var(--mf-text-callout);
-
-  ion-icon {
-    color: var(--mf-ink-3);
-  }
-}
-
-.account-meta-value {
-  font-size: var(--mf-text-callout);
-  font-weight: var(--mf-weight-medium);
-  color: var(--mf-ink);
-}
-
-// Sections: one surface each, a plain section title above.
-.premium-card {
-  padding: var(--mf-space-4);
-  border: 0;
-  border-radius: var(--mf-radius-lg);
-  background: var(--mf-surface);
-  box-shadow: none;
-}
-
-.card-header {
-  gap: var(--mf-space-3);
-  margin-bottom: var(--mf-space-4);
-}
-
-.header-icon {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  flex: 0 0 32px;
-  border-radius: var(--mf-radius-sm);
-  background: var(--mf-primary-soft);
-  color: var(--mf-primary);
-  box-shadow: none;
-
-  ion-icon {
-    font-size: 18px;
-  }
-}
-
-.header-titles h2 {
-  margin: 0;
-  font-size: var(--mf-text-headline);
-  font-weight: var(--mf-weight-semibold);
-  color: var(--mf-ink);
-}
-
-.header-titles p {
-  margin: 2px 0 0;
   font-size: var(--mf-text-footnote);
   color: var(--mf-ink-3);
 }
@@ -868,25 +515,6 @@ ion-button.btn-gradient {
   font-weight: var(--mf-weight-semibold);
   letter-spacing: 0;
   text-transform: none;
-}
-
-// Security tips + sign out.
-.danger-card {
-  border: 0;
-}
-
-.security-list {
-  gap: var(--mf-space-2);
-  margin: 0 0 var(--mf-space-4);
-
-  li {
-    font-size: var(--mf-text-footnote);
-    color: var(--mf-ink-2);
-  }
-
-  ion-icon {
-    color: var(--mf-success);
-  }
 }
 
 .logout-btn {
@@ -1140,12 +768,6 @@ ion-button.btn-gradient {
   }
 }
 
-// Card header marks are neutral; colour is reserved for data and danger.
-.header-icon {
-  background: var(--mf-surface-sunken);
-  color: var(--mf-ink-2);
-}
-
 // Simple and grouped: identity in a row, then values as rows, forms on request
 :host .profile-main {
   .avatar-section.profile-identity {
@@ -1247,10 +869,6 @@ ion-button.btn-gradient {
   }
 
   // the forms have their own display, which would beat the hidden attribute
-  form[hidden] {
-    display: none !important;
-  }
-
   .pf-link {
     min-height: 44px;
     padding: 0;
@@ -1340,32 +958,6 @@ ion-button.btn-gradient {
     }
   }
 
-  .pf-rows {
-    margin: 0;
-
-    div {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: var(--mf-space-1) var(--mf-space-3);
-      padding-block: var(--mf-space-3);
-      border-top: 1px solid var(--mf-separator);
-    }
-
-    dt {
-      color: var(--mf-ink-2);
-      font-size: var(--mf-text-callout);
-    }
-
-    dd {
-      margin: 0;
-      min-width: 0;
-      overflow-wrap: anywhere;
-      color: var(--mf-ink);
-      font-size: var(--mf-text-callout);
-      font-weight: var(--mf-weight-medium);
-    }
-  }
 }
 
 // dark: a photo-less avatar is the logo blue, or it sinks into the card (a photo covers it)
@@ -1380,4 +972,170 @@ ion-button.btn-gradient {
 
 :host-context(html.dark) .profile-main .profile-identity .pf-camera ion-icon {
   border-color: #0c1523;
+}
+
+// ── Lists, income card and security (owner-chosen, 2026-12-28) ──
+:host .profile-main {
+  section > .pf-head {
+    margin: 0 var(--mf-space-1) var(--mf-space-2);
+  }
+
+  .pf-list {
+    margin: 0;
+
+    > div {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--mf-space-3);
+      min-height: 52px;
+
+      + div {
+        border-top: 1px solid var(--mf-separator);
+      }
+    }
+
+    ion-icon {
+      flex: none;
+      padding: 7px;
+      border-radius: 10px;
+      font-size: 18px;
+      color: var(--mf-primary);
+      background: var(--mf-primary-soft);
+    }
+
+    dt {
+      flex: none;
+      font-size: var(--mf-text-footnote);
+      color: var(--mf-ink-2);
+    }
+
+    // a value too long for its row drops under the label whole, not mid-word
+    dd {
+      flex: 1 0 auto;
+      max-width: 100%;
+      margin: 0;
+      text-align: end;
+      overflow-wrap: anywhere;
+      font-size: var(--mf-text-callout);
+      font-weight: var(--mf-weight-semibold);
+      color: var(--mf-ink);
+    }
+  }
+
+  dl.pf-card.pf-list {
+    padding-block: var(--mf-space-1);
+  }
+
+  .pf-logout {
+    justify-content: flex-start;
+    gap: var(--mf-space-3);
+    width: 100%;
+    min-height: 52px;
+    margin: 0;
+    border: 0;
+    border-top: 1px solid var(--mf-separator);
+    border-radius: 0;
+    background: transparent;
+    color: var(--mf-spend);
+  }
+
+  .pf-money {
+    .pf-head {
+      margin: 0;
+    }
+
+    &__total {
+      margin: var(--mf-space-2) 0 0;
+      text-align: end;
+      color: var(--mf-ink);
+
+      strong {
+        font-size: var(--mf-text-display);
+        font-weight: var(--mf-weight-bold);
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
+      }
+
+      small {
+        font-size: var(--mf-text-footnote);
+        color: var(--mf-ink-2);
+      }
+    }
+
+    &__bar {
+      display: flex;
+      gap: 3px;
+      margin-top: var(--mf-space-3);
+
+      i {
+        flex-basis: 0;
+        min-width: 4px;
+        height: 6px;
+        border-radius: 3px;
+      }
+    }
+
+    &__legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--mf-space-2) var(--mf-space-4);
+      margin: var(--mf-space-3) 0 0;
+      padding: 0;
+      list-style: none;
+      font-size: var(--mf-text-footnote);
+      color: var(--mf-ink-2);
+
+      li {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+      }
+
+      i {
+        width: 8px;
+        height: 8px;
+        border-radius: 3px;
+      }
+    }
+
+    // the same colour for a source in the bar and in the legend
+    @each $n, $colour in (1: var(--mf-primary), 2: var(--mf-income), 3: var(--mf-spend), 0: var(--mf-ink-2)) {
+      &__bar i:nth-child(4n + #{$n}),
+      &__legend li:nth-child(4n + #{$n}) i {
+        background: $colour;
+      }
+    }
+  }
+}
+
+.pf-sheet {
+  padding: 0 var(--mf-space-4) calc(var(--mf-space-4) + env(safe-area-inset-bottom));
+  background: var(--mf-surface);
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-block: var(--mf-space-2);
+
+    h2 {
+      margin: 0;
+      font-size: var(--mf-text-headline);
+      font-weight: var(--mf-weight-bold);
+      color: var(--mf-ink);
+    }
+  }
+
+  &__close {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: transparent;
+    color: var(--mf-ink-2);
+    font-size: 24px;
+  }
 }
