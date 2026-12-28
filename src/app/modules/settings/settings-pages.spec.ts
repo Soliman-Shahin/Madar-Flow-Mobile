@@ -14,16 +14,17 @@ import { NotificationPreferenceService } from 'src/app/core/services/notificatio
 import { PlanService } from 'src/app/core/services/plan.service';
 import { PushNotificationService } from 'src/app/core/services/push-notification.service';
 import { TelemetryService } from 'src/app/core/services/telemetry.service';
-import { AuthService } from 'src/app/modules/auth/services';
+import { AuthService, TokenService } from 'src/app/modules/auth/services';
 import { ProfileService } from 'src/app/modules/profile/services/profile.service';
 import { ThemeService } from 'src/app/shared/services';
-import { bare, stub } from 'src/testing/bare';
+import { bare, settle, stub } from 'src/testing/bare';
 import { AccountDeletionFailed, AccountDeletionService } from './delete-account/account-deletion.service';
 import { DeleteAccountPage } from './delete-account/delete-account.page';
 import { DataExportPage } from './export/data-export.page';
 import { DataExportService, NothingToExportError } from './export/data-export.service';
 import { SettingsListComponent } from './list/settings-list.component';
 import { NotificationPreferencesPage } from './notification-preferences/notification-preferences.page';
+import { SecurityPage } from './security/security.page';
 import { SessionsPage } from './sessions/sessions.page';
 import { SmartTrackingPage } from './smart-tracking/smart-tracking.page';
 
@@ -207,6 +208,39 @@ describe('SessionsPage', () => {
     const ago = (s: number) => c.relative(new Date(Date.now() - s * 1000).toISOString());
     expect([ago(5), ago(300), ago(7200), ago(172800), c.relative(null), c.date(null)]).toEqual(['now', '5 minutes ago', '2 hours ago', '2 days ago', '—', '—']);
     expect(c.date('2026-01-02T03:04:05Z')).toContain('2026');
+  });
+});
+
+describe('SecurityPage', () => {
+  const open = () => {
+    const api = { get: jasmine.createSpy().and.returnValue(of({ enabled: false })), post: jasmine.createSpy().and.returnValue(of({ recoveryCodes: ['a', 'b'] })) };
+    const x = bare(SecurityPage, [stub(ApiService, api), stub(BiometricSignInService, { hasEnrollment: async () => false }), stub(TokenService, { getAccessToken: () => 't' })]);
+    x.c.ngOnInit();
+    return { ...x, api };
+  };
+
+  it('tells a wrong password from a wrong code', () => {
+    const { c, api } = open();
+    api.post.and.returnValue(throwError(() => ({ status: 422, error: { error: { code: 'INVALID_PASSWORD' } } })));
+    c.begin();
+    expect(c.errorKey).toBe('TWO_FACTOR.WRONG_PASSWORD');
+    api.post.and.returnValue(throwError(() => ({ status: 422 })));
+    c.confirm();
+    expect(c.errorKey).toBe('TWO_FACTOR.ERROR_INVALID_CODE');
+  });
+
+  it('takes Arabic digits, and asks before leaving with codes that were not saved', async () => {
+    const { c, api, confirm } = open();
+    expect(await c.confirmLeave()).toBeTrue();
+    c.onSetupCode('١٢٣٤٥٦');
+    await settle();
+    expect(api.post.calls.mostRecent().args.slice(0, 2)).toEqual(['/user/2fa/enable', { otp: '123456' }]);
+    expect(c.recoveryCodes).toEqual(['a', 'b']);
+    confirm.and.resolveTo(false);
+    expect(await c.confirmLeave()).toBeFalse();
+    c.codesSaved = true;
+    expect(await c.confirmLeave()).toBeTrue();
+    expect(confirm).toHaveBeenCalledTimes(1);
   });
 });
 

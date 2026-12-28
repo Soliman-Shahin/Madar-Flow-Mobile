@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { APP_ROUTES } from 'src/app/core/constants';
+import type { SecurityPage } from './security/security.page';
 
 export const routes: Routes = [
   {
@@ -11,6 +12,7 @@ export const routes: Routes = [
     path: 'security',
     loadComponent: () =>
       import('./security/security.page').then((m) => m.SecurityPage),
+    canDeactivate: [(page: SecurityPage) => page.confirmLeave()],
   },
   {
     path: '',

@@ -11,7 +11,7 @@
 
 <ion-content class="settings-content" [fullscreen]="true">
   <div class="settings-container mf-security">
-    @if (loadFailed) {
+    @if (loadFailed && !recoveryCodes.length) {
     <p class="mf-security__error" role="alert">{{ "TWO_FACTOR.FAILED" | translate }}</p>
     <button type="button" class="mf-security__btn" (click)="load()">{{ "COMMON.RETRY" | translate }}</button>
     } @else if (!status) {

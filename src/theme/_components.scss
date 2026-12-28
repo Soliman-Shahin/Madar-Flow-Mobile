@@ -90,6 +90,7 @@ ion-button {
     --color: var(--mf-ink);
     --placeholder-color: var(--mf-ink-3);
     --placeholder-opacity: 1;
+    --padding-bottom: 0; // the text sits in the middle of the field
     font-size: var(--mf-text-body);
   }
 

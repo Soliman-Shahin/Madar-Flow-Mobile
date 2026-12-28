@@ -1,5 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { HttpHeaders } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Capacitor } from '@capacitor/core';
@@ -11,7 +12,9 @@ import { ApiService } from 'src/app/core/services/api.service';
 import { invalidateHttpCache } from 'src/app/core/interceptors/cache.interceptor';
 import { AuthService } from 'src/app/modules/auth/services/auth.service';
 import { BiometricSignInService } from 'src/app/modules/auth/services/biometric-signin.service';
+import { TokenService } from 'src/app/modules/auth/services/token.service';
 import { BaseComponent } from 'src/app/shared/base/base.component';
+import { digitsOnly } from 'src/app/shared/utils/typed-amount';
 
 interface TwoFactorStatus {
   enabled: boolean;
@@ -21,6 +24,9 @@ interface TwoFactorStatus {
   recoveryCodesLeft: number;
   trustedDevices?: { label?: string; createdAt: string; expiresAt: string }[];
 }
+
+/** The page says what went wrong itself: no second message over it. */
+const SILENT = { headers: new HttpHeaders({ 'X-Silent-Error': 'true' }) };
 
 /** Changing an enabled factor: ask for proof first. */
 type Action = 'codes' | 'off';
@@ -37,6 +43,7 @@ export class SecurityPage extends BaseComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly fingerprint = inject(BiometricSignInService);
   private readonly translate = inject(TranslateService);
+  private readonly tokens = inject(TokenService);
 
   status: TwoFactorStatus | null = null;
   loadFailed = false;
@@ -80,7 +87,7 @@ export class SecurityPage extends BaseComponent implements OnInit {
     this.run(
       this.api.post<{ secret: string; otpauthUrl: string }>('/user/2fa/setup', {
         password: this.password,
-      }),
+      }, SILENT),
       (data) => {
         this.setupPassword = this.password;
         this.password = '';
@@ -106,8 +113,8 @@ export class SecurityPage extends BaseComponent implements OnInit {
 
   /** The sixth digit confirms by itself. */
   onSetupCode(value: string): void {
-    this.otp = value;
-    if (/^\d{6}$/.test(value)) void this.enable();
+    this.otp = digitsOnly(value);
+    if (/^\d{6}$/.test(this.otp)) void this.enable();
   }
 
   async enable(): Promise<void> {
@@ -117,7 +124,7 @@ export class SecurityPage extends BaseComponent implements OnInit {
     this.run(
       this.api.post<{ recoveryCodes: string[] }>('/user/2fa/enable', {
         otp: this.otp.trim(),
-      }),
+      }, SILENT),
       (data) => {
         this.setupData = null;
         this.showCodes(data.recoveryCodes);
@@ -131,6 +138,18 @@ export class SecurityPage extends BaseComponent implements OnInit {
     this.recoveryCodes = [];
     this.restoreFingerprint = this.hadFingerprint;
     this.hadFingerprint = false;
+  }
+
+  /** The codes are shown once: leaving without them can lock the person out later. */
+  async confirmLeave(): Promise<boolean> {
+    if (!this.recoveryCodes.length || this.codesSaved || !this.tokens.getAccessToken()) return true;
+    return this.alertService.showConfirm({
+      title: this.translate.instant('TWO_FACTOR.LEAVE_TITLE'),
+      message: this.translate.instant('TWO_FACTOR.LEAVE_MESSAGE'),
+      cancelText: this.translate.instant('TWO_FACTOR.LEAVE_STAY'),
+      confirmText: this.translate.instant('TWO_FACTOR.LEAVE'),
+      cssClass: 'alert-delete',
+    });
   }
 
   async enableFingerprint(): Promise<void> {
@@ -166,9 +185,9 @@ export class SecurityPage extends BaseComponent implements OnInit {
   }
 
   confirm(): void {
-    const body = { otp: this.otp.trim(), password: this.password };
+    const body = { otp: digitsOnly(this.otp.trim()), password: this.password };
     if (this.action === 'off') {
-      this.run(this.api.post('/user/2fa/disable', body), () => {
+      this.run(this.api.post('/user/2fa/disable', body, SILENT), () => {
         this.ask(null);
         this.load();
       });
@@ -177,7 +196,8 @@ export class SecurityPage extends BaseComponent implements OnInit {
     this.run(
       this.api.post<{ recoveryCodes: string[] }>(
         '/user/2fa/recovery-codes',
-        body
+        body,
+        SILENT
       ),
       (data) => {
         this.ask(null);
@@ -187,7 +207,7 @@ export class SecurityPage extends BaseComponent implements OnInit {
   }
 
   forgetDevices(): void {
-    this.run(this.api.post('/user/2fa/trusted-devices/forget', {}), () =>
+    this.run(this.api.post('/user/2fa/trusted-devices/forget', {}, SILENT), () =>
       this.load()
     );
   }

@@ -373,7 +373,7 @@ export class SyncSettingsPage extends BaseComponent implements OnInit {
       syncInterval: [config.syncInterval?.toString() ?? '300000'],
       batchSize: [
         config.batchSize ?? 50,
-        [Validators.required, Validators.min(1), Validators.max(100)],
+        [Validators.required, Validators.min(1), Validators.max(100), Validators.pattern(/^\d+$/)],
       ],
     });
     this.savedFormValue = this.formValueKey();
@@ -383,19 +383,21 @@ export class SyncSettingsPage extends BaseComponent implements OnInit {
   }
 
   saveSettings(): void {
-    if (this.syncForm.valid) {
-      const formValue = this.syncForm.value;
-      const config: Partial<SyncConfig> = {
-        autoSync: formValue.autoSync,
-        syncInterval: parseInt(formValue.syncInterval),
-        batchSize: formValue.batchSize,
-      };
-
-      this.syncService.updateConfig(config);
-      this.savedFormValue = this.formValueKey();
-      this.hasUnsavedChanges = false;
-      this.toastService.presentSuccessToast('bottom', 'SYNC.SETTINGS_SAVED');
+    if (this.syncForm.invalid) {
+      this.toastService.presentErrorToast('bottom', 'SYNC.BATCH_SIZE_RANGE');
+      return;
     }
+    const formValue = this.syncForm.value;
+    const config: Partial<SyncConfig> = {
+      autoSync: formValue.autoSync,
+      syncInterval: parseInt(formValue.syncInterval),
+      batchSize: formValue.batchSize,
+    };
+
+    this.syncService.updateConfig(config);
+    this.savedFormValue = this.formValueKey();
+    this.hasUnsavedChanges = false;
+    this.toastService.presentSuccessToast('bottom', 'SYNC.SETTINGS_SAVED');
   }
 
   private formValueKey(): string {

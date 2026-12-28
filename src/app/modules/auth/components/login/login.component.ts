@@ -29,6 +29,7 @@ import { AsyncPipe } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 import { BiometricSignInService } from '../../services/biometric-signin.service';
 import { Platform } from '@ionic/angular';
+import { digitsOnly } from 'src/app/shared/utils/typed-amount';
 
 @Component({
   selector: 'app-login',
@@ -133,8 +134,8 @@ export class LoginComponent extends BaseComponent implements OnInit {
 
   /** Six digits are a whole authenticator code: no button press needed. */
   onCode(value: string): void {
-    this.otp = value;
-    if (!this.useRecoveryCode && /^\d{6}$/.test(value)) this.submitCode();
+    this.otp = digitsOnly(value);
+    if (!this.useRecoveryCode && /^\d{6}$/.test(this.otp)) this.submitCode();
   }
 
   toggleRecoveryCode(): void {

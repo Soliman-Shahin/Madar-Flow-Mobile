@@ -138,12 +138,15 @@ describe('SyncSettingsPage', () => {
   }
 
   it('saves the choices, and knows when nothing changed', () => {
-    const { c } = open();
+    const { c, toast } = open();
     c.syncForm.patchValue({ batchSize: '20' });
     expect(c.hasUnsavedChanges).toBeFalse();
     c.syncForm.patchValue({ syncInterval: '300000', batchSize: 0 });
     c.saveSettings();
+    c.syncForm.patchValue({ batchSize: 2.5 });
+    c.saveSettings();
     expect(sync.updateConfig).not.toHaveBeenCalled();
+    expect(toast.presentErrorToast.calls.allArgs()).toEqual([['bottom', 'SYNC.BATCH_SIZE_RANGE'], ['bottom', 'SYNC.BATCH_SIZE_RANGE']]);
     c.syncForm.patchValue({ batchSize: 30 });
     expect(c.hasUnsavedChanges).toBeTrue();
     c.saveSettings();
