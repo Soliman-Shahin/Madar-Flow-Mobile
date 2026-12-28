@@ -64,6 +64,12 @@ describe('MoneyPageComponent', () => {
     c.transfers.transfers.push({ fromAccountId: 'x', toAccountId: 'bank', amount: 10, date: '2026-05-05T00:00:00Z' });
     c.lastByAccount = c.lastMovements(records, []);
     expect(c.movement.amount).toBe(10);
+    const today = { accountId: 'bank', date: '2026-05-06T09:00:00Z' };
+    c.lastByAccount = c.lastMovements([
+      { ...today, description: 'Second', amount: 1, createdAt: '2026-05-06T09:50:00Z' },
+      { ...today, description: 'First', amount: 100, createdAt: '2026-05-06T09:29:00Z' },
+    ], []);
+    expect(c.movement.title).toBe('Second');
     c.setMasked(true);
     expect([c.shown(5), c.masked, localStorage.getItem('home.amountsMasked')]).toEqual(['•••••', true, '1']);
     c.setMasked(false);

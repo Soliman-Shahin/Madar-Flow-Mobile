@@ -9,6 +9,7 @@ import { AuthService } from 'src/app/modules/auth/services/auth.service';
 import { OfflineStorageService } from './offline-storage.service';
 import { ConnectionService } from './connection.service';
 import { PlanLimitGuardService } from './plan-limit-guard.service';
+import { newestFirst } from 'src/app/shared/utils/date.util';
 import { SyncStatus } from 'src/app/shared/models/sync.model';
 import { invalidateHttpCache } from '../interceptors/cache.interceptor';
 import { environment } from 'src/environments/environment';
@@ -210,10 +211,7 @@ export class ExpenseService {
                   return e;
                 });
               const merged = [...uniquePending, ...filteredApi] as Expense[];
-              merged.sort(
-                (a, b) =>
-                  new Date(b.date).getTime() - new Date(a.date).getTime()
-              );
+              merged.sort(newestFirst);
 
               return { apiExpenses: expenses, mergedExpenses: merged };
             })
@@ -236,10 +234,7 @@ export class ExpenseService {
               const filtered = (localExpenses as Expense[]).filter(
                 (e: any) => !e._isDeleted && this.matches(e, params)
               );
-              filtered.sort(
-                (a, b) =>
-                  new Date(b.date).getTime() - new Date(a.date).getTime()
-              );
+              filtered.sort(newestFirst);
               return filtered.slice(0, params.limit);
             })
           );
@@ -298,10 +293,7 @@ export class ExpenseService {
 
               const merged = [...uniquePending, ...filteredApi] as Expense[];
               // Sort by date descending
-              merged.sort(
-                (a, b) =>
-                  new Date(b.date).getTime() - new Date(a.date).getTime()
-              );
+              merged.sort(newestFirst);
 
               return { apiExpenses: expenses, mergedExpenses: merged };
             })

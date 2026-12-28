@@ -639,6 +639,12 @@ export class ExpenseFormComponent
     this.modalCtrl?.dismiss();
   }
 
+  /** These buttons leave the focus in the field, and Android then opens its keyboard again over the form. */
+  closeKeyboard(): void {
+    const field = document.activeElement;
+    if (field instanceof HTMLInputElement) field.blur();
+  }
+
   // --- Custom Category Popover Logic ---
   openCategoryPopover(event: Event) {
     this.showCategoryPopover = true;

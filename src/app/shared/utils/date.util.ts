@@ -19,3 +19,13 @@ export function formatMonthYear(
     year: 'numeric',
   }).format(d);
 }
+
+/** When a record was made; one the server has not seen yet only has its time on this device. */
+export function recordedAt(r: any): number {
+  return new Date(r?.createdAt ?? r?._lastModified ?? 0).getTime() || 0;
+}
+
+/** Newest day first. A record keeps a day, not a time, so those of one day go by when they were made. */
+export function newestFirst(a: any, b: any): number {
+  return new Date(b.date).getTime() - new Date(a.date).getTime() || recordedAt(b) - recordedAt(a);
+}

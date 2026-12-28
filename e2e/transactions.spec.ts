@@ -80,6 +80,7 @@ test('the first tap on a category counts while the keyboard is open', async ({ p
   const food = page.getByRole('group', { name: 'Category' }).getByRole('button', { name: 'Food' });
   await food.tap();
   await expect(food).toHaveAttribute('aria-pressed', 'true');
+  await expect(amount).not.toBeFocused(); // or the phone opens its keyboard again
 });
 
 test('amount is required before a transaction can be created', async ({ page }) => {
