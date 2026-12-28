@@ -5,7 +5,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   selector: 'app-orbit-lines',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<svg viewBox="0 0 360 240" preserveAspectRatio="xMinYMin slice" aria-hidden="true">
+  template: `<svg viewBox="0 0 360 240" aria-hidden="true">
     <g transform="rotate(-18)">
       <ellipse rx="87.5" ry="56" opacity=".34" />
       <ellipse rx="140" ry="89.6" opacity=".285" />
@@ -24,6 +24,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
       z-index: -1;
       direction: ltr;
       pointer-events: none;
+      overflow: hidden;
     }
     :host-context([dir="ltr"]) {
       transform: scaleX(-1);
@@ -31,7 +32,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
     svg {
       display: block;
       width: 100%;
-      height: 100%;
+      overflow: visible;
     }
     ellipse {
       fill: none;

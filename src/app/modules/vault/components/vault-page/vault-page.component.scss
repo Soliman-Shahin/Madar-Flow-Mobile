@@ -62,6 +62,7 @@ ion-content.vp {
 
 .vp__total {
   align-self: flex-start;
+  margin-top: var(--mf-space-4); // under the orbit sphere
   // a long total gets smaller instead of breaking in two
   font-size: min(var(--mf-text-display), 100cqi / (var(--vp-chars, 8) * 0.63) / var(--mf-text-zoom, 1));
   line-height: var(--mf-leading-tight);
