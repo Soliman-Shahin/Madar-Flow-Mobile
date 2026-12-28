@@ -202,3 +202,54 @@ ion-button.mf-plan__action {
   color: var(--mf-text-muted, var(--ion-color-medium));
   font-size: 0.85rem;
 }
+
+// The person's own plan sits on the logo's card, so it is found at a glance
+.mf-plan.mf-orbit-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--mf-hero-bg);
+  color: var(--mf-hero-ink);
+  box-shadow: inset 0 0 0 1px var(--mf-hero-edge);
+
+  :is(.mf-plan__name p, .mf-plan__currency, .mf-plan__period, .mf-plan__label, .mf-plan__limits dt, .mf-plan__features li, summary) {
+    color: var(--mf-hero-ink-2);
+  }
+
+  .mf-plan__name h3,
+  .mf-plan__limits dd {
+    color: var(--mf-hero-ink);
+  }
+
+  .mf-plan__limits div {
+    border-top-color: var(--mf-hero-track);
+  }
+
+  .mf-plan__features li::before {
+    color: var(--mf-hero-good);
+  }
+
+  .mf-plan__badge--current,
+  ion-button.mf-plan__action.button-disabled {
+    background: var(--mf-hero-tile);
+    --background: var(--mf-hero-tile);
+    --color: var(--mf-hero-ink);
+    color: var(--mf-hero-ink);
+
+    ion-icon {
+      color: var(--mf-hero-ink);
+    }
+  }
+
+  ion-button.mf-plan__action.button-disabled {
+    background: transparent;
+  }
+}
+
+.mf-plan__all summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+  font-size: var(--mf-text-callout);
+  color: var(--mf-ink-3);
+}

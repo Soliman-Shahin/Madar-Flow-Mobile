@@ -1,8 +1,12 @@
 <article
   class="mf-plan"
+  [class.mf-orbit-card]="isCurrentPlan"
   [class.mf-plan--current]="isCurrentPlan"
   [class.mf-plan--popular]="plan.isPopular && !isCurrentPlan"
 >
+  @if (isCurrentPlan) {
+  <app-orbit-lines />
+  }
   <header class="mf-plan__head">
     <div class="mf-plan__name">
       <h3>{{ plan.name }}</h3>
@@ -53,6 +57,10 @@
   </p>
   }
 
+  @if (isCurrentPlan && expiresAt) {
+  <p class="mf-plan__period">{{ "SUBSCRIPTION.PLAN_EXPIRES_ON" | translate }} <bdi>{{ expiryText }}</bdi></p>
+  }
+
   <!-- Limits -->
   <h4 class="mf-plan__label">{{ "SUBSCRIPTION.LIMITS" | translate }}</h4>
   <dl class="mf-plan__limits">
@@ -81,12 +89,17 @@
     @for (feature of plan.features.slice(0, 6); track feature) {
     <li>{{ getFeatureTranslationKey(feature) | translate }}</li>
     }
-    @if (plan.features.length > 6) {
-    <li class="mf-plan__more">
-      {{ "SUBSCRIPTION.MORE_FEATURES" | translate : { n: plan.features.length - 6 } }}
-    </li>
-    }
   </ul>
+  @if (plan.features.length > 6) {
+  <details class="mf-plan__all">
+    <summary>{{ "SUBSCRIPTION.MORE_FEATURES" | translate : { n: plan.features.length - 6 } }}</summary>
+    <ul class="mf-plan__features">
+      @for (feature of plan.features.slice(6); track feature) {
+      <li>{{ getFeatureTranslationKey(feature) | translate }}</li>
+      }
+    </ul>
+  </details>
+  }
   }
 
   <!-- Action -->

@@ -59,6 +59,8 @@ interface ProfileAuthMetadata {
 export class ProfilePageComponent extends BaseComponent implements OnInit {
   personalForm!: FormGroup;
   salaryForm!: FormGroup;
+  /** The forms stay closed until asked for; the values are read as rows. */
+  editing = { personal: false, salary: false };
   @ViewChild('avatarInput') avatarInputRef!: ElementRef<HTMLInputElement>;
   @ViewChild('cropCanvas') cropCanvasRef?: ElementRef<HTMLCanvasElement>;
   avatarUrl: string | null = null;
@@ -451,6 +453,11 @@ export class ProfilePageComponent extends BaseComponent implements OnInit {
       const n = Number(g.get('amount')?.value);
       return Number.isFinite(n) ? sum + n : sum;
     }, 0);
+  }
+
+  /** What is saved, for the closed card: unsaved typing must not read as saved. */
+  get savedSalaryTotal(): number {
+    return (this.profileService.getProfile()?.salary ?? []).reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
   }
 
   /** Label for a brand-new salary row, in the app language. */

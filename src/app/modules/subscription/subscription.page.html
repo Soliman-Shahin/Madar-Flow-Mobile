@@ -80,9 +80,10 @@
     <!-- Plans Grid -->
     <div class="plans-grid">
       <app-plan-card
-        *ngFor="let plan of availablePlans"
+        *ngFor="let plan of orderedPlans"
         [plan]="plan"
         [isCurrentPlan]="isCurrentPlan(plan)"
+        [expiresAt]="currentPlan?.context?.planExpiresAt ?? null"
         [isLowerPlan]="isLowerPlan(plan)"
         [storeMode]="storeMode"
         [storePackages]="packagesFor(plan)"

@@ -1,12 +1,13 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule } from '@ionic/angular';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
   Plan,
   PlanSlug,
   Permission,
 } from '../../../../shared/models/plan.model';
+import { OrbitLinesComponent } from '../../../../shared/ui/orbit-lines/orbit-lines.component';
 import { StorePackage } from '../../../../core/services/store-purchases.gateway';
 
 @Component({
@@ -14,7 +15,7 @@ import { StorePackage } from '../../../../core/services/store-purchases.gateway'
   templateUrl: './plan-card.component.html',
   styleUrls: ['./plan-card.component.scss'],
   standalone: true,
-  imports: [CommonModule, IonicModule, TranslateModule],
+  imports: [CommonModule, IonicModule, TranslateModule, OrbitLinesComponent],
 })
 export class PlanCardComponent {
   @Input() plan!: Plan;
@@ -28,6 +29,16 @@ export class PlanCardComponent {
   @Input() storePackages: StorePackage[] = [];
   @Output() upgrade = new EventEmitter<Plan>();
   @Output() purchase = new EventEmitter<StorePackage>();
+
+  /** When the current plan ends, if it does. */
+  @Input() expiresAt: Date | string | null = null;
+
+  private readonly t = inject(TranslateService);
+
+  get expiryText(): string {
+    const d = new Date(this.expiresAt ?? '');
+    return Number.isNaN(d.getTime()) ? '' : new Intl.DateTimeFormat(this.t.currentLang || undefined, { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+  }
 
   onPurchase(pkg: StorePackage) {
     this.purchase.emit(pkg);

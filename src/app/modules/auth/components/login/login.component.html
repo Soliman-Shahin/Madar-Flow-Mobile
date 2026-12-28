@@ -1,6 +1,6 @@
 <ion-content [fullscreen]="true" class="mf-auth-content">
   @if (vm$ | async; as vm) {
-  <div class="mf-auth">
+  <div class="mf-auth mf-auth--display">
     <div class="mf-auth__top">
       <span class="mf-auth__brand">
         <img src="assets/icon/icon.png" alt="" />
@@ -13,7 +13,7 @@
     </div>
 
     <header class="mf-auth__heading">
-      <h1>{{ "AUTH.WELCOME_BACK" | translate }}</h1>
+      <h1>{{ "AUTH.HELLO" | translate }} <span>{{ "AUTH.AGAIN" | translate }}</span></h1>
       <p>{{ "AUTH.SIGN_IN_TO_CONTINUE" | translate }}</p>
     </header>
 
@@ -82,7 +82,7 @@
         [formControlName]="formFields.email"
         type="email"
         [label]="'AUTH.EMAIL' | translate"
-        [placeholder]="'AUTH.EMAIL_PLACEHOLDER' | translate"
+        [placeholder]="'AUTH.EMAIL' | translate"
         autocomplete="email"
         inputmode="email"
         [required]="true"
@@ -94,7 +94,7 @@
         [formControlName]="formFields.password"
         type="password"
         [label]="'AUTH.PASSWORD' | translate"
-        [placeholder]="'AUTH.PASSWORD_PLACEHOLDER' | translate"
+        [placeholder]="'AUTH.PASSWORD' | translate"
         autocomplete="current-password"
         [required]="true"
         startIcon="lock-closed-outline"

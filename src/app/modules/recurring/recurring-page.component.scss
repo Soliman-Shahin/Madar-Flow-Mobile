@@ -23,11 +23,13 @@
   color: var(--mf-ink-3);
 }
 
-.rp__h {
-  margin: var(--mf-space-5) var(--mf-space-1) var(--mf-space-2);
-  font-size: var(--mf-text-footnote);
-  font-weight: var(--mf-weight-semibold);
-  color: var(--mf-ink-3);
+.rp__label {
+  margin: 0;
+  font-weight: var(--mf-weight-regular);
+}
+
+.rp__list {
+  margin-top: var(--mf-space-3);
 }
 
 .rp__hint {
