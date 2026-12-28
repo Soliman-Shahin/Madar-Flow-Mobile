@@ -185,29 +185,74 @@
       <span class="pf-next__line" aria-hidden="true"><i [style.width.%]="profileCompletion"></i></span>
     </button>
     }
-    <!-- ── Forms Layout ── -->
-    <div class="forms-layout">
-      <!-- Left: Personal Info -->
-      <div class="form-column">
-        <section class="premium-card" aria-labelledby="personal-info-title">
-          <div class="pf-head">
-            <h2 id="personal-info-title">{{ "PROFILE.MY_DETAILS" | translate }}</h2>
-            <button type="button" class="pf-link" [attr.aria-expanded]="editing.personal" (click)="editing.personal = !editing.personal">
-              {{ (editing.personal ? "COMMON.CLOSE" : "COMMON.EDIT") | translate }}
+    <!-- ── My details ── -->
+    <section aria-labelledby="personal-info-title">
+      <div class="pf-head">
+        <h2 id="personal-info-title">{{ "PROFILE.MY_DETAILS" | translate }}</h2>
+        <button type="button" class="pf-link" aria-haspopup="dialog" (click)="editing.personal = true">{{ "COMMON.EDIT" | translate }}</button>
+      </div>
+      <dl class="pf-card pf-list">
+        <div><ion-icon name="person-outline" aria-hidden="true"></ion-icon><dt>{{ "PROFILE.PERSONAL_INFO.FULL_NAME" | translate }}</dt><dd><bdi>{{ vm.profile?.username || "—" }}</bdi></dd></div>
+        <div><ion-icon name="mail-outline" aria-hidden="true"></ion-icon><dt>{{ "PROFILE.PERSONAL_INFO.EMAIL" | translate }}</dt><dd><bdi dir="ltr">{{ vm.profile?.email || "—" }}</bdi></dd></div>
+        <div><ion-icon name="call-outline" aria-hidden="true"></ion-icon><dt>{{ "PROFILE.PERSONAL_INFO.PHONE" | translate }}</dt><dd><bdi dir="ltr">{{ vm.profile?.phone || "—" }}</bdi></dd></div>
+      </dl>
+    </section>
+
+    <!-- ── Monthly income: the figure first, then where it comes from ── -->
+    <section class="pf-card pf-money" aria-labelledby="salary-info-title">
+      <div class="pf-head">
+        <h2 id="salary-info-title">{{ "PROFILE.MONEY" | translate }}</h2>
+        <button type="button" class="pf-link" aria-haspopup="dialog" (click)="editing.salary = true">{{ "COMMON.EDIT" | translate }}</button>
+      </div>
+      <p class="pf-money__total" dir="ltr"><strong>{{ savedSalaryTotal | number : "1.2-3" }}</strong> <small>{{ vm.profile?.currency }}</small></p>
+      @if (incomes.length) {
+      <div class="pf-money__bar" aria-hidden="true">
+        @for (income of incomes; track $index) {
+        <i [style.flex-grow]="income.amount"></i>
+        }
+      </div>
+      <ul class="pf-money__legend">
+        @for (income of incomes; track $index) {
+        <li><i aria-hidden="true"></i><bdi>{{ income.label }}</bdi> <bdi dir="ltr">{{ income.amount | number : "1.0-3" }}</bdi></li>
+        }
+      </ul>
+      }
+    </section>
+
+    <!-- ── Security ── -->
+    <section aria-labelledby="security-title">
+      <div class="pf-head">
+        <h2 id="security-title">{{ "PROFILE.SECURITY.TITLE" | translate }}</h2>
+      </div>
+      <div class="pf-card">
+        <dl class="pf-list">
+          @if (vm.authMetadata.providerLabelKey; as providerLabelKey) {
+        <div><ion-icon name="key-outline" aria-hidden="true"></ion-icon><dt>{{ "PROFILE.AUTH.PROVIDER_LABEL" | translate }}</dt><dd>{{ providerLabelKey | translate }}</dd></div>
+          } @if (vm.authMetadata.statusLabelKey; as statusLabelKey) {
+        <div><ion-icon name="checkmark-circle-outline" aria-hidden="true"></ion-icon><dt>{{ "PROFILE.AUTH.STATUS_LABEL" | translate }}</dt><dd>{{ statusLabelKey | translate }}</dd></div>
+          }
+        </dl>
+        <button type="button" class="logout-btn pf-logout" (click)="logOut()">
+          <ion-icon name="log-out-outline" aria-hidden="true"></ion-icon>
+          <span>{{ "AUTH.SIGN_OUT" | translate }}</span>
+        </button>
+      </div>
+    </section>
+
+    <ion-modal cssClass="mf-sheet mf-sheet--auto" [isOpen]="editing.personal" (didDismiss)="editing.personal = false">
+      <ng-template>
+        <div class="mf-sheet__scroll pf-sheet">
+          <div class="mf-sheet__grabber" aria-hidden="true"></div>
+          <div class="pf-sheet__head">
+            <h2>{{ "PROFILE.MY_DETAILS" | translate }}</h2>
+            <button type="button" class="pf-sheet__close" (click)="editing.personal = false" [attr.aria-label]="'COMMON.CLOSE' | translate">
+              <ion-icon name="close-outline" aria-hidden="true"></ion-icon>
             </button>
           </div>
-          @if (!editing.personal) {
-          <dl class="pf-rows">
-            <div><dt>{{ "PROFILE.PERSONAL_INFO.FULL_NAME" | translate }}</dt><dd><bdi>{{ vm.profile?.username || "—" }}</bdi></dd></div>
-            <div><dt>{{ "PROFILE.PERSONAL_INFO.EMAIL" | translate }}</dt><dd><bdi dir="ltr">{{ vm.profile?.email || "—" }}</bdi></dd></div>
-            <div><dt>{{ "PROFILE.PERSONAL_INFO.PHONE" | translate }}</dt><dd><bdi dir="ltr">{{ vm.profile?.phone || "—" }}</bdi></dd></div>
-          </dl>
-          }
           <form
             [formGroup]="personalForm"
             (ngSubmit)="savePersonal()"
             class="form-grid"
-            [hidden]="!editing.personal"
             novalidate
           >
             <app-ui-input
@@ -263,28 +308,23 @@
               </ion-button>
             </div>
           </form>
-        </section>
-      </div>
-      <!-- Right: Salary Info -->
-      <div class="form-column">
-        <section class="premium-card" aria-labelledby="salary-info-title">
-          <div class="pf-head">
-            <h2 id="salary-info-title">{{ "PROFILE.MONEY" | translate }}</h2>
-            <button type="button" class="pf-link" [attr.aria-expanded]="editing.salary" (click)="editing.salary = !editing.salary">
-              {{ (editing.salary ? "COMMON.CLOSE" : "COMMON.EDIT") | translate }}
+        </div>
+      </ng-template>
+    </ion-modal>
+    <ion-modal cssClass="mf-sheet mf-sheet--auto" [isOpen]="editing.salary" (didDismiss)="editing.salary = false">
+      <ng-template>
+        <div class="mf-sheet__scroll pf-sheet">
+          <div class="mf-sheet__grabber" aria-hidden="true"></div>
+          <div class="pf-sheet__head">
+            <h2>{{ "PROFILE.MONEY" | translate }}</h2>
+            <button type="button" class="pf-sheet__close" (click)="editing.salary = false" [attr.aria-label]="'COMMON.CLOSE' | translate">
+              <ion-icon name="close-outline" aria-hidden="true"></ion-icon>
             </button>
           </div>
-          @if (!editing.salary) {
-          <dl class="pf-rows">
-            <div><dt>{{ "PROFILE.SALARY.CURRENCY" | translate }}</dt><dd><bdi dir="ltr">{{ vm.profile?.currency || "—" }}</bdi></dd></div>
-            <div><dt>{{ "PROFILE.SALARY.TOTAL" | translate }}</dt><dd><bdi dir="ltr">{{ savedSalaryTotal | number : "1.2-3" }} {{ vm.profile?.currency }}</bdi></dd></div>
-          </dl>
-          }
           <form
             [formGroup]="salaryForm"
             (ngSubmit)="saveSalary()"
             class="salary-form"
-            [hidden]="!editing.salary"
             novalidate
           >
             <div formArrayName="details" class="salary-details-group">
@@ -443,61 +483,9 @@
               </ion-button>
             </div>
           </form>
-        </section>
-      </div>
-    </div>
-    <!-- ── System & Security ── -->
-    <div class="system-layout">
-      <section
-        class="premium-card danger-card"
-        aria-labelledby="security-title"
-      >
-        <div class="card-header">
-          <div class="header-icon">
-            <ion-icon name="shield-checkmark-outline"></ion-icon>
-          </div>
-          <div class="header-titles">
-            <h2 id="security-title">
-              {{ "PROFILE.SECURITY.TITLE" | translate }}
-            </h2>
-            <p>{{ "PROFILE.SECURITY.SUBTITLE" | translate }}</p>
-          </div>
         </div>
-        <dl class="pf-rows">
-          @if (vm.authMetadata.providerLabelKey; as providerLabelKey) {
-          <div><dt>{{ "PROFILE.AUTH.PROVIDER_LABEL" | translate }}</dt><dd>{{ providerLabelKey | translate }}</dd></div>
-          } @if (vm.authMetadata.statusLabelKey; as statusLabelKey) {
-          <div><dt>{{ "PROFILE.AUTH.STATUS_LABEL" | translate }}</dt><dd>{{ statusLabelKey | translate }}</dd></div>
-          }
-        </dl>
-        <div class="security-content">
-          <ul class="security-list">
-            <li>
-              <ion-icon name="checkmark-circle"></ion-icon
-              ><span>{{
-                "PROFILE.SECURITY.POINTS.KEEP_DEVICE_SECURE" | translate
-              }}</span>
-            </li>
-            <li>
-              <ion-icon name="checkmark-circle"></ion-icon
-              ><span>{{
-                "PROFILE.SECURITY.POINTS.AVOID_SHARING_CREDENTIALS" | translate
-              }}</span>
-            </li>
-            <li>
-              <ion-icon name="checkmark-circle"></ion-icon
-              ><span>{{
-                "PROFILE.SECURITY.POINTS.LOGOUT_SHARED_DEVICES" | translate
-              }}</span>
-            </li>
-          </ul>
-          <button class="logout-btn" (click)="logOut()">
-            <ion-icon name="log-out-outline"></ion-icon>
-            <span>{{ "AUTH.SIGN_OUT" | translate }}</span>
-          </button>
-        </div>
-      </section>
-    </div>
+      </ng-template>
+    </ion-modal>
   </div>
   <!-- /profile-main -->
 </ion-content>

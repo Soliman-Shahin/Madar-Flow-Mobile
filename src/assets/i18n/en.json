@@ -744,13 +744,7 @@
       "SALARY_ITEMS": "Salary items"
     },
     "SECURITY": {
-      "TITLE": "Account security",
-      "SUBTITLE": "Keep your account safe across all your devices.",
-      "POINTS": {
-        "KEEP_DEVICE_SECURE": "Keep your device and browser up to date.",
-        "AVOID_SHARING_CREDENTIALS": "Never share your password or verification codes.",
-        "LOGOUT_SHARED_DEVICES": "Log out from shared or public devices after use."
-      }
+      "TITLE": "Account security"
     },
     "TOASTS": {
       "PERSONAL_INVALID": "Please fill in personal information correctly",
