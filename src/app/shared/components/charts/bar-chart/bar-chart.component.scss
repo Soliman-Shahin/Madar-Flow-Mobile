@@ -44,7 +44,9 @@
   display: flex;
   box-sizing: border-box;
   padding-top: 8px;
-  height: 220px;
+  /* The label row grows with the phone's text size; the bars keep their height. */
+  --bar-meta-height: calc(60px * var(--mf-text-zoom, 1));
+  height: calc(160px + var(--bar-meta-height));
   position: relative;
 }
 
@@ -58,7 +60,8 @@
   border-inline-end: 1px solid var(--ion-border-color);
 
   .y-axis-label {
-    font-size: var(--ew-font-xs);
+    /* The scale keeps its size in large text: grown, its lines overlap and squeeze the bars. */
+    font-size: calc(var(--ew-font-xs) / var(--mf-text-zoom, 1));
     color: var(--ew-text-color-muted);
     /* Zero-height boxes spread by space-between sit exactly on the grid lines. */
     height: 0;
@@ -113,7 +116,6 @@
   flex: 1;
   height: 100%;
   min-width: 10px;
-  max-width: 75px;
   cursor: pointer;
   transition: transform var(--ew-transition-duration-fast) ease-in-out;
   outline: none; /* Remove default outline */
@@ -145,6 +147,7 @@
 
 .bar {
   width: 75%;
+  max-width: 42px; /* the label may be wider than its bar */
   min-height: 4px;
   border-radius: var(--ew-radius-md) var(--ew-radius-md) 0 0;
   position: relative;
@@ -170,6 +173,7 @@
 }
 
 .bar-meta {
+  flex-shrink: 0; /* or the bars start below the zero line */
   height: var(--bar-meta-height, 56px);
   box-sizing: border-box;
   padding-top: var(--ew-space-3);
@@ -242,7 +246,7 @@ app-chart-tooltip {
 
 @media (max-width: 480px) {
   .chart-wrapper {
-    height: 150px;
+    height: calc(94px + var(--bar-meta-height));
   }
 
   .bar-label {
