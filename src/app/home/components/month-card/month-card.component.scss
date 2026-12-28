@@ -56,7 +56,7 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--mf-primary);
+  background: var(--mf-spend);
   transition: inline-size 700ms var(--mf-ease-standard);
 }
 
@@ -125,7 +125,7 @@
   }
 
   .mc__fill {
-    background: var(--mf-hero-fill);
+    background: #f59aa1; // spending, light enough for the blue card in both themes
   }
 
   .mc__pace--over .mc__fill {
