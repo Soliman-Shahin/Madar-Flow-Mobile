@@ -1,9 +1,11 @@
 <div class="mf-bk">
-  <p class="mf-bk__intro">{{ "BACKUP.SUBTITLE" | translate }}</p>
+  @let state = drive.supported ? drive.state() : null;
+  @let problem = state?.problem && state?.problem !== "CANCELLED" ? state?.problem : null;
+  @let lastAt = drive.supported ? state?.lastAt : backupHistory[0]?.timestamp;
+  <!-- with Drive on offer the card speaks for Drive; otherwise for the file on this device -->
+  @let onDrive = drive.supported && (!!state || driveAllowed);
 
-  <!-- Google Drive -->
-  @if (drive.supported) {
-  @if (!driveAllowed) {
+  @if (drive.supported && !driveAllowed) {
   <app-upgrade-prompt
     title="SUBSCRIPTION.FEATURE_LOCKED"
     message="BACKUP.GDRIVE_LOCKED_MSG"
@@ -11,47 +13,71 @@
     [requiredPlan]="PlanSlug.PRO"
   ></app-upgrade-prompt>
   }
-  @if (drive.state(); as state) {
+
+  <section class="mf-bk__hero" aria-live="polite">
+    <span
+      class="mf-bk__mark"
+      [class.mf-bk__mark--ok]="lastAt && !problem"
+      [class.mf-bk__mark--warn]="problem"
+      aria-hidden="true"
+    >
+      <ion-icon [name]="problem ? 'alert-circle-outline' : lastAt ? 'checkmark' : 'cloud-upload-outline'"></ion-icon>
+    </span>
+    <h2>
+      @if (lastAt) {
+      {{ "BACKUP.LAST_COPY" | translate }}
+      <bdi>{{ lastAt | date : "d MMM y, h:mm a" : undefined : currentLang }}</bdi>
+      } @else {
+      {{ (onDrive && state ? "BACKUP.DRIVE_NONE_YET" : "BACKUP.NO_COPY_YET") | translate }}
+      }
+    </h2>
+    @if (state) {
+    <p>
+      {{ "BACKUP.GOOGLE_DRIVE" | translate }} · <bdi>{{ state.account }}</bdi>
+      @if (state.lastAt) { · <bdi>{{ formatSize(state.lastSize || 0) }}</bdi> }
+    </p>
+    } @else {
+    <p>{{ (onDrive ? "BACKUP.GOOGLE_DRIVE_DESC" : "BACKUP.CREATE_DESC") | translate }}</p>
+    }
+    @if (!onDrive) {
+    <ion-button expand="block" class="mf-bk__now" (click)="createBackup()">
+      {{ "BACKUP.CREATE_NEW" | translate }}
+    </ion-button>
+    } @else if (!state) {
+    <ion-button expand="block" class="mf-bk__now" (click)="connectDrive()">
+      <ion-icon slot="start" name="logo-google" aria-hidden="true"></ion-icon>
+      {{ "BACKUP.DRIVE_CONNECT" | translate }}
+    </ion-button>
+    } @else if (driveAllowed) {
+    <ion-button expand="block" class="mf-bk__now" (click)="backupToDrive()">
+      <ion-icon slot="start" name="cloud-upload-outline" aria-hidden="true"></ion-icon>
+      {{ "BACKUP.DRIVE_NOW" | translate }}
+    </ion-button>
+    }
+  </section>
+  @if (onWeb && !drive.supported) {
+  <p class="mf-bk__intro">{{ "BACKUP.DRIVE_ANDROID_ONLY" | translate }}</p>
+  }
+
+  <!-- Settings and file actions -->
   <section class="mf-bk__group">
-    <div class="mf-bk__row">
-      <span class="mf-bk__icon" aria-hidden="true">
-        <ion-icon name="logo-google"></ion-icon>
-      </span>
-      <div class="mf-bk__text">
-        <h3>{{ "BACKUP.GOOGLE_DRIVE" | translate }}</h3>
-        <p><bdi>{{ state.account }}</bdi></p>
-        <p>
-          @if (state.lastAt) {
-          {{ "BACKUP.DRIVE_LAST" | translate }}
-          <bdi>{{
-            state.lastAt | date : "medium" : undefined : currentLang
-          }}</bdi>
-          · <bdi>{{ formatSize(state.lastSize || 0) }}</bdi>
-          } @else {
-          {{ "BACKUP.DRIVE_NONE_YET" | translate }}
-          }
-        </p>
-      </div>
-    </div>
-    @if (state.problem && state.problem !== "CANCELLED") {
+    @if (problem) {
     <div class="mf-bk__row" role="alert">
       <span class="mf-bk__icon mf-bk__icon--warn" aria-hidden="true">
         <ion-icon name="alert-circle-outline"></ion-icon>
       </span>
       <div class="mf-bk__text">
         <h3>{{ "BACKUP.DRIVE_PROBLEM" | translate }}</h3>
-        <p>{{ "BACKUP.DRIVE_PROBLEM_" + state.problem | translate }}</p>
+        <p>{{ "BACKUP.DRIVE_PROBLEM_" + problem | translate }}</p>
       </div>
-      @if (state.problem === "RECONNECT") {
-      <ion-button
-        fill="outline"
-        size="small"
-        (click)="connectDrive(state.account)"
-        >{{ "BACKUP.DRIVE_RECONNECT" | translate }}</ion-button
-      >
+      @if (problem === "RECONNECT") {
+      <ion-button fill="outline" size="small" (click)="connectDrive(state!.account)">{{
+        "BACKUP.DRIVE_RECONNECT" | translate
+      }}</ion-button>
       }
     </div>
-    } @if (driveAllowed) {
+    }
+    @if (state && driveAllowed) {
     <div class="mf-bk__row mf-bk__row--setting">
       <span class="mf-bk__setting-label">{{
         "BACKUP.AUTO_BACKUP" | translate
@@ -77,33 +103,55 @@
         }}</ion-select-option>
       </ion-select>
     </div>
+    }
+    @if (onDrive) {
     <button
       class="mf-bk__row mf-bk__row--action"
       type="button"
-      (click)="backupToDrive()"
+      (click)="createBackup()"
     >
       <span class="mf-bk__icon mf-bk__icon--accent" aria-hidden="true">
         <ion-icon name="cloud-upload-outline"></ion-icon>
       </span>
       <span class="mf-bk__text">
-        <h3>{{ "BACKUP.DRIVE_NOW" | translate }}</h3>
+        <h3>{{ "BACKUP.CREATE_NEW" | translate }}</h3>
+        <p>{{ "BACKUP.CREATE_DESC" | translate }}</p>
       </span>
+      <ion-icon
+        class="mf-bk__chevron"
+        name="chevron-forward"
+        aria-hidden="true"
+      ></ion-icon>
     </button>
     }
     <button
       class="mf-bk__row mf-bk__row--action"
       type="button"
-      (click)="disconnectDrive()"
+      (click)="triggerImport()"
     >
       <span class="mf-bk__icon" aria-hidden="true">
-        <ion-icon name="log-out-outline"></ion-icon>
+        <ion-icon name="cloud-download-outline"></ion-icon>
       </span>
       <span class="mf-bk__text">
-        <h3>{{ "BACKUP.DRIVE_DISCONNECT" | translate }}</h3>
+        <h3>{{ "BACKUP.RESTORE" | translate }}</h3>
+        <p>{{ "BACKUP.RESTORE_DESC" | translate }}</p>
       </span>
+      <ion-icon
+        class="mf-bk__chevron"
+        name="chevron-forward"
+        aria-hidden="true"
+      ></ion-icon>
     </button>
+    <input
+      type="file"
+      #fileInput
+      (change)="onFileSelected($event)"
+      accept=".json"
+      hidden
+    />
   </section>
 
+  @if (state) {
   @if (driveCopies.length > 0) {
   <h2 class="mf-bk__label">
     {{ "BACKUP.DRIVE_BACKUPS" | translate }}
@@ -133,80 +181,22 @@
     </button>
     }
   </section>
-  } } @else if (driveAllowed) {
-  <section class="mf-bk__group">
-    <button
-      class="mf-bk__row mf-bk__row--action"
-      type="button"
-      (click)="connectDrive()"
-    >
-      <span class="mf-bk__icon mf-bk__icon--accent" aria-hidden="true">
-        <ion-icon name="logo-google"></ion-icon>
-      </span>
-      <span class="mf-bk__text">
-        <h3>{{ "BACKUP.DRIVE_CONNECT" | translate }}</h3>
-        <p>{{ "BACKUP.GOOGLE_DRIVE_DESC" | translate }}</p>
-      </span>
-      <ion-icon
-        class="mf-bk__chevron"
-        name="chevron-forward"
-        aria-hidden="true"
-      ></ion-icon>
-    </button>
-  </section>
   }
-  <h2 class="mf-bk__label">{{ "BACKUP.FILE_BACKUP" | translate }}</h2>
-  } @else if (onWeb) {
-  <p class="mf-bk__intro">{{ "BACKUP.DRIVE_ANDROID_ONLY" | translate }}</p>
-  }
-
-  <!-- Actions -->
-  <section class="mf-bk__group">
+  <section class="mf-bk__group mf-bk__group--apart">
     <button
-      class="mf-bk__row mf-bk__row--action"
+      class="mf-bk__row mf-bk__row--action mf-bk__row--danger"
       type="button"
-      (click)="createBackup()"
-    >
-      <span class="mf-bk__icon mf-bk__icon--accent" aria-hidden="true">
-        <ion-icon name="cloud-upload-outline"></ion-icon>
-      </span>
-      <span class="mf-bk__text">
-        <h3>{{ "BACKUP.CREATE_NEW" | translate }}</h3>
-        <p>{{ "BACKUP.CREATE_DESC" | translate }}</p>
-      </span>
-      <ion-icon
-        class="mf-bk__chevron"
-        name="chevron-forward"
-        aria-hidden="true"
-      ></ion-icon>
-    </button>
-
-    <button
-      class="mf-bk__row mf-bk__row--action"
-      type="button"
-      (click)="triggerImport()"
+      (click)="disconnectDrive()"
     >
       <span class="mf-bk__icon" aria-hidden="true">
-        <ion-icon name="cloud-download-outline"></ion-icon>
+        <ion-icon name="log-out-outline"></ion-icon>
       </span>
       <span class="mf-bk__text">
-        <h3>{{ "BACKUP.RESTORE" | translate }}</h3>
-        <p>{{ "BACKUP.RESTORE_DESC" | translate }}</p>
+        <h3>{{ "BACKUP.DRIVE_DISCONNECT" | translate }}</h3>
       </span>
-      <ion-icon
-        class="mf-bk__chevron"
-        name="chevron-forward"
-        aria-hidden="true"
-      ></ion-icon>
     </button>
-    <input
-      type="file"
-      #fileInput
-      (change)="onFileSelected($event)"
-      accept=".json"
-      hidden
-    />
   </section>
+  }
 
   <!-- History -->
   <h2 class="mf-bk__label">
