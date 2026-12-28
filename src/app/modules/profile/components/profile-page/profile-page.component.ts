@@ -484,18 +484,37 @@ export class ProfilePageComponent extends BaseComponent implements OnInit {
     const p = this.profileService.getProfile();
     if (!p) return [];
     const out: string[] = [];
-    if (!p.avatarUrl?.trim()) out.push('PROFILE.COMPLETION.ITEM_PHOTO');
-    if (!p.phone?.trim()) out.push('PROFILE.COMPLETION.ITEM_PHONE');
+    if (!p.username?.trim()) out.push('PROFILE.COMPLETION.ADD_NAME');
+    if (!p.avatarUrl?.trim()) out.push('PROFILE.COMPLETION.ADD_PHOTO');
+    if (!p.phone?.trim()) out.push('PROFILE.COMPLETION.ADD_PHONE');
     if (!p.salary?.some((s) => s.amount > 0)) {
-      out.push('PROFILE.COMPLETION.ITEM_SALARY');
+      out.push('PROFILE.COMPLETION.ADD_SALARY');
     }
     return out;
   }
 
-  get missingLabels(): string {
-    return this.missingProfileItems
-      .map((k) => this.translate.instant(k))
-      .join(this.translate.currentLang === 'ar' ? '، ' : ', ');
+  readonly stepIcons: Record<string, string> = {
+    'PROFILE.COMPLETION.ADD_NAME': 'person-outline',
+    'PROFILE.COMPLETION.ADD_PHOTO': 'camera-outline',
+    'PROFILE.COMPLETION.ADD_PHONE': 'phone-portrait-outline',
+    'PROFILE.COMPLETION.ADD_SALARY': 'cash-outline',
+  };
+
+  /** Opens the place where that item is filled in. */
+  completeProfile(item: string): void {
+    if (item === 'PROFILE.COMPLETION.ADD_PHOTO') {
+      void this.openAvatarActions();
+      return;
+    }
+    const salary = item === 'PROFILE.COMPLETION.ADD_SALARY';
+    this.editing[salary ? 'salary' : 'personal'] = true;
+    // ion-content scrolls, not scrollIntoView: that also drags the page under the header
+    setTimeout(() => {
+      const title = document.getElementById(salary ? 'salary-info-title' : 'personal-info-title');
+      const content = title?.closest('ion-content');
+      if (!title || !content) return;
+      void content.scrollByPoint(0, title.getBoundingClientRect().top - content.getBoundingClientRect().top - 24, 300);
+    });
   }
 
   get profileCompletion(): number {

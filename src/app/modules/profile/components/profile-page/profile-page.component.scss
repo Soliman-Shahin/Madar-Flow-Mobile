@@ -1270,34 +1270,58 @@ ion-button.btn-gradient {
     background: var(--mf-surface);
   }
 
-  .pf-done {
-    p {
-      margin: var(--mf-space-3) 0 0;
-      font-size: var(--mf-text-footnote);
-      color: var(--mf-ink-2);
+  .pf-next {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: var(--mf-space-3);
+    width: 100%;
+    font: inherit;
+    text-align: start;
+    color: var(--mf-ink);
+    cursor: pointer;
+
+    &__icon {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--mf-primary-soft);
+      color: var(--mf-primary);
+      font-size: 22px;
     }
 
-    &__head {
+    &__text {
+      flex: 1;
+      min-width: 0;
       display: flex;
-      justify-content: space-between;
-      gap: var(--mf-space-3);
-      color: var(--mf-ink);
+      flex-direction: column;
+
+      small {
+        font-size: var(--mf-text-footnote);
+        color: var(--mf-ink-2);
+      }
     }
 
-    &__bar {
-      display: flex;
-      gap: 4px;
-      margin-block-start: var(--mf-space-3);
+    &__go {
+      color: var(--mf-primary);
+      font-size: 20px;
+    }
+
+    &__line {
+      position: absolute;
+      inset-inline: 0;
+      bottom: 0;
+      height: 4px;
+      background: var(--mf-line);
 
       i {
-        flex: 1;
-        height: 6px;
-        border-radius: 3px;
-        background: var(--mf-surface-sunken);
-
-        &.on {
-          background: var(--mf-primary);
-        }
+        display: block;
+        height: 100%;
+        background: var(--mf-primary);
       }
     }
   }

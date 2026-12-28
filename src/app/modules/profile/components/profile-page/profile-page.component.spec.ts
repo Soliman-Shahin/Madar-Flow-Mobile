@@ -106,7 +106,12 @@ describe('ProfilePageComponent', () => {
 
   it('says what is missing from the profile', () => {
     const { c } = open();
-    expect([c.profileCompletion, c.missingProfileItems, c.getMemberSince()]).toEqual([80, ['PROFILE.COMPLETION.ITEM_PHONE'], 'Mar 2025']);
+    expect([c.profileCompletion, c.missingProfileItems, c.getMemberSince()]).toEqual([80, ['PROFILE.COMPLETION.ADD_PHONE'], 'Mar 2025']);
+    // the next-step row opens where that item is filled in
+    c.completeProfile('PROFILE.COMPLETION.ADD_PHONE');
+    expect(c.editing).toEqual({ personal: true, salary: false });
+    c.completeProfile('PROFILE.COMPLETION.ADD_SALARY');
+    expect(c.editing.salary).toBeTrue();
     // an income with an amount counts wherever it is in the list
     profile$.next({ ...saved, salary: [{ label: 'Salary', amount: 0 }, { label: 'Rent', amount: 500 }] });
     expect(c.profileCompletion).toBe(80);

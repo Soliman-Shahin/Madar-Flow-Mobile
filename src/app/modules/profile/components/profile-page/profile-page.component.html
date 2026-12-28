@@ -174,22 +174,17 @@
       </div>
       }
     </div>
-    <!-- ── Profile Completion Strip ── -->
-    @if (vm.profile; as profile) {
-    <section class="pf-card pf-done">
-      <div class="pf-done__head">
-        <strong>{{ (missingProfileItems.length ? "PROFILE.COMPLETE_YOURS" : "PROFILE.COMPLETION.DONE") | translate }}</strong>
-        <span dir="ltr">{{ profileCompletion }}%</span>
-      </div>
-      <div class="pf-done__bar" aria-hidden="true">
-        @for (part of [20, 40, 60, 80, 100]; track part) {
-        <i [class.on]="profileCompletion >= part"></i>
-        }
-      </div>
-      @if (missingProfileItems.length) {
-      <p>{{ "PROFILE.COMPLETION.MISSING" | translate : { items: missingLabels } }}</p>
-      }
-    </section>
+    <!-- ── The next thing to fill in; gone once nothing is missing ── -->
+    @if (vm.profile && missingProfileItems[0]; as next) {
+    <button type="button" class="pf-card pf-next" (click)="completeProfile(next)">
+      <span class="pf-next__icon" aria-hidden="true"><ion-icon [name]="stepIcons[next]"></ion-icon></span>
+      <span class="pf-next__text">
+        <strong>{{ next | translate }}</strong>
+        <small>{{ "PROFILE.COMPLETION.STEP" | translate : { n: profileCompletion / 20 + 1 } }}</small>
+      </span>
+      <ion-icon class="pf-next__go" name="chevron-forward" aria-hidden="true"></ion-icon>
+      <span class="pf-next__line" aria-hidden="true"><i [style.width.%]="profileCompletion"></i></span>
+    </button>
     }
     <!-- ── Forms Layout ── -->
     <div class="forms-layout">
