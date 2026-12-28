@@ -996,8 +996,10 @@ ion-button.btn-gradient.button-disabled {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: var(--mf-space-3);
+      gap: var(--mf-space-1) var(--mf-space-3);
       min-height: 52px;
+      // a wrapped value must not touch the divider
+      padding-block: var(--mf-space-2);
 
       + div {
         border-top: 1px solid var(--mf-separator);
