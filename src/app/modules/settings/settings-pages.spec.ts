@@ -30,6 +30,8 @@ import { SmartTrackingPage } from './smart-tracking/smart-tracking.page';
 /** A switch the person just moved. */
 const flip = (checked: boolean): any => ({ detail: { checked }, target: { checked } });
 
+import { DriveBackupService } from 'src/app/core/services/drive-backup.service';
+import { CategoryService } from 'src/app/modules/categories/services/categories.service';
 describe('SettingsListComponent', () => {
   let bio: any; let signIn: any; let push: any; let telemetry: any; let prefs: any; let cache: any; let theme: any; let auth: any;
   async function open() {
@@ -46,6 +48,9 @@ describe('SettingsListComponent', () => {
       stub(BiometricService, bio), stub(BiometricSignInService, signIn), stub(PushNotificationService, push), stub(TelemetryService, telemetry),
       stub(ReceiptPrefsService, prefs), stub(CacheService, cache), stub(ThemeService, theme), stub(AuthService, auth), stub(AppVersionService),
       stub(ProfileService, { profile$: new BehaviorSubject(null) }),
+      stub(PlanService, { currentPlan$: of({ plan: { name: 'Pro' } }), getMyPlan: async () => ({}) }),
+      stub(DriveBackupService, { supported: true, load: () => undefined, state: signal({ lastAt: '2026-12-27T10:00:00Z' }) }),
+      stub(CategoryService, { getCategories: () => of({ data: [{}, {}] }) }),
     ]);
     await x.c.ngOnInit();
     return x;
@@ -62,6 +67,13 @@ describe('SettingsListComponent', () => {
     expect(c.avatarFailed).toBeTrue();
     c.onAvatarLoad();
     expect(c.avatarFailed).toBeFalse();
+  });
+
+  it('fills the profile card and the tiles', async () => {
+    const { c } = await open();
+    c.ionViewWillEnter();
+    expect([c.planName, c.categoryCount, c.themeLabel]).toEqual(['Pro', 2, 'SETTINGS.THEME_DARK']);
+    expect(c.lastCopy).toContain('27');
   });
 
   it('turns the app lock on only for the owner of the phone', async () => {

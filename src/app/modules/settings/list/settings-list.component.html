@@ -9,16 +9,11 @@
        ion-toggle reads the direction only when it first renders. -->
   @for (lang of [renderLang]; track lang) {
   <div class="settings-container">
-    <!-- Account -->
-    <ion-list class="premium-list mf-account">
-      <ion-item
-        button
-        detail="true"
-        (click)="navigateToProfile()"
-        class="mf-account__item"
-        lines="none"
-      >
-        <span slot="start" class="mf-account__avatar" aria-hidden="true">
+    <!-- Account and plan -->
+    <div class="mf-profile mf-orbit-card">
+      <app-orbit-lines />
+      <button type="button" class="mf-profile__who" (click)="navigateToProfile()">
+        <span class="mf-account__avatar" aria-hidden="true">
           @if (profile?.avatarUrl && !avatarFailed) {
           <img
             [src]="profile?.avatarUrl"
@@ -31,39 +26,85 @@
           {{ initials }}
           }
         </span>
-        <ion-label>
-          <h2 class="mf-account__name">{{ displayName }}</h2>
+        <span class="mf-profile__text">
+          <span class="mf-account__name">{{ displayName }}</span>
           @if (displayEmail) {
-          <p class="mf-account__email" dir="ltr">{{ displayEmail }}</p>
+          <span class="mf-account__email" dir="ltr">{{ displayEmail }}</span>
           }
-        </ion-label>
-      </ion-item>
-      <ion-item
-        button
-        detail="true"
+        </span>
+      </button>
+      <button
+        type="button"
+        class="mf-profile__plan"
         (click)="navigateToSubscription()"
-        lines="none"
+        [attr.aria-label]="('SETTINGS.SUBSCRIPTION' | translate) + (planName ? ': ' + planName : '')"
       >
-        <div slot="start" class="icon-wrapper color-purple">
-          <ion-icon name="sparkles-outline" aria-hidden="true"></ion-icon>
-        </div>
-        <ion-label>
-          <h3>{{ "SETTINGS.SUBSCRIPTION" | translate }}</h3>
-        </ion-label>
-      </ion-item>
-    </ion-list>
+        {{ planName || ("SETTINGS.SUBSCRIPTION" | translate) }}
+      </button>
+    </div>
 
-    <!-- Money -->
+    <!-- The most used -->
+    <div class="mf-tiles">
+      <a class="mf-tile" routerLink="/categories">
+        <span class="icon-wrapper color-orange"><ion-icon name="pricetags-outline" aria-hidden="true"></ion-icon></span>
+        <span class="mf-tile__title">{{ "SIDEBAR.CATEGORIES" | translate }}</span>
+        @if (categoryCount !== null) {
+        <span class="mf-tile__value">{{ "SETTINGS.CATEGORY_COUNT" | translate : { count: categoryCount } }}</span>
+        }
+      </a>
+      <button type="button" class="mf-tile" (click)="navigateToBackup()">
+        <span class="icon-wrapper color-purple"><ion-icon name="archive-outline" aria-hidden="true"></ion-icon></span>
+        <span class="mf-tile__title">{{ "SETTINGS.BACKUP_RESTORE" | translate }}</span>
+        @if (lastCopy) {
+        <span class="mf-tile__value">{{ "SETTINGS.LAST_COPY" | translate : { date: lastCopy } }}</span>
+        }
+      </button>
+      <button type="button" class="mf-tile" (click)="openSelect(langSelect, $event)">
+        <span class="icon-wrapper color-blue"><ion-icon name="language-outline" aria-hidden="true"></ion-icon></span>
+        <span class="mf-tile__title">{{ "SETTINGS.LANGUAGE" | translate }}</span>
+        <span class="mf-tile__value">{{ languageName }}</span>
+      </button>
+      <button type="button" class="mf-tile" (click)="openSelect(themeSelect, $event)">
+        <span class="icon-wrapper color-purple"><ion-icon name="contrast-outline" aria-hidden="true"></ion-icon></span>
+        <span class="mf-tile__title">{{ "SETTINGS.THEME" | translate }}</span>
+        <span class="mf-tile__value">{{ themeLabel | translate }}</span>
+      </button>
+    </div>
+    <!-- opened by the two tiles above -->
+    <ion-select
+      #langSelect
+      [attr.aria-label]="'SETTINGS.LANGUAGE' | translate"
+      [cancelText]="'COMMON.CANCEL' | translate"
+      [value]="currentLanguage"
+      (ionChange)="onLanguageChange($event)"
+      interface="action-sheet"
+      class="mf-offscreen"
+    >
+      @for (lang of languages; track lang.code) {
+      <ion-select-option [value]="lang.code">{{
+        lang.name
+      }}</ion-select-option>
+      }
+    </ion-select>
+    <ion-select
+      #themeSelect
+      [attr.aria-label]="'SETTINGS.THEME' | translate"
+      [cancelText]="'COMMON.CANCEL' | translate"
+      [value]="selectedTheme"
+      (ionChange)="onThemeChange($event)"
+      interface="action-sheet"
+      class="mf-offscreen"
+    >
+      @for (theme of themes; track theme.value) {
+      <ion-select-option [value]="theme.value">
+        {{ theme.label | translate }}
+      </ion-select-option>
+      }
+    </ion-select>
+
+    @if (smartTrackingSupported || shortcutsSupported || widgetSupported) {
     <h2 class="section-label">{{ "SMART.SECTION" | translate }}</h2>
     <ion-list class="premium-list">
-      <ion-item button detail="true" lines="none" routerLink="/categories">
-        <div slot="start" class="icon-wrapper color-orange">
-          <ion-icon name="pricetags-outline" aria-hidden="true"></ion-icon>
-        </div>
-        <ion-label>
-          <h3>{{ "SIDEBAR.CATEGORIES" | translate }}</h3>
-        </ion-label>
-      </ion-item>
       @if (smartTrackingSupported) {
       <ion-item button detail="true" lines="none" routerLink="/settings/smart-tracking">
         <div slot="start" class="icon-wrapper color-blue">
@@ -98,70 +139,7 @@
       </ion-item>
       }
     </ion-list>
-
-    <!-- General -->
-    <h2 class="section-label">{{ "SETTINGS.GENERAL" | translate }}</h2>
-    <ion-list class="premium-list">
-      <ion-item
-        lines="none"
-        button
-        detail="false"
-        (click)="openSelect(langSelect, $event)"
-      >
-        <div slot="start" class="icon-wrapper color-blue">
-          <ion-icon name="language-outline" aria-hidden="true"></ion-icon>
-        </div>
-        <ion-label>
-          <h3>{{ "SETTINGS.LANGUAGE" | translate }}</h3>
-        </ion-label>
-        <ion-select
-          #langSelect
-          slot="end"
-          [attr.aria-label]="'SETTINGS.LANGUAGE' | translate"
-          [cancelText]="'COMMON.CANCEL' | translate"
-          [value]="currentLanguage"
-          (ionChange)="onLanguageChange($event)"
-          interface="action-sheet"
-          class="modern-select"
-        >
-          @for (lang of languages; track lang.code) {
-          <ion-select-option [value]="lang.code">{{
-            lang.name
-          }}</ion-select-option>
-          }
-        </ion-select>
-      </ion-item>
-
-      <ion-item
-        lines="none"
-        button
-        detail="false"
-        (click)="openSelect(themeSelect, $event)"
-      >
-        <div slot="start" class="icon-wrapper color-orange">
-          <ion-icon name="contrast-outline" aria-hidden="true"></ion-icon>
-        </div>
-        <ion-label>
-          <h3>{{ "SETTINGS.THEME" | translate }}</h3>
-        </ion-label>
-        <ion-select
-          #themeSelect
-          slot="end"
-          [attr.aria-label]="'SETTINGS.THEME' | translate"
-          [cancelText]="'COMMON.CANCEL' | translate"
-          [value]="selectedTheme"
-          (ionChange)="onThemeChange($event)"
-          interface="action-sheet"
-          class="modern-select"
-        >
-          @for (theme of themes; track theme.value) {
-          <ion-select-option [value]="theme.value">
-            {{ theme.label | translate }}
-          </ion-select-option>
-          }
-        </ion-select>
-      </ion-item>
-    </ion-list>
+    }
 
     <!-- Notifications -->
     <h2 class="section-label">{{ "SETTINGS.NOTIFICATIONS" | translate }}</h2>
@@ -331,7 +309,7 @@
     <p class="section-note">{{ "TELEMETRY.NOTE" | translate }}</p>
 
     <!-- Data -->
-    <h2 class="section-label">{{ "SETTINGS.DATA_BACKUP" | translate }}</h2>
+    <h2 class="section-label">{{ "SETTINGS.MORE" | translate }}</h2>
     <ion-list class="premium-list">
       <ion-item button detail="true" (click)="navigateToSync()" lines="none">
         <div slot="start" class="icon-wrapper color-cyan">
@@ -339,14 +317,6 @@
         </div>
         <ion-label>
           <h3>{{ "SETTINGS.SYNC_SETTINGS" | translate }}</h3>
-        </ion-label>
-      </ion-item>
-      <ion-item button detail="true" (click)="navigateToBackup()" lines="none">
-        <div slot="start" class="icon-wrapper color-indigo">
-          <ion-icon name="archive-outline" aria-hidden="true"></ion-icon>
-        </div>
-        <ion-label>
-          <h3>{{ "SETTINGS.BACKUP_RESTORE" | translate }}</h3>
         </ion-label>
       </ion-item>
       <ion-item button detail="true" (click)="navigateToExport()" lines="none">
@@ -365,11 +335,6 @@
           <h3>{{ "SETTINGS.CLEAR_CACHE" | translate }}</h3>
         </ion-label>
       </ion-item>
-    </ion-list>
-
-    <!-- Support -->
-    <h2 class="section-label">{{ "SETTINGS.SUPPORT" | translate }}</h2>
-    <ion-list class="premium-list">
       <ion-item button detail="true" lines="none" routerLink="/help">
         <div slot="start" class="icon-wrapper color-blue">
           <ion-icon name="help-circle-outline" aria-hidden="true"></ion-icon>

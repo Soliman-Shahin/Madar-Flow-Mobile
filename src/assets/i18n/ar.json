@@ -358,6 +358,9 @@
     "HINT_CATEGORY": "اختر فئة للمتابعة"
   },
   "SETTINGS": {
+    "CATEGORY_COUNT": "العدد: {{count}}",
+    "LAST_COPY": "آخر نسخة: {{date}}",
+    "MORE": "أكتر",
     "GENERAL": "الإعدادات العامة",
     "PROFILE": "إعدادات الحساب",
     "LANGUAGE": "اللغة",
