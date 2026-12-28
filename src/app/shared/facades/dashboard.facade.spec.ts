@@ -67,7 +67,11 @@ describe('DashboardFacade', () => {
     const income = await firstValueFrom(facade.incomeTransactionsForRange(new Date(2026, 9, 1), new Date(2026, 10, 1)));
     expect([income.count, income.sum]).toEqual([1, 100]);
     const profile = { salary: [{ label: 'Salary', amount: 90 }, { label: 'Rent', amount: 20 }] };
-    expect(facade.withProfileIncome({ income: 100, expenses: 10, balance: 90 }, profile, income.labels)).toEqual({ income: 120, expenses: 10, balance: 110 });
+    const october = { start: new Date(2026, 9, 1), end: new Date(2026, 10, 1) };
+    const totals = { income: 100, expenses: 10, balance: 90 };
+    expect(facade.withProfileIncome(totals, profile, income.labels, october, new Date(2026, 9, 15))).toEqual({ income: 120, expenses: 10, balance: 110, expected: 20 });
+    // once the month is over, what never arrived is not income
+    expect(facade.withProfileIncome(totals, profile, income.labels, october, new Date(2026, 10, 1))).toEqual({ income: 100, expenses: 10, balance: 90, expected: 0 });
   });
 
   it('compares a running month with the same days of the one before', () => {

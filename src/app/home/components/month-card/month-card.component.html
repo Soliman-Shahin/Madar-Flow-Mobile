@@ -7,6 +7,9 @@
       <dt>{{ 'LEDGER.INCOME' | translate }}</dt>
       <dd class="mc__good">
         <app-amount size="md" kind="neutral" [showSign]="false" [value]="income()" [masked]="masked()" [maskedLabel]="'LEDGER.HIDDEN_AMOUNT' | translate" />
+        @if (expected() > 0 && !masked()) {
+        <p class="mc__expected">{{ 'LEDGER.OF_WHICH_EXPECTED' | translate : { amount: (expected() | number : '1.2-2') } }}</p>
+        }
       </dd>
     </div>
     <div>
@@ -44,6 +47,9 @@
       <dt>{{ 'LEDGER.INCOME' | translate }}</dt>
       <dd>
         <app-amount size="md" kind="neutral" [showSign]="false" [value]="income()" [currency]="currency()" [masked]="masked()" [maskedLabel]="'LEDGER.HIDDEN_AMOUNT' | translate" />
+        @if (expected() > 0 && !masked()) {
+        <p class="mc__expected">{{ 'LEDGER.OF_WHICH_EXPECTED' | translate : { amount: (expected() | number : '1.2-2') } }}</p>
+        }
       </dd>
     </div>
     <div class="mc__fact">
