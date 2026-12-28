@@ -18,6 +18,8 @@ export interface TransferFormResult {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [IonicModule, FormsModule, TranslateModule],
+  // the app's page titles carry no side space of their own
+  styles: 'ion-title { padding-inline: var(--mf-gutter); }',
   template: `
     <ion-header>
       <ion-toolbar>

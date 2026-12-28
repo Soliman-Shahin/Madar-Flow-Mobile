@@ -38,10 +38,11 @@
 }
 
 // 4em of room at least: at normal size, even on a 320px phone, this leaves the amount beside the
-// title; the room grows with the text size, so a large title gets a line of its own.
+// title; the room grows with the text size, so a large title gets a line of its own,
+// next to its mark (36px and the gap).
 .mf-row__text {
   display: flex;
-  flex: 1 1 calc(4em * var(--mf-text-zoom, 1) * var(--mf-text-zoom, 1));
+  flex: 1 1 min(4em * var(--mf-text-zoom, 1) * var(--mf-text-zoom, 1), 100% - 36px - var(--mf-space-3));
   flex-direction: column;
   gap: 2px;
   min-width: 0;

@@ -174,7 +174,7 @@
       <span class="vp__eyebrow" id="vp-total-label">{{
         "VAULT.TOTAL" | translate
       }}</span>
-      <strong class="vp__total" dir="ltr">{{ money(summary.value) }}</strong>
+      <strong class="vp__total" dir="ltr" [style.--vp-chars]="money(summary.value).length">{{ money(summary.value) }}</strong>
       @if (hasHeld) {
       <div class="vp__meta">
         <span>{{

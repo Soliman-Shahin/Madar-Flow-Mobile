@@ -34,6 +34,7 @@ ion-content.vp {
 
 // --- hero ----------------------------------------------------------------------
 .vp__hero {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--mf-space-2);
@@ -50,7 +51,8 @@ ion-content.vp {
 
 .vp__total {
   align-self: flex-start;
-  font-size: var(--mf-text-display);
+  // a long total gets smaller instead of breaking in two
+  font-size: min(var(--mf-text-display), 100cqi / (var(--vp-chars, 8) * 0.63) / var(--mf-text-zoom, 1));
   line-height: var(--mf-leading-tight);
   font-weight: var(--mf-weight-bold);
   font-variant-numeric: tabular-nums;
@@ -222,8 +224,11 @@ ion-content.vp {
   }
 }
 
+// As in the ledger rows: at a large text size the value drops under the name.
 .vp__row {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
   gap: var(--mf-space-3);
   width: 100%;
@@ -258,7 +263,7 @@ ion-content.vp {
 
 .vp__row-text {
   display: flex;
-  flex: 1 1 auto;
+  flex: 1 1 min(4em * var(--mf-text-zoom, 1) * var(--mf-text-zoom, 1), 100% - 40px - var(--mf-space-3));
   flex-direction: column;
   gap: 2px;
   min-width: 0;

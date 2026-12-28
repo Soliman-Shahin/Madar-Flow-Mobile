@@ -39,9 +39,10 @@
   list-style: none;
 }
 
+// At a large text size the button drops under the details instead of squeezing them.
 .mf-session {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--mf-space-3);
   padding: var(--mf-space-4);
@@ -51,12 +52,12 @@
 }
 
 .mf-session--current {
-  grid-template-columns: 44px minmax(0, 1fr);
   background: var(--mf-primary-soft);
 }
 
 .mf-session__mark {
   display: grid;
+  flex: none;
   place-items: center;
   width: 44px;
   height: 44px;
@@ -75,6 +76,7 @@
 }
 
 .mf-session__body {
+  flex: 1 1 min(4em * var(--mf-text-zoom, 1) * var(--mf-text-zoom, 1), 100% - 44px - var(--mf-space-3));
   min-width: 0;
 
   h3 {
@@ -95,6 +97,10 @@
     font-size: var(--mf-text-caption);
     color: var(--mf-ink-3);
   }
+}
+
+.mf-session__signout {
+  margin-inline-start: auto;
 }
 
 .mf-session__signout,
