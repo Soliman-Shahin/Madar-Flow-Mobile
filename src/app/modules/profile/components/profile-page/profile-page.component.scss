@@ -1148,13 +1148,6 @@ ion-button.btn-gradient {
 
 // Simple and grouped: identity in a row, then values as rows, forms on request
 :host .profile-main {
-  .pf-title {
-    margin: 0 0 var(--mf-space-4);
-    font-size: var(--mf-text-title-1);
-    font-weight: var(--mf-weight-bold);
-    color: var(--mf-ink);
-  }
-
   .avatar-section.profile-identity {
     position: relative;
     isolation: isolate;
@@ -1349,10 +1342,6 @@ ion-button.btn-gradient {
       font-weight: var(--mf-weight-medium);
     }
   }
-}
-
-.pf-head-title--hidden {
-  visibility: hidden;
 }
 
 // dark: a photo-less avatar is the logo blue, or it sinks into the card (a photo covers it)
