@@ -24,6 +24,7 @@ describe('ExpenseDetailComponent ticket', () => {
 
   it('shows a time only for a record that has one', () => {
     expect(withRecord('2026-12-29T00:00:00.000Z').formattedDate).not.toMatch(/\d:\d\d/);
+    expect(withRecord('2026-12-29T12:00:00').formattedDate).not.toMatch(/\d:\d\d/);
     expect(withRecord('2026-12-29T14:14:05.000Z').formattedDate).toMatch(/\d:\d\d/);
   });
 });

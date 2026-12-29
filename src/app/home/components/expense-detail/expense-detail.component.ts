@@ -288,8 +288,9 @@ export class ExpenseDetailComponent implements OnInit {
   /** Full date in the record language, with Western digits. */
   get formattedDate(): string {
     const date = new Date(this.detailExpense()?.date);
-    // a day picked from the calendar is stored as UTC midnight: it has no time to show
-    const timed = date.getTime() % 86_400_000 !== 0;
+    // a day with no time is stored as UTC midnight (picked) or local noon (read from a receipt)
+    const noon = date.getHours() === 12 && !date.getMinutes() && !date.getSeconds();
+    const timed = date.getTime() % 86_400_000 !== 0 && !noon;
     return new Intl.DateTimeFormat(this.locale || 'en', {
       dateStyle: 'full',
       ...(timed ? { timeStyle: 'short' as const } : {}),
