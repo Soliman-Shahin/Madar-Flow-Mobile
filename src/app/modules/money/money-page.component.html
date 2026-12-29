@@ -15,11 +15,7 @@
 <ion-content [fullscreen]="true">
   <div class="mp">
     @if (!loaded) {
-      <div class="mp__loading" aria-busy="true">
-        <span class="mp__bone mp__bone--hero"></span>
-        <span class="mp__bone mp__bone--row"></span>
-        <span class="mp__bone mp__bone--row"></span>
-      </div>
+      <div class="mf-page-loader" role="status" aria-busy="true" [attr.aria-label]="'COMMON.LOADING' | translate"><img src="assets/icon/icon.png" alt="" /><span class="mf-orbit" aria-hidden="true"></span></div>
     } @else if (picture) {
       <app-balance-hero [label]="heroLabel" [amount]="heroAmount" [currency]="currency" [maskable]="true" [masked]="masked" (maskedChange)="setMasked($event)">
         @if (picture.accounts.length && !parts.length) {<span>{{ accountsFact() }}</span>}

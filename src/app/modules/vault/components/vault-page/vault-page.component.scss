@@ -15,23 +15,6 @@ ion-content.vp {
     calc(var(--mf-tabbar-clearance) + var(--mf-space-6));
 }
 
-.vp__skeleton {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mf-space-3);
-  padding: var(--mf-space-4) var(--mf-gutter);
-}
-
-.vp__sk {
-  height: 72px;
-  border-radius: var(--mf-radius-lg);
-  background: var(--mf-surface-sunken);
-
-  &.vp__sk--hero {
-    height: 168px;
-  }
-}
-
 // --- hero ----------------------------------------------------------------------
 .vp__hero {
   container-type: inline-size;

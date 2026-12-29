@@ -229,3 +229,118 @@ ion-app:has(.sync-indicator) .mf-cat-form__actions {
   --ion-color-shade: #1f4fb8;
   --ion-color-contrast: #ffffff;
 }
+
+// The one loading mark: a dot going round its orbit. It takes the text colour (white inside a solid
+// button); size it with --s.
+.mf-orbit {
+  display: inline-block;
+  position: relative;
+  flex: none;
+  width: var(--s, 32px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: var(--mf-primary);
+  --w: max(3px, var(--s, 32px) / 28);
+  --arc: currentColor;
+  --dot: currentColor;
+  --glow: transparent;
+  box-shadow: inset 0 0 0 var(--w) color-mix(in srgb, currentColor 20%, transparent);
+  animation: mf-orbit 1.2s linear infinite;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(from 160deg, transparent, var(--arc) 200deg, transparent 200deg);
+    mask: radial-gradient(closest-side, transparent calc(100% - var(--w)), #000 0);
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: calc(var(--w) / 2);
+    left: 50%;
+    width: max(7px, var(--s, 32px) / 8);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--dot);
+    box-shadow: 0 0 max(7px, var(--s, 32px) / 8) var(--glow);
+    transform: translate(-50%, -50%);
+  }
+}
+
+// Dark: the orbit's cyan and its lit dot.
+.dark .mf-orbit {
+  --arc: #46b4f5;
+  --dot: #8fe0ff;
+  --glow: #46b4f5;
+}
+
+// Inside a button it is the button's own text colour, unlit.
+ion-button .mf-orbit.mf-orbit,
+button .mf-orbit.mf-orbit {
+  --arc: currentColor;
+  --dot: currentColor;
+  --glow: transparent;
+  color: inherit;
+}
+
+ion-button .mf-orbit,
+button .mf-orbit {
+  --s: 22px;
+}
+
+@keyframes mf-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mf-orbit {
+    animation-duration: 3s;
+  }
+}
+
+// Skeletons wear the same blue, with a sweep that can be seen.
+ion-skeleton-text {
+  --background-rgb: 31, 79, 209;
+}
+
+.dark ion-skeleton-text {
+  --background-rgb: 110, 163, 255;
+}
+
+ion-skeleton-text.skeleton-text-animated {
+  background: linear-gradient(
+    to right,
+    rgba(var(--background-rgb), 0.13) 8%,
+    rgba(var(--background-rgb), 0.32) 18%,
+    rgba(var(--background-rgb), 0.13) 33%
+  );
+  background-size: 800px 104px;
+}
+
+// A whole page or section on its first load: the logo inside its orbit.
+.mf-page-loader {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  min-height: 45vh;
+
+  > * {
+    grid-area: 1 / 1;
+  }
+
+  img {
+    width: 56px;
+    height: 56px;
+    border-radius: 26%;
+  }
+
+  .mf-orbit {
+    --s: 112px;
+  }
+}
+

@@ -16,15 +16,6 @@ ion-content {
   --background: var(--ion-background-color);
 }
 
-.content-loading-state {
-  padding: 24px 16px;
-}
-.content-loading-cards {
-  display: grid;
-  gap: 16px;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-}
-
 .alert-card {
   margin: 16px;
   border-radius: 12px;

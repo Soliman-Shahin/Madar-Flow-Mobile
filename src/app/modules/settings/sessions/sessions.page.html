@@ -21,7 +21,8 @@
   <div class="settings-container mf-sessions">
     @if (loading && !sessions.length) {
     <div class="mf-sessions__skeleton" role="status" [attr.aria-label]="'COMMON.LOADING' | translate">
-      <span></span><span></span>
+      <app-skeleton-block variant="list-item-avatar"></app-skeleton-block>
+      <app-skeleton-block variant="list-item-avatar"></app-skeleton-block>
     </div>
     } @else if (error) {
     <div class="mf-sessions__state" role="status">

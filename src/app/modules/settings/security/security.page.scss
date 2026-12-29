@@ -9,7 +9,8 @@
     calc(var(--mf-space-6) + var(--mf-tabbar-clearance));
   font-family: var(--mf-font-sans);
 
-  ion-spinner {
+  > .mf-orbit {
+    --s: 40px;
     align-self: center;
   }
 }

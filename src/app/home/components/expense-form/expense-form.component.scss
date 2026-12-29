@@ -346,9 +346,8 @@ ion-button.mf-form__submit {
     --color: var(--mf-ink-3);
   }
 
-  ion-spinner {
-    width: 20px;
-    height: 20px;
+  .mf-orbit {
+    --s: 20px;
   }
 }
 

@@ -399,31 +399,6 @@ app-bar-chart {
   }
 }
 
-.skeleton-container {
-  ion-skeleton-text {
-    --background: var(--ew-color-neutral-200);
-    --border-radius: var(--ew-radius-md);
-    margin: var(--ew-space-3) auto;
-  }
-}
-
-.home-content-skeleton {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: calc(var(--ion-safe-area-top, 48px) + 20px) 20px 40px;
-}
-
-.home-content-skeleton > app-skeleton-block {
-  display: block;
-}
-
-.home-skeleton-stats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
 // ── Error State ───────────────────────────────────────────────────
 .error-state {
   display: flex;

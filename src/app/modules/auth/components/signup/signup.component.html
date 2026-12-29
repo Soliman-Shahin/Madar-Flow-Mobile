@@ -150,7 +150,7 @@
         [disabled]="signupForm.invalid || vm.isLoading"
       >
         @if (vm.isLoading) {
-        <ion-spinner name="crescent" aria-hidden="true"></ion-spinner>
+        <span class="mf-orbit" aria-hidden="true"></span>
         <span class="visually-hidden">{{ "COMMON.LOADING" | translate }}</span>
         } @else {
         <span>{{ "AUTH.SIGN_UP" | translate }}</span>

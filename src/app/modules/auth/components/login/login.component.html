@@ -55,7 +55,7 @@
       }
       <ion-button type="submit" expand="block" class="mf-auth__primary" [disabled]="!otp.trim() || vm.isLoading">
         @if (vm.isLoading) {
-        <ion-spinner name="crescent" aria-hidden="true"></ion-spinner>
+        <span class="mf-orbit" aria-hidden="true"></span>
         <span class="visually-hidden">{{ "COMMON.LOADING" | translate }}</span>
         } @else {
         <span>{{ "TWO_FACTOR.VERIFY" | translate }}</span>
@@ -120,7 +120,7 @@
         [disabled]="loginForm.invalid || vm.isLoading"
       >
         @if (vm.isLoading) {
-        <ion-spinner name="crescent" aria-hidden="true"></ion-spinner>
+        <span class="mf-orbit" aria-hidden="true"></span>
         <span class="visually-hidden">{{ "COMMON.LOADING" | translate }}</span>
         } @else {
         <span>{{ "AUTH.SIGN_IN" | translate }}</span>

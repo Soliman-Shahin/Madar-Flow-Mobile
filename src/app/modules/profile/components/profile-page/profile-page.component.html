@@ -16,14 +16,7 @@
 <ion-content class="profile-content" [fullscreen]="true">
   <div class="profile-main">
     @if (vm.isLoadingProfile) {
-    <div
-      role="status"
-      aria-busy="true"
-      [attr.aria-label]="'COMMON.LOADING' | translate"
-      class="profile-state"
-    >
-      <app-skeleton-block variant="detail"></app-skeleton-block>
-    </div>
+    <div class="mf-page-loader" role="status" aria-busy="true" [attr.aria-label]="'COMMON.LOADING' | translate"><img src="assets/icon/icon.png" alt="" /><span class="mf-orbit" aria-hidden="true"></span></div>
     } @if (vm.errorMessage && !vm.isLoadingProfile && !isSaveError(vm.errorMessage)) {
     <div class="profile-load-error" role="alert">
       <ion-note color="danger">{{
@@ -54,9 +47,7 @@
           {{ "PROFILE.AVATAR_CROP.PREPARING" | translate }}
         </span>
         } @if (vm.isLoadingAvatar) {
-        <span class="avatar-loading" role="status">{{
-          "COMMON.LOADING" | translate
-        }}</span>
+        <span class="avatar-loading" role="status" [attr.aria-label]="'COMMON.LOADING' | translate"><span class="mf-orbit" aria-hidden="true"></span></span>
         }
         <div
           class="avatar-image"
@@ -303,7 +294,7 @@
                 [attr.aria-label]="'PROFILE.PERSONAL_INFO.SAVE' | translate"
               >
                 @if (vm.isLoadingPersonal) {
-                <ion-spinner name="crescent"></ion-spinner> }
+                <span class="mf-orbit" aria-hidden="true"></span> }
                 <span>{{ "PROFILE.PERSONAL_INFO.SAVE" | translate }}</span>
               </ion-button>
             </div>
@@ -478,7 +469,7 @@
                 [attr.aria-label]="'PROFILE.SALARY.SAVE' | translate"
               >
                 @if (vm.isLoadingSalary) {
-                <ion-spinner name="crescent"></ion-spinner> }
+                <span class="mf-orbit" aria-hidden="true"></span> }
                 <span>{{ "PROFILE.SALARY.SAVE" | translate }}</span>
               </ion-button>
             </div>

@@ -21,7 +21,7 @@ class BlankPage {}
  * so on a real device the spinner stayed forever although the e-mail had been sent.)
  */
 describe('password recovery screens (OnPush)', () => {
-  const spinner = (el: HTMLElement) => el.querySelector('ion-spinner');
+  const spinner = (el: HTMLElement) => el.querySelector('.mf-orbit');
   const notice = (el: HTMLElement) => el.querySelector('.mf-auth__notice');
   const alert = (el: HTMLElement) => el.querySelector('.mf-auth__error');
 

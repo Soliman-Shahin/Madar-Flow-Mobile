@@ -43,7 +43,7 @@ import { roundMoney } from 'src/app/core/accounts/account-balance';
     <section class="rs" [attr.aria-busy]="busy">
       @if (busy) {
       <div class="rs__busy" role="status" aria-live="polite">
-        <ion-spinner name="crescent" aria-hidden="true"></ion-spinner>
+        <span class="mf-orbit" aria-hidden="true"></span>
         <div class="rs__busy-text">
           <strong>{{ stageKey | translate }}</strong>
           @if (stage === 'reading') {
@@ -221,9 +221,8 @@ import { roundMoney } from 'src/app/core/accounts/account-balance';
         font-weight: var(--mf-weight-semibold);
         color: var(--mf-ink);
       }
-      .rs__busy ion-spinner {
-        flex: none;
-        color: var(--mf-primary);
+      .rs__busy .mf-orbit {
+        --s: 24px;
       }
       .rs__bar {
         height: 4px;

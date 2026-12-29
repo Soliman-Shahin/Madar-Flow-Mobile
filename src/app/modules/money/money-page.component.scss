@@ -65,27 +65,6 @@
 }
 
 // The first look while the numbers are being worked out: the real layout in flat bars.
-.mp__loading {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mf-space-3);
-}
-
-.mp__bone {
-  display: block;
-  border-radius: var(--mf-radius-lg);
-  background: var(--mf-surface);
-
-  &--hero {
-    height: 132px;
-    border-radius: 28px;
-  }
-
-  &--row {
-    height: 56px;
-  }
-}
-
 // This page already has its own side margin, so the empty card is only centred inside it.
 .mf-empty--page {
   width: 100%;

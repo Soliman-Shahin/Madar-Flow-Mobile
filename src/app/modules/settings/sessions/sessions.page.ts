@@ -1,3 +1,4 @@
+import { SkeletonBlockComponent } from 'src/app/shared/ui';
 import { Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonicModule } from '@ionic/angular';
@@ -21,7 +22,7 @@ import { OrbitLinesComponent } from 'src/app/shared/ui/orbit-lines/orbit-lines.c
 @Component({
   selector: 'app-sessions-page',
   standalone: true,
-  imports: [
+  imports: [SkeletonBlockComponent, 
     OrbitLinesComponent,IonicModule, TranslateModule, RouterLink],
   templateUrl: './sessions.page.html',
   styleUrls: ['./sessions.page.scss'],

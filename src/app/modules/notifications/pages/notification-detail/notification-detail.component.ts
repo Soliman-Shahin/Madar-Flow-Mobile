@@ -16,7 +16,6 @@ import {
   notificationTypePresentation,
 } from 'src/app/core/models/app-notification.model';
 import { ApiService } from 'src/app/core/services/api.service';
-import { SkeletonBlockComponent } from 'src/app/shared/ui/skeleton-block/skeleton-block.component';
 import { NotificationService } from 'src/app/core/services/notification.service';
 
 export function shouldOpenSyncConflict(notification: AppNotification): boolean {
@@ -37,7 +36,6 @@ export function shouldOpenSyncConflict(notification: AppNotification): boolean {
     CommonModule,
     IonicModule,
     TranslateModule,
-    SkeletonBlockComponent,
     NotificationTextPipe,
   ],
   template: `
@@ -55,14 +53,7 @@ export function shouldOpenSyncConflict(notification: AppNotification): boolean {
     </ion-header>
     <ion-content class="mf-note-detail">
       <div class="mf-note-detail__body">
-        <div
-          *ngIf="loading"
-          role="status"
-          aria-busy="true"
-          [attr.aria-label]="'COMMON.LOADING' | translate"
-        >
-          <app-skeleton-block variant="detail"></app-skeleton-block>
-        </div>
+        <div *ngIf="loading" class="mf-page-loader" role="status" aria-busy="true" [attr.aria-label]="'COMMON.LOADING' | translate"><img src="assets/icon/icon.png" alt="" /><span class="mf-orbit" aria-hidden="true"></span></div>
         <article class="mf-note-detail__card" *ngIf="notification as item">
           <span
             [class]="
