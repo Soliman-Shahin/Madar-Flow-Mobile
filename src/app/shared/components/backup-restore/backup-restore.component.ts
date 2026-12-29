@@ -24,6 +24,7 @@ import {
 import { PlanService } from 'src/app/core/services/plan.service';
 import { Permission, PlanSlug } from 'src/app/shared/models/plan.model';
 import { UpgradePromptComponent } from '../upgrade-prompt/upgrade-prompt.component';
+import { OrbitLinesComponent } from 'src/app/shared/ui/orbit-lines/orbit-lines.component';
 
 @Component({
   selector: 'app-backup-restore',
@@ -31,7 +32,8 @@ import { UpgradePromptComponent } from '../upgrade-prompt/upgrade-prompt.compone
   styleUrls: ['./backup-restore.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [IonicModule, DatePipe, TranslateModule, UpgradePromptComponent],
+  imports: [
+    OrbitLinesComponent,IonicModule, DatePipe, TranslateModule, UpgradePromptComponent],
 })
 export class BackupRestoreComponent extends BaseComponent implements OnInit {
   @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;

@@ -14,11 +14,14 @@ import { ToastService } from 'src/app/shared/services/toast.service';
  * Everything that watches the person's money for them, in one place: reading payment
  * notifications, recording known merchants, the evening summary, repeating-payment reminders.
  */
+import { OrbitLinesComponent } from 'src/app/shared/ui/orbit-lines/orbit-lines.component';
+
 @Component({
   selector: 'app-smart-tracking-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonicModule, TranslateModule, RouterLink, AsyncPipe],
+  imports: [
+    OrbitLinesComponent,IonicModule, TranslateModule, RouterLink, AsyncPipe],
   templateUrl: './smart-tracking.page.html',
   styleUrls: ['./smart-tracking.page.scss'],
 })

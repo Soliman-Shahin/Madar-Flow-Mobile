@@ -9,7 +9,7 @@ ion-content.mf-cat-form {
 .mf-cat-form__body {
   display: flex;
   flex-direction: column;
-  gap: var(--mf-space-5);
+  gap: var(--mf-space-3);
   max-width: 600px;
   min-height: 100%;
   margin-inline: auto;
@@ -22,10 +22,16 @@ ion-content.mf-cat-form {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: var(--mf-space-3);
+  gap: var(--mf-space-2);
   padding: var(--mf-space-4);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  flex: none;
+  border: 1px solid var(--mf-hero-edge);
   border-radius: var(--mf-radius-lg);
-  background: var(--mf-surface);
+  background: var(--mf-hero-bg);
+  color: var(--mf-hero-ink);
   transition: transform var(--mf-dur-quick) var(--mf-ease-standard);
 
   &.bump {
@@ -39,16 +45,14 @@ ion-content.mf-cat-form {
   place-items: center;
   width: 56px;
   height: 56px;
-  border-radius: var(--mf-radius-md);
-  background: color-mix(
-    in srgb,
-    var(--mf-cat-c) var(--mf-cat-soft-mix),
-    var(--mf-surface)
-  );
-  color: color-mix(in srgb, var(--mf-cat-c) 78%, var(--mf-ink));
+  border-radius: 50%;
+  background: var(--mf-cat-c);
+  color: #fff;
 
   ion-icon {
     font-size: 24px;
+    // a pale custom colour still shows its white icon
+    filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.8));
   }
 }
 
@@ -68,7 +72,7 @@ ion-content.mf-cat-form {
 
 .mf-cat-form__preview-meta {
   font-size: var(--mf-text-footnote);
-  color: var(--mf-ink-3);
+  color: var(--mf-hero-ink-2);
 }
 
 .mf-cat-form__error {
@@ -87,7 +91,7 @@ ion-content.mf-cat-form {
 .mf-cat-form__fields {
   display: flex;
   flex-direction: column;
-  gap: var(--mf-space-5);
+  gap: var(--mf-space-3);
 }
 
 .mf-cat-form__section {

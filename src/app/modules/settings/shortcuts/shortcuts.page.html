@@ -11,8 +11,9 @@
 
 <ion-content class="settings-content" [fullscreen]="true">
   <div class="settings-container">
-    <section class="mf-hero">
-      <span class="mf-hero__mark" aria-hidden="true"><ion-icon name="file-tray-full-outline"></ion-icon></span>
+    <section class="mf-state-card mf-orbit-card">
+<app-orbit-lines />
+      <span class="mf-state-card__mark" aria-hidden="true"><ion-icon name="file-tray-full-outline"></ion-icon></span>
       <h2>{{ 'SHORTCUTS.SUB' | translate }}</h2>
       <p>{{ 'SHORTCUTS.INTRO' | translate }}</p>
     </section>

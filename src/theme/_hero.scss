@@ -1,5 +1,5 @@
 // The card at the top of a screen: a mark, what the state is, and one line about it.
-.mf-hero {
+.mf-state-card {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -26,7 +26,7 @@
   }
 }
 
-.mf-hero__mark {
+.mf-state-card__mark {
   display: grid;
   place-items: center;
   width: 54px;
@@ -36,13 +36,63 @@
   color: var(--mf-primary);
   font-size: 26px;
 
-  &.mf-hero__mark--ok {
+  &.mf-state-card__mark--ok {
     background: color-mix(in srgb, var(--mf-success) 16%, var(--mf-surface));
     color: var(--mf-success);
   }
 
-  &.mf-hero__mark--danger {
+  &.mf-state-card__mark--danger {
     background: var(--mf-danger-soft);
     color: var(--mf-danger);
   }
+}
+
+.mf-state-card.mf-orbit-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  flex: none;
+  border: 1px solid var(--mf-hero-edge);
+  background: var(--mf-hero-bg);
+  box-shadow: none;
+  color: var(--mf-hero-ink);
+
+  h2 {
+    color: var(--mf-hero-ink);
+  }
+
+  p {
+    color: var(--mf-hero-ink-2);
+  }
+}
+
+// the one action a state card may carry
+.mf-state-card ion-button.mf-state-card__action {
+  align-self: stretch;
+  height: auto;
+  min-height: 52px;
+  margin: var(--mf-space-2) 0 0;
+  --border-radius: var(--mf-radius-md);
+  --box-shadow: none;
+  --background: var(--mf-primary);
+  --background-activated: var(--mf-primary);
+  --color: var(--mf-primary-contrast);
+  font-family: var(--mf-font-sans);
+  font-size: var(--mf-text-body);
+  font-weight: var(--mf-weight-semibold);
+  letter-spacing: 0;
+  text-transform: none;
+
+  &.button-disabled {
+    opacity: 1;
+    --background: var(--mf-hero-tile);
+    --color: var(--mf-hero-ink-2);
+  }
+}
+
+// on the light theme the card itself is blue: the button turns white
+html:not(.dark) body:not(.dark) .mf-orbit-card ion-button.mf-state-card__action {
+  --background: #ffffff;
+  --background-activated: #ffffff;
+  --color: #1a3fb0;
 }

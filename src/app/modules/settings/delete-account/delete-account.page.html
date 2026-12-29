@@ -15,18 +15,20 @@
 
 <ion-content class="settings-content" [fullscreen]="true">
   <div class="settings-container delete-account-page">
-    <section class="mf-hero" role="note">
-      <span class="mf-hero__mark mf-hero__mark--danger" aria-hidden="true">
+    <section class="mf-state-card mf-orbit-card" role="note">
+<app-orbit-lines />
+      <span class="mf-state-card__mark mf-state-card__mark--danger" aria-hidden="true">
         <ion-icon name="warning"></ion-icon>
       </span>
       <h2>{{ 'SETTINGS.DELETE_ACCOUNT_WARNING_TITLE' | translate }}</h2>
       <p>{{ 'SETTINGS.DELETE_ACCOUNT_WARNING' | translate }}</p>
     </section>
 
-    <p class="delete-account-hint">
-      {{ 'SETTINGS.DELETE_ACCOUNT_EXPORT_HINT' | translate }}
-      <a routerLink="/settings/backup">{{ 'SETTINGS.BACKUP_RESTORE' | translate }}</a>
-    </p>
+    <a class="delete-account-backup" routerLink="/settings/backup">
+      <span class="delete-account-backup__icon" aria-hidden="true"><ion-icon name="download-outline"></ion-icon></span>
+      <span class="delete-account-backup__text">{{ 'SETTINGS.DELETE_BACKUP_FIRST' | translate }}</span>
+      <ion-icon class="delete-account-backup__chevron" name="chevron-forward" aria-hidden="true"></ion-icon>
+    </a>
 
     <form class="delete-account-form" (ngSubmit)="deleteAccount()">
       @if (requiresPassword) {

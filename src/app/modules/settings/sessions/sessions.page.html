@@ -19,10 +19,6 @@
   </ion-refresher>
 
   <div class="settings-container mf-sessions">
-    <p class="mf-sessions__intro">
-      {{ 'SETTINGS.ACTIVE_SESSIONS_DESC' | translate }}
-    </p>
-
     @if (loading && !sessions.length) {
     <div class="mf-sessions__skeleton" role="status" [attr.aria-label]="'COMMON.LOADING' | translate">
       <span></span><span></span>
@@ -39,8 +35,9 @@
 
     <!-- This device -->
     @if (currentSession; as s) {
-    <section class="mf-hero" aria-labelledby="sessions-this">
-      <span class="mf-hero__mark mf-hero__mark--ok" aria-hidden="true">
+    <section class="mf-state-card mf-orbit-card" aria-labelledby="sessions-this">
+<app-orbit-lines />
+      <span class="mf-state-card__mark mf-state-card__mark--ok" aria-hidden="true">
         <ion-icon [name]="icon(s.platform)"></ion-icon>
       </span>
       <h2 id="sessions-this">{{ 'SETTINGS.CURRENT_SESSION' | translate }}: {{ title(s) }}</h2>
@@ -86,7 +83,7 @@
             [attr.aria-label]="('SETTINGS.REVOKE_SESSION' | translate) + ': ' + title(s)"
             (click)="revoke(s)"
           >
-            {{ 'SETTINGS.REVOKE_SESSION' | translate }}
+            {{ 'SETTINGS.END_SESSION' | translate }}
           </button>
         </li>
         }

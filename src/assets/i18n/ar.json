@@ -362,6 +362,8 @@
     "HINT_CATEGORY": "اختر فئة للمتابعة"
   },
   "SETTINGS": {
+    "DELETE_BACKUP_FIRST": "خذ نسخة احتياطية أولًا",
+    "END_SESSION": "إنهاء",
     "CATEGORY_COUNT": "العدد: {{count}}",
     "LAST_COPY": "آخر نسخة: {{date}}",
     "MORE": "أكتر",
@@ -388,7 +390,6 @@
     "DEVICE_PUSH_NOTIFICATIONS": "إشعارات الدفع على الجهاز",
     "DEVICE_PUSH_NOTIFICATIONS_DESC": "يحدد هذا ما إذا كان هذا الجهاز يمكنه استقبال إشعارات الدفع.",
     "NOTIFICATION_PREFERENCES": "تفضيلات الإشعارات",
-    "NOTIFICATION_PREFERENCES_DESC": "اختر قنوات الإشعارات التي يتم تسليمها إلى حسابك.",
     "NOTIFICATION_PREFERENCES_LOADING": "جارٍ تحميل تفضيلات الإشعارات...",
     "NOTIFICATION_PREFERENCES_LOAD_FAILED": "تعذر تحميل تفضيلات الإشعارات.",
     "NOTIFICATION_PREFERENCES_RETRY": "إعادة المحاولة",
@@ -456,7 +457,6 @@
     "DELETE_ACCOUNT_DESC": "احذف حسابك وكل بياناته نهائيًا",
     "DELETE_ACCOUNT_WARNING_TITLE": "لا يمكن التراجع عن هذا الإجراء",
     "DELETE_ACCOUNT_WARNING": "حذف الحساب يزيل نهائيًا ملفك الشخصي ومعاملاتك وفئاتك وبياناتك على خوادمنا وإشعاراتك وأجهزتك. كما سيتم حذف البيانات المخزنة على هذا الجهاز.",
-    "DELETE_ACCOUNT_EXPORT_HINT": "إذا أردت الاحتفاظ بنسخة من بياناتك، أنشئ نسخة احتياطية قبل المتابعة.",
     "DELETE_ACCOUNT_PASSWORD": "كلمة المرور الحالية",
     "DELETE_ACCOUNT_CONFIRM_LABEL": "اكتب DELETE للتأكيد",
     "DELETE_ACCOUNT_BUTTON": "احذف حسابي نهائيًا",
@@ -788,6 +788,7 @@
     "CATEGORIES_REACHED": "وصلت للحد الأقصى لعدد الأقسام في باقتك. أقسامك الحالية بأمان."
   },
   "SYNC": {
+    "ADVANCED_SUB": "حجم الدفعة · التخزين · مسح البيانات",
     "INDICATOR_PENDING": "{{count}} معلقة للمزامنة",
     "INDICATOR_SYNCING": "جارٍ المزامنة",
     "INDICATOR_WAITING": "{{count}} في الانتظار",
@@ -982,6 +983,8 @@
     "UPDATE_AVAILABLE": "يتوفر إصدار جديد من التطبيق."
   },
   "BACKUP": {
+    "SAVE_FILE": "حفظ ملف على الجهاز",
+    "RESTORE_FILE": "استعادة من ملف",
     "TITLE": "النسخ الاحتياطي والاستعادة",
     "CREATE_NEW": "نسخة جديدة",
     "CREATE_DESC": "إنشاء نسخة احتياطية كاملة الآن",
@@ -1029,7 +1032,6 @@
     "DRIVE_NOW": "انسخ الآن",
     "DRIVE_SAVED": "تم حفظ النسخة في Google Drive",
     "DRIVE_BACKUPS": "النسخ على Google Drive",
-    "DRIVE_TAP_RESTORE": "اضغط للاستعادة",
     "DRIVE_PROBLEM": "لم تنجح آخر محاولة نسخ",
     "DRIVE_PROBLEM_RECONNECT": "توقف النسخ إلى Google Drive: أعد ربط حساب Google.",
     "DRIVE_PROBLEM_FULL": "مساحة حساب Google ممتلئة. وفّر مساحة ثم أعد النسخ.",
@@ -1754,6 +1756,8 @@
     "REVIEW_BADGE": "{{n}} بانتظارك"
   },
   "SMART": {
+    "ON": "التقاط المدفوعات يعمل",
+    "ON_DESC": "التطبيقات التي نقرأها: {{count}}. يُحسب كل ذلك على هاتفك.",
     "TITLE": "التتبّع الذكي",
     "SUB": "الإشعارات، التسجيل التلقائي، التذكيرات",
     "SECTION": "الفلوس",

@@ -16,13 +16,15 @@ const FAILURE_MESSAGES: Record<string, string> = {
   'wrong-password': 'SETTINGS.DELETE_ACCOUNT_WRONG_PASSWORD',
   failed: 'SETTINGS.DELETE_ACCOUNT_FAILED',
 };
+import { OrbitLinesComponent } from 'src/app/shared/ui/orbit-lines/orbit-lines.component';
 
 @Component({
   selector: 'app-delete-account',
   templateUrl: './delete-account.page.html',
   styleUrls: ['./delete-account.page.scss'],
   standalone: true,
-  imports: [IonicModule, RouterModule, TranslateModule, FormsModule],
+  imports: [
+    OrbitLinesComponent,IonicModule, RouterModule, TranslateModule, FormsModule],
 })
 export class DeleteAccountPage extends BaseComponent implements OnInit {
   readonly confirmationWord = ACCOUNT_DELETION_CONFIRMATION;

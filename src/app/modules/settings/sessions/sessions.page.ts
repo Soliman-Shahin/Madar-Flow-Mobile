@@ -16,11 +16,13 @@ interface ActiveSession {
   expiresAt: number;
   current: boolean;
 }
+import { OrbitLinesComponent } from 'src/app/shared/ui/orbit-lines/orbit-lines.component';
 
 @Component({
   selector: 'app-sessions-page',
   standalone: true,
-  imports: [IonicModule, TranslateModule, RouterLink],
+  imports: [
+    OrbitLinesComponent,IonicModule, TranslateModule, RouterLink],
   templateUrl: './sessions.page.html',
   styleUrls: ['./sessions.page.scss'],
 })

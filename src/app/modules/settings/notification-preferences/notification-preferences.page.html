@@ -11,7 +11,6 @@
 
 <ion-content class="settings-content" [fullscreen]="true">
   <div class="settings-container notification-preferences-page">
-    <p class="notification-preferences-intro">{{ 'SETTINGS.NOTIFICATION_PREFERENCES_DESC' | translate }}</p>
     @if (loadState !== 'loaded') {
     <div class="notification-preferences-status" role="status" aria-live="polite">
       <span>{{ loadState === 'error' ? ('SETTINGS.NOTIFICATION_PREFERENCES_LOAD_FAILED' | translate) : ('SETTINGS.NOTIFICATION_PREFERENCES_LOADING' | translate) }}</span>

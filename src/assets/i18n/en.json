@@ -391,6 +391,8 @@
     "HINT_CATEGORY": "Choose a category to continue"
   },
   "SETTINGS": {
+    "DELETE_BACKUP_FIRST": "Take a backup first",
+    "END_SESSION": "End",
     "CATEGORY_COUNT": "Total: {{count}}",
     "LAST_COPY": "Last copy: {{date}}",
     "MORE": "More",
@@ -417,7 +419,6 @@
     "DEVICE_PUSH_NOTIFICATIONS": "Device push notifications",
     "DEVICE_PUSH_NOTIFICATIONS_DESC": "This controls whether this device can receive push notifications.",
     "NOTIFICATION_PREFERENCES": "Notification preferences",
-    "NOTIFICATION_PREFERENCES_DESC": "Choose which notification channels are delivered to your account.",
     "NOTIFICATION_PREFERENCES_LOADING": "Loading notification preferences...",
     "NOTIFICATION_PREFERENCES_LOAD_FAILED": "Could not load notification preferences.",
     "NOTIFICATION_PREFERENCES_RETRY": "Retry",
@@ -485,7 +486,6 @@
     "DELETE_ACCOUNT_DESC": "Permanently delete your account and all of its data",
     "DELETE_ACCOUNT_WARNING_TITLE": "This cannot be undone",
     "DELETE_ACCOUNT_WARNING": "Deleting your account permanently removes your profile, transactions, categories, backups on our servers, notifications, and devices. Data stored on this device will also be removed.",
-    "DELETE_ACCOUNT_EXPORT_HINT": "If you want to keep a copy of your data, create a backup before continuing.",
     "DELETE_ACCOUNT_PASSWORD": "Current password",
     "DELETE_ACCOUNT_CONFIRM_LABEL": "Type DELETE to confirm",
     "DELETE_ACCOUNT_BUTTON": "Delete my account permanently",
@@ -787,6 +787,7 @@
     "CATEGORIES_REACHED": "You've reached your plan's category limit. Your existing categories are safe."
   },
   "SYNC": {
+    "ADVANCED_SUB": "Batch size · storage · clear data",
     "INDICATOR_PENDING": "{{count}} pending",
     "INDICATOR_SYNCING": "Syncing",
     "INDICATOR_WAITING": "{{count}} waiting",
@@ -981,6 +982,8 @@
     "UPDATE_AVAILABLE": "A new version of the app is available."
   },
   "BACKUP": {
+    "SAVE_FILE": "Save a file on this device",
+    "RESTORE_FILE": "Restore from a file",
     "TITLE": "Backup & restore",
     "CREATE_NEW": "New backup",
     "CREATE_DESC": "Create a full backup now",
@@ -1028,7 +1031,6 @@
     "DRIVE_NOW": "Back up now",
     "DRIVE_SAVED": "Backup saved to Google Drive",
     "DRIVE_BACKUPS": "Google Drive backups",
-    "DRIVE_TAP_RESTORE": "Tap to restore",
     "DRIVE_PROBLEM": "The last backup did not work",
     "DRIVE_PROBLEM_RECONNECT": "Google Drive backup has stopped: reconnect your Google account.",
     "DRIVE_PROBLEM_FULL": "Your Google storage is full. Free some space, then back up again.",
@@ -1753,6 +1755,8 @@
     "REVIEW_BADGE": "{{n}} waiting"
   },
   "SMART": {
+    "ON": "Payment capture is on",
+    "ON_DESC": "Apps we read: {{count}}. It all stays on your phone.",
     "TITLE": "Smart tracking",
     "SUB": "Notifications, automatic recording, reminders",
     "SECTION": "Money",

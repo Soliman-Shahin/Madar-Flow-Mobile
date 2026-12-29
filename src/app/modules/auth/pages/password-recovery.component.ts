@@ -43,7 +43,7 @@ const same = (control: AbstractControl): ValidationErrors | null =>
           {{ 'APP_TITLE' | translate }}
         </span>
       </div>
-      <header class="mf-auth__heading">
+      <header class="mf-auth__heading mf-auth__heading--line">
         <h1>{{ 'AUTH.FORGOT_TITLE' | translate }} <span>{{ 'AUTH.FORGOT_TITLE_END' | translate }}</span></h1>
         <p>{{ 'AUTH.RECOVERY_SUBTITLE' | translate }}</p>
       </header>
@@ -156,7 +156,7 @@ export class ForgotPasswordComponent {
           {{ 'APP_TITLE' | translate }}
         </span>
       </div>
-      <header class="mf-auth__heading">
+      <header class="mf-auth__heading mf-auth__heading--line">
         <h1>{{ 'AUTH.RESET_TITLE' | translate }} <span>{{ 'AUTH.RESET_TITLE_END' | translate }}</span></h1>
       </header>
       @if (!token) {

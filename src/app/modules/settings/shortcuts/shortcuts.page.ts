@@ -9,11 +9,14 @@ import { ToastService } from 'src/app/shared/services/toast.service';
  * How to send a bank message to the app from the iPhone's Shortcuts app. iOS gives no access to
  * notifications or text messages, so a Shortcut of the person's own hands the message over.
  */
+import { OrbitLinesComponent } from 'src/app/shared/ui/orbit-lines/orbit-lines.component';
+
 @Component({
   selector: 'app-shortcuts-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonicModule, TranslateModule, RouterLink],
+  imports: [
+    OrbitLinesComponent,IonicModule, TranslateModule, RouterLink],
   templateUrl: './shortcuts.page.html',
   styleUrls: ['./shortcuts.page.scss'],
 })

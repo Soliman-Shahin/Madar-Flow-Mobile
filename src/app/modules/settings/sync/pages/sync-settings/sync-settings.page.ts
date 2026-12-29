@@ -22,6 +22,7 @@ import { distinctUntilChanged, map, takeUntil } from 'rxjs/operators';
 import { TranslateModule } from '@ngx-translate/core';
 import { RouterModule } from '@angular/router';
 import { APP_ROUTES } from 'src/app/core/constants';
+import { OrbitLinesComponent } from 'src/app/shared/ui/orbit-lines/orbit-lines.component';
 
 @Component({
   selector: 'app-sync-settings',
@@ -50,8 +51,9 @@ import { APP_ROUTES } from 'src/app/core/constants';
         @let meta = syncMetadata$ | async;
         @let waiting = (meta?.pendingCount ?? 0) + ((limitedCount | async) ?? 0);
         @let online = syncService.isOnlineStatus();
-        <section class="sy-hero" aria-live="polite">
-          <span class="sy-hero__mark" [class.sy-hero__mark--ok]="online && !waiting && meta?.lastSyncTime" aria-hidden="true">
+        <section class="mf-state-card mf-orbit-card sy-hero" aria-live="polite">
+          <app-orbit-lines />
+          <span class="mf-state-card__mark" [class.mf-state-card__mark--ok]="online && !waiting && meta?.lastSyncTime" aria-hidden="true">
             <ion-icon [name]="!online ? 'cloud-offline-outline' : waiting ? 'cloud-upload-outline' : meta?.lastSyncTime ? 'checkmark' : 'sync-outline'"></ion-icon>
           </span>
           <h2>
@@ -63,7 +65,7 @@ import { APP_ROUTES } from 'src/app/core/constants';
           <ion-button
             expand="block"
             type="button"
-            class="sy-hero__now"
+            class="mf-state-card__action"
             (click)="forceSync()"
             [disabled]="!online || syncService.isSyncInProgress()"
             [attr.aria-busy]="syncService.isSyncInProgress()"
@@ -177,10 +179,11 @@ import { APP_ROUTES } from 'src/app/core/constants';
           </ion-item>
         </ion-list>
 
+        <div class="sy-more">
         <details class="sy-advanced">
           <summary>
-            <ion-icon name="options-outline" aria-hidden="true"></ion-icon>
-            <span>{{ 'SYNC.ADVANCED' | translate }}</span>
+            <div class="icon-wrapper color-blue" aria-hidden="true"><ion-icon name="options-outline"></ion-icon></div>
+            <span>{{ 'SYNC.ADVANCED' | translate }}<small>{{ 'SYNC.ADVANCED_SUB' | translate }}</small></span>
             <ion-icon name="chevron-down" class="sy-advanced__caret" aria-hidden="true"></ion-icon>
           </summary>
         <ion-list inset="true" class="premium-list">
@@ -236,14 +239,6 @@ import { APP_ROUTES } from 'src/app/core/constants';
           </ion-item>
         </ion-list>
         </details>
-
-        @if (hasUnsavedChanges) {
-        <ion-button expand="block" type="submit" class="sy-save">
-          <ion-icon name="save-outline" slot="start"></ion-icon>
-          {{ 'COMMON.SAVE' | translate }}
-        </ion-button>
-        }
-
         <ion-list inset="true" class="premium-list">
           <ion-item
             lines="none"
@@ -260,12 +255,21 @@ import { APP_ROUTES } from 'src/app/core/constants';
             </ion-label>
           </ion-item>
         </ion-list>
+        </div>
+
+        @if (hasUnsavedChanges) {
+        <ion-button expand="block" type="submit" class="sy-save">
+          <ion-icon name="save-outline" slot="start"></ion-icon>
+          {{ 'COMMON.SAVE' | translate }}
+        </ion-button>
+        }
       </form>
     </ion-content>
   `,
   styleUrls: ['sync-settings.page.scss'],
   standalone: true,
   imports: [
+    OrbitLinesComponent,
     IonicModule,
     FormsModule,
     ReactiveFormsModule,

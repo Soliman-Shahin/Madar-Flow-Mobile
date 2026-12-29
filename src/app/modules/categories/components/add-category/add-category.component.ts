@@ -15,6 +15,7 @@ import { ColorSelectorComponent } from '../../containers/color-selector/color-se
 import { IconSelectorComponent } from '../../containers/icon-selector/icon-selector.component';
 import { TranslateModule } from '@ngx-translate/core';
 import { RouterModule } from '@angular/router';
+import { OrbitLinesComponent } from 'src/app/shared/ui/orbit-lines/orbit-lines.component';
 import { isPlanLimitError } from 'src/app/core/services/plan-limit-guard.service';
 
 @Component({
@@ -33,6 +34,7 @@ import { isPlanLimitError } from 'src/app/core/services/plan-limit-guard.service
     AsyncPipe,
     TranslateModule,
     RouterModule,
+    OrbitLinesComponent,
   ],
 })
 export class AddCategoryComponent extends BaseComponent implements OnInit {

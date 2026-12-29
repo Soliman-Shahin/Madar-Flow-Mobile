@@ -44,17 +44,9 @@
       </button>
       }
     </div>
-    <p class="mf-help__reach">
-      @if (support().email) {
-      <bdi dir="ltr">{{ support().email }}</bdi>
-      }
-      @if (support().website) {
-      <bdi dir="ltr">{{ support().websiteLabel }}</bdi>
-      }
-      @if (support().whatsapp) {
-      <span>{{ support().hours ?? ("HELP_PAGE.REPLY_FAST" | translate) }}</span>
-      }
-    </p>
+    @if (support().whatsapp) {
+    <p class="mf-help__reach">{{ support().hours ?? ("HELP_PAGE.REPLY_FAST" | translate) }}</p>
+    }
     }
 
     <!-- FAQ -->

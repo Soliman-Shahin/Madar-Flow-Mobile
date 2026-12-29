@@ -2,34 +2,56 @@
 @include secondary.settings;
 
 .delete-account-page {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 16px;
-  padding-block: 8px
-    calc(var(--mf-space-6) + var(--mf-tabbar-clearance));
+  min-height: 100%;
+  padding-block: 8px calc(var(--mf-space-6) + var(--mf-tabbar-clearance));
 }
 
-.delete-account-hint {
-  margin: 0;
-  padding: var(--mf-space-4);
+.delete-account-backup {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--mf-space-3);
+  min-height: 64px;
+  padding: var(--mf-space-3) var(--mf-space-4);
   border-radius: var(--mf-radius-lg);
   background: var(--mf-surface);
-  font-size: var(--mf-text-footnote);
-  line-height: var(--mf-leading-body);
-  color: var(--mf-ink-2);
+  color: var(--mf-ink);
+  font-size: var(--mf-text-body);
+  font-weight: var(--mf-weight-medium);
+  text-decoration: none;
+}
 
-  a {
-    display: inline-block;
-    color: var(--mf-primary);
-    font-weight: var(--mf-weight-semibold);
-  }
+.delete-account-backup__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--mf-radius-md);
+  background: var(--mf-primary-soft);
+  color: var(--mf-primary);
+  font-size: 20px;
+}
+
+.delete-account-backup__text {
+  flex: 1;
+}
+
+.delete-account-backup__chevron {
+  color: var(--mf-ink-3);
 }
 
 .delete-account-form {
-  display: grid;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
   gap: 14px;
 
   ion-button {
-    margin-top: 4px;
+    margin-top: auto;
   }
 }
 

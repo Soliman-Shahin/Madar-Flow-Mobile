@@ -14,52 +14,12 @@
 }
 
 .sy-hero {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--mf-space-2);
   margin-block: var(--mf-space-2) var(--mf-space-3);
-  padding: var(--mf-space-5) var(--mf-space-4) var(--mf-space-4);
-  border: 1px solid var(--mf-separator);
-  border-radius: var(--mf-radius-lg);
-  background: var(--mf-surface);
-  text-align: center;
-
-  h2 {
-    margin: 0;
-    font-size: var(--mf-text-title-3, 20px);
-    font-weight: var(--mf-weight-bold);
-    color: var(--mf-ink);
-  }
-
-  p {
-    margin: 0;
-    font-size: var(--mf-text-footnote);
-    color: var(--mf-ink-2);
-  }
-}
-
-.sy-hero__mark {
-  display: grid;
-  place-items: center;
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  background: var(--mf-primary-soft);
-  color: var(--mf-primary);
-  font-size: 26px;
-}
-
-.sy-hero__mark--ok {
-  background: color-mix(in srgb, var(--mf-success) 16%, var(--mf-surface));
-  color: var(--mf-success);
 }
 
 // The global form submit rule gives every submit button a 60px height and a
-// top margin, so these are scoped tightly.
-.sy-hero ion-button.sy-hero__now,
+// top margin, so this is scoped tightly.
 form ion-button.sy-save {
-  align-self: stretch;
   height: 52px;
   min-height: 52px;
   margin: var(--mf-space-2) 0 0;
@@ -77,25 +37,28 @@ form ion-button.sy-save {
   text-transform: none;
 }
 
-.sy-hero ion-button.button-disabled {
-  opacity: 1;
-  --background: var(--mf-surface-sunken);
-  --color: var(--mf-ink-3);
+// "Advanced" and the backup row share one card.
+.sy-more {
+  margin-block: var(--mf-space-3);
+  overflow: hidden;
+  border-radius: var(--mf-radius-lg);
+  background: var(--mf-surface);
+
+  > ion-list.premium-list {
+    margin: 0;
+    border-radius: 0;
+    border-block-start: 1px solid var(--mf-separator);
+  }
 }
 
 .sy-advanced {
-  margin-block: var(--mf-space-3);
-
   summary {
     display: flex;
     align-items: center;
-    gap: var(--mf-space-3);
-    min-height: var(--mf-touch-target);
+    gap: var(--mf-space-4);
+    min-height: 68px;
     padding: var(--mf-space-2) var(--mf-space-4);
-    border-radius: var(--mf-radius-lg);
-    background: var(--mf-surface);
     color: var(--mf-ink);
-    font-weight: var(--mf-weight-semibold);
     list-style: none;
     cursor: pointer;
 
@@ -103,8 +66,20 @@ form ion-button.sy-save {
       display: none;
     }
 
+    &:focus-visible {
+      outline: 2px solid var(--mf-focus-ring);
+      outline-offset: -2px;
+    }
+
     span {
       flex: 1;
+      min-width: 0;
+    }
+
+    small {
+      display: block;
+      font-size: var(--mf-text-footnote);
+      color: var(--mf-ink-2);
     }
   }
 

@@ -16,7 +16,25 @@
   background: var(--mf-surface);
 }
 
+// one row; it scrolls sideways when the phone is narrow
+.color-selector-container {
+  display: flex;
+  justify-content: space-between;
+  overflow-x: auto;
+  gap: 0;
+  padding: var(--mf-space-2);
+
+  > button {
+    flex: none;
+    width: 34px;
+    height: 34px;
+  }
+}
+
 .icon-selector-container {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  padding: 0;
+  background: transparent;
   max-height: 248px;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -66,8 +84,9 @@
 
 // Icons: quiet tiles; the selected one takes the primary tint.
 .icon {
+  width: 100%;
   border-radius: var(--mf-radius-md);
-  background: transparent;
+  background: var(--mf-surface);
   color: var(--mf-ink-2);
 
   ion-icon {

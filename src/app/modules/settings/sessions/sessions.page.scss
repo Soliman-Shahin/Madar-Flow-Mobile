@@ -5,19 +5,14 @@
   display: flex;
   flex-direction: column;
   gap: var(--mf-space-5);
+  min-height: 100%;
   padding-block: var(--mf-space-2)
     calc(var(--mf-space-6) + var(--mf-tabbar-clearance));
   font-family: var(--mf-font-sans);
 }
 
-.mf-sessions__intro {
-  margin: var(--mf-space-1) var(--mf-space-1) 0;
-  font-size: var(--mf-text-footnote);
-  line-height: var(--mf-leading-body);
-  color: var(--mf-ink-2);
-}
-
 .mf-sessions__group {
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
   gap: var(--mf-space-2);
@@ -33,9 +28,11 @@
 .mf-sessions__list {
   display: flex;
   flex-direction: column;
-  gap: var(--mf-space-2);
   margin: 0;
   padding: 0;
+  overflow: hidden;
+  border-radius: var(--mf-radius-lg);
+  background: var(--mf-surface);
   list-style: none;
 }
 
@@ -45,10 +42,12 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--mf-space-3);
-  padding: var(--mf-space-4);
-  border-radius: var(--mf-radius-lg);
-  background: var(--mf-surface);
+  padding: var(--mf-space-3) var(--mf-space-4);
   color: var(--mf-ink);
+
+  & + .mf-session {
+    border-block-start: 1px solid var(--mf-separator);
+  }
 }
 
 .mf-session__mark {
@@ -124,14 +123,16 @@
 }
 
 .mf-session__signout {
-  background: var(--mf-danger-soft);
+  padding-inline: var(--mf-space-2);
+  background: transparent;
   color: var(--mf-danger);
 }
 
 .mf-sessions__btn--danger {
-  margin-top: var(--mf-space-2);
+  margin-top: auto;
   min-height: 52px;
-  background: var(--mf-danger-soft);
+  border: 1px solid var(--mf-separator);
+  background: var(--mf-surface);
   color: var(--mf-danger);
 }
 
