@@ -658,6 +658,14 @@ function totalFromItems(
 
 const THREE_DECIMAL_PRICE = /\d\.\d{3}(?![\d.,])/;
 
+/** Words and currency marks that a receipt prints and an ordinary photo or screenshot does not. */
+const RECEIPT_WORDS =
+  /total|amount|invoice|receipt|cashier|\bcash\b|\bvat\b|\btax\b|change|\bqty\b|\bEGP\b|\bSAR\b|\bAED\b|\bUSD\b|\bEUR\b|\bKWD\b|\bL\.?E\b|[$€£]|اجمالي|إجمالي|اجمالى|الإجمالي|الاجمالي|المجموع|المطلوب|صافي|الصافي|فاتورة|فاتوره|إيصال|ايصال|كاشير|ضريبة|الباقي|الباقى|نقد|مدفوع|جنيه|ريال|درهم|دينار|ج\.\s?م|ر\.\s?س/i;
+
+export function looksLikeReceipt(rawText: string): boolean {
+  return RECEIPT_WORDS.test(rawText || '');
+}
+
 export function parseReceipt(
   rawText: string,
   options: { now?: Date; source?: 'offline' | 'online' } = {}

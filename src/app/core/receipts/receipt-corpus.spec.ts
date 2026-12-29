@@ -1,5 +1,5 @@
 import { boxesToText } from './paddle-text';
-import { parseReceipt } from './receipt-parser';
+import { looksLikeReceipt, parseReceipt } from './receipt-parser';
 import {
   BAIT_BOXES,
   DEMSHKY_BOXES,
@@ -16,6 +16,12 @@ import {
 describe('receipt corpus (boxes -> text -> parser)', () => {
   const read = (boxes: Parameters<typeof boxesToText>[0]) =>
     parseReceipt(boxesToText(boxes), { source: 'offline' });
+
+  it('tells a receipt from a photo of something else', () => {
+    for (const boxes of [BAIT_BOXES, DEMSHKY_BOXES, GHALLAB_BOXES, KFC_BOXES])
+      expect(looksLikeReceipt(boxesToText(boxes))).toBeTrue();
+    expect(looksLikeReceipt('Emergency calls only OS CG)\n7 19\nWed, Dec 29\n14')).toBeFalse();
+  });
 
   it('Arabic supermarket: 18 items and the card total', () => {
     const r = read(BAIT_BOXES);
