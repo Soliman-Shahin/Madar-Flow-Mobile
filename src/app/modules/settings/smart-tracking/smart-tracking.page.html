@@ -12,8 +12,8 @@
 <ion-content class="settings-content" [fullscreen]="true">
   <div class="settings-container">
     @if (native.setup$ | async; as setup) {
-      <section class="mf-hero">
-        <span class="mf-hero__mark" [class.mf-hero__mark--ok]="setup.state === 'ready'" aria-hidden="true">
+      <section class="mf-state-card">
+        <span class="mf-state-card__mark" [class.mf-state-card__mark--ok]="setup.state === 'ready'" aria-hidden="true">
           <ion-icon [name]="setup.state === 'ready' ? 'checkmark' : 'flash-outline'"></ion-icon>
         </span>
         <h2>

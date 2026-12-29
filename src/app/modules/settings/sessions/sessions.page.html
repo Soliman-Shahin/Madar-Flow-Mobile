@@ -39,8 +39,8 @@
 
     <!-- This device -->
     @if (currentSession; as s) {
-    <section class="mf-hero" aria-labelledby="sessions-this">
-      <span class="mf-hero__mark mf-hero__mark--ok" aria-hidden="true">
+    <section class="mf-state-card" aria-labelledby="sessions-this">
+      <span class="mf-state-card__mark mf-state-card__mark--ok" aria-hidden="true">
         <ion-icon [name]="icon(s.platform)"></ion-icon>
       </span>
       <h2 id="sessions-this">{{ 'SETTINGS.CURRENT_SESSION' | translate }}: {{ title(s) }}</h2>

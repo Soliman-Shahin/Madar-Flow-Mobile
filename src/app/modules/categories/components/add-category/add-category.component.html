@@ -19,10 +19,11 @@
   <div class="mf-cat-form__body">
     <!-- Live preview: how the category will look in the ledger -->
     <div
-      class="mf-cat-form__preview"
+      class="mf-cat-form__preview mf-orbit-card"
       [class.bump]="animatePreview"
       aria-hidden="true"
     >
+      <app-orbit-lines />
       <span
         class="mf-cat-form__mark"
         [style.--mf-cat-color]="categoryForm.get('color')?.value || null"
