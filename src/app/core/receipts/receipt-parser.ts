@@ -658,12 +658,16 @@ function totalFromItems(
 
 const THREE_DECIMAL_PRICE = /\d\.\d{3}(?![\d.,])/;
 
-/** Words and currency marks that a receipt prints and an ordinary photo or screenshot does not. */
+/** Words a receipt prints and an ordinary photo or screenshot does not. */
 const RECEIPT_WORDS =
-  /total|amount|invoice|receipt|cashier|\bcash\b|\bvat\b|\btax\b|change|\bqty\b|\bEGP\b|\bSAR\b|\bAED\b|\bUSD\b|\bEUR\b|\bKWD\b|\bL\.?E\b|[$€£]|اجمالي|إجمالي|اجمالى|الإجمالي|الاجمالي|المجموع|المطلوب|صافي|الصافي|فاتورة|فاتوره|إيصال|ايصال|كاشير|ضريبة|الباقي|الباقى|نقد|مدفوع|جنيه|ريال|درهم|دينار|ج\.\s?م|ر\.\s?س/i;
+  /total|amount|invoice|receipt|cashier|\bcash\b|\bvat\b|\btax\b|change|\bqty\b|اجمالي|إجمالي|اجمالى|الإجمالي|الاجمالي|المجموع|المطلوب|صافي|الصافي|فاتورة|فاتوره|إيصال|ايصال|كاشير|ضريبة|الباقي|الباقى|نقد|مدفوع/i;
+/** A currency counts only beside a figure: a lone "$" or "le" is how icons and noise get read. */
+const CURRENCY = String.raw`(?:[$€£]|\b(?:EGP|SAR|AED|USD|EUR|KWD|L\.?E)\b|جنيه|ريال|درهم|دينار|ج\.\s?م|ر\.\s?س)`;
+const PRICED = new RegExp(String.raw`${CURRENCY}[ :]?\d|\d ?${CURRENCY}`, 'i');
 
 export function looksLikeReceipt(rawText: string): boolean {
-  return RECEIPT_WORDS.test(rawText || '');
+  const text = normalizeDigits(rawText || '');
+  return RECEIPT_WORDS.test(text) || PRICED.test(text);
 }
 
 export function parseReceipt(
