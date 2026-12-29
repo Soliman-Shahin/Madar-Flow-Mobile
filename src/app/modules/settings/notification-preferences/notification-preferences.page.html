@@ -11,12 +11,12 @@
 
 <ion-content class="settings-content" [fullscreen]="true">
   <div class="settings-container notification-preferences-page">
-    @if (loadState !== 'loaded') {
+    @if (loadState === 'loading') {
+    <div class="mf-page-loader" role="status" aria-busy="true" [attr.aria-label]="'SETTINGS.NOTIFICATION_PREFERENCES_LOADING' | translate"><img src="assets/icon/icon.png" alt="" /><span class="mf-orbit" aria-hidden="true"></span></div>
+    } @else if (loadState === 'error') {
     <div class="notification-preferences-status" role="status" aria-live="polite">
-      <span>{{ loadState === 'error' ? ('SETTINGS.NOTIFICATION_PREFERENCES_LOAD_FAILED' | translate) : ('SETTINGS.NOTIFICATION_PREFERENCES_LOADING' | translate) }}</span>
-      @if (loadState === 'error') {
+      <span>{{ 'SETTINGS.NOTIFICATION_PREFERENCES_LOAD_FAILED' | translate }}</span>
       <ion-button fill="clear" size="small" (click)="retry()">{{ 'SETTINGS.NOTIFICATION_PREFERENCES_RETRY' | translate }}</ion-button>
-      }
     </div>
     }
     <div class="np-card">

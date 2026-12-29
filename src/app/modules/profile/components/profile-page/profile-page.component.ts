@@ -32,7 +32,6 @@ import {
 import { UiInputComponent } from '../../../../shared/ui/ui-input/ui-input.component';
 import { AsyncPipe, DecimalPipe } from '@angular/common';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { SkeletonBlockComponent } from '../../../../shared/ui/skeleton-block/skeleton-block.component';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { PlanService } from 'src/app/core/services/plan.service';
 import { OrbitLinesComponent } from '../../../../shared/ui/orbit-lines/orbit-lines.component';
@@ -56,7 +55,6 @@ interface ProfileAuthMetadata {
     AsyncPipe,
     DecimalPipe,
     TranslateModule,
-    SkeletonBlockComponent,
     OrbitLinesComponent,
   ],
 })
@@ -215,14 +213,12 @@ export class ProfilePageComponent extends BaseComponent implements OnInit {
 
   loadProfile(): void {
     this.isLoadingProfile$.next(true);
-    this.setLoading(true);
     this.errorMessage$.next(null);
     this.profileService
       .fetchProfile()
       .pipe(
         finalize(() => {
           this.isLoadingProfile$.next(false);
-          this.setLoading(false);
         }),
         takeUntil(this.destroy$),
         catchError(() => {

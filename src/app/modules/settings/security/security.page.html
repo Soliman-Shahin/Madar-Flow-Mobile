@@ -15,7 +15,7 @@
     <p class="mf-security__error" role="alert">{{ "TWO_FACTOR.FAILED" | translate }}</p>
     <button type="button" class="mf-security__btn" (click)="load()">{{ "COMMON.RETRY" | translate }}</button>
     } @else if (!status) {
-    <span class="mf-orbit" [attr.aria-label]="'COMMON.LOADING' | translate" role="status"></span>
+    <div class="mf-page-loader" role="status" aria-busy="true" [attr.aria-label]="'COMMON.LOADING' | translate"><img src="assets/icon/icon.png" alt="" /><span class="mf-orbit" aria-hidden="true"></span></div>
     } @else if (recoveryCodes.length) {
     <section class="mf-security__card" aria-labelledby="codes-title">
       <h2 id="codes-title">{{ "TWO_FACTOR.CODES_TITLE" | translate }}</h2>

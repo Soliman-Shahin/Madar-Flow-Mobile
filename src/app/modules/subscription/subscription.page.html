@@ -31,31 +31,7 @@
 
 <ion-content [fullscreen]="true" class="mf-sub">
 
-  <div
-
-    class="content-loading-state"
-
-    *ngIf="isLoading"
-
-    role="status"
-
-    aria-busy="true"
-
-    [attr.aria-label]="'COMMON.LOADING' | translate"
-
-  >
-
-    <app-skeleton-block variant="title"></app-skeleton-block>
-
-    <div class="content-loading-cards">
-
-      <app-skeleton-block variant="card-md"></app-skeleton-block
-
-      ><app-skeleton-block variant="card-md"></app-skeleton-block>
-
-    </div>
-
-  </div>
+  <div *ngIf="isLoading" class="mf-page-loader" role="status" aria-busy="true" [attr.aria-label]="'COMMON.LOADING' | translate"><img src="assets/icon/icon.png" alt="" /><span class="mf-orbit" aria-hidden="true"></span></div>
   <!-- Plans Tab -->
   <div
     class="plans-container"

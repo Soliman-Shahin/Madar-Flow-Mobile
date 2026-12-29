@@ -9,21 +9,7 @@
   (ionScrollEnd)="onHomeContentScrollEnd()"
 >
   @if (vm$ | async; as vm) { @if (vm.loading && !hasRenderedHomeContent) {
-  <div
-    class="home-content-skeleton"
-    role="status"
-    aria-busy="true"
-    [attr.aria-label]="'COMMON.LOADING' | translate"
-  >
-    <app-skeleton-block variant="line"></app-skeleton-block>
-    <app-skeleton-block variant="card-md"></app-skeleton-block>
-    <div class="home-skeleton-stats">
-      <app-skeleton-block variant="card-sm"></app-skeleton-block>
-      <app-skeleton-block variant="card-sm"></app-skeleton-block>
-    </div>
-    <app-skeleton-block variant="list-item-avatar"></app-skeleton-block>
-    <app-skeleton-block variant="list-item-avatar"></app-skeleton-block>
-  </div>
+  <div class="mf-page-loader" role="status" aria-busy="true" [attr.aria-label]="'COMMON.LOADING' | translate"><img src="assets/icon/icon.png" alt="" /><span class="mf-orbit" aria-hidden="true"></span></div>
   } @if (!vm.loading || hasRenderedHomeContent) {
   <!-- Error State -->
   @if (state.error()) {
@@ -189,10 +175,7 @@
     </div>
     <!-- Skeleton template -->
     <ng-template #summarySkeleton>
-      <div class="skeleton-container">
-        <app-skeleton-block variant="line"></app-skeleton-block>
-        <app-skeleton-block variant="card-sm"></app-skeleton-block>
-      </div>
+      <div class="mf-page-loader" role="status" aria-busy="true" [attr.aria-label]="'COMMON.LOADING' | translate"><img src="assets/icon/icon.png" alt="" /><span class="mf-orbit" aria-hidden="true"></span></div>
     </ng-template>
     <!-- ── Charts Tab ── -->
     @if (activeTab === 'charts') {
@@ -312,7 +295,7 @@
           <ion-icon name="chevron-forward" class="mf-home-start__go" flip-rtl aria-hidden="true"></ion-icon>
         </a>
         } } @else {
-        <app-skeleton-block variant="card-md"></app-skeleton-block>
+        <div class="mf-page-loader" role="status" aria-busy="true" [attr.aria-label]="'COMMON.LOADING' | translate"><img src="assets/icon/icon.png" alt="" /><span class="mf-orbit" aria-hidden="true"></span></div>
         }
         @if (vm.totals; as totals) {@if ((money.picture$ | async)?.accounts?.length === 0) {<app-month-card
           class="mf-home-month"

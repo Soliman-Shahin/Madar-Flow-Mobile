@@ -321,3 +321,26 @@ ion-skeleton-text.skeleton-text-animated {
   );
   background-size: 800px 104px;
 }
+
+// A whole page or section on its first load: the logo inside its orbit.
+.mf-page-loader {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  min-height: 45vh;
+
+  > * {
+    grid-area: 1 / 1;
+  }
+
+  img {
+    width: 56px;
+    height: 56px;
+    border-radius: 26%;
+  }
+
+  .mf-orbit {
+    --s: 112px;
+  }
+}
+

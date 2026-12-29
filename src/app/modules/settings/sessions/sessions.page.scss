@@ -168,31 +168,7 @@
   }
 }
 
-.mf-sessions__skeleton {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mf-space-2);
-
-  span {
-    display: block;
-    height: 76px;
-    border-radius: var(--mf-radius-lg);
-    background: var(--mf-surface);
-    animation: mf-sessions-pulse 1.2s ease-in-out infinite;
-  }
-}
-
-@keyframes mf-sessions-pulse {
-  50% {
-    opacity: 0.5;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .mf-sessions__skeleton span {
-    animation: none;
-  }
-
   .mf-session__signout,
   .mf-sessions__btn {
     transition: none;

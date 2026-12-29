@@ -47,7 +47,6 @@ import {
   DateRangeSelectorComponent,
 } from 'src/app/shared/components/ui/date-range-selector/date-range-selector.component';
 import { BaseComponent } from 'src/app/shared/base';
-import { SkeletonBlockComponent } from 'src/app/shared/ui';
 import { User } from 'src/app/modules/auth/models';
 import { AuthService } from 'src/app/modules/auth/services/auth.service';
 import { DashboardFacade } from 'src/app/shared/facades';
@@ -86,7 +85,6 @@ import { amountsMasked, loadAmountsMasked, setAmountsMasked } from 'src/app/shar
     TranslateModule,
     TransactionsComponent,
     DateRangeSelectorComponent,
-    SkeletonBlockComponent,
     BalanceHeroComponent,
     MonthCardComponent,
     MonthCompareComponent,

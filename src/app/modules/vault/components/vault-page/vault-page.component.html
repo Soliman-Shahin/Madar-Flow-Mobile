@@ -42,11 +42,7 @@
   </ion-refresher>
 
   @if (loading) {
-  <div class="vp__skeleton" aria-busy="true">
-    <div class="vp__sk vp__sk--hero"></div>
-    <div class="vp__sk"></div>
-    <div class="vp__sk"></div>
-  </div>
+  <div class="mf-page-loader" role="status" aria-busy="true" [attr.aria-label]="'COMMON.LOADING' | translate"><img src="assets/icon/icon.png" alt="" /><span class="mf-orbit" aria-hidden="true"></span></div>
   } @else if (!base) {
   <section class="mf-empty mf-empty--page">
     <ion-icon
