@@ -6,6 +6,7 @@ import {
   DestroyRef,
   OnInit,
   signal,
+  computed,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule, ModalController } from '@ionic/angular';
@@ -22,13 +23,15 @@ import { ExpenseService } from 'src/app/core/services/expense.service';
 import { AuthService } from 'src/app/modules/auth/services/auth.service';
 import { SyncStatus } from 'src/app/shared/models/sync.model';
 import { merge, skip, startWith, switchMap, tap } from 'rxjs';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { AccountService } from 'src/app/core/accounts/account.service';
+import { OrbitLinesComponent } from 'src/app/shared/ui/orbit-lines/orbit-lines.component';
 import { typedAmount } from 'src/app/shared/utils/typed-amount';
 
 @Component({
   selector: 'app-expense-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, IonicModule, TranslateModule, AmountComponent],
+  imports: [CommonModule, FormsModule, IonicModule, TranslateModule, AmountComponent, OrbitLinesComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './expense-detail.component.html',
   styleUrls: ['./expense-detail.component.scss'],
@@ -40,6 +43,11 @@ export class ExpenseDetailComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly ownerId = this.authService.getUserId();
   readonly detailExpense = signal<Expense>(null as unknown as Expense);
+  private readonly accountService = inject(AccountService);
+  private readonly accounts = toSignal(this.accountService.accounts$, { initialValue: [] });
+  readonly accountName = computed(
+    () => this.accounts().find((a) => a.id === this.detailExpense()?.accountId)?.name ?? ''
+  );
   private readonly receiptStore = inject(ReceiptStoreService);
   private readonly receiptSync = inject(ReceiptSyncService);
   // Not named `modal`: Ionic sets a `modal` property on components it presents.
@@ -153,6 +161,7 @@ export class ExpenseDetailComponent implements OnInit {
       this.expense._id;
 
     void this.loadReceipt();
+    void this.accountService.load();
 
     this.authService.userChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -255,6 +264,13 @@ export class ExpenseDetailComponent implements OnInit {
   edit() {
     return this.modal.dismiss(null, 'edit');
   }
+  duplicate() {
+    return this.modal.dismiss(null, 'duplicate');
+  }
+  /** The screen that opened the sheet asks for confirmation and deletes. */
+  remove() {
+    return this.modal.dismiss(null, 'delete');
+  }
 
   get isIncome(): boolean {
     const categoryType = (this.categoryVisual as any)?.type;
@@ -271,10 +287,14 @@ export class ExpenseDetailComponent implements OnInit {
 
   /** Full date in the record language, with Western digits. */
   get formattedDate(): string {
+    const date = new Date(this.detailExpense()?.date);
+    // a day picked from the calendar is stored as UTC midnight: it has no time to show
+    const timed = date.getTime() % 86_400_000 !== 0;
     return new Intl.DateTimeFormat(this.locale || 'en', {
       dateStyle: 'full',
+      ...(timed ? { timeStyle: 'short' as const } : {}),
       numberingSystem: 'latn',
-    }).format(new Date(this.detailExpense()?.date));
+    }).format(date);
   }
 
   get isValidDate(): boolean {

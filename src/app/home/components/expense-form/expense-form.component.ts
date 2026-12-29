@@ -121,6 +121,8 @@ export class ExpenseFormComponent
     return '';
   }
   @Input() expense?: Expense;
+  /** A record to start a new one from: everything but its date. */
+  @Input() copyOf?: Expense;
   /** Starting values for a new transaction (e.g. a payment detected from a bank message). */
   @Input() prefill?: { amount: number; /** Of the amount, when it may not be the person's own. */ currency?: string; /** What the bank seems to have taken for it, in the person's currency. */ taken?: number | null; description?: string; date: string; accountId?: string | null; type: 'income' | 'outcome'; source: NonNullable<Expense['source']>; captureRef: string; category?: string };
   /** How the home-screen widget asked for the form: as an income, or straight to a receipt photo. */
@@ -236,7 +238,7 @@ export class ExpenseFormComponent
 
   /** Only a transaction the person types: a captured payment has its own amount, and must not take or replace the draft. */
   private get usesDraft(): boolean {
-    return !this.isEditMode && !this.prefill;
+    return !this.isEditMode && !this.prefill && !this.copyOf;
   }
 
   private restoreDraft(): void {
@@ -302,34 +304,35 @@ export class ExpenseFormComponent
   }
 
   private initForm(): void {
+    const from = this.expense ?? this.copyOf;
     const categoryObj =
-      this.expense?.category && typeof this.expense.category !== 'string'
-        ? this.expense.category
+      from?.category && typeof from.category !== 'string'
+        ? from.category
         : null;
     const type = categoryObj?.type || this.prefill?.type || 'outcome';
     const categoryId =
       categoryObj?._id ||
-      (typeof this.expense?.category === 'string'
-        ? this.expense.category
+      (typeof from?.category === 'string'
+        ? from.category
         : this.prefill?.category ?? null);
 
     this.expenseForm = this.fb.group({
       type: [type],
       amount: [
-        this.expense?.amount ?? (this.foreign ? null : this.prefill?.amount),
+        from?.amount ?? (this.foreign ? null : this.prefill?.amount),
         [Validators.required, this.amountValidator()],
       ],
       category: [categoryId, Validators.required],
       // a new record starts on the account the person used last; editing or a captured payment keeps its own
       accountId: [
-        this.expense
-          ? (this.expense as any)?.accountId ?? null
+        from
+          ? from.accountId ?? null
           : this.prefill
           ? this.prefill.accountId ?? null
           : this.money.defaultAccountId(),
       ],
       description: [
-        this.expense?.description ?? this.prefill?.description,
+        from?.description ?? this.prefill?.description,
         Validators.maxLength(500),
       ],
       date: [

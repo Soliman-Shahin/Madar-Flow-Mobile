@@ -779,6 +779,8 @@ export class TransactionsListComponent extends BaseComponent implements OnInit {
       this.isOpeningModal = false;
     }
     if (role === 'edit') await this.onEdit(item.original);
+    if (role === 'duplicate') await this.onDuplicate(item.original);
+    if (role === 'delete') await this.onDelete(item.original);
   }
 
   async onEdit(item: Expense) {
@@ -793,6 +795,25 @@ export class TransactionsListComponent extends BaseComponent implements OnInit {
       await modal.present();
       const { role } = await modal.onDidDismiss();
       if (role === 'confirm' || role === 'delete') {
+        this.loadTransactions();
+      }
+    } finally {
+      this.isOpeningModal = false;
+    }
+  }
+
+  /** A new record filled from this one, dated today. */
+  async onDuplicate(item: Expense) {
+    if (this.isOpeningModal) return;
+    this.isOpeningModal = true;
+    try {
+      const modal = await this.modalController.create({
+        component: ExpenseFormComponent,
+        ...ledgerFormSheet(),
+        componentProps: { copyOf: item },
+      });
+      await modal.present();
+      if ((await modal.onDidDismiss()).role === 'confirm') {
         this.loadTransactions();
       }
     } finally {

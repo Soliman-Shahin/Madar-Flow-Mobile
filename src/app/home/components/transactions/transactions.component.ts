@@ -353,6 +353,8 @@ export class TransactionsComponent implements OnChanges, OnDestroy {
       this.isOpeningModal = false;
     }
     if (role === 'edit') await this.onEdit(item);
+    if (role === 'duplicate') await this.onDuplicate(item);
+    if (role === 'delete') await this.onDelete(item);
   }
 
   async onEdit(item: Expense) {
@@ -367,6 +369,26 @@ export class TransactionsComponent implements OnChanges, OnDestroy {
       await modal.present();
       const { role } = await modal.onDidDismiss();
       if (role === 'confirm' || role === 'delete') {
+        this.refreshTransactions();
+        this.dataChanged.emit();
+      }
+    } finally {
+      this.isOpeningModal = false;
+    }
+  }
+
+  /** A new record filled from this one, dated today. */
+  async onDuplicate(item: Expense) {
+    if (this.isOpeningModal) return;
+    this.isOpeningModal = true;
+    try {
+      const modal = await this.modalCtrl.create({
+        component: ExpenseFormComponent,
+        ...ledgerFormSheet(),
+        componentProps: { copyOf: item },
+      });
+      await modal.present();
+      if ((await modal.onDidDismiss()).role === 'confirm') {
         this.refreshTransactions();
         this.dataChanged.emit();
       }

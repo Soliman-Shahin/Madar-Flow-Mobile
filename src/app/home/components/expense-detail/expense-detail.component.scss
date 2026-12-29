@@ -31,10 +31,9 @@
   place-items: center;
   width: var(--mf-touch-target);
   height: var(--mf-touch-target);
-  margin-inline-end: calc(var(--mf-space-3) * -1);
   border: 0;
   border-radius: 50%;
-  background: transparent;
+  background: var(--mf-surface);
   color: var(--mf-ink-2);
   cursor: pointer;
 
@@ -48,35 +47,56 @@
   }
 }
 
-.mf-detail__hero {
+.mf-ticket__top {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--mf-space-2);
-  padding-block: var(--mf-space-2) var(--mf-space-5);
+  align-items: center;
+  gap: var(--mf-space-1);
+  padding: var(--mf-space-5) var(--mf-space-4) var(--mf-space-2);
+  border-radius: var(--mf-radius-xl, 22px) var(--mf-radius-xl, 22px) 0 0;
+  background: var(--mf-hero-bg);
+  color: var(--mf-hero-ink);
+  text-align: center;
+}
+
+// the tear line of a receipt: two bites out of the sides and a dashed rule
+.mf-ticket__cut {
+  height: 22px;
+  background:
+    radial-gradient(circle 11px at 0 50%, var(--mf-bg) 98%, transparent) left / 51% 100% no-repeat,
+    radial-gradient(circle 11px at 100% 50%, var(--mf-bg) 98%, transparent) right / 51% 100% no-repeat,
+    linear-gradient(90deg, var(--mf-separator) 55%, transparent 0) center / 12px 2px repeat-x,
+    var(--mf-surface);
+}
+
+.mf-ticket__bottom {
+  padding: 0 var(--mf-space-4) var(--mf-space-3);
+  border-radius: 0 0 var(--mf-radius-xl, 22px) var(--mf-radius-xl, 22px);
+  background: var(--mf-surface);
 }
 
 .mf-detail__mark {
   --mf-detail-color: var(--mf-detail-cat, var(--mf-cat-8));
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: var(--mf-radius-md);
-  background: color-mix(
-    in srgb,
-    var(--mf-detail-color) var(--mf-cat-soft-mix),
-    var(--mf-surface)
-  );
+  width: 48px;
+  height: 48px;
+  margin-bottom: var(--mf-space-2);
+  border-radius: var(--mf-radius-lg);
+  background: color-mix(in srgb, var(--mf-detail-color) var(--mf-cat-soft-mix), var(--mf-surface));
   color: color-mix(in srgb, var(--mf-detail-color) 78%, var(--mf-ink));
 
   ion-icon {
-    font-size: 22px;
+    font-size: 24px;
   }
 }
 
 .mf-detail__title {
   margin: 0;
+  color: var(--mf-hero-ink);
   font-size: var(--mf-text-title-2);
   font-weight: var(--mf-weight-semibold);
   line-height: var(--mf-leading-snug);
@@ -84,68 +104,93 @@
   overflow-wrap: anywhere;
 }
 
-.mf-detail__amount {
-  --mf-amount-hero-size: clamp(1.75rem, 10vw, 2.5rem);
-  color: var(--mf-ink);
-}
-
-.mf-detail__facts {
+.mf-ticket__kind {
   margin: 0;
-  border-radius: var(--mf-radius-lg);
-  background: var(--mf-surface);
+  font-size: var(--mf-text-footnote);
+  color: var(--mf-hero-ink-2);
 }
 
-.mf-detail__fact {
+.mf-detail__amount {
+  --mf-amount-hero-size: clamp(2rem, 11vw, 2.75rem);
+}
+
+.mf-ticket__facts {
+  margin: 0;
+}
+
+.mf-ticket__fact {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: var(--mf-space-1) var(--mf-space-4);
-  min-height: 52px;
-  padding: var(--mf-space-3) var(--mf-space-4);
+  min-height: 46px;
+  padding-block: var(--mf-space-2);
 
   & + & {
     box-shadow: inset 0 1px 0 var(--mf-separator);
   }
 
   dt {
-    font-size: var(--mf-text-callout);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mf-space-3);
+    font-size: var(--mf-text-footnote);
     color: var(--mf-ink-2);
+
+    ion-icon {
+      font-size: 18px;
+      color: var(--mf-primary);
+    }
   }
 
   dd {
     margin: 0;
     font-size: var(--mf-text-callout);
     font-weight: var(--mf-weight-medium);
-    color: var(--mf-ink);
     text-align: end;
     overflow-wrap: anywhere;
   }
 }
 
-.mf-detail__sync {
-  dt {
+.mf-ticket__stamp {
+  --mf-stamp: var(--mf-success);
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding-top: var(--mf-space-3);
+  text-align: center;
+
+  &.state-pending {
+    --mf-stamp: var(--mf-warning);
+  }
+
+  &.state-issue {
+    --mf-stamp: var(--mf-danger);
+  }
+
+  strong {
     display: inline-flex;
     align-items: center;
     gap: var(--mf-space-2);
-    font-weight: var(--mf-weight-medium);
-    color: var(--mf-ink);
-  }
-
-  dd {
     font-size: var(--mf-text-footnote);
-    font-weight: var(--mf-weight-regular);
-    color: var(--mf-ink-3);
+    font-weight: var(--mf-weight-medium);
+    color: var(--mf-stamp);
   }
 
-  ion-icon {
-    font-size: 18px;
-    color: var(--mf-success);
+  span {
+    font-size: var(--mf-text-footnote);
+    color: var(--mf-ink-2);
   }
+}
 
-  &.state-pending ion-icon {
-    color: var(--mf-warning);
-  }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
 }
 
 .mf-detail__unavailable {
@@ -175,6 +220,40 @@
   padding: var(--mf-space-4) var(--mf-gutter)
     calc(var(--mf-space-4) + env(safe-area-inset-bottom, 0px));
   background: var(--mf-bg);
+}
+
+.mf-detail__more {
+  display: flex;
+  margin-top: var(--mf-space-1);
+
+  button {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--mf-space-2);
+    min-height: var(--mf-touch-target);
+    border: 0;
+    background: transparent;
+    color: var(--mf-ink-2);
+    font: inherit;
+    font-size: var(--mf-text-callout);
+    font-weight: var(--mf-weight-medium);
+    cursor: pointer;
+
+    ion-icon {
+      font-size: 18px;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--mf-focus-ring);
+      outline-offset: -2px;
+    }
+  }
+
+  .mf-detail__delete {
+    color: var(--mf-danger);
+  }
 }
 
 ion-button.mf-detail__edit {
