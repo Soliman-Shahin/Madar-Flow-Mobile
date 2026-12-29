@@ -34,12 +34,7 @@ const same = (control: AbstractControl): ValidationErrors | null =>
     <div class="mf-auth mf-auth--display">
       <div class="mf-auth__top">
         <span class="mf-auth__brand">
-          <a
-            routerLink="/auth/login"
-            class="mf-auth__back"
-            [attr.aria-label]="'AUTH.BACK_TO_LOGIN' | translate"
-            ><ion-icon name="chevron-back" aria-hidden="true"></ion-icon
-          ></a>
+          <img src="assets/icon/icon.png" alt="" />
           {{ 'APP_TITLE' | translate }}
         </span>
       </div>
@@ -147,12 +142,7 @@ export class ForgotPasswordComponent {
     <div class="mf-auth mf-auth--display">
       <div class="mf-auth__top">
         <span class="mf-auth__brand">
-          <a
-            routerLink="/auth/login"
-            class="mf-auth__back"
-            [attr.aria-label]="'AUTH.BACK_TO_LOGIN' | translate"
-            ><ion-icon name="chevron-back" aria-hidden="true"></ion-icon
-          ></a>
+          <img src="assets/icon/icon.png" alt="" />
           {{ 'APP_TITLE' | translate }}
         </span>
       </div>
