@@ -26,11 +26,12 @@
       <li>
         <h3>{{ 'SHORTCUTS.LINK_TITLE' | translate }}</h3>
         <p>{{ 'SHORTCUTS.LINK_BODY' | translate }}</p>
-        <code class="sc__link" dir="ltr">{{ link }}</code>
-        <ion-button fill="outline" size="small" (click)="copy()">
-          <ion-icon slot="start" name="copy-outline" aria-hidden="true"></ion-icon>
-          {{ 'SHORTCUTS.COPY' | translate }}
-        </ion-button>
+        <div class="sc__copy">
+          <code class="sc__link" dir="ltr">{{ link }}</code>
+          <ion-button fill="clear" size="small" (click)="copy()">
+            {{ 'SHORTCUTS.COPY' | translate }}
+          </ion-button>
+        </div>
       </li>
     </ol>
 

@@ -1782,7 +1782,7 @@
     "COPY": "Copy the link",
     "COPIED": "Link copied.",
     "COPY_FAILED": "Could not copy the link.",
-    "WAYS": "With the link",
+    "WAYS": "Ways to use the link",
     "AUTO_TITLE": "Automatically when a message arrives",
     "AUTO_BODY": "In Shortcuts, make a personal automation for a Message from your bank's sender and let it run immediately. The Shortcut opens the link with the message text, so the app opens for a moment and puts the payment in Review.",
     "SHARE_TITLE": "From the Share button",

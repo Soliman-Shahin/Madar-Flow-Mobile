@@ -170,3 +170,7 @@ ion-accordion:last-of-type .mf-help__a {
   font-size: var(--mf-text-caption);
   color: var(--mf-ink-3);
 }
+
+.mf-help__label:first-child {
+  margin-top: var(--mf-space-1);
+}
