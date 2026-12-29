@@ -12,7 +12,7 @@
 .mf-welcome {
   display: flex;
   flex-direction: column;
-  gap: var(--mf-space-6);
+  gap: var(--mf-space-4);
   max-width: 440px;
   // Fill the screen so the main action sits at the bottom, in thumb reach.
   min-height: 100%;
@@ -22,6 +22,21 @@
     var(--mf-gutter) calc(env(safe-area-inset-bottom, 0px) + var(--mf-space-6));
   font-family: var(--mf-font-sans);
   color: var(--mf-ink);
+}
+
+.mf-welcome {
+  // a short phone: tighter, so the sign-up button is not pushed far down
+  @media (max-height: 740px) {
+    gap: var(--mf-space-3);
+
+    .mf-welcome__features {
+      gap: var(--mf-space-2);
+
+      ion-icon {
+        padding: 4px;
+      }
+    }
+  }
 }
 
 .mf-welcome__top {
@@ -85,47 +100,63 @@
   }
 }
 
+.mf-welcome__heading em {
+  font-style: normal;
+  color: var(--mf-primary);
+}
+
 // Illustrative preview: the real ledger grammar at small scale.
 .mf-welcome__preview {
-  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--mf-space-2);
+}
+
+.mf-welcome__hero.mf-state-card {
+  align-items: stretch;
   padding: var(--mf-space-4);
-  border-radius: var(--mf-radius-xl);
-  background: var(--mf-surface);
+  text-align: start;
+
+  app-amount {
+    color: var(--mf-hero-ink);
+  }
+}
+
+.mf-welcome__hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--mf-text-footnote);
+  color: var(--mf-hero-ink-2);
 }
 
 .mf-welcome__sample {
-  position: absolute;
-  inset-block-start: var(--mf-space-3);
-  inset-inline-end: var(--mf-space-3);
   padding: 2px var(--mf-space-2);
   border-radius: var(--mf-radius-pill);
-  background: var(--mf-surface-sunken);
+  background: var(--mf-hero-tile);
   font-size: var(--mf-text-caption);
-  color: var(--mf-ink-3);
-}
-
-.mf-welcome__preview-label {
-  font-size: var(--mf-text-footnote);
-  color: var(--mf-ink-2);
+  color: var(--mf-hero-ink);
 }
 
 .mf-welcome__pace {
   display: block;
   height: 6px;
-  margin-bottom: var(--mf-space-2);
   border-radius: var(--mf-radius-pill);
-  background: var(--mf-surface-sunken);
+  background: var(--mf-hero-tile);
 
   i {
     display: block;
     width: 28%;
     height: 100%;
     border-radius: inherit;
-    background: var(--mf-primary);
+    background: var(--mf-hero-ink);
   }
+}
+
+.mf-welcome__rows {
+  padding: 0 var(--mf-space-4);
+  border-radius: var(--mf-radius-lg);
+  background: var(--mf-surface);
 }
 
 .mf-welcome__row {
@@ -133,8 +164,11 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--mf-space-3);
-  padding-top: var(--mf-space-2);
-  border-top: 1px solid var(--mf-separator);
+  padding: var(--mf-space-2) 0;
+
+  & + & {
+    border-top: 1px solid var(--mf-separator);
+  }
 }
 
 .mf-welcome__mark {
@@ -154,6 +188,13 @@
 .mf-welcome__row-title {
   font-size: var(--mf-text-callout);
   font-weight: var(--mf-weight-medium);
+
+  small {
+    display: block;
+    font-size: var(--mf-text-caption);
+    font-weight: 400;
+    color: var(--mf-ink-3);
+  }
 }
 
 .mf-welcome__features {
@@ -173,11 +214,21 @@
     color: var(--mf-ink-2);
   }
 
+  li:nth-child(2) {
+    --mf-w-tone: var(--mf-cat-3);
+  }
+  li:nth-child(3) {
+    --mf-w-tone: var(--mf-cat-4);
+  }
+
   ion-icon {
     flex: 0 0 auto;
-    margin-top: 2px;
+    box-sizing: content-box;
+    padding: 8px;
+    border-radius: var(--mf-radius-sm);
+    background: var(--mf-surface);
     font-size: 20px;
-    color: var(--mf-primary);
+    color: var(--mf-w-tone, var(--mf-primary));
   }
 
   strong {

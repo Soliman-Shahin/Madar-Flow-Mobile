@@ -42,46 +42,40 @@
           <div class="mf-onb__stage" aria-hidden="true">
             @switch (step.id) { @case ('welcome') {
             <div class="art art-welcome">
-              <span class="ring ring--1"></span>
-              <span class="ring ring--2"></span>
-              <span class="ring ring--3"></span>
-              <img
-                src="assets/icon/icon.png"
-                alt=""
-                class="art-welcome__logo"
-              />
-              <span class="orb orb--1"
-                ><ion-icon name="cart-outline"></ion-icon
-              ></span>
-              <span class="orb orb--2"
-                ><ion-icon name="cafe-outline"></ion-icon
-              ></span>
-              <span class="orb orb--3"
-                ><ion-icon name="car-outline"></ion-icon
-              ></span>
+              <svg class="orbit" viewBox="0 0 320 340">
+                <circle cx="160" cy="170" r="88" /><circle cx="160" cy="170" r="134" /><circle cx="160" cy="170" r="175" />
+                <circle class="orbit__sphere" cx="160" cy="36" r="6" />
+              </svg>
+              <img src="assets/icon/icon.png" alt="" class="art-welcome__logo" />
+              <span class="orb orb--1"><ion-icon name="cart-outline"></ion-icon></span>
+              <span class="orb orb--2"><ion-icon name="cafe-outline"></ion-icon></span>
+              <span class="orb orb--3"><ion-icon name="car-outline"></ion-icon></span>
+              <span class="orb orb--4"><ion-icon name="home-outline"></ion-icon></span>
             </div>
             } @case ('expenses') {
             <div class="art art-expenses">
+              <svg class="orbit" viewBox="0 0 320 340">
+                <circle cx="160" cy="170" r="88" /><circle cx="160" cy="170" r="134" /><circle cx="160" cy="170" r="175" />
+              </svg>
+              <div class="mf-state-card mf-orbit-card summary">
+                <app-orbit-lines />
+                <div class="summary__head"><span>{{ 'ONBOARDING.ART.TODAY' | translate }}</span><span>{{ 'ONBOARDING.ART.TX_COUNT' | translate }}</span></div>
+                <app-amount size="lg" kind="neutral" [showSign]="false" [value]="62.2" currency="EGP" />
+              </div>
               <div class="card">
                 <div class="row row--1">
-                  <span class="mark" style="--c: var(--mf-cat-3)"
-                    ><ion-icon name="restaurant-outline"></ion-icon
-                  ></span>
-                  <span class="lines"><i></i><i></i></span>
+                  <span class="mark" style="--c: var(--mf-cat-3)"><ion-icon name="restaurant-outline"></ion-icon></span>
+                  <span class="name">{{ 'ONBOARDING.ART.FOOD' | translate }}<small>{{ 'ONBOARDING.ART.TIME_1' | translate }}</small></span>
                   <b>−12.40</b>
                 </div>
                 <div class="row row--2">
-                  <span class="mark" style="--c: var(--mf-cat-1)"
-                    ><ion-icon name="bus-outline"></ion-icon
-                  ></span>
-                  <span class="lines"><i></i><i></i></span>
+                  <span class="mark" style="--c: var(--mf-cat-1)"><ion-icon name="bus-outline"></ion-icon></span>
+                  <span class="name">{{ 'ONBOARDING.ART.TRANSPORT' | translate }}<small>{{ 'ONBOARDING.ART.TIME_2' | translate }}</small></span>
                   <b>−3.80</b>
                 </div>
                 <div class="row row--3">
-                  <span class="mark" style="--c: var(--mf-cat-2)"
-                    ><ion-icon name="cart-outline"></ion-icon
-                  ></span>
-                  <span class="lines"><i></i><i></i></span>
+                  <span class="mark" style="--c: var(--mf-cat-2)"><ion-icon name="cart-outline"></ion-icon></span>
+                  <span class="name">{{ 'ONBOARDING.ART.SHOPPING' | translate }}<small>{{ 'ONBOARDING.ART.YESTERDAY' | translate }}</small></span>
                   <b>−46.00</b>
                 </div>
               </div>
@@ -89,79 +83,97 @@
             </div>
             } @case ('categories') {
             <div class="art art-cats">
-              <span class="hub"
-                ><ion-icon name="pricetags-outline"></ion-icon
-              ></span>
-              <span class="chip chip--1" style="--c: var(--mf-cat-3)"
-                ><ion-icon name="restaurant-outline"></ion-icon
-              ></span>
-              <span class="chip chip--2" style="--c: var(--mf-cat-1)"
-                ><ion-icon name="bus-outline"></ion-icon
-              ></span>
-              <span class="chip chip--3" style="--c: var(--mf-cat-4)"
-                ><ion-icon name="game-controller-outline"></ion-icon
-              ></span>
-              <span class="chip chip--4" style="--c: var(--mf-cat-2)"
-                ><ion-icon name="medkit-outline"></ion-icon
-              ></span>
-              <span class="chip chip--5" style="--c: var(--mf-cat-5)"
-                ><ion-icon name="gift-outline"></ion-icon
-              ></span>
-              <span class="chip chip--6" style="--c: var(--mf-cat-6)"
-                ><ion-icon name="home-outline"></ion-icon
-              ></span>
+              <svg class="orbit" viewBox="0 0 320 340">
+                <circle class="orbit__ring" cx="160" cy="170" r="125" />
+                <path d="M160 170V45M160 170l108-62M160 170l108 62M160 170v125M160 170L52 232M160 170L52 108" />
+              </svg>
+              <span class="hub"><ion-icon name="pricetags-outline"></ion-icon></span>
+              <span class="chip chip--1" style="--c: var(--mf-cat-1)">
+                <span class="mark"><ion-icon name="bus-outline"></ion-icon></span>{{ 'ONBOARDING.ART.TRANSPORT' | translate }}
+              </span>
+              <span class="chip chip--2" style="--c: var(--mf-cat-3)">
+                <span class="mark"><ion-icon name="restaurant-outline"></ion-icon></span>{{ 'ONBOARDING.ART.FOOD' | translate }}
+              </span>
+              <span class="chip chip--3" style="--c: var(--mf-cat-4)">
+                <span class="mark"><ion-icon name="game-controller-outline"></ion-icon></span>{{ 'ONBOARDING.ART.FUN' | translate }}
+              </span>
+              <span class="chip chip--4" style="--c: var(--mf-cat-6)">
+                <span class="mark"><ion-icon name="home-outline"></ion-icon></span>{{ 'ONBOARDING.ART.HOME' | translate }}
+              </span>
+              <span class="chip chip--5" style="--c: var(--mf-cat-2)">
+                <span class="mark"><ion-icon name="medkit-outline"></ion-icon></span>{{ 'ONBOARDING.ART.HEALTH' | translate }}
+              </span>
+              <span class="chip chip--6" style="--c: var(--mf-cat-5)">
+                <span class="mark"><ion-icon name="gift-outline"></ion-icon></span>{{ 'ONBOARDING.ART.GIFTS' | translate }}
+              </span>
             </div>
             } @case ('analytics') {
             <div class="art art-stats">
+              <svg class="orbit" viewBox="0 0 320 340">
+                <circle cx="160" cy="170" r="88" /><circle cx="160" cy="170" r="134" /><circle cx="160" cy="170" r="175" />
+              </svg>
               <div class="card">
+                <div class="head"><span>{{ 'ONBOARDING.ART.MONTH' | translate }}</span><span class="less">↓ {{ 'ONBOARDING.ART.LESS' | translate }}</span></div>
                 <div class="bars">
-                  <i style="--h: 38%"></i><i style="--h: 62%"></i
-                  ><i style="--h: 46%"></i><i style="--h: 84%"></i
-                  ><i style="--h: 58%"></i>
+                  @for (month of months; track $index) {
+                  <span class="bar"><i></i>{{ month }}</span>
+                  }
                 </div>
               </div>
-              <svg class="donut" viewBox="0 0 64 64">
-                <circle class="donut__bg" cx="32" cy="32" r="24" />
-                <circle
-                  class="donut__arc donut__arc--1"
-                  cx="32"
-                  cy="32"
-                  r="24"
-                  pathLength="100"
-                />
-                <circle
-                  class="donut__arc donut__arc--2"
-                  cx="32"
-                  cy="32"
-                  r="24"
-                  pathLength="100"
-                />
-              </svg>
+              <div class="card share">
+                <svg class="donut" viewBox="0 0 64 64">
+                  <circle class="donut__bg" cx="32" cy="32" r="24" />
+                  <circle class="donut__arc donut__arc--1" cx="32" cy="32" r="24" pathLength="100" />
+                  <circle class="donut__arc donut__arc--2" cx="32" cy="32" r="24" pathLength="100" />
+                  <circle class="donut__arc donut__arc--3" cx="32" cy="32" r="24" pathLength="100" />
+                </svg>
+                <ul>
+                  <li style="--c: var(--mf-primary)">{{ 'ONBOARDING.ART.FOOD' | translate }}<b>44%</b></li>
+                  <li style="--c: var(--mf-cat-3)">{{ 'ONBOARDING.ART.TRANSPORT' | translate }}<b>30%</b></li>
+                  <li style="--c: var(--mf-income)">{{ 'ONBOARDING.ART.SHOPPING' | translate }}<b>26%</b></li>
+                </ul>
+              </div>
             </div>
             } @case ('backup') {
             <div class="art art-shield">
+              <svg class="orbit" viewBox="0 0 320 340">
+                <circle cx="160" cy="170" r="88" /><circle cx="160" cy="170" r="134" /><circle cx="160" cy="170" r="175" />
+                <circle class="orbit__sphere" cx="160" cy="36" r="6" />
+              </svg>
               <span class="pulse pulse--1"></span>
               <span class="pulse pulse--2"></span>
+              <span class="disc"></span>
               <svg class="shield" viewBox="0 0 64 72">
-                <path
-                  class="shield__body"
-                  d="M32 4 56 13v20c0 16-10 29-24 35C18 62 8 49 8 33V13z"
-                />
+                <path class="shield__body" d="M32 4 56 13v20c0 16-10 29-24 35C18 62 8 49 8 33V13z" />
                 <path class="shield__tick" d="M21 36l8 8 15-17" />
               </svg>
+              <span class="tag tag--1" style="--c: var(--mf-income)"><ion-icon name="lock-closed-outline"></ion-icon>{{ 'ONBOARDING.ART.ENCRYPTED' | translate }}</span>
+              <span class="tag tag--2" style="--c: var(--mf-primary)"><ion-icon name="document-outline"></ion-icon>{{ 'ONBOARDING.ART.ON_DEVICE' | translate }}</span>
+              @if (hasDrive) {
+              <span class="tag tag--3" style="--c: var(--mf-cat-3)"><ion-icon name="calendar-outline"></ion-icon>{{ 'ONBOARDING.ART.DRIVE' | translate }}</span>
+              }
+              <span class="tag tag--4" style="--c: var(--mf-cat-4)"><ion-icon name="finger-print-outline"></ion-icon>{{ 'ONBOARDING.ART.BIOMETRIC' | translate }}</span>
             </div>
             } @default {
             <div class="art art-offline">
-              <span class="cloud"
-                ><ion-icon name="cloud-outline"></ion-icon
-              ></span>
-              <span class="sync"
-                ><ion-icon name="sync-outline"></ion-icon
-              ></span>
-              <span class="phone"
-                ><ion-icon name="phone-portrait-outline"></ion-icon
-              ></span>
-              <span class="badge"><ion-icon name="checkmark"></ion-icon></span>
+              <svg class="orbit" viewBox="0 0 320 340">
+                <circle cx="160" cy="170" r="88" /><circle cx="160" cy="170" r="134" /><circle cx="160" cy="170" r="175" />
+              </svg>
+              <span class="cloud"><ion-icon name="cloud-outline"></ion-icon></span>
+              <span class="sync"><ion-icon name="sync-outline"></ion-icon></span>
+              <div class="card phone">
+                <div class="row row--1">
+                  <span class="mark" style="--c: var(--mf-cat-2)"><ion-icon name="cart-outline"></ion-icon></span>
+                  <span class="name">{{ 'ONBOARDING.ART.GROCERIES' | translate }}<small>{{ 'ONBOARDING.ART.SAVED' | translate }}</small></span>
+                  <b>−84.50</b>
+                </div>
+                <div class="row row--2">
+                  <span class="mark" style="--c: var(--mf-cat-3)"><ion-icon name="cafe-outline"></ion-icon></span>
+                  <span class="name">{{ 'ONBOARDING.ART.COFFEE' | translate }}<small>{{ 'ONBOARDING.ART.SAVED' | translate }}</small></span>
+                  <b>−35.00</b>
+                </div>
+              </div>
+              <span class="badge"><ion-icon name="checkmark"></ion-icon>{{ 'ONBOARDING.ART.SYNCED' | translate }}</span>
             </div>
             } }
           </div>
@@ -176,8 +188,19 @@
     </div>
   </div>
 
-  <!-- Progress + primary action, in thumb reach -->
-  <div class="mf-onb__bottom">
+  <!-- Back, progress and the primary action, in thumb reach. The last step gives the action the full row -->
+  <div class="mf-onb__bottom" [class.mf-onb__bottom--final]="isLastStep">
+    <button
+      type="button"
+      class="mf-onb__back"
+      [class.mf-onb__back--hidden]="currentStepIndex === 0"
+      [disabled]="currentStepIndex === 0"
+      [attr.aria-label]="'ONBOARDING.BACK' | translate"
+      (click)="goToStep(currentStepIndex - 1)"
+    >
+      <ion-icon name="arrow-back" aria-hidden="true"></ion-icon>
+    </button>
+
     <div class="mf-onb__dots" role="tablist">
       @for (step of steps; track step; let i = $index) {
       <button
@@ -191,19 +214,31 @@
       ></button>
       }
     </div>
+
     <button
       type="button"
       class="mf-onb__next"
       [class.mf-onb__next--final]="isLastStep"
+      [attr.aria-label]="(isLastStep ? 'ONBOARDING.START' : 'ONBOARDING.NEXT') | translate"
       (click)="next()"
     >
-      <span>{{
-        (isLastStep ? "ONBOARDING.START" : "ONBOARDING.NEXT") | translate
-      }}</span>
-      <ion-icon
-        [name]="isLastStep ? 'checkmark' : 'arrow-forward'"
-        aria-hidden="true"
-      ></ion-icon>
+      @if (isLastStep) {
+      <span>{{ "ONBOARDING.START" | translate }}</span>
+      <ion-icon name="checkmark" aria-hidden="true"></ion-icon>
+      } @else {
+      <svg class="mf-onb__ring" viewBox="0 0 76 76" aria-hidden="true">
+        <circle cx="38" cy="38" r="35" />
+        <circle
+          class="mf-onb__ring-done"
+          cx="38"
+          cy="38"
+          r="35"
+          [attr.pathLength]="steps.length"
+          [attr.stroke-dasharray]="currentStepIndex + 1 + ' ' + steps.length"
+        />
+      </svg>
+      <span class="mf-onb__fab"><ion-icon name="arrow-forward" aria-hidden="true"></ion-icon></span>
+      }
     </button>
   </div>
 </div>
