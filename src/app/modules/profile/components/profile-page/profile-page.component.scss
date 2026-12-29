@@ -1150,3 +1150,12 @@ ion-button.btn-gradient.button-disabled {
     font-size: 24px;
   }
 }
+
+// the avatar sits in the middle: move the sphere out from under it (mirrored in LTR)
+.profile-identity app-orbit-lines {
+  translate: -44px 0;
+}
+
+:host-context([dir='ltr']) .profile-identity app-orbit-lines {
+  translate: 44px 0;
+}

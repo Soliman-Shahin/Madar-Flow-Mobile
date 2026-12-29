@@ -92,8 +92,8 @@
 
 .sc__link {
   display: block;
-  justify-self: stretch;
-  margin: var(--mf-space-2) 0;
+  flex: 1 1 12ch;
+  margin: 0;
   padding: var(--mf-space-2) var(--mf-space-3);
   border-radius: var(--mf-radius-sm);
   background: var(--mf-surface-sunken);
@@ -103,4 +103,14 @@
   font-family: var(--mf-font-sans);
   font-size: var(--mf-text-footnote);
   color: var(--mf-ink);
+}
+
+.sc__copy {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2;
+  justify-self: stretch;
+  align-items: center;
+  gap: var(--mf-space-1);
+  margin-top: var(--mf-space-2);
 }
