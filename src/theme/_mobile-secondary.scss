@@ -80,7 +80,7 @@
   }
   ion-content {
     --background: var(--ion-background-color);
-    --padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px));
+    --padding-bottom: var(--ew-core-bottom-clearance);
   }
   ion-header {
     background: var(--ion-background-color);

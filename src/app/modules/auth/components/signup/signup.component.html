@@ -3,15 +3,8 @@
   <div class="mf-auth mf-auth--display">
     <div class="mf-auth__top">
       <span class="mf-auth__brand">
-      <a
-        routerLink="/auth/login"
-        [queryParams]="{ redirect: redirectUrl }"
-        class="mf-auth__back"
-        [attr.aria-label]="'COMMON.BACK' | translate"
-      >
-        <ion-icon name="chevron-back" aria-hidden="true"></ion-icon>
-      </a>
-      {{ "APP_TITLE" | translate }}
+        <img src="assets/icon/icon.png" alt="" />
+        {{ "APP_TITLE" | translate }}
       </span>
       <button type="button" class="mf-auth__lang" (click)="toggleLanguage()">
         <ion-icon name="globe-outline" aria-hidden="true"></ion-icon>
