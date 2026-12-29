@@ -89,6 +89,18 @@ describe('backup and restore', () => {
   });
   afterEach(async () => p.close());
 
+  it('lists a file in the history only when it was kept', async () => {
+    const saved = jasmine.createSpy();
+    let outcome = 'cancelled';
+    Object.assign(p.service as any, { storageService: { get: () => null, set: saved }, fileShare: { deliver: async () => outcome } });
+    const file = JSON.parse(await p.backup());
+    await p.service.exportBackup(file, 't');
+    expect(saved).not.toHaveBeenCalled();
+    outcome = 'shared';
+    await p.service.exportBackup(file, 't');
+    expect(saved.calls.mostRecent().args[1].length).toBe(1);
+  });
+
   it('brings everything back into an empty account, linked as it was', async () => {
     const file = await p.backup();
     for (const t of ['expenses', 'categories', 'accounts', 'transfers', 'assets', 'budgets']) await p.db[t].clear();

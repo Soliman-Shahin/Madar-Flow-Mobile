@@ -79,6 +79,7 @@ body:has(ion-menu.show-menu) {
     background: var(--ew-wallet-inset) !important;
     border-color: var(--ew-wallet-line) !important;
     color: var(--ion-text-color);
+    padding-inline: 12px;
   }
   .action-sheet-group {
     background: var(--ion-item-background);
