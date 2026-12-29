@@ -188,8 +188,19 @@
     </div>
   </div>
 
-  <!-- Progress + primary action, in thumb reach -->
-  <div class="mf-onb__bottom">
+  <!-- Back, progress and the primary action, in thumb reach. The last step gives the action the full row -->
+  <div class="mf-onb__bottom" [class.mf-onb__bottom--final]="isLastStep">
+    <button
+      type="button"
+      class="mf-onb__back"
+      [class.mf-onb__back--hidden]="currentStepIndex === 0"
+      [disabled]="currentStepIndex === 0"
+      [attr.aria-label]="'ONBOARDING.BACK' | translate"
+      (click)="goToStep(currentStepIndex - 1)"
+    >
+      <ion-icon name="arrow-back" aria-hidden="true"></ion-icon>
+    </button>
+
     <div class="mf-onb__dots" role="tablist">
       @for (step of steps; track step; let i = $index) {
       <button
@@ -203,30 +214,31 @@
       ></button>
       }
     </div>
-    <div class="mf-onb__actions">
-      <button
-        type="button"
-        class="mf-onb__back"
-        [disabled]="currentStepIndex === 0"
-        (click)="goToStep(currentStepIndex - 1)"
-      >
-        <ion-icon name="arrow-back" aria-hidden="true"></ion-icon>
-        <span>{{ "ONBOARDING.BACK" | translate }}</span>
-      </button>
-      <button
+
+    <button
       type="button"
       class="mf-onb__next"
       [class.mf-onb__next--final]="isLastStep"
+      [attr.aria-label]="(isLastStep ? 'ONBOARDING.START' : 'ONBOARDING.NEXT') | translate"
       (click)="next()"
     >
-      <span>{{
-        (isLastStep ? "ONBOARDING.START" : "ONBOARDING.NEXT") | translate
-      }}</span>
-      <ion-icon
-        [name]="isLastStep ? 'checkmark' : 'arrow-forward'"
-        aria-hidden="true"
-      ></ion-icon>
+      @if (isLastStep) {
+      <span>{{ "ONBOARDING.START" | translate }}</span>
+      <ion-icon name="checkmark" aria-hidden="true"></ion-icon>
+      } @else {
+      <svg class="mf-onb__ring" viewBox="0 0 76 76" aria-hidden="true">
+        <circle cx="38" cy="38" r="35" />
+        <circle
+          class="mf-onb__ring-done"
+          cx="38"
+          cy="38"
+          r="35"
+          [attr.pathLength]="steps.length"
+          [attr.stroke-dasharray]="currentStepIndex + 1 + ' ' + steps.length"
+        />
+      </svg>
+      <span class="mf-onb__fab"><ion-icon name="arrow-forward" aria-hidden="true"></ion-icon></span>
+      }
     </button>
-    </div>
   </div>
 </div>
