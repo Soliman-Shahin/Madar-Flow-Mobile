@@ -21,6 +21,10 @@ describe('receipt corpus (boxes -> text -> parser)', () => {
     for (const boxes of [BAIT_BOXES, DEMSHKY_BOXES, GHALLAB_BOXES, KFC_BOXES])
       expect(looksLikeReceipt(boxesToText(boxes))).toBeTrue();
     expect(looksLikeReceipt('Emergency calls only OS CG)\n7 19\nWed, Dec 29\n14')).toBeFalse();
+    // what the phone's reader made of that lock screen: an icon came out as "$"
+    expect(looksLikeReceipt('8:24calls only   $ A   100\n)rgency calls only OS CG   X\n7\n19\n Dec 28,Mon\nSwioe up-to unlock\nتحويل شعيرات القطط إلي مجوهرات تذكارية')).toBeFalse();
+    expect(looksLikeReceipt('KOSHK\nWater 10 EGP')).toBeTrue();
+    expect(looksLikeReceipt('مياه ١٠ جنيه')).toBeTrue();
   });
 
   it('Arabic supermarket: 18 items and the card total', () => {
