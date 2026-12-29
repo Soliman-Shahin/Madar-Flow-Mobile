@@ -63,6 +63,7 @@ import { MonthSpendingComponent } from 'src/app/shared/components/charts/month-s
 import { CategoryBreakdownComponent } from 'src/app/shared/components/charts/category-breakdown/category-breakdown.component';
 import { UnlinkedBarComponent } from '../unlinked-bar/unlinked-bar.component';
 import { AmountComponent } from 'src/app/shared/ui/amount/amount.component';
+import { OrbitLinesComponent } from 'src/app/shared/ui/orbit-lines/orbit-lines.component';
 import { QuickAddService } from 'src/app/shared/services/quick-add.service';
 import type { QuickAddStart } from 'src/app/core/launch/launch-action';
 import { MonthsScrollHeaderComponent } from 'src/app/shared/components/months-scroll-header/months-scroll-header.component';
@@ -93,6 +94,7 @@ import { amountsMasked, loadAmountsMasked, setAmountsMasked } from 'src/app/shar
     CategoryBreakdownComponent,
     UnlinkedBarComponent,
     AmountComponent,
+    OrbitLinesComponent,
     MonthsScrollHeaderComponent,
     CaptureHomeCardComponent,
     RecurringHomeCardComponent,

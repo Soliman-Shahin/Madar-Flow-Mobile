@@ -6,7 +6,10 @@
     "INBOX_EMPTY_HINT": "Alerts about your account, sync, and plan will appear here.",
     "INBOX_LOAD_FAILED": "Could not load notifications. Check your connection and try again.",
     "UNREAD": "Unread",
-    "WELCOME_TITLE": "Know where your money goes",
+    "WELCOME_TITLE_LEAD": "Know where",
+    "WELCOME_TITLE_ACCENT": "your money goes",
+    "SAMPLE_TODAY": "Today",
+    "SAMPLE_MONTH_START": "1st of the month",
     "WELCOME_SUBTITLE": "Log spending in seconds and see your month at a glance, even offline.",
     "SAMPLE_LABEL": "Example",
     "SAMPLE_GROCERIES": "Groceries",
@@ -960,6 +963,7 @@
     "SYNC_RATE_LIMIT": "Too many sync requests. Please try again later."
   },
   "ONBOARDING": {
+    "BACK": "Back",
     "WELCOME_TITLE": "Welcome to {{ productName }}!",
     "WELCOME_DESC": "Your perfect app for managing personal expenses easily and securely",
     "EXPENSES_TITLE": "Track Your Expenses",
@@ -974,7 +978,31 @@
     "OFFLINE_DESC": "Use the app anytime even without internet connection, and it will sync automatically",
     "NEXT": "Next",
     "START": "Start now",
-    "SKIP": "Skip"
+    "SKIP": "Skip",
+    "ART": {
+      "TODAY": "Today's spending",
+      "TX_COUNT": "3 transactions",
+      "FOOD": "Food",
+      "TRANSPORT": "Transport",
+      "SHOPPING": "Shopping",
+      "FUN": "Fun",
+      "HOME": "Home",
+      "HEALTH": "Health",
+      "GIFTS": "Gifts",
+      "TIME_1": "01:20 PM",
+      "TIME_2": "09:15 AM",
+      "YESTERDAY": "Yesterday",
+      "MONTH": "This month's spending",
+      "LESS": "Less than last month",
+      "ENCRYPTED": "Password-encrypted file",
+      "ON_DEVICE": "A copy on your device",
+      "DRIVE": "Daily copy to Drive",
+      "BIOMETRIC": "Fingerprint lock",
+      "GROCERIES": "Groceries",
+      "COFFEE": "Coffee",
+      "SAVED": "Saved on your device",
+      "SYNCED": "Synced"
+    }
   },
   "APP_NOTICE": {
     "UPDATE_ACTION": "Update",
@@ -1236,7 +1264,7 @@
     "ENTERPRISE": "Enterprise"
   },
   "SUMMARY": {
-    "TITLE": "Daily summary",
+    "TITLE": "You spent {{expense}} today",
     "DESC": "A short evening notification with what you spent today. It is made on your phone and nothing is sent anywhere.",
     "TOGGLE": "Send me a daily summary",
     "TIME": "Time",
@@ -1245,7 +1273,6 @@
     "CHANNEL_DESC": "The evening summary of your day",
     "NOTHING": "Nothing recorded today. Anything to add?",
     "GENERIC": "How was your day? Take a look at what you spent.",
-    "TITLE": "You spent {{expense}} today",
     "INCOME_TITLE": "{{income}} came in today",
     "TOP": " · mostly {{name}}",
     "COUNT_ONE": "1 transaction",

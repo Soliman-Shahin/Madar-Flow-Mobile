@@ -6,6 +6,9 @@ import {
 } from 'src/app/core/services/onboarding.service';
 import { BaseComponent } from '../../base/base.component';
 import { IonicModule } from '@ionic/angular';
+import { Capacitor } from '@capacitor/core';
+import { AmountComponent } from 'src/app/shared/ui/amount/amount.component';
+import { OrbitLinesComponent } from 'src/app/shared/ui/orbit-lines/orbit-lines.component';
 import { TranslateModule } from '@ngx-translate/core';
 import { BRAND_TRANSLATION_PARAMS } from 'src/app/config/brand.config';
 
@@ -15,7 +18,7 @@ import { BRAND_TRANSLATION_PARAMS } from 'src/app/config/brand.config';
     styleUrls: ['./onboarding.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
     standalone: true,
-    imports: [IonicModule, TranslateModule]
+    imports: [IonicModule, TranslateModule, AmountComponent, OrbitLinesComponent]
 })
 export class OnboardingComponent extends BaseComponent implements OnInit, AfterViewInit {
   readonly brandParams = BRAND_TRANSLATION_PARAMS;
@@ -23,6 +26,16 @@ export class OnboardingComponent extends BaseComponent implements OnInit, AfterV
   @ViewChild('slidesContainer') slidesContainer!: ElementRef;
 
   steps: OnboardingStep[] = [];
+  /** Drive copies are made on Android only (and shown in a browser preview). */
+  readonly hasDrive = Capacitor.getPlatform() !== 'ios';
+
+  /** The five months up to this one, as the chart's labels. */
+  get months(): string[] {
+    const lang = this.translationService.getCurrentLanguage() === 'ar' ? 'ar-EG' : 'en-US';
+    const format = new Intl.DateTimeFormat(lang, { month: 'short' });
+    const now = new Date();
+    return [4, 3, 2, 1, 0].map((back) => format.format(new Date(now.getFullYear(), now.getMonth() - back, 1)));
+  }
   currentStepIndex = 0;
 
   constructor(private onboardingService: OnboardingService) {

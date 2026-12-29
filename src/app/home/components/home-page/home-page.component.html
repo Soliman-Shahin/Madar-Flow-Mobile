@@ -56,32 +56,40 @@
     </div>
 
     <header class="mf-welcome__heading">
-      <h1>{{ "LEDGER.WELCOME_TITLE" | translate }}</h1>
+      <h1>
+        {{ "LEDGER.WELCOME_TITLE_LEAD" | translate }}
+        <em>{{ "LEDGER.WELCOME_TITLE_ACCENT" | translate }}</em>
+      </h1>
       <p>{{ "LEDGER.WELCOME_SUBTITLE" | translate }}</p>
     </header>
 
     <!-- A small, clearly illustrative preview of the product -->
     <div class="mf-welcome__preview" aria-hidden="true">
-      <span class="mf-welcome__sample">{{ "LEDGER.SAMPLE_LABEL" | translate }}</span>
-      <span class="mf-welcome__preview-label">{{
-        "LEDGER.SPENT_THIS_MONTH" | translate
-      }}</span>
-      <app-amount size="lg" kind="neutral" [showSign]="false" [value]="1240" currency="USD" />
-      <span class="mf-welcome__pace"><i></i></span>
+      <div class="mf-state-card mf-orbit-card mf-welcome__hero">
+        <app-orbit-lines />
+        <div class="mf-welcome__hero-head">
+          <span>{{ "LEDGER.SPENT_THIS_MONTH" | translate }}</span>
+          <span class="mf-welcome__sample">{{ "LEDGER.SAMPLE_LABEL" | translate }}</span>
+        </div>
+        <app-amount size="lg" kind="neutral" [showSign]="false" [value]="1240" currency="USD" />
+        <span class="mf-welcome__pace"><i></i></span>
+      </div>
+      <div class="mf-welcome__rows">
       <span class="mf-welcome__row">
         <span class="mf-welcome__mark" style="--mf-w-tone: var(--mf-cat-2)">
           <ion-icon name="cart-outline"></ion-icon>
         </span>
-        <span class="mf-welcome__row-title">{{ "LEDGER.SAMPLE_GROCERIES" | translate }}</span>
+        <span class="mf-welcome__row-title">{{ "LEDGER.SAMPLE_GROCERIES" | translate }}<small>{{ "LEDGER.SAMPLE_TODAY" | translate }}</small></span>
         <app-amount size="sm" kind="expense" [value]="84.5" />
       </span>
       <span class="mf-welcome__row">
         <span class="mf-welcome__mark" style="--mf-w-tone: var(--mf-cat-6)">
           <ion-icon name="briefcase-outline"></ion-icon>
         </span>
-        <span class="mf-welcome__row-title">{{ "LEDGER.SAMPLE_SALARY" | translate }}</span>
+        <span class="mf-welcome__row-title">{{ "LEDGER.SAMPLE_SALARY" | translate }}<small>{{ "LEDGER.SAMPLE_MONTH_START" | translate }}</small></span>
         <app-amount size="sm" kind="income" [value]="4500" />
       </span>
+      </div>
     </div>
 
     <ul class="mf-welcome__features">
