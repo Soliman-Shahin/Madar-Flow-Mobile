@@ -10,4 +10,5 @@
     <color name="widget_income_soft">#173528</color>
     <color name="widget_neutral">#B5BFD1</color>
     <color name="widget_neutral_soft">#1F2838</color>
+    <color name="splash_bg">#060A13</color>
 </resources>
