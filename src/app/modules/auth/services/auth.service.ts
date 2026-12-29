@@ -173,6 +173,13 @@ export class AuthService {
       false
     );
   }
+  /** Finishes a sign-up that asked for the code sent to the e-mail. */
+  verifySignup(signupToken: string, code: string): Observable<AuthResponse> {
+    return this.authenticate('/user/signup/verify', { signupToken, code }, false);
+  }
+  resendSignupCode(signupToken: string): Observable<any> {
+    return this.apiService.post('/user/signup/resend', { signupToken });
+  }
   /** The second step, for an account with two-factor sign-in. */
   verifyTwoFactor(
     otp: string,
@@ -376,6 +383,9 @@ export class AuthService {
               this.askForCode(data.challengeToken, persistent);
               return response as AuthResponse;
             }
+            // no session yet: the sign-up page asks for the code
+            if (data?.emailCodeRequired && data.signupToken)
+              return response as AuthResponse;
             const accessToken = data?.tokens?.accessToken ?? data?.accessToken;
             const refreshToken =
               data?.tokens?.refreshToken ?? data?.refreshToken;
