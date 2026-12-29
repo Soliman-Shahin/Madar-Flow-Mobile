@@ -226,7 +226,7 @@ describe('ExpenseDetailComponent', () => {
   it('follows the record while it is sent, refused or deleted elsewhere', async () => {
     const { c, modal } = await open();
     expect([c.detailExpense()._id, c.syncState, c.syncIcon, c.syncLabelKey]).toEqual(['s1', 'pending', 'time-outline', 'SYNC.DETAIL_PENDING']);
-    expect([c.isIncome, c.absoluteAmount, c.isValidDate, c.formattedDate]).toEqual([true, 12, true, 'Friday, May 1, 2026']);
+    expect([c.isIncome, c.absoluteAmount, c.isValidDate, c.formattedDate]).toEqual([true, 12, true, 'Friday, May 1, 2026 at 10:00 AM']);
     const push = (operations: any[]) => queue.next({ operations });
     push([]); // the first value is what is already known
     push([{ entityType: 'expense', entityId: 'k1', status: 'error', error: 'PLAN_LIMIT_EXCEEDED' }]);

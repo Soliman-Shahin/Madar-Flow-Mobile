@@ -18,58 +18,50 @@
     <p>{{ "EXPENSE.UNAVAILABLE_DESCRIPTION" | translate }}</p>
   </section>
   } @else {
-  <section class="mf-detail__hero">
-    <span
-      class="mf-detail__mark"
-      aria-hidden="true"
-      [style.--mf-detail-cat]="categoryVisual?.color || null"
-    >
-      <ion-icon [name]="categoryVisual?.icon || 'receipt-outline'"></ion-icon>
-    </span>
-    <h1 class="mf-detail__title" dir="auto">{{ detailExpense().description }}</h1>
-    <app-amount
-      class="mf-detail__amount"
-      size="hero"
-      [kind]="isIncome ? 'income' : 'expense'"
-      [value]="absoluteAmount"
-      [currency]="currency || ('MOBILE.CURRENCY_UNAVAILABLE' | translate)"
-    />
-  </section>
-
-  <dl class="mf-detail__facts">
-    <div class="mf-detail__fact">
-      <dt>{{ "EXPENSE.CATEGORY" | translate }}</dt>
-      <dd>
-        <bdi>{{ categoryName || ("EXPENSE.CATEGORY" | translate) }}</bdi>
-      </dd>
+  <article class="mf-ticket">
+    <div class="mf-ticket__top mf-orbit-card">
+      <app-orbit-lines />
+      <span class="mf-detail__mark" aria-hidden="true" [style.--mf-detail-cat]="categoryVisual?.color || null">
+        <ion-icon [name]="categoryVisual?.icon || 'receipt-outline'"></ion-icon>
+      </span>
+      <h1 class="mf-detail__title" dir="auto">{{ detailExpense().description }}</h1>
+      <p class="mf-ticket__kind">
+        <bdi>{{ categoryName || ("EXPENSE.CATEGORY" | translate) }}</bdi> · {{ (isIncome ? "COMMON.INCOME" : "COMMON.OUTCOME") | translate }}
+      </p>
+      <app-amount
+        class="mf-detail__amount"
+        size="hero"
+        [kind]="isIncome ? 'income' : 'expense'"
+        [value]="absoluteAmount"
+        [currency]="currency || ('MOBILE.CURRENCY_UNAVAILABLE' | translate)"
+      />
     </div>
-    <div class="mf-detail__fact">
-      <dt>{{ "LEDGER.TYPE" | translate }}</dt>
-      <dd>
-        {{ (isIncome ? "COMMON.INCOME" : "COMMON.OUTCOME") | translate }}
-      </dd>
+    <div class="mf-ticket__cut" aria-hidden="true"></div>
+    <div class="mf-ticket__bottom">
+      <dl class="mf-ticket__facts">
+        <div class="mf-ticket__fact">
+          <dt><ion-icon name="calendar-outline" aria-hidden="true"></ion-icon>{{ "EXPENSE.DATE" | translate }}</dt>
+          <dd><bdi>{{ isValidDate ? formattedDate : ("EXPENSE.DATE" | translate) }}</bdi></dd>
+        </div>
+        @if (accountName()) {
+        <div class="mf-ticket__fact">
+          <dt><ion-icon name="card-outline" aria-hidden="true"></ion-icon>{{ "EXPENSE.ACCOUNT" | translate }}</dt>
+          <dd><bdi>{{ accountName() }}</bdi></dd>
+        </div>
+        }
+        @if (detailExpense().source; as source) {
+        <div class="mf-ticket__fact">
+          <dt><ion-icon name="create-outline" aria-hidden="true"></ion-icon>{{ "EXPENSE.SOURCE" | translate }}</dt>
+          <dd>{{ "EXPORT.SOURCE_" + source.toUpperCase() | translate }}</dd>
+        </div>
+        }
+      </dl>
+      <div [class]="'mf-ticket__stamp state-' + syncState" role="status" aria-live="polite" aria-atomic="true">
+        <strong><ion-icon [name]="syncIcon" aria-hidden="true"></ion-icon>{{ syncLabelKey | translate }}</strong>
+        <span [class.visually-hidden]="syncState === 'synced'">{{ syncDescriptionKey | translate }}</span>
+      </div>
     </div>
-    <div class="mf-detail__fact">
-      <dt>{{ "EXPENSE.DATE" | translate }}</dt>
-      <dd>
-        <bdi>{{
-          isValidDate ? formattedDate : ("EXPENSE.DATE" | translate)
-        }}</bdi>
-      </dd>
-    </div>
-    <div
-      [class]="'mf-detail__fact mf-detail__sync state-' + syncState"
-      role="status"
-      aria-live="polite"
-      aria-atomic="true"
-    >
-      <dt>
-        <ion-icon [name]="syncIcon" aria-hidden="true"></ion-icon>
-        {{ syncLabelKey | translate }}
-      </dt>
-      <dd>{{ syncDescriptionKey | translate }}</dd>
-    </div>
-  </dl>
+  </article>
   @if (receipt(); as r) {
   <section class="mf-detail__receipt" aria-label="{{ 'RECEIPT.RECEIPT' | translate }}">
     <button type="button" class="mf-detail__receipt-open" (click)="openReceipt()" [attr.aria-label]="'RECEIPT.OPEN' | translate">
@@ -118,13 +110,17 @@
   } @if (!isUnavailable()) {
   <div class="mf-detail__actions">
     <ion-button class="mf-detail__edit" expand="block" (click)="edit()">
-      <ion-icon
-        slot="start"
-        name="create-outline"
-        aria-hidden="true"
-      ></ion-icon>
+      <ion-icon slot="start" name="create-outline" aria-hidden="true"></ion-icon>
       {{ "MOBILE.EDIT" | translate }}
     </ion-button>
+    <div class="mf-detail__more">
+      <button type="button" (click)="duplicate()">
+        <ion-icon name="copy-outline" aria-hidden="true"></ion-icon>{{ "EXPENSE.DUPLICATE" | translate }}
+      </button>
+      <button type="button" class="mf-detail__delete" (click)="remove()">
+        <ion-icon name="trash-outline" aria-hidden="true"></ion-icon>{{ "COMMON.DELETE" | translate }}
+      </button>
+    </div>
   </div>
   }
 </div>

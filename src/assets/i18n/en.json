@@ -340,6 +340,9 @@
   },
   "CREATE": "Create",
   "EXPENSE": {
+    "ACCOUNT": "Account",
+    "SOURCE": "Added by",
+    "DUPLICATE": "Duplicate",
     "CREATE": "Add new expense",
     "UPDATE": "Update expense",
     "DATE": "Date",
