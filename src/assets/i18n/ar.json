@@ -595,6 +595,18 @@
     "DELETE_SUCCESS": "تم حذف العنصر بنجاح."
   },
   "AUTH": {
+    "CODE_TITLE": "تأكيد",
+    "CODE_TITLE_END": "البريد.",
+    "CODE_HINT": "أرسلنا رمزًا من 6 أرقام إلى",
+    "CODE_LABEL": "رمز التأكيد",
+    "CODE_VERIFY": "تأكيد وإنشاء الحساب",
+    "CODE_RESEND": "إعادة إرسال الرمز",
+    "CODE_BACK": "تعديل البيانات",
+    "CODE_SENT": "أرسلنا رمزًا جديدًا",
+    "EMAIL_CODE_INVALID": "الرمز غير صحيح.",
+    "EMAIL_CODE_EXPIRED": "انتهت صلاحية الرمز. عدّل البيانات وأنشئ الحساب من جديد.",
+    "EMAIL_CODE_LIMIT": "طلبات كثيرة. حاول بعد قليل.",
+    "EMAIL_CODE_UNAVAILABLE": "تعذّر إرسال الرمز. حاول مرة أخرى بعد قليل.",
     "HELLO": "أهلاً",
     "AGAIN": "بعودتك.",
     "SIGN_IN_WITH_BIOMETRICS": "تسجيل الدخول باستخدام البصمة",

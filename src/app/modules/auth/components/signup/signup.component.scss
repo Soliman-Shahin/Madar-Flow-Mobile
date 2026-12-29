@@ -97,3 +97,7 @@ ion-content.mf-auth-content {
     transition: none;
   }
 }
+
+.mf-otp__wait {
+  margin-inline-start: var(--mf-space-2);
+}

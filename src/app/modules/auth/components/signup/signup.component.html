@@ -12,6 +12,48 @@
       </button>
     </div>
 
+    @if (pending(); as wait) {
+    <header class="mf-auth__heading mf-auth__heading--line">
+      <h1>{{ "AUTH.CODE_TITLE" | translate }} <span>{{ "AUTH.CODE_TITLE_END" | translate }}</span></h1>
+    </header>
+    <form (ngSubmit)="submitCode()" class="mf-auth__form">
+      @if (vm.errorMessage) {
+      <p class="mf-auth__error" role="alert">
+        <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+        <span>{{ vm.errorMessage }}</span>
+      </p>
+      }
+      <p id="signup-code-hint" class="mf-otp__hint">{{ "AUTH.CODE_HINT" | translate }} <bdi>{{ wait.email }}</bdi></p>
+      <label class="mf-otp__label" for="signup-code">{{ "AUTH.CODE_LABEL" | translate }}</label>
+      <input
+        id="signup-code"
+        name="code"
+        class="mf-otp"
+        dir="ltr"
+        [ngModel]="code"
+        (ngModelChange)="onCode($event)"
+        inputmode="numeric"
+        maxlength="6"
+        placeholder="000000"
+        autocomplete="one-time-code"
+        aria-describedby="signup-code-hint"
+      />
+      <ion-button type="submit" expand="block" class="mf-auth__primary" [disabled]="code.length !== 6 || vm.isLoading">
+        @if (vm.isLoading) {
+        <span class="mf-orbit" aria-hidden="true"></span>
+        <span class="visually-hidden">{{ "COMMON.LOADING" | translate }}</span>
+        } @else {
+        <span>{{ "AUTH.CODE_VERIFY" | translate }}</span>
+        }
+      </ion-button>
+      <ion-button fill="clear" expand="block" [disabled]="resendIn() > 0" (click)="resendCode()">
+        {{ "AUTH.CODE_RESEND" | translate }}@if (resendIn() > 0) { <span dir="ltr" class="mf-otp__wait">({{ resendIn() }})</span>}
+      </ion-button>
+      <ion-button fill="clear" expand="block" (click)="cancelCode()">
+        {{ "AUTH.CODE_BACK" | translate }}
+      </ion-button>
+    </form>
+    } @else {
     <header class="mf-auth__heading mf-auth__heading--line">
       <h1>{{ "AUTH.NEW_TITLE" | translate }} <span>{{ "AUTH.NEW_TITLE_END" | translate }}</span></h1>
     </header>
@@ -174,6 +216,7 @@
         >{{ "AUTH.SIGN_IN" | translate }}</a
       >
     </p>
+    }
   </div>
   }
 </ion-content>

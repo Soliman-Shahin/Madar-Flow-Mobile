@@ -1,5 +1,11 @@
 import { passwordStrength } from 'src/app/shared/utils/password-strength';
-import { Component, ChangeDetectionStrategy, OnInit } from '@angular/core';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  OnDestroy,
+  OnInit,
+  signal,
+} from '@angular/core';
 import {
   AbstractControl,
   FormGroup,
@@ -22,7 +28,8 @@ import { CONSENT_VERSIONS } from 'src/app/config/consent.config';
 @Component({
   selector: 'app-signup',
   templateUrl: './signup.component.html',
-  styleUrls: ['./signup.component.scss'],
+  // the code field is the sign-in page's
+  styleUrls: ['../login/login.component.scss', './signup.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [
@@ -35,7 +42,16 @@ import { CONSENT_VERSIONS } from 'src/app/config/consent.config';
     TranslateModule,
   ],
 })
-export class SignupComponent extends BaseComponent implements OnInit {
+export class SignupComponent
+  extends BaseComponent
+  implements OnInit, OnDestroy
+{
+  /** Set while the account waits for the code sent to its e-mail. */
+  readonly pending = signal<{ token: string; email: string } | null>(null);
+  readonly resendIn = signal(0);
+  code = '';
+  private countdown?: ReturnType<typeof setInterval>;
+
   signupForm!: FormGroup;
   hidePassword = true;
   hideConfirmPassword = true;
@@ -276,18 +292,23 @@ export class SignupComponent extends BaseComponent implements OnInit {
         takeUntil(this.destroy$)
       )
       .subscribe({
-        next: () => {
-          this.toastService.presentSuccessToast(
-            'bottom',
-            this.translateService.instant('AUTH.SIGNUP_SUCCESS')
-          );
-
-          // Redirect to login or the intended URL
-          const redirectUrl = this.redirectUrl || '/home';
-          this.router.navigateByUrl(redirectUrl, { replaceUrl: true });
+        next: (response: any) => {
+          const data = response?.data;
+          if (data?.emailCodeRequired) {
+            this.code = '';
+            this.pending.set({ token: data.signupToken, email });
+            this.wait(data.resendAfterSeconds);
+            return;
+          }
+          this.finishSignup();
         },
         error: (error) => {
           console.error('Signup error:', error);
+          const codeKey = this.codeErrorKey(error);
+          if (codeKey) {
+            this.errorMessage.next(this.translateService.instant(codeKey));
+            return;
+          }
 
           let errorKey = 'AUTH.SIGNUP_ERROR';
 
@@ -319,6 +340,98 @@ export class SignupComponent extends BaseComponent implements OnInit {
           this.errorMessage.next(errorMessage);
         },
       });
+  }
+
+  onCode(value: string): void {
+    this.code = value.replace(/\D/g, '').slice(0, 6);
+    if (this.code.length === 6) this.submitCode();
+  }
+
+  submitCode(): void {
+    const pending = this.pending();
+    if (!pending || this.code.length !== 6 || this.loading.value) return;
+    this.loading.next(true);
+    this.errorMessage.next('');
+    this.authService
+      .verifySignup(pending.token, this.code)
+      .pipe(
+        finalize(() => this.loading.next(false)),
+        takeUntil(this.destroy$)
+      )
+      .subscribe({
+        next: () => {
+          this.cancelCode();
+          this.finishSignup();
+        },
+        error: (error) => this.showCodeError(error),
+      });
+  }
+
+  resendCode(): void {
+    const pending = this.pending();
+    if (!pending || this.resendIn() > 0) return;
+    this.wait(60);
+    this.errorMessage.next('');
+    this.authService
+      .resendSignupCode(pending.token)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: () =>
+          this.toastService.presentSuccessToast(
+            'bottom',
+            this.translateService.instant('AUTH.CODE_SENT')
+          ),
+        error: (error) => this.showCodeError(error),
+      });
+  }
+
+  /** Back to the form, which keeps what was typed. */
+  cancelCode(): void {
+    this.pending.set(null);
+    this.code = '';
+    this.wait(0);
+    this.errorMessage.next('');
+  }
+
+  override ngOnDestroy(): void {
+    clearInterval(this.countdown);
+    super.ngOnDestroy();
+  }
+
+  private finishSignup(): void {
+    this.toastService.presentSuccessToast(
+      'bottom',
+      this.translateService.instant('AUTH.SIGNUP_SUCCESS')
+    );
+    void this.router.navigateByUrl(this.redirectUrl || '/home', {
+      replaceUrl: true,
+    });
+  }
+
+  private wait(seconds: number): void {
+    clearInterval(this.countdown);
+    this.resendIn.set(seconds || 0);
+    if (!seconds) return;
+    this.countdown = setInterval(() => {
+      this.resendIn.update((left) => Math.max(0, left - 1));
+      if (!this.resendIn()) clearInterval(this.countdown);
+    }, 1000);
+  }
+
+  private codeErrorKey(error: any): string {
+    const code: string =
+      error?.error?.error?.code ?? error?.error?.code ?? error?.code ?? '';
+    return code.startsWith('EMAIL_CODE_') ? `AUTH.${code}` : '';
+  }
+
+  private showCodeError(error: any): void {
+    this.code = '';
+    this.errorMessage.next(
+      this.translateService.instant(
+        this.codeErrorKey(error) ||
+          (error?.status === 0 ? 'AUTH.NETWORK_ERROR' : 'AUTH.SERVER_ERROR')
+      )
+    );
   }
 
   toggleLanguage(): void {
