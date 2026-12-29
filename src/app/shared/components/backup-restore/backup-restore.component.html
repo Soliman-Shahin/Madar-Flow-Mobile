@@ -14,11 +14,12 @@
   ></app-upgrade-prompt>
   }
 
-  <section class="mf-bk__hero" aria-live="polite">
+  <section class="mf-state-card mf-orbit-card mf-bk__hero" aria-live="polite">
+    <app-orbit-lines />
     <span
-      class="mf-bk__mark"
-      [class.mf-bk__mark--ok]="lastAt && !problem"
-      [class.mf-bk__mark--warn]="problem"
+      class="mf-state-card__mark"
+      [class.mf-state-card__mark--ok]="lastAt && !problem"
+      [class.mf-state-card__mark--warn]="problem"
       aria-hidden="true"
     >
       <ion-icon [name]="problem ? 'alert-circle-outline' : lastAt ? 'checkmark' : 'cloud-upload-outline'"></ion-icon>
@@ -42,16 +43,16 @@
     <p>{{ (onDrive ? "BACKUP.GOOGLE_DRIVE_DESC" : "BACKUP.CREATE_DESC") | translate }}</p>
     }
     @if (!onDrive) {
-    <ion-button expand="block" class="mf-bk__now" (click)="createBackup()">
+    <ion-button expand="block" class="mf-state-card__action" (click)="createBackup()">
       {{ "BACKUP.CREATE_NEW" | translate }}
     </ion-button>
     } @else if (!state) {
-    <ion-button expand="block" class="mf-bk__now" (click)="connectDrive()">
+    <ion-button expand="block" class="mf-state-card__action" (click)="connectDrive()">
       <ion-icon slot="start" name="logo-google" aria-hidden="true"></ion-icon>
       {{ "BACKUP.DRIVE_CONNECT" | translate }}
     </ion-button>
     } @else if (driveAllowed) {
-    <ion-button expand="block" class="mf-bk__now" (click)="backupToDrive()">
+    <ion-button expand="block" class="mf-state-card__action" (click)="backupToDrive()">
       <ion-icon slot="start" name="cloud-upload-outline" aria-hidden="true"></ion-icon>
       {{ "BACKUP.DRIVE_NOW" | translate }}
     </ion-button>
@@ -81,6 +82,9 @@
     }
     @if (state && driveAllowed) {
     <div class="mf-bk__row mf-bk__row--setting">
+      <span class="mf-bk__icon mf-bk__icon--accent" aria-hidden="true">
+        <ion-icon name="sync-outline"></ion-icon>
+      </span>
       <span class="mf-bk__setting-label">{{
         "BACKUP.AUTO_BACKUP" | translate
       }}</span>
@@ -116,7 +120,7 @@
         <ion-icon name="cloud-upload-outline"></ion-icon>
       </span>
       <span class="mf-bk__text">
-        <h3>{{ "BACKUP.CREATE_NEW" | translate }}</h3>
+        <h3>{{ "BACKUP.SAVE_FILE" | translate }}</h3>
         <p>{{ "BACKUP.CREATE_DESC" | translate }}</p>
       </span>
       <ion-icon
@@ -135,7 +139,7 @@
         <ion-icon name="cloud-download-outline"></ion-icon>
       </span>
       <span class="mf-bk__text">
-        <h3>{{ "BACKUP.RESTORE" | translate }}</h3>
+        <h3>{{ "BACKUP.RESTORE_FILE" | translate }}</h3>
         <p>{{ "BACKUP.RESTORE_DESC" | translate }}</p>
       </span>
       <ion-icon
@@ -172,14 +176,14 @@
       <span class="mf-bk__text">
         <h3>
           <bdi>{{
-            copy.createdTime | date : "medium" : undefined : currentLang
+            copy.createdTime | date : "d MMM · h:mm a" : undefined : currentLang
           }}</bdi>
         </h3>
         <p>
           <bdi>{{ formatSize(+copy.size) }}</bdi>
-          · {{ "BACKUP.DRIVE_TAP_RESTORE" | translate }}
         </p>
       </span>
+      <span class="mf-bk__restore">{{ "BACKUP.RESTORE" | translate }}</span>
     </button>
     }
   </section>

@@ -50,7 +50,7 @@ test('Google Drive: connect, back up on its own, and bring a deleted transaction
   expect(files[0].body).not.toContain('Drive lunch');
 
   await apiDelete(request, `/expenses/${expense._id}`);
-  await page.getByRole('button', { name: /Tap to restore/ }).click();
+  await page.getByRole('button', { name: /Restore$/ }).click();
   await page.locator('ion-alert').getByRole('button', { name: 'Restore' }).click();
   const lunches = async () => (await apiGet<{ _id: string; description: string }[]>(request, '/expenses')).filter((e) => e.description === 'Drive lunch');
   await expect.poll(async () => (await lunches()).length, { timeout: 40_000 }).toBe(1);

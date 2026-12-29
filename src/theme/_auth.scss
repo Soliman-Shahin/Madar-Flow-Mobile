@@ -363,3 +363,8 @@ ion-button.mf-auth__secondary {
     padding-block-start: 0;
   }
 }
+
+// these titles are short enough for one line
+.mf-auth__heading.mf-auth__heading--line h1 span {
+  display: inline;
+}

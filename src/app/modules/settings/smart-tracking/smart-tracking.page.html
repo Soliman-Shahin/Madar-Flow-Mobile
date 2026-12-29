@@ -12,14 +12,15 @@
 <ion-content class="settings-content" [fullscreen]="true">
   <div class="settings-container">
     @if (native.setup$ | async; as setup) {
-      <section class="mf-state-card">
+      <section class="mf-state-card mf-orbit-card">
+<app-orbit-lines />
         <span class="mf-state-card__mark" [class.mf-state-card__mark--ok]="setup.state === 'ready'" aria-hidden="true">
           <ion-icon [name]="setup.state === 'ready' ? 'checkmark' : 'flash-outline'"></ion-icon>
         </span>
         <h2>
-          {{ (setup.state === 'unsupported' ? 'SMART.TITLE' : 'CAPTURE.STATE_' + setup.state.toUpperCase() + '_TITLE') | translate: { count: setup.apps } }}
+          {{ (setup.state === 'unsupported' ? 'SMART.TITLE' : setup.state === 'ready' ? 'SMART.ON' : 'CAPTURE.STATE_' + setup.state.toUpperCase() + '_TITLE') | translate: { count: setup.apps } }}
         </h2>
-        <p>{{ 'SMART.INTRO' | translate }}</p>
+        <p>{{ (setup.state === 'ready' ? 'SMART.ON_DESC' : 'SMART.INTRO') | translate: { count: setup.apps } }}</p>
       </section>
 
       @if (setup.state !== 'unsupported') {
