@@ -37,147 +37,168 @@
         inset: 0;
         z-index: 2147483000;
         display: grid;
-        place-items: center;
+        place-content: center;
+        justify-items: center;
+        gap: 22px;
         overflow: hidden;
-        background: radial-gradient(
-          120% 90% at 50% 18%,
-          #2f63e6 0%,
-          #1f4fd1 45%,
-          #12308a 100%
-        );
+        background: radial-gradient(90% 55% at 50% 40%, #dbe6fd, #f6f8fc 75%);
+        color: #101828;
         transition: opacity 520ms ease, transform 520ms ease,
           visibility 0s 520ms;
+      }
+      .dark #mf-splash {
+        background: radial-gradient(90% 55% at 50% 40%, #132650, #060a13 75%);
+        color: #eef6fb;
       }
       #mf-splash.mf-splash--out {
         opacity: 0;
         transform: scale(1.04);
         visibility: hidden;
       }
-      #mf-splash .mf-splash__stack {
-        position: relative;
+      /* The wallet builds itself: tile, cards, bars, then the line and its dot */
+      #mf-splash .mf-splash__mark {
         display: grid;
-        justify-items: center;
-        gap: 22px;
+        place-items: center;
       }
-      #mf-splash .mf-splash__halo {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        width: 150px;
-        height: 150px;
-        margin: -75px 0 0 -75px;
-        border-radius: 50%;
-        border: 1.5px solid rgba(255, 255, 255, 0.55);
-        opacity: 0;
-        animation: mf-halo 2.4s 500ms ease-out infinite;
+      #mf-splash .mf-splash__mark > * {
+        grid-area: 1 / 1;
       }
-      #mf-splash .mf-splash__halo:nth-child(2) {
-        animation-delay: 1.3s;
-      }
-      #mf-splash .mf-splash__logo-wrap {
-        position: relative;
-        width: 116px;
-        height: 116px;
-        opacity: 0;
-        transform: scale(0.4) rotate(-8deg);
-        animation: mf-logo 900ms 120ms cubic-bezier(0.34, 1.56, 0.64, 1)
-          forwards;
+      #mf-splash .mf-splash__tile {
+        width: 152px;
+        height: 152px;
+        border-radius: 36px;
+        background: linear-gradient(#fff, #eaf1fb);
+        box-shadow: 0 22px 46px -14px rgba(10, 21, 54, 0.45);
+        animation: mf-pop 500ms cubic-bezier(0.34, 1.5, 0.64, 1) both;
       }
       #mf-splash .mf-splash__logo {
-        width: 100%;
-        height: 100%;
-        border-radius: 30px;
-        display: block;
-        box-shadow: 0 28px 48px -16px rgba(4, 14, 60, 0.7);
+        position: relative;
+        width: 150px;
+        height: 150px;
+        overflow: visible;
       }
-      #mf-splash .mf-splash__shine {
-        position: absolute;
-        inset: 0;
-        border-radius: 30px;
-        overflow: hidden;
-        pointer-events: none;
+      #mf-splash .mf-splash__ping {
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        border: 1.5px solid #6ea3ff;
+        opacity: 0;
+        animation: mf-ping 1400ms 1550ms ease-out infinite;
       }
-      #mf-splash .mf-splash__shine::after {
-        content: "";
-        position: absolute;
-        top: -20%;
-        bottom: -20%;
-        width: 40%;
-        left: -60%;
-        background: linear-gradient(
-          100deg,
-          transparent,
-          rgba(255, 255, 255, 0.55),
-          transparent
-        );
-        transform: skewX(-18deg);
-        animation: mf-shine 1100ms 900ms ease-in-out forwards;
+      #mf-splash [class^="k-"] {
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      #mf-splash .k-back,
+      #mf-splash .k-body {
+        animation: mf-pop 550ms 80ms cubic-bezier(0.34, 1.5, 0.64, 1) both;
+      }
+      #mf-splash .k-c1,
+      #mf-splash .k-c2 {
+        animation: mf-card 600ms 380ms cubic-bezier(0.34, 1.5, 0.64, 1) both;
+      }
+      #mf-splash .k-c2 {
+        animation-delay: 480ms;
+      }
+      #mf-splash .k-clasp {
+        animation: mf-side 450ms 500ms ease-out both;
+      }
+      #mf-splash .k-bar {
+        transform-origin: 50% 100%;
+        animation: mf-grow 450ms 700ms cubic-bezier(0.34, 1.6, 0.64, 1) both;
+      }
+      #mf-splash .k-bar:nth-child(2) {
+        animation-delay: 800ms;
+      }
+      #mf-splash .k-bar:nth-child(3) {
+        animation-delay: 900ms;
+      }
+      #mf-splash .k-swoosh {
+        animation: mf-wipe 550ms 950ms ease-in-out both;
+      }
+      #mf-splash .k-dot {
+        animation: mf-dot 500ms 1400ms cubic-bezier(0.34, 2, 0.64, 1) both;
+      }
+      #mf-splash .mf-splash__name,
+      #mf-splash .mf-splash__tag {
+        margin: 0;
+        opacity: 0;
+        animation: mf-rise 500ms 1150ms ease-out forwards;
       }
       #mf-splash .mf-splash__name {
-        margin: 0;
-        color: #fff;
-        font: 700 26px/1.1 system-ui, -apple-system, "Segoe UI", sans-serif;
+        font: 700 27px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
         letter-spacing: -0.01em;
+      }
+      #mf-splash .mf-splash__tag {
+        margin-top: -14px;
+        min-height: 20px;
+        font: 500 14px/20px system-ui, -apple-system, "Segoe UI", sans-serif;
         opacity: 0;
-        transform: translateY(12px);
-        animation: mf-rise 600ms 700ms ease-out forwards;
+        color: #5b6b85;
+        animation-delay: 1350ms;
       }
-      #mf-splash .mf-splash__bar {
-        width: 44px;
-        height: 3px;
-        border-radius: 3px;
-        background: rgba(255, 255, 255, 0.25);
-        overflow: hidden;
-        opacity: 0;
-        animation: mf-rise 400ms 1000ms ease-out forwards;
+      .dark #mf-splash .mf-splash__tag {
+        color: #8fa6bd;
       }
-      #mf-splash .mf-splash__bar::after {
-        content: "";
-        display: block;
-        height: 100%;
-        width: 40%;
-        border-radius: 3px;
-        background: #fff;
-        animation: mf-load 1200ms 1000ms ease-in-out infinite;
+      @keyframes mf-pop {
+        from {
+          opacity: 0;
+          transform: scale(0.6);
+        }
       }
-      @keyframes mf-logo {
+      @keyframes mf-card {
+        from {
+          opacity: 0;
+          transform: translateY(120px);
+        }
+      }
+      @keyframes mf-side {
+        from {
+          opacity: 0;
+          transform: translateX(70px);
+        }
+      }
+      @keyframes mf-grow {
+        from {
+          transform: scaleY(0);
+        }
+      }
+      @keyframes mf-wipe {
+        from {
+          clip-path: inset(-20% 100% -20% 0);
+        }
         to {
-          opacity: 1;
-          transform: none;
+          clip-path: inset(-20% -5% -20% 0);
+        }
+      }
+      @keyframes mf-dot {
+        from {
+          opacity: 0;
+          transform: scale(0);
         }
       }
       @keyframes mf-rise {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
         to {
           opacity: 1;
           transform: none;
         }
       }
-      @keyframes mf-halo {
+      @keyframes mf-ping {
         0% {
-          opacity: 0.5;
+          opacity: 0.6;
           transform: scale(0.8);
         }
         100% {
           opacity: 0;
-          transform: scale(2.2);
-        }
-      }
-      @keyframes mf-shine {
-        to {
-          left: 130%;
-        }
-      }
-      @keyframes mf-load {
-        0% {
-          transform: translateX(-100%);
-        }
-        100% {
-          transform: translateX(250%);
+          transform: scale(1.8);
         }
       }
       @media (prefers-reduced-motion: reduce) {
-        #mf-splash *,
-        #mf-splash *::after {
+        #mf-splash * {
           animation-duration: 1ms !important;
           animation-delay: 0s !important;
           animation-iteration-count: 1 !important;
@@ -193,16 +214,14 @@
 
   <body>
     <div id="mf-splash" aria-hidden="true">
-      <div class="mf-splash__stack">
-        <span class="mf-splash__halo"></span>
-        <span class="mf-splash__halo"></span>
-        <div class="mf-splash__logo-wrap">
-          <img class="mf-splash__logo" src="assets/icon/icon.png" alt="" />
-          <span class="mf-splash__shine"></span>
-        </div>
-        <p class="mf-splash__name">Madar Flow</p>
-        <span class="mf-splash__bar"></span>
+      <div class="mf-splash__mark">
+        <span class="mf-splash__ping"></span>
+        <span class="mf-splash__tile"></span>
+        <!-- docs/design/icon-proposals/final/logo.svg, its parts named so they can move -->
+        <svg xmlns="http://www.w3.org/2000/svg" class="mf-splash__logo" viewBox="0 0 1024 1024"><defs><clipPath id="mfs-ab"><path d="M215.7 715.7C210.3 729.3 209.0 742.1 212.9 753.2C216.7 764.3 225.4 773.9 238.4 781.4C251.4 788.9 268.8 794.3 289.7 797.4C310.5 800.4 334.9 801.2 361.5 799.5C388.1 797.9 416.9 793.9 446.4 787.7C476.0 781.5 506.4 773.1 535.9 763.0C565.5 752.9 594.2 741.0 620.7 728.0C647.2 715.0 671.4 700.8 692.2 686.3C712.9 671.7 730.2 656.7 743.0 642.1C755.9 627.5 764.3 613.2 768.0 600.0V200H215.7Z"></path></clipPath><mask id="mfs-gap"><rect width="1024" height="1024" fill="#fff"></rect><path d="M215.7 715.7C210.0 729.2 207.3 741.8 210.1 754.2C212.9 766.5 221.2 778.4 234.5 788.1C247.9 797.7 266.0 805.2 287.8 810.1C309.5 815.0 334.9 817.4 362.6 817.1C390.2 816.8 420.1 813.8 450.8 808.3C481.4 802.8 512.8 794.8 543.3 784.6C573.8 774.4 603.4 762.1 630.7 748.3C657.9 734.5 682.8 719.2 704.0 703.1C725.2 687.0 742.7 670.1 755.6 653.2C768.5 636.3 776.8 619.3 779.5 603.2L756.5 596.8C751.5 607.2 743.2 618.7 730.4 631.0C717.6 643.4 700.7 656.5 680.4 669.5C660.1 682.5 636.5 695.5 610.7 707.7C585.0 719.9 557.1 731.3 528.5 741.4C499.9 751.5 470.6 760.2 442.1 767.1C413.6 774.0 385.9 779.0 360.4 782.0C334.9 785.0 311.5 785.9 291.5 784.6C271.6 783.4 254.9 780.0 242.2 774.7C229.5 769.4 220.5 762.1 215.6 752.2C210.7 742.4 210.0 729.4 215.7 715.7Z" fill="#000" stroke="#000" stroke-width="48" stroke-linejoin="round"></path></mask><mask id="mfs-nb"><rect width="1024" height="1024" fill="#fff"></rect><circle cx="768" cy="600" r="72" fill="#000"></circle></mask><clipPath id="mfs-bd"><path d="M250.9 336H757.1C843.1 336 880 372.9 880 458.9V757.1C880 843.1 843.1 880 757.1 880H250.9C164.9 880 128 843.1 128 757.1V458.9C128 372.9 164.9 336 250.9 336Z"></path></clipPath><clipPath id="mfs-sc"><path d="M904 504H768A96 96 0 0 0 768 696H904Q928 696 928 672V528Q928 504 904 504Z"></path></clipPath><linearGradient id="mfs-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0.0" stop-color="#ffffff"></stop><stop offset="1.0" stop-color="#eaf1fb"></stop></linearGradient><linearGradient id="mfs-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0.0" stop-color="#203c86"></stop><stop offset="1.0" stop-color="#0e1b42"></stop></linearGradient><linearGradient id="mfs-back" x1="0" y1="0" x2="0" y2="1"><stop offset="0.0" stop-color="#0a1330"></stop><stop offset="1.0" stop-color="#060c20"></stop></linearGradient><linearGradient id="mfs-c1" x1="0" y1="0" x2="1" y2="1"><stop offset="0.0" stop-color="#3a72f0"></stop><stop offset="1.0" stop-color="#2450c4"></stop></linearGradient><linearGradient id="mfs-c2" x1="0" y1="0" x2="1" y2="1"><stop offset="0.0" stop-color="#7ad8fb"></stop><stop offset="1.0" stop-color="#45aaf0"></stop></linearGradient><linearGradient id="mfs-st" x1="0" y1="0" x2="0" y2="1"><stop offset="0.0" stop-color="#2b4a94"></stop><stop offset="1.0" stop-color="#1a3170"></stop></linearGradient><linearGradient id="mfs-bars" x1="0" y1="0" x2="0" y2="1"><stop offset="0.0" stop-color="#ffffff"></stop><stop offset="1.0" stop-color="#eef4ff"></stop></linearGradient><linearGradient id="mfs-or" x1="0" y1="0" x2="1" y2="0"><stop offset="0.0" stop-color="#4a86ff"></stop><stop offset="0.5" stop-color="#46b4f5"></stop><stop offset="1.0" stop-color="#86e4ff"></stop></linearGradient><linearGradient id="mfs-sp" x1="0" y1="0" x2="1" y2="1"><stop offset="0.0" stop-color="#a5ecff"></stop><stop offset="1.0" stop-color="#3f9cf0"></stop></linearGradient><linearGradient id="mfs-eh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.42"></stop><stop offset="0.25" stop-color="#fff" stop-opacity="0.08"></stop><stop offset="1" stop-color="#fff" stop-opacity="0"></stop></linearGradient><linearGradient id="mfs-mouth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1536" stop-opacity="0"></stop><stop offset="1" stop-color="#0a1536" stop-opacity="0.4"></stop></linearGradient><filter color-interpolation-filters="sRGB" id="mfs-s1" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="7" stdDeviation="8" flood-color="#0a1536" flood-opacity="0.45"></feDropShadow></filter><filter color-interpolation-filters="sRGB" id="mfs-s2" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0a1536" flood-opacity="0.28"></feDropShadow></filter><filter color-interpolation-filters="sRGB" id="mfs-gr" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="30" stdDeviation="28" flood-color="#0a1536" flood-opacity="0.26"></feDropShadow></filter></defs><g filter="url(#mfs-gr)" transform="translate(512 508) scale(0.86) translate(-528 -500)"><path d="M250.9 280H757.1C843.1 280 880 316.9 880 402.9V557.1C880 643.1 843.1 680 757.1 680H250.9C164.9 680 128 643.1 128 557.1V402.9C128 316.9 164.9 280 250.9 280Z" fill="url(#mfs-back)" class="k-back"></path><g filter="url(#mfs-s2)" class="k-c1"><path d="M265.4 168H702.6C745.6 168 764 186.4 764 229.4V506.6C764 549.6 745.6 568 702.6 568H265.4C222.4 568 204 549.6 204 506.6V229.4C204 186.4 222.4 168 265.4 168Z" transform="rotate(-14 484 368)" fill="url(#mfs-c1)"></path></g><g filter="url(#mfs-s2)" class="k-c2"><path d="M297.4 232H754.6C797.6 232 816 250.4 816 293.4V570.6C816 613.6 797.6 632 754.6 632H297.4C254.4 632 236 613.6 236 570.6V293.4C236 250.4 254.4 232 297.4 232Z" transform="rotate(-7 526 432)" fill="url(#mfs-c2)"></path></g><clipPath id="mfs-cc"><path d="M297.4 232H754.6C797.6 232 816 250.4 816 293.4V570.6C816 613.6 797.6 632 754.6 632H297.4C254.4 632 236 613.6 236 570.6V293.4C236 250.4 254.4 232 297.4 232Z" transform="rotate(-7 526 432)"></path></clipPath><rect x="128" y="304" width="752" height="36" fill="url(#mfs-mouth)" clip-path="url(#mfs-cc)" class="k-body"></rect><g filter="url(#mfs-s2)" class="k-body"><path d="M250.9 336H757.1C843.1 336 880 372.9 880 458.9V757.1C880 843.1 843.1 880 757.1 880H250.9C164.9 880 128 843.1 128 757.1V458.9C128 372.9 164.9 336 250.9 336Z" fill="url(#mfs-body)"></path></g><path d="M250.9 336H757.1C843.1 336 880 372.9 880 458.9V757.1C880 843.1 843.1 880 757.1 880H250.9C164.9 880 128 843.1 128 757.1V458.9C128 372.9 164.9 336 250.9 336Z" fill="none" stroke="url(#mfs-eh)" stroke-width="6" clip-path="url(#mfs-bd)" class="k-body"></path><g clip-path="url(#mfs-bd)" class="k-clasp"><g filter="url(#mfs-s1)"><path d="M904 504H768A96 96 0 0 0 768 696H904Q928 696 928 672V528Q928 504 904 504Z"></path></g></g><path d="M904 504H768A96 96 0 0 0 768 696H904Q928 696 928 672V528Q928 504 904 504Z" fill="url(#mfs-st)" class="k-clasp"></path><path d="M904 504H768A96 96 0 0 0 768 696H904Q928 696 928 672V528Q928 504 904 504Z" fill="none" stroke="url(#mfs-eh)" stroke-width="6" clip-path="url(#mfs-sc)" class="k-clasp"></path><g filter="url(#mfs-s2)"><g mask="url(#mfs-gap)"><g clip-path="url(#mfs-ab)"><path d="M278.7 568H305.3C326.8 568 336 577.2 336 598.7V869.3C336 890.8 326.8 900 305.3 900H278.7C257.2 900 248 890.8 248 869.3V598.7C248 577.2 257.2 568 278.7 568Z" fill="url(#mfs-bars)" class="k-bar"></path><path d="M398.7 480H425.3C446.8 480 456 489.2 456 510.7V869.3C456 890.8 446.8 900 425.3 900H398.7C377.2 900 368 890.8 368 869.3V510.7C368 489.2 377.2 480 398.7 480Z" fill="url(#mfs-bars)" class="k-bar"></path><path d="M518.7 392H545.3C566.8 392 576 401.2 576 422.7V869.3C576 890.8 566.8 900 545.3 900H518.7C497.2 900 488 890.8 488 869.3V422.7C488 401.2 497.2 392 518.7 392Z" fill="url(#mfs-bars)" class="k-bar"></path></g></g><path d="M215.7 715.7C210.0 729.2 207.3 741.8 210.1 754.2C212.9 766.5 221.2 778.4 234.5 788.1C247.9 797.7 266.0 805.2 287.8 810.1C309.5 815.0 334.9 817.4 362.6 817.1C390.2 816.8 420.1 813.8 450.8 808.3C481.4 802.8 512.8 794.8 543.3 784.6C573.8 774.4 603.4 762.1 630.7 748.3C657.9 734.5 682.8 719.2 704.0 703.1C725.2 687.0 742.7 670.1 755.6 653.2C768.5 636.3 776.8 619.3 779.5 603.2L756.5 596.8C751.5 607.2 743.2 618.7 730.4 631.0C717.6 643.4 700.7 656.5 680.4 669.5C660.1 682.5 636.5 695.5 610.7 707.7C585.0 719.9 557.1 731.3 528.5 741.4C499.9 751.5 470.6 760.2 442.1 767.1C413.6 774.0 385.9 779.0 360.4 782.0C334.9 785.0 311.5 785.9 291.5 784.6C271.6 783.4 254.9 780.0 242.2 774.7C229.5 769.4 220.5 762.1 215.6 752.2C210.7 742.4 210.0 729.4 215.7 715.7Z" fill="url(#mfs-or)" mask="url(#mfs-nb)" class="k-swoosh"></path><circle cx="768" cy="600" r="50" fill="url(#mfs-sp)" class="k-dot"></circle></g></g></svg>
       </div>
+      <p class="mf-splash__name">Madar Flow</p>
+      <p class="mf-splash__tag"></p>
     </div>
     <script>
       (function () {
@@ -216,12 +235,26 @@
             el = null;
           }, 700);
         }
+        try {
+          if (localStorage.getItem("madarflow_user-lang") === '"ar"') {
+            var tag = el.querySelector(".mf-splash__tag");
+            tag.dir = "rtl";
+            tag.textContent = "فلوسك في مدارها";
+          } else {
+            el.querySelector(".mf-splash__tag").textContent =
+              "Your money, in orbit";
+          }
+        } catch (e) {}
         // The splash stays until the app says it knows who is signed in (so no
-        // half-ready screen shows behind it), for at least a short brand moment
+        // half-ready screen shows behind it), for at least as long as the logo takes to build
         // and never longer than 5s.
         window.__mfSplash = {
           release: function () {
-            var wait = Math.max(0, 900 - (Date.now() - start));
+            var still = window.matchMedia("(prefers-reduced-motion: reduce)");
+            var wait = Math.max(
+              0,
+              (still.matches ? 900 : 1900) - (Date.now() - start)
+            );
             setTimeout(hide, wait);
           },
         };
