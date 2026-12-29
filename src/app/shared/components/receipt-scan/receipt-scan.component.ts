@@ -1,3 +1,4 @@
+import { looksLikeReceipt } from 'src/app/core/receipts/receipt-parser';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -411,6 +412,9 @@ export class ReceiptScanComponent {
       const e = result.extraction;
       if (e.total === undefined && !e.merchant && !e.date) {
         this.error = 'RECEIPT.NOT_FOUND';
+      } else if (e.source === 'offline' && !looksLikeReceipt(e.rawText)) {
+        // a photo with none of a receipt's words: nothing is taken from it, nor kept
+        this.error = 'RECEIPT.NOT_RECEIPT';
       } else {
         this.result = result;
         this.scanned.emit(result);

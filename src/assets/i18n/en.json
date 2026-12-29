@@ -1412,6 +1412,7 @@
     "offline": "You are offline. Check your connection and try again."
   },
   "RECEIPT": {
+    "NOT_RECEIPT": "This does not look like a receipt, so nothing was taken from it. Scan the receipt again or type the amount.",
     "SCAN": "Scan receipt",
     "SCAN_HINT": "Take a photo and we fill in the details",
     "FROM_GALLERY": "Choose from gallery",
