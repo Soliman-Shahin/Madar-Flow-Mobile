@@ -176,52 +176,24 @@ ion-router-outlet {
 
 .logo-spinner-container {
   position: relative;
-  width: 80px;
-  height: 80px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
+
+  > * {
+    grid-area: 1 / 1;
+  }
 }
 
 .loader-logo {
-  width: 48px;
-  height: 48px;
+  width: 52px;
+  height: 52px;
+  border-radius: 26%;
   object-fit: contain;
-  z-index: 2;
-  animation: logoPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-  filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.5));
 }
 
-.spinner-ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 3px solid transparent;
-  border-top-color: var(--ion-color-primary, #22d3ee);
-  border-right-color: var(--ion-color-tertiary, #818cf8);
-  animation: spinnerRotate 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
-  z-index: 1;
-
-  &::before,
-  &::after {
-    content: "";
-    position: absolute;
-    border-radius: 50%;
-    border: 3px solid transparent;
-  }
-
-  &::before {
-    inset: -9px;
-    border-top-color: var(--ion-color-secondary, #38bdf8);
-    border-left-color: rgba(56, 189, 248, 0.3);
-    animation: spinnerRotate 2s cubic-bezier(0.5, 0, 0.5, 1) infinite reverse;
-  }
-
-  &::after {
-    inset: 3px;
-    border-bottom-color: var(--ion-color-success, #34d399);
-    animation: spinnerRotate 1.5s cubic-bezier(0.5, 0, 0.5, 1) infinite;
-  }
+.loader-orbit {
+  --s: 108px;
+  color: #6ea3ff;
 }
 
 .loader-message {
@@ -231,27 +203,6 @@ ion-router-outlet {
   color: #e2e8f0;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
   animation: textPulse 2s ease-in-out infinite;
-}
-
-@keyframes spinnerRotate {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes logoPulse {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  50% {
-    transform: scale(0.9);
-    opacity: 0.8;
-  }
 }
 
 @keyframes textPulse {
@@ -289,13 +240,7 @@ ion-router-outlet {
 @media (prefers-reduced-motion: reduce) {
   .custom-loader-overlay,
   .custom-loader,
-  .spinner-ring,
-  .loader-logo,
   .loader-message {
     animation: none !important;
-  }
-
-  .spinner-ring {
-    border-color: var(--ion-color-primary, #22d3ee);
   }
 }

@@ -95,7 +95,7 @@ import { ExportPeriod } from './export-data.util';
             (click)="run(format)"
           >
             @if (busy) {
-            <ion-spinner slot="start" name="crescent"></ion-spinner>
+            <span class="mf-orbit" slot="start" aria-hidden="true"></span>
             } @else {
             <ion-icon slot="start" name="download-outline" aria-hidden="true"></ion-icon>
             }

@@ -10,7 +10,7 @@
     >
       <div class="logo-spinner-container">
         <img src="assets/icon/icon.png" [alt]="'A11Y.APP_LOGO' | translate" class="loader-logo" />
-        <div class="spinner-ring"></div>
+        <span class="mf-orbit loader-orbit" aria-hidden="true"></span>
       </div>
       <!-- Optional message from LoadingService -->
       @if (message$ | async; as msg) {

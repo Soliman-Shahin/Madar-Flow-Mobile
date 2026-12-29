@@ -71,7 +71,7 @@ import { OrbitLinesComponent } from 'src/app/shared/ui/orbit-lines/orbit-lines.c
             [attr.aria-busy]="syncService.isSyncInProgress()"
           >
             @if (syncService.isSyncInProgress()) {
-            <ion-spinner name="crescent" slot="start"></ion-spinner>
+            <span class="mf-orbit" slot="start" aria-hidden="true"></span>
             {{ 'SYNC.SYNCING' | translate }}
             } @else {
             <ion-icon name="sync-outline" slot="start"></ion-icon>

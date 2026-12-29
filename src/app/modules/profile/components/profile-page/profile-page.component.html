@@ -54,9 +54,7 @@
           {{ "PROFILE.AVATAR_CROP.PREPARING" | translate }}
         </span>
         } @if (vm.isLoadingAvatar) {
-        <span class="avatar-loading" role="status">{{
-          "COMMON.LOADING" | translate
-        }}</span>
+        <span class="avatar-loading" role="status" [attr.aria-label]="'COMMON.LOADING' | translate"><span class="mf-orbit" aria-hidden="true"></span></span>
         }
         <div
           class="avatar-image"
@@ -303,7 +301,7 @@
                 [attr.aria-label]="'PROFILE.PERSONAL_INFO.SAVE' | translate"
               >
                 @if (vm.isLoadingPersonal) {
-                <ion-spinner name="crescent"></ion-spinner> }
+                <span class="mf-orbit" aria-hidden="true"></span> }
                 <span>{{ "PROFILE.PERSONAL_INFO.SAVE" | translate }}</span>
               </ion-button>
             </div>
@@ -478,7 +476,7 @@
                 [attr.aria-label]="'PROFILE.SALARY.SAVE' | translate"
               >
                 @if (vm.isLoadingSalary) {
-                <ion-spinner name="crescent"></ion-spinner> }
+                <span class="mf-orbit" aria-hidden="true"></span> }
                 <span>{{ "PROFILE.SALARY.SAVE" | translate }}</span>
               </ion-button>
             </div>

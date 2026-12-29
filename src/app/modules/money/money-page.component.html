@@ -16,9 +16,9 @@
   <div class="mp">
     @if (!loaded) {
       <div class="mp__loading" aria-busy="true">
-        <span class="mp__bone mp__bone--hero"></span>
-        <span class="mp__bone mp__bone--row"></span>
-        <span class="mp__bone mp__bone--row"></span>
+        <ion-skeleton-text [animated]="true" class="mp__bone mp__bone--hero"></ion-skeleton-text>
+        <ion-skeleton-text [animated]="true" class="mp__bone mp__bone--row"></ion-skeleton-text>
+        <ion-skeleton-text [animated]="true" class="mp__bone mp__bone--row"></ion-skeleton-text>
       </div>
     } @else if (picture) {
       <app-balance-hero [label]="heroLabel" [amount]="heroAmount" [currency]="currency" [maskable]="true" [masked]="masked" (maskedChange)="setMasked($event)">

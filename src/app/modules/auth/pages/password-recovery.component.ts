@@ -85,7 +85,7 @@ const same = (control: AbstractControl): ValidationErrors | null =>
           [disabled]="form.invalid || loading()"
         >
           @if (loading()) {
-          <ion-spinner name="crescent" aria-hidden="true"></ion-spinner>
+          <span class="mf-orbit" aria-hidden="true"></span>
           } @else {
           {{ 'AUTH.SEND_RESET' | translate }}
           }
@@ -228,7 +228,7 @@ export class ForgotPasswordComponent {
           [disabled]="form.invalid || loading()"
         >
           @if (loading()) {
-          <ion-spinner name="crescent" aria-hidden="true"></ion-spinner>
+          <span class="mf-orbit" aria-hidden="true"></span>
           } @else {
           {{ 'AUTH.RESET_PASSWORD' | translate }}
           }

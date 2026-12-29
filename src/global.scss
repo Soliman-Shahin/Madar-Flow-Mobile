@@ -229,3 +229,65 @@ ion-app:has(.sync-indicator) .mf-cat-form__actions {
   --ion-color-shade: #1f4fb8;
   --ion-color-contrast: #ffffff;
 }
+
+// The one loading mark: a dot going round its orbit. It takes the text colour (white inside a solid
+// button); size it with --s.
+.mf-orbit {
+  display: inline-block;
+  position: relative;
+  flex: none;
+  width: var(--s, 32px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: var(--mf-primary);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 22%, transparent);
+  animation: mf-orbit 1.2s linear infinite;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(from 160deg, transparent, currentColor 200deg, transparent 200deg);
+    mask: radial-gradient(closest-side, transparent calc(100% - max(2px, var(--s, 32px) / 28)), #000 0);
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: max(5px, var(--s, 32px) / 8);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: currentColor;
+    transform: translate(-50%, -35%);
+  }
+}
+
+ion-button .mf-orbit,
+button .mf-orbit {
+  --s: 22px;
+  color: inherit;
+}
+
+@keyframes mf-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mf-orbit {
+    animation-duration: 3s;
+  }
+}
+
+// Skeletons wear the same blue.
+ion-skeleton-text {
+  --background-rgb: 31, 79, 209;
+}
+
+.dark ion-skeleton-text {
+  --background-rgb: 110, 163, 255;
+}
