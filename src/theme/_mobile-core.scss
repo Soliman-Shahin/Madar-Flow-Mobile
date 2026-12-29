@@ -1,5 +1,5 @@
 :root {
-  --ew-core-bottom-clearance: calc(160px + env(safe-area-inset-bottom, 0px));
+  --ew-core-bottom-clearance: calc(var(--mf-tabbar-clearance) + var(--mf-space-6));
   --ew-wallet-muted: #596574;
   --ew-wallet-line: #dce2e9;
   --ew-wallet-inset: #eef2f6;
