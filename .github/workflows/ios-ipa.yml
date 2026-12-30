@@ -1,0 +1,62 @@
+name: iOS IPA
+
+# Builds the production app for a real iPhone and keeps it as an unsigned .ipa. It cannot be installed as it is:
+# a tool such as Sideloadly signs it with the tester's own Apple ID first. The app talks to the production API.
+# macOS minutes cost more than Linux ones, so it only runs when this file changes, or when started by hand.
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/ios-ipa.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unsigned-ipa:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build the web app
+        run: npm run build:prod
+      - name: Sync Capacitor and install pods
+        run: npx cap sync ios
+      - name: Build for a device, unsigned
+        working-directory: ios/App
+        run: |
+          xcodebuild \
+            -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/derived" \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+      - name: Package the .ipa
+        run: |
+          app="$RUNNER_TEMP/derived/Build/Products/Release-iphoneos/App.app"
+          test -f "$app/public/index.html"
+          lipo -info "$app/App"
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          ditto "$app" "$RUNNER_TEMP/ipa/Payload/App.app"
+          cd "$RUNNER_TEMP/ipa"
+          zip -qry MadarFlow-unsigned.ipa Payload
+          ls -lh MadarFlow-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MadarFlow-unsigned-ipa
+          path: ${{ runner.temp }}/ipa/MadarFlow-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
