@@ -55,6 +55,14 @@
           <string>madarflow</string>
         </array>
       </dict>
+      <dict>
+        <key>CFBundleURLName</key>
+        <string>google-sign-in</string>
+        <key>CFBundleURLSchemes</key>
+        <array>
+          <string>com.googleusercontent.apps.353235771010-v5gphsqqfnia6eji0773d2nt74qhng6u</string>
+        </array>
+      </dict>
     </array>
     <key>NSFaceIDUsageDescription</key>
     <string>Use Face ID to unlock the app</string>

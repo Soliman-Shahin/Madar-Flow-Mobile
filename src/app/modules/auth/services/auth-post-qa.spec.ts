@@ -420,6 +420,24 @@ describe('AUTH.1 post-QA regressions', () => {
     );
   }
 
+  it('iOS without a Google client fails without touching the plugin', () => {
+    spyOn(Capacitor, 'getPlatform').and.returnValue('ios');
+    const client = environment.google.iosClientId;
+    environment.google.iosClientId = '';
+    const previous = (window as any).GoogleAuth;
+    const signIn = jasmine.createSpy('signIn');
+    (window as any).GoogleAuth = { signIn };
+    try {
+      let failed = false;
+      auth.loginWithGoogle().subscribe({ error: () => (failed = true) });
+      expect(failed).toBeTrue();
+      expect(signIn).not.toHaveBeenCalled();
+    } finally {
+      (window as any).GoogleAuth = previous;
+      environment.google.iosClientId = client;
+    }
+  });
+
   it('offline navigation propagates failures without repetitive server toasts or session loss', fakeAsync(() => {
     seed();
     online = false;

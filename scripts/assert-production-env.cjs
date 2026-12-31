@@ -19,6 +19,15 @@ for (const url of apiUrls)
   for (const { pattern, reason } of forbidden)
     if (pattern.test(url)) problems.push(`${url} -> ${reason}`);
 
+// Google's iOS SDK crashes the app when the client's reversed form is not one of its URL schemes.
+const iosClient = source.match(/iosClientId:\s*'([^']+)'/)?.[1];
+if (iosClient) {
+  const scheme = iosClient.split('.').reverse().join('.');
+  const plist = fs.readFileSync(path.join(__dirname, '..', 'ios', 'App', 'App', 'Info.plist'), 'utf8');
+  if (!plist.includes(`<string>${scheme}</string>`))
+    problems.push(`iosClientId -> Info.plist has no URL scheme ${scheme}`);
+}
+
 if (problems.length) {
   console.error('\nProduction build blocked: environment.prod.ts is not ready.\n');
   for (const problem of problems) console.error(`  - ${problem}`);

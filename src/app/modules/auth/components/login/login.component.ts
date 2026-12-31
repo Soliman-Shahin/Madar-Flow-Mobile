@@ -29,6 +29,7 @@ import { AsyncPipe } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 import { BiometricSignInService } from '../../services/biometric-signin.service';
 import { Platform } from '@ionic/angular';
+import { googleClientId } from '../../helper/google-client';
 import { digitsOnly } from 'src/app/shared/utils/typed-amount';
 
 @Component({
@@ -58,6 +59,7 @@ export class LoginComponent extends BaseComponent implements OnInit {
   /** A browser is never remembered, so it is not offered there. */
   readonly canRememberDevice = Capacitor.isNativePlatform();
   readonly challenge = () => this.authService.twoFactorChallenge();
+  readonly googleAvailable = googleClientId() !== null;
   biometricSignInAvailable = false;
   biometricSignInInProgress = false;
   private biometricLoaderShown = false;

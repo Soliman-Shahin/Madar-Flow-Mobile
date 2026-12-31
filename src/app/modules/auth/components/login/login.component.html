@@ -129,7 +129,9 @@
     </form>
 
     <div class="mf-auth__alt">
+      @if (googleAvailable || biometricSignInAvailable) {
       <div class="mf-auth__divider">{{ "AUTH.OR" | translate }}</div>
+      } @if (googleAvailable) {
       <ion-button
         expand="block"
         fill="outline"
@@ -140,7 +142,7 @@
         <ion-icon slot="start" name="logo-google" aria-hidden="true"></ion-icon>
         {{ "AUTH.CONTINUE_WITH_GOOGLE" | translate }}
       </ion-button>
-      @if (biometricSignInAvailable) {
+      } @if (biometricSignInAvailable) {
       <ion-button
         expand="block"
         fill="outline"

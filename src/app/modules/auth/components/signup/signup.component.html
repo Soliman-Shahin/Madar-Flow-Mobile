@@ -193,6 +193,7 @@
       </ion-button>
     </form>
 
+    @if (googleAvailable) {
     <div class="mf-auth__alt">
       <div class="mf-auth__divider">{{ "AUTH.OR" | translate }}</div>
       <ion-button
@@ -206,6 +207,7 @@
         {{ "AUTH.SIGN_UP_WITH_GOOGLE" | translate }}
       </ion-button>
     </div>
+    }
 
     <p class="mf-auth__switch">
       {{ "AUTH.ALREADY_HAVE_ACCOUNT" | translate }}
