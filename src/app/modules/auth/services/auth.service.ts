@@ -19,6 +19,7 @@ import {
   timeout,
 } from 'rxjs/operators';
 import { toObservable } from '@angular/core/rxjs-interop';
+import { googleClientId } from '../helper/google-client';
 import { environment } from 'src/environments/environment';
 import { AuthResponse, User } from '../models';
 import { TokenService } from './token.service';
@@ -219,6 +220,11 @@ export class AuthService {
       (platform === 'android' || platform === 'ios') && hasGoogleAuthPlugin;
 
     if (isNative) {
+      const clientId = googleClientId();
+      if (!clientId)
+        return throwError(
+          () => new Error('Google Sign-In is not configured on this platform')
+        );
       return from(
         (async () => {
           const GA =
@@ -231,13 +237,10 @@ export class AuthService {
 
           try {
             // Initialize if needed
-            if (
-              typeof GA.initialize === 'function' &&
-              environment.google?.webClientId
-            ) {
+            if (typeof GA.initialize === 'function') {
               try {
                 await GA.initialize({
-                  clientId: environment.google.webClientId,
+                  clientId,
                   scopes: ['profile', 'email'],
                   grantOfflineAccess: true,
                 });

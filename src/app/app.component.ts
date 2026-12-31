@@ -18,6 +18,7 @@ import { AppSettingsService } from './core/services/app-settings.service';
 import { DriveBackupService } from './core/services/drive-backup.service';
 import { BiometricService } from './core/services/biometric.service';
 import { GoogleAuth } from '@codetrix-studio/capacitor-google-auth';
+import { googleClientId } from './modules/auth/helper/google-client';
 import { LayoutComponent } from './layout/pages/layout-component/layout.component';
 import { OnboardingComponent } from './shared/components/onboarding/onboarding.component';
 import { CaptureNativeService } from 'src/app/core/capture/capture-native.service';
@@ -254,11 +255,12 @@ export class AppComponent extends BaseComponent implements OnInit {
   }
 
   private initializeGoogleAuth() {
+    const clientId = googleClientId();
+    if (!clientId) return;
     try {
       // Initialize GoogleAuth for web platform
       GoogleAuth.initialize({
-        clientId:
-          '353235771010-hrhbu0k5v93qbjqpuirdh4pcatb1sdvg.apps.googleusercontent.com',
+        clientId,
         scopes: ['profile', 'email'],
         grantOfflineAccess: true,
       });

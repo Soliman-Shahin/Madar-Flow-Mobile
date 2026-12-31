@@ -23,6 +23,8 @@ export const environment = {
   google: {
     webClientId:
       '353235771010-hrhbu0k5v93qbjqpuirdh4pcatb1sdvg.apps.googleusercontent.com',
+    // Empty: Google sign-in is not offered on iOS. Setting it needs its reversed form in ios/App/App/Info.plist.
+    iosClientId: '',
   },
 
   // Feature flags

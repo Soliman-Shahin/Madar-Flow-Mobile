@@ -23,6 +23,7 @@ import { UiInputComponent } from '../../../../shared/ui/ui-input/ui-input.compon
 import { RouterLink } from '@angular/router';
 import { AsyncPipe } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
+import { googleClientId } from '../../helper/google-client';
 import { CONSENT_VERSIONS } from 'src/app/config/consent.config';
 
 @Component({
@@ -52,6 +53,7 @@ export class SignupComponent
   code = '';
   private countdown?: ReturnType<typeof setInterval>;
 
+  readonly googleAvailable = googleClientId() !== null;
   signupForm!: FormGroup;
   hidePassword = true;
   hideConfirmPassword = true;
